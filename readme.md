@@ -2,7 +2,7 @@
 
 **Professional Notebook** is a branded, private notebook a business hosts on its own WordPress site for its clients. The business shares view-only workspaces with clients, and each client can create workspaces of their own. It runs as a React app inside a normal WordPress page, works on phones, tablets and desktops, and can be installed on a home screen like a native app.
 
-> **Status: early development (0.1.0).** This version is a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6 under its own names, so both plugins can run on the same site. The owner portal, business profile, client roles and onboarding come next. See the [design plan](https://claude.ai/artifact/EKvE8htpZvPLNmpvDvtaZi).
+> **Status: early development (0.1.0).** This version is a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6 under its own names, so both plugins can run on the same site. The owner portal, business profile, client roles and onboarding come next. See the [roadmap](docs/ROADMAP.md).
 
 ## Quick start
 
