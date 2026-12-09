@@ -31,8 +31,8 @@ Worked example: a real estate agent creates a "Smith home search" workspace from
 | Role (slug) | Who | Capabilities | WordPress admin |
 | --- | --- | --- | --- |
 | Administrator | The developer | Everything; plugin settings page under **Professional Notebook** | Yes |
-| Notebook Owner (`pronb_owner`) | The business or professional; one per site in 1.0.0 | `read`, `pronb_manage_notebook`, `pronb_manage_workspaces`, `upload_files` (logo/icon/photo uploads through the portal only) | No: redirected to the app page |
-| Notebook Staff (`pronb_staff`), 1.2.0+ | An assistant at the business | `read`, `pronb_manage_workspaces` | No |
+| Notebook Owner (`pronb_owner`) | The business or professional; one per site (decided 2026-12-09, section 8) | `read`, `pronb_manage_notebook`, `pronb_manage_workspaces`, `upload_files` (logo/icon/photo uploads through the portal only) | No: redirected to the app page |
+| Notebook Staff (`pronb_staff`), 1.2.0+ (not decided yet, section 8) | An assistant at the business | `read`, `pronb_manage_workspaces` | No |
 | Notebook Member (`pronb_member`) | A client the owner invited, or someone a member invited | `read` | No |
 
 Notes:
@@ -193,9 +193,15 @@ Professional-only additions in this phase: **Collections / property cards** (add
 
 See CLAUDE.md, "Carrying changes over from Family Notebook". In short: shared features land in Family Notebook first; cherry-pick and rename here; security fixes go to both on the same day.
 
-## 8. Open questions (ask Quentin before building the affected part)
+## 8. Decisions and open questions
 
-- One notebook owner per site for 1.0.0 (assumed), or several (a brokerage with many agents)? Affects `pronb_owner_user_id` and the portal.
+### Decided
+
+- **One notebook owner per site** (Quentin, 2026-12-09). A site has a single `pronb_owner` (`pronb_owner_user_id`) and one brand. A business that needs several brands or independent owners (for example a brokerage whose agents each want their own notebook) runs separate websites, each with its own branding and its own Professional Notebook instance. The portal, options and data model don't need to support several owners or brands on one site.
+
+### Open questions (ask Quentin before building the affected part)
+
+- Notebook Staff role (`pronb_staff`, section 3): add it under the one owner (assistants who manage workspaces and members, not branding), and in which release?
 - Clients as Viewers or Contributors in shared workspaces by default? (Assumed Viewer, Contributor per invite.)
 - Can a member hide the "Provided by" footer?
 - Can members invite anyone into their own workspaces, or can the owner limit or turn that off?
