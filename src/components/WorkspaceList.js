@@ -41,15 +41,15 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace }) => {
     };
 
     const roleLabel = {
-        owner: __('Owner', 'family-notebook'),
-        organizer: __('Organizer', 'family-notebook'),
-        user: __('User', 'family-notebook'),
-        viewer: __('Viewer', 'family-notebook'),
+        owner: __('Owner', 'professional-notebook'),
+        organizer: __('Organizer', 'professional-notebook'),
+        user: __('User', 'professional-notebook'),
+        viewer: __('Viewer', 'professional-notebook'),
     };
 
     return (
         <div>
-            <p className="fn-dash-sub">{__('Your Workspaces', 'family-notebook')}</p>
+            <p className="fn-dash-sub">{__('Your Workspaces', 'professional-notebook')}</p>
 
             <div className="fn-ws-grid">
                 {workspaces && workspaces.map((workspace) => {
@@ -65,28 +65,28 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace }) => {
                 })}
 
                 <button type="button" className="fn-ws-tile fn-ws-new" onClick={() => setIsCreating(true)}>
-                    {Icon.plus(20)} {__('New Workspace', 'family-notebook')}
+                    {Icon.plus(20)} {__('New Workspace', 'professional-notebook')}
                 </button>
             </div>
 
             {isCreating && (
-                <Sheet title={__('Create New Workspace', 'family-notebook')} onClose={() => setIsCreating(false)}>
+                <Sheet title={__('Create New Workspace', 'professional-notebook')} onClose={() => setIsCreating(false)}>
                     <form onSubmit={handleSubmit} className="fn-form">
                         <div className="fn-field">
-                            <label className="fn-label" htmlFor="fn-new-ws-name">{__('Workspace Name', 'family-notebook')}</label>
+                            <label className="fn-label" htmlFor="fn-new-ws-name">{__('Workspace Name', 'professional-notebook')}</label>
                             <input id="fn-new-ws-name" className="fn-input" type="text" value={newName} onChange={(e) => setNewName(e.target.value)}
-                                placeholder={__("e.g. The Smith Family", 'family-notebook')} required autoFocus />
+                                placeholder={__("e.g. The Smith Family", 'professional-notebook')} required autoFocus />
                         </div>
                         <div className="fn-field">
-                            <label className="fn-label" htmlFor="fn-new-ws-color">{__('Theme Color', 'family-notebook')}</label>
+                            <label className="fn-label" htmlFor="fn-new-ws-color">{__('Theme Color', 'professional-notebook')}</label>
                             <input id="fn-new-ws-color" type="color" value={newColor} onChange={(e) => setNewColor(e.target.value)}
                                 style={{ width: '100%', height: '44px', padding: '2px', cursor: 'pointer', border: '1px solid #cbd5e1', borderRadius: '10px', background: '#fff' }} />
                         </div>
                         <div className="fn-form-actions">
-                            <button type="button" className="fn-btn" onClick={() => setIsCreating(false)}>{__('Cancel', 'family-notebook')}</button>
+                            <button type="button" className="fn-btn" onClick={() => setIsCreating(false)}>{__('Cancel', 'professional-notebook')}</button>
                             <button type="submit" className="fn-btn" disabled={isSubmitting}
                                 style={{ backgroundColor: newColor, color: getContrastTextColor(newColor), borderColor: 'transparent' }}>
-                                {isSubmitting ? __('Saving...', 'family-notebook') : __('Create Workspace', 'family-notebook')}
+                                {isSubmitting ? __('Saving...', 'professional-notebook') : __('Create Workspace', 'professional-notebook')}
                             </button>
                         </div>
                     </form>

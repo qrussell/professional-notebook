@@ -1,16 +1,16 @@
-/* Family Notebook service worker. family-notebook.php serves it at fn-sw.js and fills in the offline setting below. */
-const FAMNB_OFFLINE = __FAMNB_OFFLINE__;
+/* Professional Notebook service worker. professional-notebook.php serves it at pronb-sw.js and fills in the offline setting below. */
+const PRONB_OFFLINE = __PRONB_OFFLINE__;
 const NAV_WAIT_MS = 4000;
 
 async function fnShellCaches() {
-    return (await caches.keys()).filter((n) => n.indexOf('fn-shell-') === 0);
+    return (await caches.keys()).filter((n) => n.indexOf('pronb-shell-') === 0);
 }
 
 async function fnWipe() {
     await Promise.all((await fnShellCaches()).map((n) => caches.delete(n)));
     if (self.indexedDB && indexedDB.databases) {
         const dbs = await indexedDB.databases();
-        dbs.filter((d) => d.name && d.name.indexOf('fn-offline-') === 0).forEach((d) => indexedDB.deleteDatabase(d.name));
+        dbs.filter((d) => d.name && d.name.indexOf('pronb-offline-') === 0).forEach((d) => indexedDB.deleteDatabase(d.name));
     }
 }
 
@@ -29,11 +29,11 @@ async function fnFromShell(request) {
 
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
-    e.waitUntil((FAMNB_OFFLINE ? Promise.resolve() : fnWipe()).then(() => clients.claim()));
+    e.waitUntil((PRONB_OFFLINE ? Promise.resolve() : fnWipe()).then(() => clients.claim()));
 });
 
 self.addEventListener('fetch', (e) => {
-    if (!FAMNB_OFFLINE) return;
+    if (!PRONB_OFFLINE) return;
     const req = e.request;
     if (req.method !== 'GET') return;
     const url = new URL(req.url);
@@ -49,12 +49,12 @@ self.addEventListener('fetch', (e) => {
             try {
                 const res = await Promise.race([network, timeout]);
                 if (res) {
-                    if (res.headers.get('X-FN-Offline') === 'wipe') await fnWipe();
+                    if (res.headers.get('X-PRONB-Offline') === 'wipe') await fnWipe();
                     else if (res.ok && !res.redirected && res.type === 'basic') fnRefresh(stored.name, req.url, res.clone());
                     return res;
                 }
                 network.then((r) => {
-                    if (r.ok && !r.redirected && r.type === 'basic' && r.headers.get('X-FN-Offline') !== 'wipe') return fnRefresh(stored.name, req.url, r);
+                    if (r.ok && !r.redirected && r.type === 'basic' && r.headers.get('X-PRONB-Offline') !== 'wipe') return fnRefresh(stored.name, req.url, r);
                 }).catch(() => {});
             } catch (err) { /* offline */ }
             return stored.hit;

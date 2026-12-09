@@ -13,14 +13,14 @@ import { uiStyles, noteToolbarStyles } from './components/ui';
 // WordPress core already sets one up (and refreshes it when it expires, e.g. after a
 // long time offline); a second one would keep sending the expired nonce.
 if (!apiFetch.nonceMiddleware) {
-    apiFetch.use(apiFetch.createNonceMiddleware(window.famnbAppConfig?.nonce || ''));
+    apiFetch.use(apiFetch.createNonceMiddleware(window.pronbAppConfig?.nonce || ''));
 }
 // Registered last so it runs first: answers from the device copy when offline.
 apiFetch.use(offline.offlineMiddleware);
 offline.init();
 
-// App name and icon from the Family Notebook settings (empty icon: none shown).
-const appConfig = window.famnbAppConfig || {};
+// App name and icon from the Professional Notebook settings (empty icon: none shown).
+const appConfig = window.pronbAppConfig || {};
 
 // NEW: iOS Detection Helpers
 const isIos = () => {
@@ -53,7 +53,7 @@ const App = () => {
             setNeedsIosInstallPrompt(true);
         }
 
-        apiFetch({ path: '/family-notebook/v1/workspaces' })
+        apiFetch({ path: '/professional-notebook/v1/workspaces' })
             .then((data) => {
                 setWorkspaces(data);
                 setLoading(false);
@@ -94,14 +94,14 @@ const App = () => {
 
     const handleCreateWorkspace = (name, color) => {
         return apiFetch({
-            path: '/family-notebook/v1/workspaces/create',
+            path: '/professional-notebook/v1/workspaces/create',
             method: 'POST',
             data: { name: name, color: color }
         }).then((newWorkspace) => {
             setWorkspaces([...workspaces, newWorkspace]);
         }).catch((error) => {
             console.error("Failed to create workspace:", error);
-            alert(__("Error creating workspace. Check console.", 'family-notebook'));
+            alert(__("Error creating workspace. Check console.", 'professional-notebook'));
         });
     };
 
@@ -175,13 +175,13 @@ const App = () => {
                     <div className="fn-dash-head">
                         <h1 className="fn-app-title">
                             {appConfig.appIcon && <img className="fn-app-icon" src={appConfig.appIcon} alt="" />}
-                            <span>{appConfig.appName || __('Family Notebook', 'family-notebook')}</span>
+                            <span>{appConfig.appName || __('Professional Notebook', 'professional-notebook')}</span>
                         </h1>
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                             <OfflineToggleButton onClick={() => setShowOfflineDialog(true)} />
                             {needsIosInstallPrompt && (
                                 <button className="fn-ios-install-btn" onClick={() => setShowInstallModal(true)}>
-                                    📱 {__('Install App', 'family-notebook')}
+                                    📱 {__('Install App', 'professional-notebook')}
                                 </button>
                             )}
                         </div>
@@ -190,7 +190,7 @@ const App = () => {
             )}
 
             {loading ? (
-                <div className="fn-app-list-padding" aria-label={__('Loading workspaces...', 'family-notebook')}>
+                <div className="fn-app-list-padding" aria-label={__('Loading workspaces...', 'professional-notebook')}>
                     <div className="fn-ws-grid">{[0, 1].map(i => <div key={i} className="fn-skeleton" style={{ height: '128px' }} />)}</div>
                 </div>
             ) : (
@@ -220,25 +220,25 @@ const App = () => {
                     <div className="fn-modal-content" onClick={e => e.stopPropagation()}>
                         <h3 style={{ marginTop: 0, color: '#0f172a' }}>{sprintf(
                             /* translators: %s: the app's name */
-                            __('Install %s', 'family-notebook'), appConfig.appName || __('Family Notebook', 'family-notebook'))}</h3>
+                            __('Install %s', 'professional-notebook'), appConfig.appName || __('Professional Notebook', 'professional-notebook'))}</h3>
                         <p style={{ fontSize: '15px', lineHeight: '1.5', color: '#475569' }}>
-                            {__('Install this application on your home screen for a full-screen, native app experience.', 'family-notebook')}
+                            {__('Install this application on your home screen for a full-screen, native app experience.', 'professional-notebook')}
                         </p>
                         
                         <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '15px', borderRadius: '8px', textAlign: 'left', marginBottom: '20px' }}>
                             <p style={{ margin: '0 0 12px 0', display: 'flex', alignItems: 'center', fontSize: '15px' }}>
-                                <strong style={{ marginRight: '8px' }}>1.</strong> {__('Tap the ', 'family-notebook')} 
+                                <strong style={{ marginRight: '8px' }}>1.</strong> {__('Tap the ', 'professional-notebook')} 
                                 {/* iOS Safari Share Icon SVG */}
                                 <svg style={{ margin: '0 6px' }} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
                                     <polyline points="16 6 12 2 8 6"></polyline>
                                     <line x1="12" y1="2" x2="12" y2="15"></line>
                                 </svg>
-                                {__('Share button at the bottom of Safari.', 'family-notebook')}
+                                {__('Share button at the bottom of Safari.', 'professional-notebook')}
                             </p>
                             <p style={{ margin: 0, display: 'flex', alignItems: 'center', fontSize: '15px' }}>
-                                <strong style={{ marginRight: '8px' }}>2.</strong> {__('Scroll down and tap ', 'family-notebook')} 
-                                <strong style={{ margin: '0 6px' }}>{__('Add to Home Screen', 'family-notebook')}</strong> 
+                                <strong style={{ marginRight: '8px' }}>2.</strong> {__('Scroll down and tap ', 'professional-notebook')} 
+                                <strong style={{ margin: '0 6px' }}>{__('Add to Home Screen', 'professional-notebook')}</strong> 
                                 <span style={{fontSize: '18px'}}>➕</span>
                             </p>
                         </div>
@@ -247,7 +247,7 @@ const App = () => {
                             onClick={() => setShowInstallModal(false)}
                             style={{ width: '100%', padding: '12px', background: '#0284c7', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px' }}
                         >
-                            {__('Got it', 'family-notebook')}
+                            {__('Got it', 'professional-notebook')}
                         </button>
                     </div>
                 </div>

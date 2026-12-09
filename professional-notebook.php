@@ -1,0 +1,1880 @@
+<?php
+/**
+ * Plugin Name:       Professional Notebook
+ * Plugin URI:        https://professional-notebook.cielocloud.org/
+ * Description:       A branded, private notebook a business hosts on its own website for its clients: shared workspaces, notes, checklists and an installable app.
+ * Version:           0.1.0
+ * Requires at least: 6.2
+ * Requires PHP:      7.4
+ * Author:            Cielo Cloud Plugins
+ * Author URI:        https://cielocloud.org/
+ * License:           GPLv2 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       professional-notebook
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Exit if accessed directly.
+}
+
+define( 'PRONB_PLUGIN_FILE', __FILE__ );
+define( 'PRONB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'PRONB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+
+/**
+ * 1. The WordPress toolbar on the Professional Notebook page.
+ *
+ * Subscribers and anyone whose roles are all outside WordPress's editing roles
+ * never see it there. For Administrators, Editors, Authors and Contributors the
+ * site owner picks Show, Show on desktop only (hidden on phones) or Hide under
+ * Professional Notebook settings. Everywhere else WordPress decides, as usual.
+ */
+function pronb_toolbar_roles() {
+    return array(
+        'administrator' => __( 'Administrators', 'professional-notebook' ),
+        'editor'        => __( 'Editors', 'professional-notebook' ),
+        'author'        => __( 'Authors', 'professional-notebook' ),
+        'contributor'   => __( 'Contributors', 'professional-notebook' ),
+    );
+}
+
+function pronb_toolbar_choices() {
+    return array(
+        'show'    => __( 'Show', 'professional-notebook' ),
+        'desktop' => __( 'Show on desktop only (hidden on phones)', 'professional-notebook' ),
+        'hide'    => __( 'Hide', 'professional-notebook' ),
+    );
+}
+
+/** Saved choice per editing role, with "desktop" as the default. */
+function pronb_toolbar_settings() {
+    $saved    = get_option( 'pronb_toolbar_roles', array() );
+    $saved    = is_array( $saved ) ? $saved : array();
+    $settings = array();
+    foreach ( array_keys( pronb_toolbar_roles() ) as $role ) {
+        $settings[ $role ] = ( isset( $saved[ $role ] ) && isset( pronb_toolbar_choices()[ $saved[ $role ] ] ) ) ? $saved[ $role ] : 'desktop';
+    }
+    return $settings;
+}
+
+function pronb_sanitize_toolbar_roles( $value ) {
+    $value = is_array( $value ) ? $value : array();
+    $clean = array();
+    foreach ( array_keys( pronb_toolbar_roles() ) as $role ) {
+        $choice         = isset( $value[ $role ] ) ? sanitize_key( $value[ $role ] ) : 'desktop';
+        $clean[ $role ] = isset( pronb_toolbar_choices()[ $choice ] ) ? $choice : 'desktop';
+    }
+    return $clean;
+}
+
+/**
+ * How the toolbar behaves for the current user on the app page: show, desktop or hide.
+ * A user with several editing roles gets the most visible of their roles' choices.
+ */
+function pronb_toolbar_mode() {
+    $user     = wp_get_current_user();
+    $settings = pronb_toolbar_settings();
+    $roles    = (array) $user->roles;
+    if ( is_super_admin( $user->ID ) ) {
+        $roles[] = 'administrator';
+    }
+    $rank = array( 'hide' => 0, 'desktop' => 1, 'show' => 2 );
+    $mode = 'hide';
+    foreach ( $roles as $role ) {
+        if ( isset( $settings[ $role ] ) && $rank[ $settings[ $role ] ] > $rank[ $mode ] ) {
+            $mode = $settings[ $role ];
+        }
+    }
+    /**
+     * Filters how the toolbar behaves for this user on the Professional Notebook page.
+     *
+     * @param string  $mode 'show', 'desktop' (hidden on phones) or 'hide'.
+     * @param WP_User $user The current user.
+     */
+    $mode = apply_filters( 'pronb_toolbar_mode', $mode, $user );
+    return isset( $rank[ $mode ] ) ? $mode : 'hide';
+}
+
+add_filter( 'show_admin_bar', 'pronb_hide_admin_bar' );
+function pronb_hide_admin_bar( $show ) {
+    if ( ! $show || is_admin() || ! is_user_logged_in() || ! pronb_is_app_page() ) {
+        return $show;
+    }
+    return 'hide' === pronb_toolbar_mode() ? false : $show;
+}
+
+// "Show on desktop only": hide the toolbar on phone-sized screens with CSS, so
+// it also works when the page is served from a cache.
+add_action( 'wp_enqueue_scripts', 'pronb_toolbar_phone_css', 20 );
+function pronb_toolbar_phone_css() {
+    if ( ! is_user_logged_in() || ! pronb_is_app_page() || ! is_admin_bar_showing() || 'desktop' !== pronb_toolbar_mode() ) {
+        return;
+    }
+    wp_add_inline_style( 'pronb-app-shell', '@media screen and (max-width: 600px) { #wpadminbar { display: none !important; } html { margin-top: 0 !important; } body.admin-bar { --wp-admin--admin-bar--height: 0px; } }' );
+}
+
+/**
+ * Whether the current front-end request shows the Professional Notebook app page.
+ */
+function pronb_is_app_page() {
+    if ( ! is_singular() ) {
+        return false;
+    }
+    $post = get_queried_object();
+    return $post instanceof WP_Post && has_shortcode( $post->post_content, 'professional_notebook_app' );
+}
+
+/**
+ * 2. Register Custom Post Type for Note Pages
+ */
+add_action( 'init', 'pronb_register_cpts' );
+function pronb_register_cpts() {
+    register_post_type( 'pronb_note_page', [
+        'labels'      => [
+            'name'          => __('Note Pages', 'professional-notebook'),
+            'singular_name' => __('Note Page', 'professional-notebook'),
+        ],
+        // Notes are private family data. They are only served through the
+        // professional-notebook/v1 endpoints, which check workspace membership.
+        'public'              => false,
+        'publicly_queryable'  => false,
+        'exclude_from_search' => true,
+        'show_ui'             => true,
+        'show_in_nav_menus'   => false,
+        'has_archive'         => false,
+        'show_in_rest'        => false,
+        'supports'            => [ 'title', 'editor', 'page-attributes' ],
+    ]);
+    // Register the Global Template Library Post Type
+    register_post_type( 'pronb_template', [
+        'public'      => false,
+        'show_ui'     => true,
+        'label'       => __('Templates', 'professional-notebook'),
+        'supports'    => [ 'title', 'editor' ]
+    ]);
+}
+
+/**
+ * 3. Security Helper
+ */
+function pronb_is_user_authorized_for_workspace( $workspace_id ) {
+    global $wpdb;
+    $current_user_id = get_current_user_id();
+    if ( ! $current_user_id ) return false;
+
+    $table_members = $wpdb->prefix . 'pronb_workspace_members';
+    $is_member = $wpdb->get_var( $wpdb->prepare(
+        "SELECT COUNT(*) FROM %i WHERE workspace_id = %d AND user_id = %d",
+        $table_members,
+        $workspace_id,
+        $current_user_id
+    ));
+    return (int)$is_member > 0;
+}
+
+/**
+ * Role helpers. Roles: owner > organizer > user > viewer.
+ */
+function pronb_allowed_roles() {
+    return [ 'owner', 'organizer', 'user', 'viewer' ];
+}
+
+function pronb_get_workspace_role( $workspace_id, $user_id = null ) {
+    global $wpdb;
+    $user_id = $user_id ?: get_current_user_id();
+    if ( ! $user_id || ! $workspace_id ) return null;
+    $role = $wpdb->get_var( $wpdb->prepare(
+        "SELECT app_role FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id = %d AND user_id = %d",
+        $workspace_id,
+        $user_id
+    ) );
+    return $role ?: null;
+}
+
+/** Owners, organizers and users can change notes. Viewers are read-only. */
+function pronb_user_can_edit_workspace( $workspace_id ) {
+    return in_array( pronb_get_workspace_role( $workspace_id ), [ 'owner', 'organizer', 'user' ], true );
+}
+
+/** Owners and organizers can manage members. */
+function pronb_user_can_manage_workspace( $workspace_id ) {
+    return in_array( pronb_get_workspace_role( $workspace_id ), [ 'owner', 'organizer' ], true );
+}
+
+function pronb_count_workspace_owners( $workspace_id ) {
+    global $wpdb;
+    return (int) $wpdb->get_var( $wpdb->prepare(
+        "SELECT COUNT(*) FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id = %d AND app_role = 'owner'",
+        $workspace_id
+    ) );
+}
+
+/** Workspace id of a note, or 0 if the id isn't a Professional Notebook note. */
+function pronb_get_note_workspace_id( $note_id ) {
+    $post = get_post( $note_id );
+    if ( ! $post || 'pronb_note_page' !== $post->post_type ) return 0;
+    return intval( get_post_meta( $note_id, '_pronb_workspace_id', true ) );
+}
+
+/** A parent must be 0 (top level) or a note in the same workspace. */
+function pronb_is_valid_parent( $parent_id, $workspace_id ) {
+    $parent_id = intval( $parent_id );
+    return 0 === $parent_id || pronb_get_note_workspace_id( $parent_id ) === intval( $workspace_id );
+}
+
+function pronb_generate_join_code() {
+    return strtoupper( wp_generate_password( 10, false, false ) );
+}
+
+function pronb_forbidden( $message = '' ) {
+    return new WP_Error( 'forbidden', $message ?: __( 'Unauthorized', 'professional-notebook' ), [ 'status' => 403 ] );
+}
+
+/**
+ * Clean the HTML fields inside note content (rich text and recipe instructions) so a
+ * member can't store script that runs for other members. Everything else is kept as-is.
+ */
+function pronb_sanitize_note_content( $content, $depth = 0 ) {
+    if ( ! is_array( $content ) || $depth > 10 ) return $content;
+    foreach ( $content as $key => $value ) {
+        if ( is_array( $value ) ) {
+            $content[ $key ] = pronb_sanitize_note_content( $value, $depth + 1 );
+        } elseif ( is_string( $value ) && in_array( $key, [ 'content', 'instructions' ], true ) ) {
+            $content[ $key ] = wp_kses_post( $value );
+        }
+    }
+    return $content;
+}
+
+/**
+ * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
+ *
+ * The JSON_HEX_* flags store < > & ' " as \u003C-style escapes. Without them,
+ * wp_insert_post runs kses over post_content for users without unfiltered_html
+ * (every non-admin) and mangles the HTML inside the JSON, corrupting the note.
+ */
+function pronb_encode_note_content( $content ) {
+    if ( is_string( $content ) && '' === trim( $content ) ) {
+        $content = [];
+    } elseif ( is_string( $content ) ) {
+        $decoded = json_decode( $content, true );
+        $content = ( JSON_ERROR_NONE === json_last_error() ) ? $decoded : [ [ 'id' => uniqid( 'blk_' ), 'type' => 'rich-text', 'content' => $content ] ];
+    }
+    $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+    return wp_slash( wp_json_encode( pronb_sanitize_note_content( $content ), $flags ) );
+}
+
+function pronb_set_html_mail_content_type() {
+    return 'text/html';
+}
+
+/**
+ * 4. Enqueue React App Scripts
+ */
+add_action( 'wp_enqueue_scripts', 'pronb_enqueue_react_app' );
+function pronb_enqueue_react_app() {
+    global $post;
+    if ( is_a( $post, 'WP_Post' ) && has_shortcode( $post->post_content, 'professional_notebook_app' ) ) {
+        $version = get_file_data( PRONB_PLUGIN_FILE, array( 'Version' => 'Version' ) )['Version'];
+        wp_enqueue_style( 'pronb-app-shell', PRONB_PLUGIN_URL . 'assets/css/app-shell.css', array(), $version );
+    }
+    if ( is_a( $post, 'WP_Post' ) && has_shortcode( $post->post_content, 'professional_notebook_app' ) && is_user_logged_in() ) {
+        $script_path = PRONB_PLUGIN_DIR . 'build/index.js';
+        $asset_file  = PRONB_PLUGIN_DIR . 'build/index.asset.php';
+        if ( file_exists( $script_path ) && file_exists( $asset_file ) ) {
+            $asset = require( $asset_file );
+            wp_enqueue_script( 'professional-notebook-app', PRONB_PLUGIN_URL . 'build/index.js', $asset['dependencies'], $asset['version'], true );
+            wp_set_script_translations( 'professional-notebook-app', 'professional-notebook', PRONB_PLUGIN_DIR . 'languages' );
+            wp_localize_script( 'professional-notebook-app', 'pronbAppConfig', [
+                'rootUrl'   => esc_url_raw( rest_url() ),
+                'nonce'     => wp_create_nonce( 'wp_rest' ),
+                'siteUrl'   => site_url(),
+                'pluginUrl' => PRONB_PLUGIN_URL,
+                'appName'   => pronb_app_name(),
+                'appIcon'   => pronb_app_icon_id() ? pronb_app_icon( 192 )[0] : '',
+                'offline'   => [
+                    'enabled' => pronb_offline_enabled(),
+                    'notice'  => pronb_offline_notice(),
+                    'scope'   => get_current_blog_id() . '-' . get_current_user_id(),
+                ],
+            ]);
+        }
+    }
+}
+
+/**
+ * 5. Register REST API Endpoints
+ */
+add_action( 'rest_api_init', 'pronb_register_api_endpoints' );
+function pronb_register_api_endpoints() {
+    register_rest_route( 'professional-notebook/v1', '/workspaces', ['methods' => 'GET', 'callback' => 'pronb_api_get_workspaces', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'professional-notebook/v1', '/workspaces/create', ['methods' => 'POST', 'callback' => 'pronb_api_create_workspace', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'professional-notebook/v1', '/notes', ['methods' => 'GET', 'callback' => 'pronb_api_get_notes', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'professional-notebook/v1', '/notes/create', ['methods' => 'POST', 'callback' => 'pronb_api_create_note', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'professional-notebook/v1', '/notes/(?P<id>\d+)', [
+        ['methods' => 'GET', 'callback' => 'pronb_api_get_single_note', 'permission_callback' => 'is_user_logged_in'],
+        ['methods' => 'PUT', 'callback' => 'pronb_api_update_note', 'permission_callback' => 'is_user_logged_in'],
+        ['methods' => 'DELETE', 'callback' => 'pronb_api_delete_note', 'permission_callback' => 'is_user_logged_in']
+    ]);
+    register_rest_route( 'professional-notebook/v1', '/export/(?P<id>\d+)', ['methods' => 'GET', 'callback' => 'pronb_api_export_template', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'professional-notebook/v1', '/import', ['methods' => 'POST', 'callback' => 'pronb_api_import_template', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'professional-notebook/v1', '/templates', [['methods' => 'GET', 'callback' => 'pronb_api_get_templates', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'pronb_api_save_template', 'permission_callback' => 'is_user_logged_in']]);
+    register_rest_route( 'professional-notebook/v1', '/templates/(?P<id>\d+)', ['methods' => 'DELETE', 'callback' => 'pronb_api_delete_template', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'professional-notebook/v1', '/workspaces/(?P<id>\d+)/users', [['methods' => 'GET', 'callback' => 'pronb_api_get_workspace_users', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'pronb_api_add_workspace_user', 'permission_callback' => 'is_user_logged_in']]);
+    register_rest_route( 'professional-notebook/v1', '/workspaces/(?P<id>\d+)/users/(?P<user_id>\d+)', [
+        ['methods' => 'DELETE', 'callback' => 'pronb_api_remove_workspace_user', 'permission_callback' => 'is_user_logged_in'],
+        ['methods' => 'PUT', 'callback' => 'pronb_api_update_workspace_user_role', 'permission_callback' => 'is_user_logged_in'] 
+    ]);
+	register_rest_route( 'professional-notebook/v1', '/workspaces/(?P<id>\d+)', [
+		['methods' => 'PUT', 'callback' => 'pronb_api_update_workspace', 'permission_callback' => 'is_user_logged_in'],
+		['methods' => 'DELETE', 'callback' => 'pronb_api_delete_workspace', 'permission_callback' => 'is_user_logged_in']
+	]);
+    register_rest_route( 'professional-notebook/v1', '/notes/(?P<id>\d+)/copy', [
+        'methods' => 'POST', 
+        'callback' => 'pronb_api_copy_note', 
+        'permission_callback' => 'is_user_logged_in'
+    ]);
+    register_rest_route( 'professional-notebook/v1', '/scrape-recipe', [
+        'methods' => 'POST', 
+        'callback' => 'pronb_api_scrape_recipe', 
+        'permission_callback' => 'is_user_logged_in'
+    ]);
+}
+
+// 6. Callback Functions
+function pronb_api_get_workspaces() {
+    global $wpdb;
+    $user_id = get_current_user_id();
+    $rows = $wpdb->get_results($wpdb->prepare("SELECT w.id, w.workspace_name as name, w.theme_color as color, w.join_code, m.app_role as role FROM {$wpdb->prefix}pronb_workspaces w INNER JOIN {$wpdb->prefix}pronb_workspace_members m ON w.id = m.workspace_id WHERE m.user_id = %d", $user_id), ARRAY_A) ?: [];
+    // The join code grants access, so only owners and organizers get it.
+    foreach ( $rows as &$row ) {
+        if ( ! in_array( $row['role'], [ 'owner', 'organizer' ], true ) ) unset( $row['join_code'] );
+    }
+    return rest_ensure_response( $rows );
+}
+
+function pronb_api_create_workspace($request) {
+    global $wpdb;
+    $user_id = get_current_user_id();
+    $params = $request->get_json_params();
+    
+    $wpdb->insert($wpdb->prefix . 'pronb_workspaces', [
+        'workspace_name' => sanitize_text_field($params['name']), 
+        'theme_color'    => sanitize_hex_color($params['color']), 
+        'join_code'      => pronb_generate_join_code(), 
+        'created_by'     => $user_id
+    ]);
+    $workspace_id = $wpdb->insert_id;
+    
+    $wpdb->insert($wpdb->prefix . 'pronb_workspace_members', [
+        'workspace_id' => $workspace_id, 
+        'user_id'      => $user_id, 
+        'app_role'     => 'owner'
+    ]);
+
+    $starter_id = intval(get_option('pronb_starter_workspace_id', 0));
+    
+    if ($starter_id > 0 && $starter_id !== $workspace_id) {
+        $folders = get_posts([
+            'post_type'      => 'pronb_note_page',
+            'post_parent'    => 0,
+            'posts_per_page' => -1,
+            'meta_query'     => [['key' => '_pronb_workspace_id', 'value' => $starter_id, 'compare' => '=']]
+        ]);
+
+        foreach ($folders as $folder) {
+            $new_folder_id = wp_insert_post([
+                'post_title'   => $folder->post_title,
+                'post_content' => pronb_encode_note_content($folder->post_content),
+                'post_type'    => 'pronb_note_page',
+                'post_status'  => 'publish'
+            ]);
+            update_post_meta($new_folder_id, '_pronb_workspace_id', $workspace_id);
+
+            $notes = get_posts([
+                'post_type'      => 'pronb_note_page',
+                'post_parent'    => $folder->ID,
+                'posts_per_page' => -1
+            ]);
+
+            foreach ($notes as $note) {
+                $new_note_id = wp_insert_post([
+                    'post_title'   => $note->post_title,
+                    'post_content' => pronb_encode_note_content($note->post_content),
+                    'post_type'    => 'pronb_note_page',
+                    'post_parent'  => $new_folder_id,
+                    'post_status'  => 'publish'
+                ]);
+                update_post_meta($new_note_id, '_pronb_workspace_id', $workspace_id);
+            }
+        }
+    }
+
+    return rest_ensure_response([
+        'id' => $workspace_id, 
+        'name' => $params['name'], 
+        'color' => $params['color'], 
+        'role' => 'owner'
+    ]);
+}
+
+function pronb_api_remove_workspace_user($request) {
+    global $wpdb;
+    $ws = intval($request['id']);
+    $target_user_id = intval($request['user_id']);
+    $current_user_id = get_current_user_id();
+    
+    $table_members = $wpdb->prefix . 'pronb_workspace_members';
+    $current_user_role = $wpdb->get_var($wpdb->prepare("SELECT app_role FROM %i WHERE workspace_id = %d AND user_id = %d", $table_members, $ws, $current_user_id));
+
+    if (!in_array($current_user_role, ['owner', 'organizer']) && $current_user_id !== $target_user_id) {
+        return new WP_Error('forbidden', __('You do not have permission to remove users.', 'professional-notebook'), ['status' => 403]);
+    }
+
+    $target_role = pronb_get_workspace_role($ws, $target_user_id);
+    if (!$target_role) return new WP_Error('not_found', __('That user is not a member of this workspace.', 'professional-notebook'), ['status' => 404]);
+    // Only an owner can remove an owner, and a workspace must keep at least one owner.
+    if ('owner' === $target_role && 'owner' !== $current_user_role) {
+        return new WP_Error('forbidden', __('Only an owner can remove an owner.', 'professional-notebook'), ['status' => 403]);
+    }
+    if ('owner' === $target_role && pronb_count_workspace_owners($ws) <= 1) {
+        return new WP_Error('last_owner', __('A workspace must keep at least one owner.', 'professional-notebook'), ['status' => 400]);
+    }
+
+    $wpdb->delete($table_members, ['workspace_id' => $ws, 'user_id' => $target_user_id]);
+    return rest_ensure_response(['success' => true]);
+}
+
+function pronb_api_get_notes($request) {
+    $ws = intval($request->get_param('workspace_id'));
+    if ( ! pronb_is_user_authorized_for_workspace( $ws ) ) return pronb_forbidden( __('Unauthorized', 'professional-notebook') );
+    $query = new WP_Query(['post_type' => 'pronb_note_page', 'posts_per_page' => -1, 'post_status' => 'publish', 'meta_query' => [['key' => '_pronb_workspace_id', 'value' => $ws]]]);
+    $items = [];
+    foreach($query->posts as $p) $items[] = ['id' => $p->ID, 'title' => $p->post_title, 'parent_id' => $p->post_parent];
+    return rest_ensure_response($items);
+}
+
+function pronb_api_create_note($request) {
+    $params = $request->get_json_params();
+    $ws = intval($params['workspace_id'] ?? 0);
+    if ( ! pronb_user_can_edit_workspace( $ws ) ) return pronb_forbidden();
+    $parent_id = intval($params['parent_id'] ?? 0);
+    if ( ! pronb_is_valid_parent( $parent_id, $ws ) ) return new WP_Error( 'invalid_parent', __('Invalid folder.', 'professional-notebook'), ['status' => 400] );
+    $content = [];
+    if (!empty($params['template_id'])) {
+        $tpl = get_post(intval($params['template_id']));
+        // Only templates that are global or belong to this workspace.
+        if ($tpl && 'pronb_template' === $tpl->post_type && in_array(intval(get_post_meta($tpl->ID, '_pronb_workspace_id', true)), [0, $ws], true)) {
+            $content = json_decode($tpl->post_content, true) ?: [];
+        }
+    }
+    
+    $id = wp_insert_post([
+        'post_title' => sanitize_text_field($params['title']), 
+        'post_type' => 'pronb_note_page', 
+        'post_status' => 'publish', 
+        'post_parent' => $parent_id, 
+        'post_content' => pronb_encode_note_content($content)
+    ]);
+    
+    update_post_meta($id, '_pronb_workspace_id', $ws);
+    $new_post = get_post($id); // Get fresh object to grab modified date
+
+    return rest_ensure_response([
+        'id' => $id, 
+        'title' => $params['title'], 
+        'parent_id' => $parent_id, 
+        'content' => pronb_sanitize_note_content($content),
+        'last_modified' => $new_post->post_modified
+    ]);
+}
+
+/**
+ * Version token a client sends back to detect concurrent edits. post_modified alone only
+ * has one-second resolution, which text that saves as you type can easily hit, so every
+ * save also bumps a counter. Notes not saved since this was added keep the old token.
+ */
+function pronb_note_version( $post ) {
+    $rev = (int) get_post_meta( $post->ID, '_pronb_rev', true );
+    return $rev ? $post->post_modified . '#' . $rev : $post->post_modified;
+}
+
+function pronb_api_update_note($request) {
+    $id = intval($request['id']);
+    $ws = pronb_get_note_workspace_id($id);
+    if ( ! pronb_user_can_edit_workspace( $ws ) ) return pronb_forbidden();
+    $p = $request->get_json_params();
+
+    $current_post = get_post($id);
+
+    // DEEP MERGE CONFLICT DETECTION
+    if (isset($p['last_modified']) && !empty($p['last_modified'])) {
+        if (pronb_note_version($current_post) !== $p['last_modified']) {
+            return new WP_Error('conflict', __('Another user has updated this note since you opened it.', 'professional-notebook'), [
+                'status' => 409,
+                'db_modified' => pronb_note_version($current_post),
+                'server_blocks' => json_decode($current_post->post_content, true)
+            ]);
+        }
+    }
+
+    $update_data = ['ID' => $id];
+    
+    if ( isset($p['title']) ) $update_data['post_title'] = sanitize_text_field($p['title']);
+    if ( isset($p['content']) ) $update_data['post_content'] = pronb_encode_note_content($p['content']);
+    if ( isset($p['parent_id']) ) {
+        if ( ! pronb_is_valid_parent( $p['parent_id'], $ws ) || intval($p['parent_id']) === $id ) return new WP_Error( 'invalid_parent', __('Invalid folder.', 'professional-notebook'), ['status' => 400] );
+        $update_data['post_parent'] = intval($p['parent_id']);
+    }
+
+    wp_update_post($update_data);
+    update_post_meta( $id, '_pronb_rev', (int) get_post_meta( $id, '_pronb_rev', true ) + 1 );
+    clean_post_cache( $id );
+    $updated_post = get_post($id);
+
+    $response = [
+        'message' => __('Success', 'professional-notebook'),
+        'last_modified' => pronb_note_version($updated_post)
+    ];
+    // The content as stored (after HTML cleaning), so the app merges against what the
+    // server really holds rather than what it sent.
+    if ( isset($p['content']) ) $response['content'] = json_decode($updated_post->post_content, true);
+    return rest_ensure_response($response);
+}
+
+function pronb_api_copy_note($request) {
+    $original_id = intval($request['id']);
+    $ws = pronb_get_note_workspace_id($original_id);
+    if ( ! pronb_user_can_edit_workspace( $ws ) ) return pronb_forbidden();
+    
+    $p = $request->get_json_params();
+    $new_parent_id = isset($p['parent_id']) ? intval($p['parent_id']) : 0;
+    if ( ! pronb_is_valid_parent( $new_parent_id, $ws ) ) return new WP_Error( 'invalid_parent', __('Invalid folder.', 'professional-notebook'), ['status' => 400] );
+    
+    $original_post = get_post($original_id);
+    if (!$original_post) return new WP_Error('404', __('Note not found', 'professional-notebook'));
+    
+    $new_post_id = wp_insert_post([
+        'post_title'   => $original_post->post_title . ' ' . __('(Copy)', 'professional-notebook'),
+        'post_content' => pronb_encode_note_content($original_post->post_content),
+        'post_status'  => 'publish',
+        'post_type'    => 'pronb_note_page',
+        'post_parent'  => $new_parent_id,
+    ]);
+    
+    update_post_meta($new_post_id, '_pronb_workspace_id', $ws);
+    $new_post = get_post($new_post_id);
+    $content = json_decode($original_post->post_content, true) ?: [];
+    
+    return rest_ensure_response([
+        'id' => $new_post_id, 
+        'title' => $original_post->post_title . ' ' . __('(Copy)', 'professional-notebook'), 
+        'parent_id' => $new_parent_id, 
+        'content' => $content,
+        'last_modified' => $new_post->post_modified
+    ]);
+}
+
+function pronb_api_get_single_note($request) {
+    $id = intval($request['id']);
+    $ws = pronb_get_note_workspace_id($id);
+    if ( ! $ws || ! pronb_is_user_authorized_for_workspace( $ws ) ) return pronb_forbidden();
+    $p = get_post($id);
+    $content = json_decode($p->post_content, true);
+    if (json_last_error() !== JSON_ERROR_NONE) $content = [[ 'id' => uniqid('blk_'), 'type' => 'rich-text', 'content' => $p->post_content ]];
+    
+    return rest_ensure_response([
+        'id' => $p->ID, 
+        'title' => $p->post_title, 
+        'content' => $content ?: [],
+        'last_modified' => pronb_note_version($p) // Tracked for conflict resolution
+    ]);
+}
+
+function pronb_api_delete_note($request) {
+    $id = intval($request['id']);
+    $ws = pronb_get_note_workspace_id($id);
+    if ( ! pronb_user_can_edit_workspace( $ws ) ) return pronb_forbidden();
+    // Delete the notes inside a folder too (get_posts defaults to post_type 'post', so name it).
+    foreach(get_posts(['post_type' => 'pronb_note_page', 'post_parent' => $id, 'post_status' => 'any', 'posts_per_page' => -1]) as $c) wp_delete_post($c->ID, true);
+    wp_delete_post($id, true);
+    return rest_ensure_response(['deleted' => true]);
+}
+
+function pronb_api_get_templates($request) {
+    $ws_id = intval($request->get_param('workspace_id'));
+    if ( $ws_id > 0 && ! pronb_is_user_authorized_for_workspace( $ws_id ) ) return pronb_forbidden();
+    
+    $args = [
+        'post_type'      => 'pronb_template',
+        'posts_per_page' => -1,
+        'meta_query'     => [
+            'relation' => 'OR',
+            [ 'key' => '_pronb_workspace_id', 'value' => [0, ''], 'compare' => 'IN' ],
+            [ 'key' => '_pronb_workspace_id', 'compare' => 'NOT EXISTS' ]
+        ]
+    ];
+
+    if ($ws_id > 0) {
+        $args['meta_query'][] = [
+            'key'     => '_pronb_workspace_id',
+            'value'   => $ws_id,
+            'compare' => '='
+        ];
+    }
+
+    $posts = get_posts($args);
+    return rest_ensure_response(array_map(fn($p) => ['id' => $p->ID, 'title' => $p->post_title, 'content' => json_decode($p->post_content, true)], $posts));
+}
+
+function pronb_api_save_template( $request ) {
+    $params = $request->get_json_params();
+    $clean_content = $params['content'];
+    $ws_id = isset($params['workspace_id']) ? intval($params['workspace_id']) : 0; 
+    // Workspace templates need edit rights there; global templates are for site admins.
+    if ( $ws_id > 0 ? ! pronb_user_can_edit_workspace( $ws_id ) : ! current_user_can( 'manage_options' ) ) return pronb_forbidden();
+    if ( ! is_array( $clean_content ) ) $clean_content = [];
+
+    $clean_blocks = function(&$blocks) {
+        foreach ($blocks as &$block) {
+            if (isset($block['items'])) {
+                foreach ($block['items'] as &$item) $item['completed'] = false;
+            }
+            if (isset($block['rows'])) {
+                foreach ($block['rows'] as &$row) $row['days'] = array_fill(0, 7, false);
+            }
+        }
+    };
+
+    if ( isset($clean_content['tabs']) && is_array($clean_content['tabs']) ) {
+        foreach ( $clean_content['tabs'] as &$tab ) {
+            if ( isset($tab['blocks']) && is_array($tab['blocks']) ) $clean_blocks($tab['blocks']);
+        }
+    } else if ( is_array($clean_content) ) {
+        $clean_blocks($clean_content); 
+    }
+
+    $id = wp_insert_post([
+        'post_title'   => sanitize_text_field( $params['title'] ),
+        'post_content' => pronb_encode_note_content( $clean_content ),
+        'post_type'    => 'pronb_template',
+        'post_status'  => 'publish'
+    ]);
+    
+    update_post_meta($id, '_pronb_workspace_id', $ws_id);
+    return rest_ensure_response([ 'id' => $id, 'message' => __('Template saved.', 'professional-notebook') ]);
+}
+
+function pronb_api_delete_template($request) {
+    $id   = intval($request['id']);
+    $post = get_post($id);
+    // Only Professional Notebook templates, and only by someone who can edit their workspace.
+    if ( ! $post || 'pronb_template' !== $post->post_type ) return new WP_Error('not_found', __('Template not found.', 'professional-notebook'), ['status' => 404]);
+    $ws_id = intval(get_post_meta($id, '_pronb_workspace_id', true));
+    if ( $ws_id > 0 ? ! pronb_user_can_edit_workspace( $ws_id ) : ! current_user_can( 'manage_options' ) ) return pronb_forbidden();
+    wp_delete_post($id, true);
+    return rest_ensure_response(['deleted' => true]);
+}
+
+function pronb_api_export_template($request) {
+    $f_id = intval($request['id']);
+    
+    $ws = pronb_get_note_workspace_id($f_id);
+    if ( ! $ws || ! pronb_is_user_authorized_for_workspace( $ws ) ) return pronb_forbidden();
+
+    $notes = get_posts(['post_type' => 'pronb_note_page', 'post_parent' => $f_id, 'posts_per_page' => -1]);
+    $data = ['template_name' => get_the_title($f_id), 'type' => 'pronb_folder_template', 'notes' => []];
+    foreach($notes as $n) $data['notes'][] = ['title' => $n->post_title, 'content' => json_decode($n->post_content, true)];
+    return rest_ensure_response($data);
+}
+
+function pronb_api_import_template($request) {
+    $p = $request->get_json_params();
+    $ws = intval($p['workspace_id'] ?? 0);
+    
+    if ( ! pronb_user_can_edit_workspace( $ws ) ) return pronb_forbidden();
+    
+    $tpl = $p['template_data'] ?? null;
+    if ( ! is_array( $tpl ) || empty( $tpl['template_name'] ) ) return new WP_Error('invalid', __('Invalid template file.', 'professional-notebook'), ['status' => 400]);
+    $tpl['notes'] = is_array( $tpl['notes'] ?? null ) ? $tpl['notes'] : [];
+    $f_id = wp_insert_post(['post_title' => sanitize_text_field($tpl['template_name']).' ' . __('(Imported)', 'professional-notebook'), 'post_type' => 'pronb_note_page', 'post_status' => 'publish']);
+    update_post_meta($f_id, '_pronb_workspace_id', $ws);
+    $items = [['id' => $f_id, 'title' => sanitize_text_field($tpl['template_name']).' ' . __('(Imported)', 'professional-notebook'), 'parent_id' => 0]];
+    foreach($tpl['notes'] as $n) {
+        $nid = wp_insert_post(['post_title' => sanitize_text_field($n['title']), 'post_type' => 'pronb_note_page', 'post_status' => 'publish', 'post_parent' => $f_id, 'post_content' => pronb_encode_note_content($n['content'] ?? [])]); 
+        update_post_meta($nid, '_pronb_workspace_id', $ws);
+        $items[] = ['id' => $nid, 'title' => sanitize_text_field($n['title']), 'parent_id' => $f_id];
+    }
+    return rest_ensure_response(['new_items' => $items]);
+}
+
+function pronb_api_get_workspace_users($request) {
+    global $wpdb;
+    $ws = intval($request['id']);
+    
+    if ( ! pronb_is_user_authorized_for_workspace( $ws ) ) return pronb_forbidden( __('Unauthorized', 'professional-notebook') );
+
+    $query = $wpdb->prepare("
+        SELECT u.ID as id, u.display_name as name, u.user_email as email, m.app_role
+        FROM {$wpdb->prefix}pronb_workspace_members m
+        INNER JOIN {$wpdb->users} u ON m.user_id = u.ID
+        WHERE m.workspace_id = %d
+    ", $ws);
+
+    $results = $wpdb->get_results($query, ARRAY_A); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $query is built with $wpdb->prepare() above.
+    $data = [];
+
+    if ($results) {
+        foreach ($results as $row) {
+            $data[] = [
+                'id' => (int)$row['id'],
+                'name' => $row['name'],
+                'email' => $row['email'],
+                'is_owner' => ($row['app_role'] === 'owner'),
+                'role' => $row['app_role'] 
+            ];
+        }
+    }
+    
+    return rest_ensure_response($data);
+}
+
+function pronb_api_add_workspace_user($request) {
+    global $wpdb;
+    $ws = intval($request['id']);
+    
+    if ( ! pronb_user_can_manage_workspace( $ws ) ) return pronb_forbidden( __('Only owners and organizers can invite people.', 'professional-notebook') );
+
+    $params = $request->get_json_params();
+    $requested_role = isset($params['role']) ? sanitize_text_field($params['role']) : 'viewer';
+    if ( ! in_array( $requested_role, pronb_allowed_roles(), true ) ) return new WP_Error('invalid', __('Invalid role', 'professional-notebook'), ['status' => 400]);
+    if ( 'owner' === $requested_role && 'owner' !== pronb_get_workspace_role( $ws ) ) return pronb_forbidden( __('Only an owner can add another owner.', 'professional-notebook') );
+    
+    $email = sanitize_email($params['email'] ?? '');
+    if ( ! is_email( $email ) ) return new WP_Error('invalid', __('Please enter a valid email address.', 'professional-notebook'), ['status' => 400]);
+    $u = get_user_by('email', $email);
+    
+    $workspace = $wpdb->get_row($wpdb->prepare("SELECT workspace_name, join_code FROM {$wpdb->prefix}pronb_workspaces WHERE id = %d", $ws));
+    if (!$workspace) return new WP_Error('404', __('Workspace not found.', 'professional-notebook'));
+    
+    $workspace_name = $workspace->workspace_name;
+    $login_url = get_option('pronb_app_login_url', site_url());
+
+    add_filter( 'wp_mail_content_type', 'pronb_set_html_mail_content_type' );
+
+    if (!$u) {
+        $invite_link = add_query_arg('pronb_join', $workspace->join_code, $login_url);
+        
+        /* translators: %s: workspace name */
+        $invited_line = sprintf(esc_html__("Someone has invited you to join the workspace %s.", 'professional-notebook'), "<strong>" . esc_html($workspace_name) . "</strong>");
+        $message = "
+            <html>
+            <body style='font-family: sans-serif; color: #334155;'>
+                <h2>" . esc_html__("You've been invited to Professional Notebook!", 'professional-notebook') . "</h2>
+                <p>" . $invited_line . "</p>
+                <p>" . esc_html__("To accept this invitation, please create a free account by clicking the link below:", 'professional-notebook') . "</p>
+                <p><br><a href='" . esc_url($invite_link) . "' style='background:#10b981; color:#fff; padding:10px 20px; text-decoration:none; border-radius:4px; display:inline-block;'>" . esc_html__("Create Account & Join", 'professional-notebook') . "</a><br><br></p>
+                <p>" . esc_html__("Best regards,", 'professional-notebook') . "<br>" . esc_html__("The Professional Notebook Team", 'professional-notebook') . "</p>
+            </body>
+            </html>
+        ";
+        /* translators: %s: workspace name */
+        wp_mail($email, sprintf(__("Invitation: Join %s", 'professional-notebook'), $workspace_name), $message);
+        remove_filter( 'wp_mail_content_type', 'pronb_set_html_mail_content_type' );
+        
+        return rest_ensure_response(['success' => true, 'status' => 'invite_sent_to_new_user']);
+    }
+
+    $table_members = $wpdb->prefix . 'pronb_workspace_members';
+    $existing = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE workspace_id = %d AND user_id = %d", $table_members, $ws, $u->ID));
+
+    if ($existing == 0) {
+        $wpdb->insert($table_members, [
+            'workspace_id' => $ws,
+            'user_id'      => $u->ID,
+            'app_role'     => $requested_role 
+        ]);
+        
+        /* translators: %s: the person's display name */
+        $hi_line = sprintf(esc_html__("Hi %s,", 'professional-notebook'), esc_html($u->display_name));
+        /* translators: %s: workspace name */
+        $granted_line = sprintf(esc_html__("You have been granted access to the workspace %s.", 'professional-notebook'), "<strong>" . esc_html($workspace_name) . "</strong>");
+        $message = "
+            <html>
+            <body style='font-family: sans-serif; color: #334155;'>
+                <h2>" . esc_html__("You've been added to a new workspace!", 'professional-notebook') . "</h2>
+                <p>" . $hi_line . "</p>
+                <p>" . $granted_line . "</p>
+                <p><br><a href='" . esc_url($login_url) . "' style='background:#0284c7; color:#fff; padding:10px 20px; text-decoration:none; border-radius:4px; display:inline-block;'>" . esc_html__("Access Your Workspace", 'professional-notebook') . "</a><br><br></p>
+            </body>
+            </html>
+        ";
+        /* translators: %s: workspace name */
+        wp_mail($email, sprintf(__("Update: Access granted to %s", 'professional-notebook'), $workspace_name), $message);
+    }
+    remove_filter( 'wp_mail_content_type', 'pronb_set_html_mail_content_type' );
+
+    return rest_ensure_response(['success' => true, 'status' => 'added_existing_user']);
+}
+
+function pronb_api_update_workspace_user_role($request) {
+    global $wpdb;
+    $ws = intval($request['id']);
+    $target_user_id = intval($request['user_id']);
+    $current_user_id = get_current_user_id();
+    
+    $params = $request->get_json_params();
+    $new_role = sanitize_text_field($params['role']);
+
+    $allowed_roles = ['owner', 'organizer', 'user', 'viewer'];
+    if (!in_array($new_role, $allowed_roles)) return new WP_Error('invalid', __('Invalid role', 'professional-notebook'), ['status' => 400]);
+
+    $table_members = $wpdb->prefix . 'pronb_workspace_members';
+    $current_user_role = $wpdb->get_var($wpdb->prepare("SELECT app_role FROM %i WHERE workspace_id = %d AND user_id = %d", $table_members, $ws, $current_user_id));
+
+    if (!in_array($current_user_role, ['owner', 'organizer'])) {
+        return new WP_Error('forbidden', __('You do not have permission to change roles.', 'professional-notebook'), ['status' => 403]);
+    }
+
+    $target_role = pronb_get_workspace_role($ws, $target_user_id);
+    if (!$target_role) return new WP_Error('not_found', __('That user is not a member of this workspace.', 'professional-notebook'), ['status' => 404]);
+    // Only owners can grant or take away the owner role.
+    if (('owner' === $new_role || 'owner' === $target_role) && 'owner' !== $current_user_role) {
+        return new WP_Error('forbidden', __('Only an owner can change owner access.', 'professional-notebook'), ['status' => 403]);
+    }
+    if ('owner' === $target_role && 'owner' !== $new_role && pronb_count_workspace_owners($ws) <= 1) {
+        return new WP_Error('last_owner', __('A workspace must keep at least one owner.', 'professional-notebook'), ['status' => 400]);
+    }
+
+    $wpdb->update(
+        $table_members,
+        ['app_role' => $new_role],
+        ['workspace_id' => $ws, 'user_id' => $target_user_id]
+    );
+
+    return rest_ensure_response(['success' => true]);
+}
+
+function pronb_api_update_workspace($request) {
+    global $wpdb;
+    $ws = intval($request['id']);
+    $params = $request->get_json_params();
+    
+    $current_user_id = get_current_user_id();
+    $role = $wpdb->get_var($wpdb->prepare("SELECT app_role FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id = %d AND user_id = %d", $ws, $current_user_id));
+    if ($role !== 'owner') return pronb_forbidden( __('Only owners can edit workspaces.', 'professional-notebook') );
+
+    $update = [];
+    if(isset($params['name'])) $update['workspace_name'] = sanitize_text_field($params['name']);
+    if(isset($params['color'])) $update['theme_color'] = sanitize_hex_color($params['color']);
+
+    if(!empty($update)) {
+        $wpdb->update($wpdb->prefix . 'pronb_workspaces', $update, ['id' => $ws]);
+    }
+    return rest_ensure_response(['success' => true]);
+}
+
+function pronb_api_delete_workspace($request) {
+    global $wpdb;
+    $ws = intval($request['id']);
+    
+    $current_user_id = get_current_user_id();
+    $role = $wpdb->get_var($wpdb->prepare("SELECT app_role FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id = %d AND user_id = %d", $ws, $current_user_id));
+    if ($role !== 'owner') return pronb_forbidden( __('Only owners can delete workspaces.', 'professional-notebook') );
+
+    $wpdb->delete($wpdb->prefix . 'pronb_workspaces', ['id' => $ws]);
+    $wpdb->delete($wpdb->prefix . 'pronb_workspace_members', ['workspace_id' => $ws]);
+    
+    $notes = get_posts(['post_type' => ['pronb_note_page', 'pronb_template'], 'post_status' => 'any', 'meta_key' => '_pronb_workspace_id', 'meta_value' => $ws, 'posts_per_page' => -1]);
+    foreach($notes as $n) wp_delete_post($n->ID, true);
+
+    return rest_ensure_response(['deleted' => true]);
+}
+
+// 7. Admin Panel
+add_action( 'admin_menu', 'pronb_register_admin_menu' );
+function pronb_register_admin_menu() {
+    add_menu_page(__('Professional Notebook Settings', 'professional-notebook'), __('Professional Notebook', 'professional-notebook'), 'manage_options', 'professional-notebook', 'pronb_render_admin_settings', 'dashicons-book', 30);
+}
+
+add_action( 'admin_enqueue_scripts', 'pronb_enqueue_admin_assets' );
+function pronb_enqueue_admin_assets( $hook ) {
+    if ( 'toplevel_page_professional-notebook' !== $hook ) {
+        return;
+    }
+    $version = get_file_data( PRONB_PLUGIN_FILE, array( 'Version' => 'Version' ) )['Version'];
+    wp_enqueue_media();
+    wp_enqueue_script( 'pronb-admin-settings', PRONB_PLUGIN_URL . 'assets/js/admin-settings.js', array( 'jquery' ), $version, true );
+    wp_localize_script( 'pronb-admin-settings', 'pronbAdminSettings', array(
+        'chooseIcon' => __( 'Choose app icon', 'professional-notebook' ),
+        'useIcon'    => __( 'Use this icon', 'professional-notebook' ),
+        'defaultIcon' => PRONB_PLUGIN_URL . 'assets/icon-192.png',
+    ) );
+}
+
+add_action( 'admin_init', 'pronb_register_plugin_settings' );
+function pronb_register_plugin_settings() {
+    register_setting( 'pronb_settings_group', 'pronb_app_login_url', [ 'type' => 'string', 'sanitize_callback' => 'esc_url_raw' ] );
+    register_setting( 'pronb_settings_group', 'pronb_starter_workspace_id', [ 'type' => 'integer', 'sanitize_callback' => 'absint' ] );
+    register_setting( 'pronb_settings_group', 'pronb_offline_mode', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '0' ] );
+    register_setting( 'pronb_settings_group', 'pronb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
+    register_setting( 'pronb_settings_group', 'pronb_app_name', [ 'type' => 'string', 'sanitize_callback' => 'pronb_sanitize_app_name', 'default' => '' ] );
+    register_setting( 'pronb_settings_group', 'pronb_app_icon_id', [ 'type' => 'integer', 'sanitize_callback' => 'pronb_sanitize_app_icon', 'default' => 0 ] );
+    register_setting( 'pronb_settings_group', 'pronb_toolbar_roles', [ 'type' => 'array', 'sanitize_callback' => 'pronb_sanitize_toolbar_roles', 'default' => [] ] );
+}
+
+function pronb_render_admin_settings() {
+    if ( ! current_user_can( 'manage_options' ) ) return;
+    
+    global $wpdb;
+    $workspaces = $wpdb->get_results("SELECT id, workspace_name FROM {$wpdb->prefix}pronb_workspaces ORDER BY workspace_name ASC");
+    $starter_ws = get_option('pronb_starter_workspace_id', 0);
+    ?>
+    <div class="wrap">
+        <h1><?php esc_html_e('Professional Notebook Administration', 'professional-notebook'); ?></h1>
+        <p><?php esc_html_e('Global settings management for the Professional Notebook application.', 'professional-notebook'); ?></p>
+        
+        <form method="post" action="options.php">
+            <?php 
+                settings_fields( 'pronb_settings_group' ); 
+                do_settings_sections( 'pronb_settings_group' ); 
+            ?>
+            <table class="form-table">
+                <tr valign="top">
+                    <th scope="row"><label for="pronb-app-name"><?php esc_html_e('App Name', 'professional-notebook'); ?></label></th>
+                    <td>
+                        <input type="text" id="pronb-app-name" name="pronb_app_name" maxlength="60" value="<?php echo esc_attr( get_option( 'pronb_app_name', '' ) ); ?>" placeholder="<?php esc_attr_e('Professional Notebook', 'professional-notebook'); ?>" style="width: 100%; max-width: 400px;" />
+                        <p class="description"><?php esc_html_e('Shown at the top of the notebook, in the browser tab and under the icon when someone installs the app. Leave empty for "Professional Notebook". A short name fits best on a phone home screen.', 'professional-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('App Icon', 'professional-notebook'); ?></th>
+                    <td>
+                        <?php $pronb_icon_id = pronb_app_icon_id(); ?>
+                        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                            <img id="pronb-app-icon-preview" src="<?php echo esc_url( pronb_app_icon( 192 )[0] ); ?>" alt="" width="64" height="64" style="width: 64px; height: 64px; object-fit: cover; border-radius: 14px; border: 1px solid #dcdcde; background: #fff;" />
+                            <input type="hidden" id="pronb-app-icon-id" name="pronb_app_icon_id" value="<?php echo esc_attr( $pronb_icon_id ); ?>" />
+                            <button type="button" class="button" id="pronb-app-icon-choose"><?php esc_html_e('Choose from Media Library', 'professional-notebook'); ?></button>
+                            <button type="button" class="button-link" id="pronb-app-icon-reset"<?php echo $pronb_icon_id ? '' : ' hidden'; ?>><?php esc_html_e('Use the default icon', 'professional-notebook'); ?></button>
+                        </div>
+                        <p class="description"><?php esc_html_e('Shown next to the app name, in the browser tab and on the home screen when someone installs the app. Use a square PNG or JPG, at least 512 by 512 pixels. People who already installed the app may need to reinstall it to see a new icon.', 'professional-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('App Login URL', 'professional-notebook'); ?></th>
+                    <td>
+                        <input type="url" name="pronb_app_login_url" value="<?php echo esc_attr( get_option('pronb_app_login_url', site_url()) ); ?>" style="width: 100%; max-width: 400px;" />
+                        <p class="description"><?php
+                        /* translators: %s: the [professional_notebook_app] shortcode */
+                        echo sprintf(esc_html__('The URL where your %s shortcode is located.', 'professional-notebook'), '<code>[professional_notebook_app]</code>'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('Starter Kit Workspace', 'professional-notebook'); ?></th>
+                    <td>
+                        <select name="pronb_starter_workspace_id" style="width: 100%; max-width: 400px;">
+                            <option value="0"><?php esc_html_e('-- None (Start Empty) --', 'professional-notebook'); ?></option>
+                            <?php foreach($workspaces as $ws): ?>
+                                <option value="<?php echo esc_attr($ws->id); ?>" <?php selected($starter_ws, $ws->id); ?>>
+                                    <?php echo esc_html($ws->workspace_name); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <p class="description"><?php esc_html_e('Select a master workspace. Whenever a new workspace is created, it will automatically clone all folders and notes from this workspace as a starter kit.', 'professional-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('Offline Use', 'professional-notebook'); ?></th>
+                    <td>
+                        <label>
+                            <input type="checkbox" name="pronb_offline_mode" value="1" <?php checked( pronb_offline_enabled() ); ?> />
+                            <?php esc_html_e('Let people use the app without a connection', 'professional-notebook'); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e('Each person can then turn on offline use per device. The app and their notebooks are stored on that device, so it opens quickly on a weak signal and keeps working with none. Edits made offline sync when the connection returns, combined with any changes made meanwhile. The local copy is deleted when they log out or turn it off. Turning this setting off removes the local copy from each device the next time the app opens.', 'professional-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('Offline Notice', 'professional-notebook'); ?></th>
+                    <td>
+                        <textarea name="pronb_offline_notice" rows="3" style="width: 100%; max-width: 400px;" placeholder="<?php echo esc_attr( pronb_offline_default_notice() ); ?>"><?php echo esc_textarea( get_option( 'pronb_offline_notice', '' ) ); ?></textarea>
+                        <p class="description"><?php esc_html_e('Shown before someone turns on offline use, telling them their data will be stored locally on the device. Leave empty for the default text shown above.', 'professional-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('WordPress Toolbar', 'professional-notebook'); ?></th>
+                    <td>
+                        <fieldset>
+                            <legend class="screen-reader-text"><?php esc_html_e('WordPress toolbar on the notebook page', 'professional-notebook'); ?></legend>
+                            <?php $pronb_toolbar = pronb_toolbar_settings(); ?>
+                            <?php foreach ( pronb_toolbar_roles() as $pronb_role => $pronb_label ) : ?>
+                                <p>
+                                    <label for="pronb-toolbar-<?php echo esc_attr( $pronb_role ); ?>" style="display: inline-block; min-width: 110px;"><?php echo esc_html( $pronb_label ); ?></label>
+                                    <select id="pronb-toolbar-<?php echo esc_attr( $pronb_role ); ?>" name="pronb_toolbar_roles[<?php echo esc_attr( $pronb_role ); ?>]">
+                                        <?php foreach ( pronb_toolbar_choices() as $pronb_value => $pronb_text ) : ?>
+                                            <option value="<?php echo esc_attr( $pronb_value ); ?>" <?php selected( $pronb_toolbar[ $pronb_role ], $pronb_value ); ?>><?php echo esc_html( $pronb_text ); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </p>
+                            <?php endforeach; ?>
+                        </fieldset>
+                        <p class="description"><?php esc_html_e('How the WordPress toolbar behaves on the notebook page for each role. Subscribers and other roles never see it there. The rest of your site is not affected.', 'professional-notebook'); ?></p>
+                    </td>
+                </tr>
+            </table>
+            
+            <?php submit_button(); ?>
+        </form>
+        <hr style="margin: 40px 0;">
+
+        <h2><?php esc_html_e('Data Management & Backups', 'professional-notebook'); ?></h2>
+        <p><?php
+        /* translators: %s: a note about other migration plugins */
+        echo sprintf(esc_html__('Use these tools to backup your Professional Notebook data or migrate it to a completely different WordPress website. %s', 'professional-notebook'), '<em>' . esc_html__('Note: Standard WordPress migration plugins (like UpdraftPlus) will already include this data automatically.', 'professional-notebook') . '</em>'); ?></p>
+        
+        <?php if (isset($_GET['import']) && $_GET['import'] === 'success'): // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks which notice to show. ?>
+            <div class="notice notice-success is-dismissible"><p><strong><?php esc_html_e('Success!', 'professional-notebook'); ?></strong> <?php esc_html_e('App data successfully imported. You are now the Owner of all imported workspaces.', 'professional-notebook'); ?></p></div>
+        <?php endif; ?>
+
+        <table class="form-table">
+            <tr valign="top">
+                <th scope="row"><?php esc_html_e('Export Backup', 'professional-notebook'); ?></th>
+                <td>
+                    <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
+                        <input type="hidden" name="action" value="pronb_export_app_data">
+                        <?php wp_nonce_field('pronb_export_nonce'); ?>
+                        
+                        <p style="margin-bottom: 10px;"><strong><?php esc_html_e('Select Workspaces to Export:', 'professional-notebook'); ?></strong></p>
+                        
+                        <label style="display:block; margin-bottom:5px;">
+                            <input type="checkbox" id="pronb_export_all" checked> 
+                            <em><?php esc_html_e('Select All', 'professional-notebook'); ?></em>
+                        </label>
+                        
+                        <div id="pronb_export_checklist" style="margin-left: 20px; margin-bottom: 15px; max-height: 150px; overflow-y: auto; border: 1px solid #e2e8f0; padding: 10px; border-radius: 4px; background: #fff; max-width: 400px;">
+                            <?php foreach($workspaces as $ws): ?>
+                                <label style="display:block; margin-bottom: 4px;">
+                                    <input type="checkbox" name="pronb_export_workspaces[]" value="<?php echo esc_attr($ws->id); ?>" class="fn-ws-checkbox" checked>
+                                    <?php echo esc_html($ws->workspace_name); ?>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+
+
+                        <button type="submit" class="button button-primary" style="background: #10b981; border-color: #059669;">
+                            <?php esc_html_e('Download Backup (.json)', 'professional-notebook'); ?>
+                        </button>
+                        <p class="description"><?php esc_html_e('Downloads a backup of the selected Workspaces, including their Folders, Notes, and Templates.', 'professional-notebook'); ?></p>
+                    </form>
+                    </td>
+            </tr>
+            <tr valign="top">
+                <th scope="row"><?php esc_html_e('Import Data', 'professional-notebook'); ?></th>
+                <td>
+                    <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" enctype="multipart/form-data" onsubmit="return confirm('<?php echo esc_js(__('WARNING: Are you sure you want to import this data? It will add new workspaces to your database.', 'professional-notebook')); ?>');">
+                        <input type="hidden" name="action" value="pronb_import_app_data">
+                        <?php wp_nonce_field('pronb_import_nonce'); ?>
+                        
+                        <input type="file" name="pronb_import_file" accept=".json" required />
+                        <button type="submit" class="button button-secondary"><?php esc_html_e('Upload & Import', 'professional-notebook'); ?></button>
+                        <p class="description"><?php
+                        /* translators: %s: the word "Important:" in bold */
+                        echo sprintf(esc_html__('Select a .json file previously generated by the Export tool. %s Because user accounts cannot be safely migrated between different websites, you (the current Administrator) will be assigned as the Owner of all imported workspaces. You will need to re-invite your members.', 'professional-notebook'), '<strong>' . esc_html__('Important:', 'professional-notebook') . '</strong>'); ?></p>
+                    </form>
+                    </td>
+            </tr>
+        </table>
+        <hr style="margin: 40px 0;">
+        <h2><?php esc_html_e('Emergency Workspace Reassignment', 'professional-notebook'); ?></h2>
+        <p><?php esc_html_e('If an owner is deleted from your WordPress site, use this tool to assign a workspace to a new user account.', 'professional-notebook'); ?></p>
+        
+        <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
+            <input type="hidden" name="action" value="pronb_reassign_workspace">
+            <?php wp_nonce_field('pronb_reassign_nonce'); ?>
+            <table class="form-table">
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('Select Workspace', 'professional-notebook'); ?></th>
+                    <td>
+                        <select name="pronb_workspace_id" style="width: 100%; max-width: 400px;" required>
+                            <?php foreach($workspaces as $ws): ?>
+                                <option value="<?php echo esc_attr($ws->id); ?>"><?php echo esc_html($ws->workspace_name); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('New Owner Email', 'professional-notebook'); ?></th>
+                    <td>
+                        <input type="email" name="pronb_new_owner_email" required style="width: 100%; max-width: 400px;" placeholder="user@domain.com" />
+                    </td>
+                </tr>
+            </table>
+            <?php submit_button(__('Assign New Owner', 'professional-notebook'), 'secondary'); ?>
+        </form>
+        </div>
+    <?php
+}
+
+add_action('init', 'pronb_capture_join_code');
+function pronb_capture_join_code() {
+    // Invitation links carry the workspace's join code.
+    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- A join code from an emailed link; it is checked against the workspace on login.
+    $code = '';
+    if ( ! empty( $_GET['pronb_join'] ) ) {
+        $code = sanitize_text_field( wp_unslash( $_GET['pronb_join'] ) );
+    }
+    // phpcs:enable
+    if ( '' !== $code ) {
+        setcookie('pronb_pending_join_code', $code, time() + 3600, COOKIEPATH, COOKIE_DOMAIN);
+    }
+}
+
+add_action('wp_login', 'pronb_process_pending_join_code', 10, 2);
+function pronb_process_pending_join_code($user_login, $user) {
+    $cookie = isset( $_COOKIE['pronb_pending_join_code'] ) ? 'pronb_pending_join_code' : '';
+    if ( '' !== $cookie ) {
+        global $wpdb;
+        $join_code = sanitize_text_field( wp_unslash( $_COOKIE[ $cookie ] ) );
+        $workspace_id = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$wpdb->prefix}pronb_workspaces WHERE join_code = %s", $join_code));
+        
+        if ($workspace_id) {
+            $table_members = $wpdb->prefix . 'pronb_workspace_members';
+            $existing = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE workspace_id = %d AND user_id = %d", $table_members, $workspace_id, $user->ID));
+            
+            if ($existing == 0) {
+                $wpdb->insert($table_members, [
+                    'workspace_id' => $workspace_id,
+                    'user_id'      => $user->ID,
+                    'app_role'     => 'viewer'
+                ]);
+            }
+        }
+        setcookie( $cookie, '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN );
+    }
+}
+
+add_action('parse_request', 'pronb_serve_pwa_assets');
+function pronb_serve_pwa_assets() {
+    $request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+
+    if (strpos($request_uri, 'pronb-manifest.json') !== false) {
+        header('Content-Type: application/json');
+        $app_url = get_option('pronb_app_login_url', site_url());
+        $app_path = wp_parse_url($app_url, PHP_URL_PATH);
+        if (!$app_path) $app_path = '/';
+
+        echo wp_json_encode([
+            "id" => "professional-notebook-app-v1", 
+            "name" => pronb_app_name(),
+            "short_name" => pronb_app_short_name(),
+            "start_url" => $app_url,         
+            "scope" => $app_path,            
+            "display" => "standalone",
+            "background_color" => "#f1f5f9",
+            "theme_color" => "#0f172a",
+            "icons" => array_map( function ( $size ) {
+                $icon = pronb_app_icon( $size );
+                return [ "src" => $icon[0], "sizes" => $icon[1] . "x" . $icon[2], "type" => $icon[3] ];
+            }, [ 192, 512 ] )
+        ]);
+        exit;
+    }
+
+    if (strpos($request_uri, 'pronb-sw.js') !== false) {
+        header('Content-Type: application/javascript');
+        header('Service-Worker-Allowed: /'); 
+        header('Cache-Control: no-cache');
+        echo pronb_service_worker_js(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JavaScript file served as application/javascript.
+        exit;
+    }
+}
+
+/**
+ * App name and icon (admin settings pronb_app_name and pronb_app_icon_id).
+ * Used in the notebook header, the browser tab and the installed app.
+ * Empty settings keep "Professional Notebook" and the bundled icon.
+ */
+function pronb_app_name() {
+    $name = trim( (string) get_option( 'pronb_app_name', '' ) );
+    return '' !== $name ? $name : __( 'Professional Notebook', 'professional-notebook' );
+}
+
+/** Name under the icon on a home screen: the custom name, or "Notebook". */
+function pronb_app_short_name() {
+    $name = trim( (string) get_option( 'pronb_app_name', '' ) );
+    return '' !== $name ? $name : __( 'Notebook', 'professional-notebook' );
+}
+
+function pronb_sanitize_app_name( $value ) {
+    $value = sanitize_text_field( (string) $value );
+    return function_exists( 'mb_substr' ) ? mb_substr( $value, 0, 60 ) : substr( $value, 0, 60 );
+}
+
+/** Keeps the attachment id only if it is an image, and makes its square app icon sizes. */
+function pronb_sanitize_app_icon( $value ) {
+    $id = absint( $value );
+    if ( ! $id || ! wp_attachment_is_image( $id ) ) {
+        return 0;
+    }
+    pronb_make_app_icon_sizes( $id );
+    return $id;
+}
+
+/** Sizes the installed app needs: 192 and 512 (manifest), 180 (iPhone home screen). */
+function pronb_app_icon_sizes() {
+    return array( 180, 192, 512 );
+}
+
+/**
+ * Creates square, cropped copies of the chosen image for the app icon and records them
+ * in the attachment's metadata, so WordPress deletes them with the image.
+ */
+function pronb_make_app_icon_sizes( $id ) {
+    $file = get_attached_file( $id );
+    $meta = wp_get_attachment_metadata( $id );
+    if ( ! $file || ! file_exists( $file ) || ! is_array( $meta ) ) {
+        return;
+    }
+    if ( ! function_exists( 'image_make_intermediate_size' ) ) {
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+    }
+    $changed = false;
+    foreach ( pronb_app_icon_sizes() as $size ) {
+        $key = 'pronb-app-icon-' . $size;
+        if ( ! empty( $meta['sizes'][ $key ]['file'] ) && file_exists( path_join( dirname( $file ), $meta['sizes'][ $key ]['file'] ) ) ) {
+            continue;
+        }
+        $made = image_make_intermediate_size( $file, $size, $size, true );
+        if ( $made ) {
+            $meta['sizes'][ $key ] = $made;
+            $changed = true;
+        }
+    }
+    if ( $changed ) {
+        wp_update_attachment_metadata( $id, $meta );
+    }
+}
+
+/** The chosen icon's attachment id, or 0 for the bundled icon. */
+function pronb_app_icon_id() {
+    $id = absint( get_option( 'pronb_app_icon_id', 0 ) );
+    return ( $id && wp_attachment_is_image( $id ) ) ? $id : 0;
+}
+
+/**
+ * The app icon at a size (180, 192 or 512): array( url, width, height, mime type ).
+ * Falls back to the closest copy WordPress has when the image was too small to crop.
+ */
+function pronb_app_icon( $size ) {
+    $id = pronb_app_icon_id();
+    if ( $id ) {
+        $src = wp_get_attachment_image_src( $id, 'pronb-app-icon-' . $size );
+        if ( ! $src || empty( $src[1] ) ) {
+            $src = wp_get_attachment_image_src( $id, array( $size, $size ) );
+        }
+        if ( $src && ! empty( $src[0] ) ) {
+            $type = wp_check_filetype( wp_parse_url( $src[0], PHP_URL_PATH ) );
+            return array( $src[0], (int) $src[1], (int) $src[2], $type['type'] ? $type['type'] : 'image/png' );
+        }
+    }
+    $bundled = $size > 192 ? 512 : 192;
+    return array( PRONB_PLUGIN_URL . 'assets/icon-' . $bundled . '.png', $bundled, $bundled, 'image/png' );
+}
+
+// With a custom name, the notebook page's browser tab shows it instead of the page title.
+add_filter( 'document_title_parts', 'pronb_app_document_title' );
+function pronb_app_document_title( $parts ) {
+    if ( '' !== trim( (string) get_option( 'pronb_app_name', '' ) ) && pronb_is_app_page() ) {
+        $parts['title'] = pronb_app_name();
+    }
+    return $parts;
+}
+
+// With a custom icon, the notebook page's browser tab shows it instead of the site icon.
+add_action( 'wp_head', 'pronb_app_tab_icon', 1 );
+function pronb_app_tab_icon() {
+    if ( ! pronb_app_icon_id() || ! pronb_is_app_page() ) {
+        return;
+    }
+    remove_action( 'wp_head', 'wp_site_icon', 99 );
+    $icon = pronb_app_icon( 192 );
+    echo '<link rel="icon" href="' . esc_url( $icon[0] ) . '" sizes="' . esc_attr( $icon[1] . 'x' . $icon[2] ) . '">' . "\n";
+}
+
+/**
+ * Offline use (admin setting pronb_offline_mode; each person opts in per device).
+ */
+function pronb_offline_enabled() {
+    return '1' === get_option( 'pronb_offline_mode', '0' );
+}
+
+function pronb_offline_default_notice() {
+    return __( 'Your notebooks will be stored locally on this device so they open quickly and keep working without a connection. Changes you make offline sync when you are back online. Only turn this on for a device you trust.', 'professional-notebook' );
+}
+
+function pronb_offline_notice() {
+    $notice = trim( (string) get_option( 'pronb_offline_notice', '' ) );
+    return '' !== $notice ? $notice : pronb_offline_default_notice();
+}
+
+/**
+ * The service worker. With offline use on, it answers the app page and its
+ * scripts/styles from the copy the app stored on the device (pronb-shell-* cache)
+ * when the network is down or slow. With it off, it deletes any stored copy.
+ */
+function pronb_service_worker_js() {
+    $offline = pronb_offline_enabled() ? 'true' : 'false';
+    $js = file_get_contents( PRONB_PLUGIN_DIR . 'assets/js/sw.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading the plugin's own file.
+    return str_replace( '__PRONB_OFFLINE__', $offline, (string) $js );
+}
+
+// The app page tells the service worker to drop the stored copy when nobody is signed in.
+add_action( 'template_redirect', 'pronb_offline_page_header' );
+function pronb_offline_page_header() {
+    global $post;
+    if ( is_singular() && is_a( $post, 'WP_Post' ) && has_shortcode( $post->post_content, 'professional_notebook_app' ) ) {
+        header( 'X-PRONB-Offline: ' . ( is_user_logged_in() ? 'ok' : 'wipe' ) );
+    }
+}
+
+// Logging out wipes this browser's offline copy on the next page it shows.
+add_action( 'wp_logout', 'pronb_offline_flag_logout' );
+function pronb_offline_flag_logout() {
+    if ( ! headers_sent() ) {
+        setcookie( 'pronb_offline_wipe', '1', time() + DAY_IN_SECONDS, COOKIEPATH ? COOKIEPATH : '/', COOKIE_DOMAIN, is_ssl(), false );
+    }
+}
+
+add_action( 'wp_footer', 'pronb_offline_wipe_script', 1 );
+add_action( 'login_footer', 'pronb_offline_wipe_script', 1 );
+add_action( 'admin_footer', 'pronb_offline_wipe_script', 1 );
+function pronb_offline_wipe_script() {
+    if ( empty( $_COOKIE['pronb_offline_wipe'] ) || is_user_logged_in() ) return;
+    $path = wp_json_encode( COOKIEPATH ? COOKIEPATH : '/' );
+    $js = "
+    (function () {
+        function wipe() { try {
+            if (window.caches) caches.keys().then(function (names) { names.forEach(function (n) { if (n.indexOf('pronb-shell-') === 0) caches.delete(n); }); });
+            if (window.indexedDB && indexedDB.databases) indexedDB.databases().then(function (dbs) { dbs.forEach(function (d) { if (d.name && d.name.indexOf('pronb-offline-') === 0) indexedDB.deleteDatabase(d.name); }); });
+            Object.keys(localStorage).forEach(function (k) { if (k.indexOf('pronb-offline-prefetched-') === 0) localStorage.removeItem(k); });
+        } catch (e) {} }
+        wipe();
+        setTimeout(wipe, 3000); // again, after any background refresh still in flight
+        document.cookie = 'pronb_offline_wipe=; Max-Age=0; path=' + " . $path . ";
+    })();
+    ";
+    wp_print_inline_script_tag( $js );
+}
+add_action('admin_post_pronb_reassign_workspace', 'pronb_reassign_workspace');
+function pronb_reassign_workspace() {
+    if (!current_user_can('manage_options')) wp_die(esc_html__('Unauthorized', 'professional-notebook'));
+    check_admin_referer('pronb_reassign_nonce');
+
+    global $wpdb;
+    $ws_id = isset( $_POST['pronb_workspace_id'] ) ? intval( $_POST['pronb_workspace_id'] ) : 0;
+    $email = isset( $_POST['pronb_new_owner_email'] ) ? sanitize_email( wp_unslash( $_POST['pronb_new_owner_email'] ) ) : '';
+    $user = get_user_by('email', $email);
+
+    if (!$user) wp_die(esc_html__('User not found with that email.', 'professional-notebook'));
+
+    $table = $wpdb->prefix . 'pronb_workspace_members';
+    $existing = $wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE workspace_id = %d AND user_id = %d", $table, $ws_id, $user->ID));
+
+    if ($existing) {
+        $wpdb->update($table, ['app_role' => 'owner'], ['id' => $existing]);
+    } else {
+        $wpdb->insert($table, ['workspace_id' => $ws_id, 'user_id' => $user->ID, 'app_role' => 'owner']);
+    }
+
+    wp_safe_redirect(admin_url('admin.php?page=professional-notebook&message=reassigned')); exit;
+}
+
+add_action('wp_head', 'pronb_inject_pwa_meta_tags');
+function pronb_inject_pwa_meta_tags() {
+    global $post;
+    if ( is_a( $post, 'WP_Post' ) && has_shortcode( $post->post_content, 'professional_notebook_app' ) ) {
+        $icon_url = pronb_app_icon( pronb_app_icon_id() ? 180 : 192 )[0];
+        echo "\n";
+        echo '<link rel="apple-touch-icon" href="' . esc_url($icon_url) . '">' . "\n";
+        echo '<meta name="apple-mobile-web-app-capable" content="yes">' . "\n";
+        echo '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' . "\n";
+        echo '<meta name="apple-mobile-web-app-title" content="' . esc_attr( pronb_app_short_name() ) . '">' . "\n";
+    }
+}
+
+/**
+ * GitHub updater. Only in the builds published on GitHub and GitLab; the
+ * WordPress.org build leaves this file out and is updated by WordPress.org.
+ */
+if ( file_exists( PRONB_PLUGIN_DIR . 'includes/github-updater.php' ) ) {
+    require_once PRONB_PLUGIN_DIR . 'includes/github-updater.php';
+}
+
+add_shortcode( 'professional_notebook_app', 'pronb_render_app_shortcode' );
+function pronb_render_app_shortcode() {
+    
+
+    if ( ! is_user_logged_in() ) {
+        ob_start();
+        ?>
+        <div style="max-width: 400px; margin: 40px auto; padding: 30px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); font-family: sans-serif;">
+            <h2 style="text-align: center; color: #1e293b; margin-top: 0; margin-bottom: 25px;"><?php echo esc_html( pronb_app_name() ); ?></h2>
+            
+            <?php 
+            if ( shortcode_exists( 'nextend_social_login' ) ) {
+                echo '<div style="display: flex; justify-content: center; margin-bottom: 25px;">' . do_shortcode( '[nextend_social_login provider="google"]' ) . '</div>';
+                echo '<div style="display: flex; align-items: center; text-align: center; color: #94a3b8; font-size: 14px; margin-bottom: 20px;">
+                        <div style="flex: 1; border-bottom: 1px solid #e2e8f0;"></div>
+                        <span style="padding: 0 10px;">' . esc_html__('or login with email', 'professional-notebook') . '</span>
+                        <div style="flex: 1; border-bottom: 1px solid #e2e8f0;"></div>
+                      </div>';
+            }
+            ?>
+
+            <form name="loginform" id="loginform" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>" method="post">
+                <p style="margin-bottom: 15px;">
+                    <label for="user_login" style="display: block; font-size: 14px; color: #475569; margin-bottom: 5px; font-weight: bold;"><?php esc_html_e('Email or Username', 'professional-notebook'); ?></label>
+                    <input type="text" name="log" id="user_login" value="" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 16px;" required />
+                </p>
+                <p style="margin-bottom: 20px;">
+                    <label for="user_pass" style="display: block; font-size: 14px; color: #475569; margin-bottom: 5px; font-weight: bold;"><?php esc_html_e('Password', 'professional-notebook'); ?></label>
+                    <input type="password" name="pwd" id="user_pass" value="" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 16px;" required />
+                </p>
+                <p style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <label style="font-size: 14px; color: #475569; cursor: pointer;">
+                        <input name="rememberme" type="checkbox" id="rememberme" value="forever" style="margin-right: 5px;" /> <?php esc_html_e('Remember Me', 'professional-notebook'); ?>
+                    </label>
+                    <a href="<?php echo esc_url( wp_lostpassword_url() ); ?>" style="font-size: 14px; color: #0284c7; text-decoration: none;"><?php esc_html_e('Forgot Password?', 'professional-notebook'); ?></a>
+                </p>
+                <p style="margin: 0;">
+                    <input type="submit" name="wp-submit" id="wp-submit" value="<?php esc_attr_e('Log In', 'professional-notebook'); ?>" style="width: 100%; background-color: #0f172a; color: white; border: none; padding: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 16px;" />
+                    <input type="hidden" name="redirect_to" value="<?php echo esc_url( get_permalink() ); ?>" />
+                </p>
+            </form>
+        </div>
+        <?php
+        return ob_get_clean();
+    }
+    
+    return '
+        <div class="fn-native-app-header">
+            ' . ( pronb_app_icon_id() ? '<img class="fn-native-app-icon" src="' . esc_url( pronb_app_icon( 192 )[0] ) . '" alt="" width="28" height="28">' : '' ) . '
+            <h1>' . esc_html( pronb_app_name() ) . '</h1>
+        </div>
+        <div id="professional-notebook-root">' . esc_html__('Loading...', 'professional-notebook') . '</div>
+    ';
+}
+
+register_activation_hook( __FILE__, 'pronb_plugin_activation' );
+function pronb_plugin_activation() {
+    pronb_create_custom_tables();
+    update_option( 'pronb_data_version', PRONB_DATA_VERSION );
+    pronb_install_bundled_starter_kit();
+}
+
+function pronb_install_bundled_starter_kit() {
+    global $wpdb;
+    $existing_starter = get_option('pronb_starter_workspace_id', 0);
+    if ($existing_starter > 0) return;
+
+    $json_path = PRONB_PLUGIN_DIR . 'starter-kit.json';
+    if (!file_exists($json_path)) $json_path = PRONB_PLUGIN_DIR . 'assets/starter-kit.json';
+    if (!file_exists($json_path)) return;
+
+    $json_data = file_get_contents($json_path);
+    $data = json_decode($json_data, true);
+
+    if (!$data || empty($data['workspaces'])) return;
+
+    $admin_users = get_users(['role' => 'administrator', 'number' => 1]);
+    $owner_id = !empty($admin_users) ? $admin_users[0]->ID : 1;
+
+    $workspace_map = []; 
+    $note_map = []; 
+    $notes_to_relink = [];
+
+    $ws = $data['workspaces'][0];
+    
+    $wpdb->insert($wpdb->prefix . 'pronb_workspaces', [
+        'workspace_name' => sanitize_text_field($ws['workspace_name']),
+        'theme_color'    => sanitize_text_field($ws['theme_color']),
+        'join_code'      => pronb_generate_join_code(),
+        'created_by'     => $owner_id
+    ]);
+    
+    $new_ws_id = $wpdb->insert_id;
+    $workspace_map[$ws['id']] = $new_ws_id;
+
+    $wpdb->insert($wpdb->prefix . 'pronb_workspace_members', [
+        'workspace_id' => $new_ws_id, 
+        'user_id'      => $owner_id, 
+        'app_role'     => 'owner'
+    ]);
+
+    update_option('pronb_starter_workspace_id', $new_ws_id);
+
+    if (!empty($data['templates'])) {
+        foreach ($data['templates'] as $t) {
+            if ($t['workspace_id'] == $ws['id'] || $t['workspace_id'] == 0) {
+                $new_template_id = wp_insert_post([
+                    'post_title'   => sanitize_text_field($t['title']), 
+                    'post_content' => pronb_encode_note_content($t['content']), 
+                    'post_type'    => 'pronb_template', 
+                    'post_status'  => 'publish'
+                ]);
+                update_post_meta($new_template_id, '_pronb_workspace_id', $new_ws_id);
+            }
+        }
+    }
+
+    if (!empty($data['notes'])) {
+        foreach ($data['notes'] as $n) {
+            if ($n['workspace_id'] == $ws['id']) {
+                $new_note_id = wp_insert_post([
+                    'post_title'   => sanitize_text_field($n['title']), 
+                    'post_content' => pronb_encode_note_content($n['content']), 
+                    'post_type'    => 'pronb_note_page', 
+                    'post_status'  => 'publish', 
+                    'post_parent'  => 0 
+                ]);
+                $note_map[$n['old_id']] = $new_note_id;
+                update_post_meta($new_note_id, '_pronb_workspace_id', $new_ws_id);
+                
+                if ($n['parent_id'] > 0) {
+                    $notes_to_relink[$new_note_id] = $n['parent_id'];
+                }
+            }
+        }
+    }
+
+    foreach ($notes_to_relink as $new_child_id => $old_parent_id) {
+        if (isset($note_map[$old_parent_id])) {
+            wp_update_post(['ID' => $new_child_id, 'post_parent' => $note_map[$old_parent_id]]);
+        }
+    }
+}
+function pronb_create_custom_tables() {
+    global $wpdb;
+    require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+    
+    $charset_collate = $wpdb->get_charset_collate();
+
+    dbDelta("CREATE TABLE {$wpdb->prefix}pronb_workspaces (id bigint(20) NOT NULL AUTO_INCREMENT, workspace_name varchar(255) NOT NULL, theme_color varchar(7) NOT NULL, join_code varchar(12) NOT NULL, created_by bigint(20) NOT NULL, PRIMARY KEY (id)) $charset_collate;");
+    dbDelta("CREATE TABLE {$wpdb->prefix}pronb_workspace_members (id bigint(20) NOT NULL AUTO_INCREMENT, workspace_id bigint(20) NOT NULL, user_id bigint(20) NOT NULL, app_role varchar(50) NOT NULL, PRIMARY KEY (id)) $charset_collate;");
+}
+
+/**
+ * Version of the stored data layout. Professional Notebook starts at 1; raise it
+ * and add a migration when tables, post types or option names change.
+ */
+define( 'PRONB_DATA_VERSION', 1 );
+
+add_action('admin_post_pronb_export_app_data', 'pronb_export_app_data');
+function pronb_export_app_data() {
+    if (!current_user_can('manage_options')) wp_die(esc_html__('Unauthorized', 'professional-notebook'));
+    check_admin_referer('pronb_export_nonce'); 
+
+    global $wpdb;
+
+    $selected_ws = isset($_POST['pronb_export_workspaces']) ? array_map('intval', $_POST['pronb_export_workspaces']) : [];
+    
+    if (empty($selected_ws)) wp_die(esc_html__('Please select at least one workspace to export.', 'professional-notebook'));
+
+    $ws_placeholders = implode(',', array_fill(0, count($selected_ws), '%d'));
+
+    $data = [
+        'version' => '1.0.0',
+        'export_date' => current_time('mysql'),
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $ws_placeholders is a list of %d placeholders.
+        'workspaces' => $wpdb->get_results($wpdb->prepare("SELECT id, workspace_name, theme_color, join_code FROM {$wpdb->prefix}pronb_workspaces WHERE id IN ($ws_placeholders)", ...$selected_ws), ARRAY_A),
+        'members' => $wpdb->get_results($wpdb->prepare("SELECT m.workspace_id, m.app_role, u.user_email FROM {$wpdb->prefix}pronb_workspace_members m INNER JOIN {$wpdb->users} u ON m.user_id = u.ID WHERE m.workspace_id IN ($ws_placeholders)", ...$selected_ws), ARRAY_A),
+        // phpcs:enable
+        'notes' => [],
+        'templates' => []
+    ];
+
+    $notes = get_posts([
+        'post_type' => 'pronb_note_page', 
+        'posts_per_page' => -1, 
+        'post_status' => 'any',
+        'meta_query' => [['key' => '_pronb_workspace_id', 'value' => $selected_ws, 'compare' => 'IN']]
+    ]);
+    
+    foreach($notes as $n) {
+        $data['notes'][] = ['old_id' => $n->ID, 'title' => $n->post_title, 'content' => $n->post_content, 'parent_id' => $n->post_parent, 'workspace_id' => get_post_meta($n->ID, '_pronb_workspace_id', true)];
+    }
+
+    $templates = get_posts([
+        'post_type' => 'pronb_template', 
+        'posts_per_page' => -1, 
+        'post_status' => 'any',
+        'meta_query' => [
+            'relation' => 'OR',
+            [ 'key' => '_pronb_workspace_id', 'value' => [0, ''], 'compare' => 'IN' ], 
+            [ 'key' => '_pronb_workspace_id', 'compare' => 'NOT EXISTS' ],              
+            [ 'key' => '_pronb_workspace_id', 'value' => $selected_ws, 'compare' => 'IN' ] 
+        ]
+    ]);
+    
+    foreach($templates as $t) {
+        $data['templates'][] = ['title' => $t->post_title, 'content' => $t->post_content, 'workspace_id' => get_post_meta($t->ID, '_pronb_workspace_id', true)];
+    }
+
+    header('Content-Type: application/json');
+    header('Content-Disposition: attachment; filename="professional-notebook-backup-' . gmdate('Y-m-d') . '.json"');
+    echo wp_json_encode($data);
+    exit;
+}
+
+add_action('admin_post_pronb_import_app_data', 'pronb_import_app_data');
+function pronb_import_app_data() {
+    if (!current_user_can('manage_options')) wp_die(esc_html__('Unauthorized', 'professional-notebook'));
+    check_admin_referer('pronb_import_nonce');
+
+    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is a path PHP chose; is_uploaded_file() checks it.
+    $tmp_name = isset( $_FILES['pronb_import_file']['tmp_name'] ) ? (string) $_FILES['pronb_import_file']['tmp_name'] : '';
+    if ( '' === $tmp_name || ! is_uploaded_file( $tmp_name ) ) wp_die(esc_html__('No file uploaded.', 'professional-notebook'));
+    $json_data = file_get_contents( $tmp_name ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading the uploaded backup file.
+    $data = json_decode($json_data, true);
+
+    if (!$data || !isset($data['version']) || !isset($data['workspaces'])) wp_die(esc_html__('Invalid Backup File.', 'professional-notebook'));
+
+    global $wpdb;
+    $current_user_id = get_current_user_id();
+    $workspace_map = []; $note_map = []; $notes_to_relink = [];
+
+    if (!empty($data['workspaces'])) {
+        foreach ($data['workspaces'] as $ws) {
+            $wpdb->insert($wpdb->prefix . 'pronb_workspaces', [
+                'workspace_name' => sanitize_text_field($ws['workspace_name']),
+                'theme_color'    => sanitize_text_field($ws['theme_color']),
+                'join_code'      => pronb_generate_join_code(),
+                'created_by'     => $current_user_id
+            ]);
+            $workspace_map[$ws['id']] = $wpdb->insert_id;
+        }
+    }
+
+    if (!empty($data['members'])) {
+        foreach ($data['members'] as $mem) {
+            if(!isset($workspace_map[$mem['workspace_id']])) continue;
+            
+            $user = get_user_by('email', sanitize_email($mem['user_email']));
+            if($user) {
+                $wpdb->insert($wpdb->prefix . 'pronb_workspace_members', [
+                    'workspace_id' => $workspace_map[$mem['workspace_id']],
+                    'user_id'      => $user->ID,
+                    'app_role'     => in_array($mem['app_role'] ?? '', pronb_allowed_roles(), true) ? $mem['app_role'] : 'viewer'
+                ]);
+            }
+        }
+    }
+
+    foreach($workspace_map as $old_id => $new_id) {
+        $has_owner = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id = %d AND app_role = 'owner'", $new_id));
+        if ($has_owner == 0) {
+            $wpdb->insert($wpdb->prefix . 'pronb_workspace_members', ['workspace_id' => $new_id, 'user_id' => $current_user_id, 'app_role' => 'owner']);
+        }
+    }
+
+    if (!empty($data['templates'])) {
+        foreach ($data['templates'] as $t) {
+            $new_template_id = wp_insert_post(['post_title' => sanitize_text_field($t['title']), 'post_content' => pronb_encode_note_content($t['content']), 'post_type' => 'pronb_template', 'post_status' => 'publish']);
+            $new_ws_id = isset($workspace_map[$t['workspace_id']]) ? $workspace_map[$t['workspace_id']] : 0;
+            update_post_meta($new_template_id, '_pronb_workspace_id', $new_ws_id);
+        }
+    }
+
+    if (!empty($data['notes'])) {
+        foreach ($data['notes'] as $n) {
+            $new_note_id = wp_insert_post(['post_title' => sanitize_text_field($n['title']), 'post_content' => pronb_encode_note_content($n['content']), 'post_type' => 'pronb_note_page', 'post_status' => 'publish', 'post_parent' => 0]);
+            $note_map[$n['old_id']] = $new_note_id;
+            $new_ws_id = isset($workspace_map[$n['workspace_id']]) ? $workspace_map[$n['workspace_id']] : 0;
+            update_post_meta($new_note_id, '_pronb_workspace_id', $new_ws_id);
+            if ($n['parent_id'] > 0) $notes_to_relink[$new_note_id] = $n['parent_id'];
+        }
+    }
+    foreach ($notes_to_relink as $new_child_id => $old_parent_id) {
+        if (isset($note_map[$old_parent_id])) wp_update_post(['ID' => $new_child_id, 'post_parent' => $note_map[$old_parent_id]]);
+    }
+
+    wp_safe_redirect(admin_url('admin.php?page=professional-notebook&import=success')); exit;
+}
+
+
+add_action('add_meta_boxes', 'pronb_template_meta_box');
+function pronb_template_meta_box() {
+    add_meta_box('pronb_template_workspace', __('Template Scope', 'professional-notebook'), 'pronb_template_meta_box_html', 'pronb_template', 'side', 'default');
+}
+
+function pronb_template_meta_box_html($post) {
+    global $wpdb;
+    $current_ws = get_post_meta($post->ID, '_pronb_workspace_id', true);
+    if ($current_ws === '') $current_ws = 0; 
+    
+    $workspaces = $wpdb->get_results("SELECT id, workspace_name FROM {$wpdb->prefix}pronb_workspaces ORDER BY workspace_name ASC");
+
+    echo '<label for="pronb_workspace_id" style="font-weight:bold;">' . esc_html__('Assign to Workspace:', 'professional-notebook') . '</label>';
+    echo '<select name="pronb_workspace_id" id="pronb_workspace_id" style="width:100%; margin-top:10px;">';
+    echo '<option value="0" ' . selected($current_ws, 0, false) . '>🌎 ' . esc_html__('Global (All Workspaces)', 'professional-notebook') . '</option>';
+    
+    foreach($workspaces as $ws) {
+        echo '<option value="' . esc_attr($ws->id) . '" ' . selected($current_ws, $ws->id, false) . '>📁 ' . esc_html($ws->workspace_name) . '</option>';
+    }
+    echo '</select>';
+    echo '<p class="description">' . esc_html__('Global templates are available to everyone. Workspace templates are only visible inside the selected family/group.', 'professional-notebook') . '</p>';
+    wp_nonce_field('pronb_save_template_scope', 'pronb_template_scope_nonce');
+}
+
+add_action('save_post_pronb_template', 'pronb_save_template_meta');
+function pronb_save_template_meta($post_id) {
+    if (!isset($_POST['pronb_template_scope_nonce']) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['pronb_template_scope_nonce'] ) ), 'pronb_save_template_scope')) return;
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+    if (!current_user_can('edit_post', $post_id)) return;
+
+    if (isset($_POST['pronb_workspace_id'])) {
+        update_post_meta($post_id, '_pronb_workspace_id', intval($_POST['pronb_workspace_id']));
+    }
+}
+
+add_filter('manage_pronb_template_posts_columns', 'pronb_template_columns');
+function pronb_template_columns($columns) {
+    $columns['workspace_scope'] = __('Workspace Scope', 'professional-notebook');
+    return $columns;
+}
+
+add_action('manage_pronb_template_posts_custom_column', 'pronb_template_column_content', 10, 2);
+function pronb_template_column_content($column, $post_id) {
+    if ($column === 'workspace_scope') {
+        $ws_id = get_post_meta($post_id, '_pronb_workspace_id', true);
+        if (!$ws_id || $ws_id == 0) {
+            echo '<span style="color:#0284c7; font-weight:bold;">🌎 ' . esc_html__('Global', 'professional-notebook') . '</span>';
+        } else {
+            global $wpdb;
+            $name = $wpdb->get_var($wpdb->prepare("SELECT workspace_name FROM {$wpdb->prefix}pronb_workspaces WHERE id = %d", $ws_id));
+            echo esc_html($name ? "📁 " . $name : __('Unknown Workspace', 'professional-notebook'));
+        }
+    }
+}
+/**
+ * Recipe importer: fetch a public recipe page and pull out its schema.org Recipe data (JSON-LD).
+ */
+function pronb_api_scrape_recipe( $request ) {
+    $params = $request->get_json_params();
+    $ws     = intval( $params['workspace_id'] ?? 0 );
+
+    // Only workspace members may use the importer, so the endpoint can't be used as an open URL fetcher.
+    if ( ! pronb_user_can_edit_workspace( $ws ) ) {
+        return pronb_forbidden();
+    }
+
+    $url = esc_url_raw( trim( (string) ( $params['url'] ?? '' ) ), [ 'http', 'https' ] );
+    if ( empty( $url ) || ! wp_http_validate_url( $url ) ) {
+        return new WP_Error( 'invalid_url', __( 'Please enter a valid http or https URL.', 'professional-notebook' ), [ 'status' => 400 ] );
+    }
+
+    // wp_safe_remote_get refuses private/loopback hosts and unsafe ports (SSRF protection).
+    $response = wp_safe_remote_get( $url, [
+        'timeout'             => 15,
+        'redirection'         => 3,
+        'limit_response_size' => 3 * MB_IN_BYTES,
+        'user-agent'          => 'Mozilla/5.0 (compatible; ProfessionalNotebook recipe importer)',
+    ] );
+    if ( is_wp_error( $response ) ) {
+        return new WP_Error( 'fetch_failed', __( 'Could not reach that page.', 'professional-notebook' ), [ 'status' => 502 ] );
+    }
+    $code = (int) wp_remote_retrieve_response_code( $response );
+    if ( $code < 200 || $code >= 300 ) {
+        /* translators: %d: HTTP status code */
+        return new WP_Error( 'fetch_failed', sprintf( __( 'The page returned an error (HTTP %d).', 'professional-notebook' ), $code ), [ 'status' => 502 ] );
+    }
+
+    $html = wp_remote_retrieve_body( $response );
+    preg_match_all( '#<script[^>]+type\s*=\s*["\']?application/ld\+json["\']?[^>]*>(.*?)</script>#is', $html, $matches );
+
+    $recipes = [];
+    foreach ( $matches[1] as $json_string ) {
+        $data = json_decode( trim( html_entity_decode( $json_string, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ), true );
+        if ( ! is_array( $data ) ) {
+            $data = json_decode( trim( $json_string ), true );
+        }
+        if ( ! is_array( $data ) ) continue;
+
+        foreach ( pronb_find_recipe_nodes( $data ) as $item ) {
+            $ingredients = array_values( array_filter( array_map( 'pronb_recipe_clean_text', (array) ( $item['recipeIngredient'] ?? $item['ingredients'] ?? [] ) ) ) );
+            $recipes[] = [
+                'name'         => pronb_recipe_clean_text( $item['name'] ?? '' ) ?: __( 'Imported Recipe', 'professional-notebook' ),
+                'servings'     => pronb_recipe_parse_servings( $item['recipeYield'] ?? null ),
+                'ingredients'  => $ingredients,
+                'instructions' => pronb_recipe_flatten_instructions( $item['recipeInstructions'] ?? [] ),
+            ];
+        }
+    }
+
+    return rest_ensure_response( $recipes );
+}
+
+/** Walk a JSON-LD document (arrays, @graph, nested nodes) and return every Recipe node. */
+function pronb_find_recipe_nodes( $node, $depth = 0 ) {
+    if ( ! is_array( $node ) || $depth > 6 ) return [];
+    $found = [];
+    $type  = $node['@type'] ?? '';
+    if ( ( is_array( $type ) && in_array( 'Recipe', $type, true ) ) || 'Recipe' === $type ) {
+        $found[] = $node;
+        return $found;
+    }
+    foreach ( $node as $child ) {
+        if ( is_array( $child ) ) {
+            $found = array_merge( $found, pronb_find_recipe_nodes( $child, $depth + 1 ) );
+        }
+    }
+    return $found;
+}
+
+/** Strip tags and entities from imported text so only plain text reaches the app. */
+function pronb_recipe_clean_text( $value ) {
+    if ( ! is_scalar( $value ) ) return '';
+    $text = html_entity_decode( (string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+    return trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $text ) ) );
+}
+
+/** Turn recipeInstructions (string, HowToStep list or HowToSection list) into a flat list of strings. */
+function pronb_recipe_flatten_instructions( $instructions, $depth = 0 ) {
+    if ( $depth > 4 ) return [];
+    if ( is_string( $instructions ) ) {
+        $parts = preg_split( '#(?:</p>|<br\s*/?>|\r?\n)+#i', $instructions );
+        return array_values( array_filter( array_map( 'pronb_recipe_clean_text', $parts ) ) );
+    }
+    if ( ! is_array( $instructions ) ) return [];
+
+    // A single HowToStep / HowToSection object rather than a list.
+    if ( isset( $instructions['@type'] ) || isset( $instructions['text'] ) || isset( $instructions['itemListElement'] ) ) {
+        $instructions = [ $instructions ];
+    }
+
+    $steps = [];
+    foreach ( $instructions as $step ) {
+        if ( is_string( $step ) ) {
+            $steps = array_merge( $steps, pronb_recipe_flatten_instructions( $step, $depth + 1 ) );
+        } elseif ( is_array( $step ) ) {
+            if ( isset( $step['itemListElement'] ) ) {
+                $section = pronb_recipe_clean_text( $step['name'] ?? '' );
+                if ( $section ) $steps[] = $section . ':';
+                $steps = array_merge( $steps, pronb_recipe_flatten_instructions( $step['itemListElement'], $depth + 1 ) );
+            } else {
+                $text = pronb_recipe_clean_text( $step['text'] ?? $step['name'] ?? '' );
+                if ( $text ) $steps[] = $text;
+            }
+        }
+    }
+    return $steps;
+}
+
+/** recipeYield can be "4", "4 servings", ["4", "4 servings"] or a number. Return an int or null. */
+function pronb_recipe_parse_servings( $yield ) {
+    foreach ( (array) $yield as $value ) {
+        if ( is_scalar( $value ) && preg_match( '/\d+/', (string) $value, $m ) ) {
+            return max( 1, (int) $m[0] );
+        }
+    }
+    return null;
+}

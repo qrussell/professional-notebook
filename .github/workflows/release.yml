@@ -1,5 +1,5 @@
 # Runs when a version tag arrives on GitHub (pushed by the GitLab mirror).
-# Builds the plugin and publishes the GitHub release with family-notebook.zip
+# Builds the plugin and publishes the GitHub release with professional-notebook.zip
 # as its only asset, which is what the plugin's auto-updater downloads.
 name: Release
 
@@ -33,7 +33,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" dist/family-notebook.zip --clobber
+            gh release upload "$TAG" dist/professional-notebook.zip --clobber
           else
             # A tag that says beta or rc (v1.3.0-beta.1, v1.3.0-rc.1) is published
             # as a prerelease, so releases/latest and the updater skip it.
@@ -42,7 +42,7 @@ jobs:
             case "$(printf '%s' "$TAG" | tr '[:upper:]' '[:lower:]')" in
               *beta*|*rc*) PRERELEASE="--prerelease" ;;
             esac
-            gh release create "$TAG" dist/family-notebook.zip \
+            gh release create "$TAG" dist/professional-notebook.zip \
               --title "$TAG" \
               --notes-file dist/release-notes.md \
               --verify-tag $PRERELEASE

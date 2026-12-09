@@ -1,214 +1,48 @@
-=== Family Notebook ===
+=== Professional Notebook ===
 Contributors: qrussell
-Tags: family, notes, checklist, chores, recipes
+Tags: client portal, notes, checklist, collaboration, workspace
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.6
+Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A private, shared notebook for your family: lists, chore charts, recipes and notes in an app your family can install on their phones.
+A branded, private notebook a business hosts on its own website, where it shares workspaces with its clients.
 
 == Description ==
 
-Family Notebook turns your WordPress site into a private, shared notebook for your family or small group. It runs as a fast app inside a normal WordPress page, works on phones, tablets and computers, and can be added to a home screen like a native app.
+Professional Notebook turns a business's WordPress site into a private notebook app for its clients. The business shares view-only workspaces with clients, and each client can create workspaces of their own. It runs inside a normal WordPress page, works on phones, tablets and computers, and can be installed on a home screen like a native app.
 
-Use it for grocery and packing lists, weekly chore charts, recipes, homework notes, trip plans and anything else your household needs to keep in one place. Everything stays in your own WordPress database.
-
-= Features =
-
-* **Workspaces** for each group (for example *The Smith Family* or *Kids' Schooling*), each with its own members and color.
-* **Roles:** Owner, Organizer, User and Viewer. Viewers get a read-only view.
-* **Folders, notes and pages:** folders hold notes, and each note can have several pages (tabs).
-* **Text** that works like OneNote: click in and type, and it saves as you go, with a formatting toolbar, to-do checkboxes and tidy paste.
-* **Checklists** with categories that sort themselves, such as a grocery list grouped by aisle.
-* **Chore charts** with a Monday-to-Sunday grid for each chore.
-* **Recipes** with servings scaling, an "Add to List" button that sends ingredients to a shopping list, and an importer that fills a recipe in from a recipe web page.
-* **Working together:** open notes refresh every 15 seconds and changes from several people are merged automatically.
-* **Templates and a starter kit** so new notes and workspaces start with the layout you want.
-* **Installable app:** add it to a phone's home screen for a full-screen app without your theme's header and footer.
-* **Offline use (optional):** when the administrator allows it, each person can keep their notebooks on their own device and keep working without a signal.
-* **Invitations by email**, and **backups** you can export and import from the admin screen.
-
-= Getting started =
-
-1. Create a page, add the `[family_notebook_app]` shortcode and publish it.
-2. Go to **Family Notebook** in the admin menu and paste the page's address into **App Login URL**.
-3. Open the page, sign in and create your first workspace.
-
-The full [User Guide](https://family-notebook.cielocloud.org/guide/) covers members, roles, blocks, templates, offline use and backups.
+Professional Notebook is in early development. Version 0.1.0 is a fork of Family Notebook 1.2.6 under its own names, so both plugins can run on the same site. The owner portal, business profile and client roles come in later versions.
 
 = Privacy =
 
-Family Notebook stores workspaces, notes and members in your WordPress database. It does not track visitors, show ads or send your data to the plugin author. Every request requires a signed-in user, and a workspace's data is only returned to its members. On the notebook page, the WordPress toolbar is hidden for Subscribers and for people with other non-editing roles, so the notebook feels like an app. For Administrators, Editors, Authors and Contributors you choose Show, Show on desktop only (the default) or Hide in the settings. The rest of your site is unchanged.
+Professional Notebook stores workspaces, notes and members in your WordPress database. It does not track visitors, show ads or send your data to the plugin author. Every request requires a signed-in user, and a workspace's data is only returned to its members.
 
 == External services ==
 
-Family Notebook connects to an outside website only when a workspace member uses **Import from URL** in a Recipe block.
+Professional Notebook connects to an outside website only when a workspace member uses **Import from URL** in a Recipe block.
 
 * **What it does:** your WordPress server downloads the web page whose address the member typed, reads the recipe from the page's schema.org recipe data, and fills in the recipe block.
 * **What is sent:** an ordinary web request for that address, from your server to the website the member chose. No information about your site's users or notes is sent.
 * **When:** only when a member clicks **Import**. Nothing is fetched otherwise.
 * **Terms and privacy:** the request goes to whichever recipe website the member chose, so that website's own terms of use and privacy policy apply.
 
-The plugin makes no other outside requests. (Copies installed from the GitHub release zip, rather than from WordPress.org, also check https://github.com/qrussell/family-notebook for new versions and load this readme, its screenshots, banner and icon from raw.githubusercontent.com when an administrator opens View details. GitHub Terms of Service: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. GitHub Privacy Statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.)
+The plugin makes no other outside requests. (Copies installed from the GitHub release zip, rather than from WordPress.org, also check https://github.com/qrussell/professional-notebook for new versions and load this readme, its screenshots, banner and icon from raw.githubusercontent.com when an administrator opens View details. GitHub Terms of Service: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. GitHub Privacy Statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.)
 
 == Source code ==
 
-The app's JavaScript in the `build/` folder is compiled from the React source in `src/`, which is public at [github.com/qrussell/family-notebook](https://github.com/qrussell/family-notebook). To build it yourself: `npm install`, then `npm run build`.
+The app's JavaScript in the `build/` folder is compiled from the React source in `src/`, which is public at [github.com/qrussell/professional-notebook](https://github.com/qrussell/professional-notebook). To build it yourself: `npm install`, then `npm run build`.
 
 == Installation ==
 
-1. In WordPress, go to **Plugins > Add New**, search for "Family Notebook", then click **Install Now** and **Activate**.
-2. Create a page with the `[family_notebook_app]` shortcode in its content and publish it.
-3. Go to **Family Notebook** in the admin menu, paste the page's address into **App Login URL** and click **Save Changes**.
+1. In WordPress, go to **Plugins > Add New**, search for "Professional Notebook", then click **Install Now** and **Activate**.
+2. Create a page with the `[professional_notebook_app]` shortcode in its content and publish it.
+3. Go to **Professional Notebook** in the admin menu, paste the page's address into **App Login URL** and click **Save Changes**.
 4. To invite family members who don't have an account yet, allow registration (**Settings > General > Anyone can register**) or use a social login plugin, and make sure your site can send email.
-
-== Frequently Asked Questions ==
-
-= Where is my family's data stored? =
-
-In your own WordPress database. Nothing is sent to the plugin author or to any other service.
-
-= Who can see a workspace? =
-
-Only the members of that workspace, and only after they sign in. Notes are not readable through the public WordPress REST API or front-end URLs.
-
-= How do I invite someone? =
-
-Open the workspace, click **Manage Access** and enter their email address. People with an account on your site are added right away as Viewers; others get an email with a link to create an account and join.
-
-= Can I install it on my phone? =
-
-Yes. On iPhone or iPad, open the app page in Safari and tap **Install App**, then follow the steps. On Android and in Chrome or Edge, use **Install App** in the workspace menu or the browser's **Install app** option.
-
-= Does it work without an internet connection? =
-
-Only if an administrator turns on **Offline Use** under **Family Notebook** in the admin menu. Each person then chooses whether to keep a copy on their own device. Changes made offline sync when the connection returns.
-
-= Does it work with my theme or page builder? =
-
-Yes. Put the shortcode in the page's own content (a Shortcode block, or a Code or Text module in Divi and other builders), not in a theme template, header or widget.
-
-= What happens when I delete the plugin? =
-
-Deactivating keeps your data. Deleting the plugin from the Plugins screen permanently removes all workspaces, notes, templates and settings, so export a backup first if you might want it back.
-
-== Screenshots ==
-
-1. A shared grocery list, grouped by store aisle.
-2. A weekly chore chart.
-3. A recipe with servings scaling and Add to List.
-4. Text notes with the formatting toolbar.
-5. Your workspaces, each with its own color.
-6. Inviting family members and choosing their roles.
-7. On a phone: a folder of notes.
-8. On a phone: a checklist.
-9. The settings page in the WordPress admin.
 
 == Changelog ==
 
-= 1.2.6 =
-* Feature: App Name and App Icon settings (icon from the Media Library) change the name and icon in the notebook, the browser tab and the installed app.
-
-= 1.2.5 =
-* Fix: The WordPress toolbar is no longer hidden across the whole site. It is only hidden on the notebook page, always for Subscribers and other non-editing roles.
-* Feature: A WordPress Toolbar setting for Administrators, Editors, Authors and Contributors: Show, Show on desktop only (default) or Hide.
-
-= 1.2.4 =
-* Fix: The author name reads Cielo Cloud Plugins, as on the website.
-
-= 1.2.3 =
-* Fix: View details always shows on the Plugins page, even when GitHub can't be reached.
-* Fix: The author line reads By Cielocloud Plugins, without a second cielocloud.org link.
-
-= 1.2.2 =
-* Feature: View details shows the full listing: Description, Installation, FAQ, Screenshots and Changelog tabs, with the banner and icon.
-
-= 1.2.1 =
-* Feature: A cielocloud.org link next to the version on the Plugins page.
-* Feature: Sites that installed from GitHub get a View details link with release notes, even when up to date.
-* Fix: Another GitHub updater's saved copy no longer replaces Family Notebook's details window.
-
-= 1.2.0 =
-* Feature: Ready for the WordPress.org plugin directory, with a new description, FAQ and screenshots.
-* Upgrading: Data moves to new, more distinctive names on the first page load after updating; nothing is lost and earlier invitation links still work.
-* Upgrading: Requires WordPress 6.2 or newer; tested up to 7.1.
-* Under the hood: Styles and scripts load as separate files, admin text is escaped and translatable, and settings are checked when saved.
-
-= 1.1.12 =
-* Feature: "Check for updates" link on the Plugins page checks GitHub right away and says whether an update is available.
-* Fix: Sites that can't reach wordpress.org now still find Family Notebook updates.
-* Fix: Family Notebook no longer interferes with other plugins' information in the Plugins screens.
-
-= 1.1.11 =
-* Feature: Text blocks work like OneNote: click in and type, changes save as you go, with a formatting toolbar (above the keyboard on phones), to-do checkboxes, OneNote keyboard shortcuts and tidy paste.
-* Fix: Two saves to the same note within one second are no longer treated as one, so neither overwrites the other.
-
-= 1.1.10 =
-* Feature: The back button on a note names where it goes; phones get a tappable path to any level; clearer breadcrumbs on computers.
-* Fix: The installed app shows its top bar (back button, title and menu) again.
-* Fix: Green buttons keep their label when you hover over them.
-
-= 1.1.9 =
-* Feature: Tapping a page tab opens it; press and hold (or the ... on the open tab) to rename, move, duplicate or delete.
-* Feature: Phone-friendly page tabs that slide in one row, and a Pages list for jumping between and reordering pages.
-
-= 1.1.8 =
-* Feature: Back button and swipe-back move within the app; reloads and links keep your place.
-* Feature: Easier phone navigation with large lists, a sticky back bar and bottom-sheet menus; cleaner desktop layout with breadcrumbs and folder counts.
-* Fix: Edit Layout has a Cancel button and asks before discarding unsaved layout changes.
-
-= 1.1.7 =
-* Fix: Changes by another user no longer show a popup or force the open note into edit mode; they merge and save quietly.
-* Fix: Ticking several items quickly no longer causes conflicts, and someone else's note rename is no longer undone.
-* Fix: Merging keeps page and block setting changes from both people.
-
-= 1.1.6 =
-* Feature: Optional offline mode. Admins enable it; each person turns it on per device after a notice that data is stored locally.
-* Feature: Offline edits sync and merge with other people's changes when the connection returns.
-* Fix: An expired security token on a long-open page now refreshes instead of failing saves.
-
-= 1.1.5 =
-* Feature: New Recipe block with servings scaling and "Add to List" for shopping lists.
-* Feature: Import a recipe from a web page link (sites that publish schema.org recipe data).
-* Security: Notes are no longer readable through the public WordPress REST API or front-end URLs.
-* Security: Viewer, user, organizer and owner roles are now enforced by the server, not only in the app.
-* Security: Only owners can grant or remove owner access, and a workspace always keeps an owner.
-* Security: Template endpoints now check the workspace, and deleting a template only works on templates.
-* Security: Notes and folders can't be moved, copied or created outside their workspace, and new notes only use templates from that workspace or the global library.
-* Security: Rich text and recipe instructions are cleaned on save to block stored scripts.
-* Security: Stronger workspace join codes, shown only to owners and organizers.
-* Security: The recipe importer is limited to members who can edit the workspace and can't reach private network addresses.
-* Fix: Formatted text saved by non-admin family members no longer gets corrupted.
-* Fix: Deleting a folder now deletes the notes inside it.
-* Fix: The bundled starter kit now installs on activation.
-* Fix: Workspaces cloned from the starter kit no longer lose characters from note content.
-* Fix: Deleting a workspace now also deletes its workspace templates.
-* Fix: Invitation emails no longer switch the site's other emails to HTML.
-* Fix: Non-owners no longer see the Owner choice in the member list.
-* Fix: Permission errors now return a proper forbidden status.
-* Build: Release zips are built by GitLab CI and GitHub Actions and now include uninstall.php, readme.txt, the license and the starter kit.
-* Docs: Quick Start in the README, a full User Guide with screenshots, a release guide, a CHANGELOG.md and the project website family-notebook.cielocloud.org.
-
-= 1.1.4 =
-* Updated compatibility information for WordPress 7.0, and added readme.txt to the release.
-
-= 1.1.3 =
-* Feature: Added automatic GitHub updater.
-* Feature: Added in-dashboard release notes.
-
-= 1.1.2 =
-* Feature: Several people can edit the same note; changes are merged automatically, and true conflicts show both versions to choose from.
-* Feature: Open notes refresh every 15 seconds.
-
-= 1.1.1 =
-* Feature: Install App guide for iPhone and iPad, and full-screen app mode.
-* Improvement: Better app install on Android and desktop browsers.
-
-= 1.1.0 =
-* Feature: Text on workspace colors switches between light and dark automatically.
-
-= 1.0.0 =
-* Initial release: workspaces, roles, folders and notes with pages, Text, Checklist and Chore Chart blocks, email invitations, templates, starter kit, backups and an installable app.
+= 0.1.0 =
+* First version: Family Notebook 1.2.6 under the Professional Notebook name, prefix and slug, so the two plugins can run on the same site.

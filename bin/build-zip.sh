@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Build the installable plugin zip: dist/family-notebook.zip
+# Build the installable plugin zip: dist/professional-notebook.zip
 #
 #   bin/build-zip.sh            # npm ci + npm run build, then zip
 #   bin/build-zip.sh --no-npm   # zip the existing build/ folder as-is
-#   bin/build-zip.sh --wporg    # WordPress.org build: dist/wporg/family-notebook.zip
+#   bin/build-zip.sh --wporg    # WordPress.org build: dist/wporg/professional-notebook.zip
 #                               # (no GitHub updater, no readme.md); combine with --no-npm
 #
 # Also writes dist/release-notes.md (bin/release-notes.sh: this version's
 # section of CHANGELOG.md). GitLab and GitHub both publish that file, so their
 # release notes are identical. If RELEASE_TAG (e.g. v1.1.5) is set, the script fails
-# unless it matches the Version: header in family-notebook.php.
+# unless it matches the Version: header in professional-notebook.php.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-SLUG="family-notebook"
+SLUG="professional-notebook"
 
 VERSION="$(sed -n 's/^[ *]*Version:[[:space:]]*\([0-9][^[:space:]]*\).*/\1/p' "$SLUG.php" | head -n1)"
 if [ -z "$VERSION" ]; then
@@ -57,7 +57,7 @@ cp -R build assets includes "$STAGE/"
 [ -d languages ] && cp -R languages "$STAGE/"
 if [ "$WPORG" = 1 ]; then
     # WordPress.org updates plugins itself: leave out the GitHub updater.
-    rm -f "$STAGE/includes/github-updater.php" "$STAGE/includes/class-famnb-update-details.php"
+    rm -f "$STAGE/includes/github-updater.php" "$STAGE/includes/class-pronb-update-details.php"
     [ -n "$(ls -A "$STAGE/includes")" ] || rmdir "$STAGE/includes"
 else
     [ -f readme.md ] && cp readme.md "$STAGE/"

@@ -1,27 +1,27 @@
-/* Family Notebook settings page: "Select All" for the backup export list. */
+/* Professional Notebook settings page: "Select All" for the backup export list. */
 (function () {
-    var all = document.getElementById('famnb_export_all');
+    var all = document.getElementById('pronb_export_all');
     if (!all) return;
-    document.getElementById('famnb_export_all').addEventListener('change', function(e) {
+    document.getElementById('pronb_export_all').addEventListener('change', function(e) {
         const checkboxes = document.querySelectorAll('.fn-ws-checkbox');
         checkboxes.forEach(cb => cb.checked = e.target.checked);
     });
     document.querySelectorAll('.fn-ws-checkbox').forEach(cb => {
         cb.addEventListener('change', function() {
             const allChecked = document.querySelectorAll('.fn-ws-checkbox:checked').length === document.querySelectorAll('.fn-ws-checkbox').length;
-            document.getElementById('famnb_export_all').checked = allChecked;
+            document.getElementById('pronb_export_all').checked = allChecked;
         });
     });
 })();
 
 /* App Icon: pick an image from the Media Library. */
 (function () {
-    var choose = document.getElementById('famnb-app-icon-choose');
+    var choose = document.getElementById('pronb-app-icon-choose');
     if (!choose || !window.wp || !wp.media) return;
-    var input = document.getElementById('famnb-app-icon-id');
-    var preview = document.getElementById('famnb-app-icon-preview');
-    var reset = document.getElementById('famnb-app-icon-reset');
-    var strings = window.famnbAdminSettings || {};
+    var input = document.getElementById('pronb-app-icon-id');
+    var preview = document.getElementById('pronb-app-icon-preview');
+    var reset = document.getElementById('pronb-app-icon-reset');
+    var strings = window.pronbAdminSettings || {};
     var frame;
     choose.addEventListener('click', function (e) {
         e.preventDefault();

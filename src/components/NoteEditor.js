@@ -51,7 +51,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
 
     useEffect(() => {
         setIsLoading(true);
-        apiFetch({ path: `/family-notebook/v1/notes/${noteId}` })
+        apiFetch({ path: `/professional-notebook/v1/notes/${noteId}` })
             .then((data) => {
                 setTitle(data.title);
                 savedTitleRef.current = data.title;
@@ -59,11 +59,11 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 let initialTabs = [];
                 
                 if (Array.isArray(loadedContent) && loadedContent.length > 0) {
-                    initialTabs = [{ id: `tab_${Date.now()}`, title: __('Page 1', 'family-notebook'), blocks: loadedContent }];
+                    initialTabs = [{ id: `tab_${Date.now()}`, title: __('Page 1', 'professional-notebook'), blocks: loadedContent }];
                 } else if (loadedContent && loadedContent.tabs) {
                     initialTabs = loadedContent.tabs;
                 } else {
-                    initialTabs = [{ id: `tab_${Date.now()}`, title: __('Page 1', 'family-notebook'), blocks: [] }];
+                    initialTabs = [{ id: `tab_${Date.now()}`, title: __('Page 1', 'professional-notebook'), blocks: [] }];
                 }
                 
                 setTabs(initialTabs);
@@ -99,11 +99,11 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
         const onConflict = (e) => {
             if (e.detail.noteId === Number(noteId)) offline.getConflict(Number(noteId)).then(openOfflineConflict);
         };
-        window.addEventListener('fn-offline-synced', onSynced);
-        window.addEventListener('fn-offline-conflict', onConflict);
+        window.addEventListener('pronb-offline-synced', onSynced);
+        window.addEventListener('pronb-offline-conflict', onConflict);
         return () => {
-            window.removeEventListener('fn-offline-synced', onSynced);
-            window.removeEventListener('fn-offline-conflict', onConflict);
+            window.removeEventListener('pronb-offline-synced', onSynced);
+            window.removeEventListener('pronb-offline-conflict', onConflict);
         };
     }, [noteId, isEditMode, isMergeMode]);
 
@@ -115,7 +115,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
         const fetchUpdates = () => {
             if (document.visibilityState !== 'visible' || pendingSaves.current > 0 || isTextEditing()) return;
 
-            apiFetch({ path: `/family-notebook/v1/notes/${noteId}` })
+            apiFetch({ path: `/professional-notebook/v1/notes/${noteId}` })
                 .then((data) => {
                     // Skip if nothing changed, or if a save of ours started meanwhile.
                     if (!data || data.last_modified === lastModRef.current || pendingSaves.current > 0 || isTextEditing()) return;
@@ -145,14 +145,14 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     const guardRef = useRef(hasUnsavedLayout);
     guardRef.current = hasUnsavedLayout;
     useEffect(() => {
-        setLeaveGuard(() => !guardRef.current() || window.confirm(__('You have unsaved layout changes. Leave without saving them?', 'family-notebook')));
+        setLeaveGuard(() => !guardRef.current() || window.confirm(__('You have unsaved layout changes. Leave without saving them?', 'professional-notebook')));
         const onUnload = (e) => { if (guardRef.current()) { e.preventDefault(); e.returnValue = ''; } };
         window.addEventListener('beforeunload', onUnload);
         return () => { setLeaveGuard(null); window.removeEventListener('beforeunload', onUnload); };
     }, []);
 
     const cancelLayoutEdit = () => {
-        if (hasUnsavedLayout() && !window.confirm(__('Discard your layout changes?', 'family-notebook'))) return;
+        if (hasUnsavedLayout() && !window.confirm(__('Discard your layout changes?', 'professional-notebook'))) return;
         const base = baseRef.current;
         setTabs(base);
         setTitle(savedTitleRef.current);
@@ -192,7 +192,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
             setBase(serverTabs);
             setLM(dbModified);
             return apiFetch({
-                path: `/family-notebook/v1/notes/${noteId}`,
+                path: `/professional-notebook/v1/notes/${noteId}`,
                 method: 'PUT',
                 data: { title: noteTitle, content: { tabs: merged }, last_modified: dbModified }
             }).then(res => {
@@ -214,7 +214,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
             setBase(serverTabs);
             setLM(dbModified);
             setActiveTabId(current => serverTabs.some(t => t.id === current) ? current : (serverTabs[0] && serverTabs[0].id));
-            setSyncNotice(__('Someone else changed this at the same time, so their version is shown. Check your last change.', 'family-notebook'));
+            setSyncNotice(__('Someone else changed this at the same time, so their version is shown. Check your last change.', 'professional-notebook'));
             return Promise.resolve();
         }
 
@@ -239,7 +239,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 if (!m.conflicts.length) toSend = m.tabs;
             }
             return apiFetch({
-                path: `/family-notebook/v1/notes/${noteId}`,
+                path: `/professional-notebook/v1/notes/${noteId}`,
                 method: 'PUT',
                 data: { title: title, content: { tabs: toSend }, last_modified: lastModRef.current }
             })
@@ -261,7 +261,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
         if (!canEdit) return;
         setIsSaving(true);
         apiFetch({
-            path: `/family-notebook/v1/notes/${noteId}`,
+            path: `/professional-notebook/v1/notes/${noteId}`,
             method: 'PUT',
             data: { 
                 title: title, 
@@ -289,21 +289,21 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                     },
                 }).catch(e => {
                     console.error(e);
-                    alert(__('An error occurred while saving.', 'family-notebook'));
+                    alert(__('An error occurred while saving.', 'professional-notebook'));
                 }).then(() => setIsSaving(false));
             } else {
                 console.error(err);
-                alert(__('An error occurred while saving.', 'family-notebook'));
+                alert(__('An error occurred while saving.', 'professional-notebook'));
             }
         });
     };
     
     const handleSaveToLibrary = () => {
-        const templateName = window.prompt(__('Name this template for the library:', 'family-notebook'), title);
+        const templateName = window.prompt(__('Name this template for the library:', 'professional-notebook'), title);
         if (!templateName) return;
 
         apiFetch({
-            path: '/family-notebook/v1/templates',
+            path: '/professional-notebook/v1/templates',
             method: 'POST',
             data: { 
                 title: templateName, 
@@ -311,18 +311,18 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 workspace_id: workspaceId
             } 
         }).then((response) => {
-            alert(__('Layout saved to your Template Library!', 'family-notebook'));
+            alert(__('Layout saved to your Template Library!', 'professional-notebook'));
             if (onTemplateSaved) onTemplateSaved({ id: response.id, title: templateName });
         }).catch((err) => {
             console.error(err);
-            alert(__('Failed to save template.', 'family-notebook'));
+            alert(__('Failed to save template.', 'professional-notebook'));
         });
     };
 
     // --- TAB MANAGEMENT FUNCTIONS ---
     const handleAddTab = () => {
         if (!canEdit) return;
-        const newTab = { id: `tab_${Date.now()}`, title: `${__('Page', 'family-notebook')} ${tabs.length + 1}`, blocks: [] };
+        const newTab = { id: `tab_${Date.now()}`, title: `${__('Page', 'professional-notebook')} ${tabs.length + 1}`, blocks: [] };
         const updatedTabs = [...tabs, newTab];
         setTabs(updatedTabs);
         setActiveTabId(newTab.id);
@@ -353,7 +353,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
         
         const newTab = {
             id: `tab_${Date.now()}`,
-            title: `${tabToCopy.title} ${__('(Copy)', 'family-notebook')}`,
+            title: `${tabToCopy.title} ${__('(Copy)', 'professional-notebook')}`,
             blocks: clonedBlocks
         };
 
@@ -373,8 +373,8 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     const handleDeleteTab = (tabId, e) => {
         if (e) e.stopPropagation();
         if (!canEdit) return;
-        if (tabs.length === 1) return alert(__('You must have at least one page.', 'family-notebook'));
-        if (!window.confirm(__('Delete this entire page and all its blocks?', 'family-notebook'))) return;
+        if (tabs.length === 1) return alert(__('You must have at least one page.', 'professional-notebook'));
+        if (!window.confirm(__('Delete this entire page and all its blocks?', 'professional-notebook'))) return;
         
         const remainingTabs = tabs.filter(t => t.id !== tabId);
         setTabs(remainingTabs);
@@ -457,21 +457,21 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
         }, []).filter(cat => cat && cat.trim() !== '')
     )].sort();
 
-    if (isLoading) return <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>{__('Loading note...', 'family-notebook')}</div>;
+    if (isLoading) return <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>{__('Loading note...', 'professional-notebook')}</div>;
 
     // --- HARD CONFLICT UI ---
     if (isMergeMode) {
         return (
             <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '20px', backgroundColor: '#fff1f2', borderRadius: '8px' }}>
-                <h2 style={{ color: '#e11d48', marginTop: 0 }}>{__('⚠️ Edit Conflict Detected!', 'family-notebook')}</h2>
+                <h2 style={{ color: '#e11d48', marginTop: 0 }}>{__('⚠️ Edit Conflict Detected!', 'professional-notebook')}</h2>
                 <p style={{ color: '#881337', marginBottom: '20px' }}>
-                    {__('Someone else made complex changes to this note while you were editing, and the app could not automatically combine them safely. Please review the server version below.', 'family-notebook')}
+                    {__('Someone else made complex changes to this note while you were editing, and the app could not automatically combine them safely. Please review the server version below.', 'professional-notebook')}
                 </p>
 
                 <div style={{ display: 'flex', gap: '20px', flex: 1, minHeight: 0 }}>
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', backgroundColor: 'white', border: '1px solid #fecdd3', borderRadius: '8px', overflow: 'hidden' }}>
                         <div style={{ backgroundColor: '#ffe4e6', padding: '10px 15px', fontWeight: 'bold', color: '#be123c', borderBottom: '1px solid #fecdd3' }}>
-                            {__('Currently on Server (Other User)', 'family-notebook')}
+                            {__('Currently on Server (Other User)', 'professional-notebook')}
                         </div>
                         <div style={{ padding: '15px', overflowY: 'auto', flex: 1, fontSize: '12px', color: '#475569' }}>
                             <pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{JSON.stringify(serverTabsState, null, 2)}</pre>
@@ -480,7 +480,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
 
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', backgroundColor: 'white', border: `1px solid ${workspaceColor}`, borderRadius: '8px', overflow: 'hidden' }}>
                         <div style={{ backgroundColor: `${workspaceColor}20`, padding: '10px 15px', fontWeight: 'bold', color: workspaceColor, borderBottom: `1px solid ${workspaceColor}` }}>
-                            {__('Your Version', 'family-notebook')}
+                            {__('Your Version', 'professional-notebook')}
                         </div>
                         <div style={{ padding: '15px', overflowY: 'auto', flex: 1, fontSize: '12px', color: '#475569' }}>
                             <pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{JSON.stringify(tabs, null, 2)}</pre>
@@ -490,13 +490,13 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
 
                 <div style={{ marginTop: '20px', display: 'flex', gap: '15px', flexWrap: 'wrap' }}>
                     <button onClick={() => offline.discard(Number(noteId)).then(() => window.location.reload())} style={{ padding: '10px 20px', background: 'white', border: '1px solid #cbd5e1', color: '#475569', cursor: 'pointer', borderRadius: '4px', fontWeight: 'bold' }}>
-                        {__('Discard My Changes & Reload', 'family-notebook')}
+                        {__('Discard My Changes & Reload', 'professional-notebook')}
                     </button>
                     <button onClick={() => { setIsMergeMode(false); handleSave(true); }} style={{ padding: '10px 20px', background: '#e11d48', color: 'white', border: 'none', cursor: 'pointer', borderRadius: '4px', fontWeight: 'bold' }}>
-                        {__('Force Save (Overwrite Server)', 'family-notebook')}
+                        {__('Force Save (Overwrite Server)', 'professional-notebook')}
                     </button>
                     <button onClick={() => setIsMergeMode(false)} style={{ padding: '10px 20px', background: 'white', border: '1px solid #cbd5e1', color: '#475569', cursor: 'pointer', borderRadius: '4px' }}>
-                        {__('Cancel (Keep Editing)', 'family-notebook')}
+                        {__('Cancel (Keep Editing)', 'professional-notebook')}
                     </button>
                 </div>
             </div>
@@ -528,7 +528,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 @media (max-width: 768px) {
                     html, body, #page-container, #et-main-area, #main-content, 
                     .et_pb_section, .et_pb_row, .et_pb_column, .et_pb_module, 
-                    #family-notebook-root {
+                    #professional-notebook-root {
                         width: 100% !important;
                         max-width: 100% !important;
                         padding-left: 0 !important;
@@ -546,17 +546,17 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
             <div className="fn-hide-print fn-action-bar fn-note-toolbar">
                 {isEditMode && canEdit ? (
                     <>
-                        <span className="fn-note-mode">✏️ {__('Editing layout', 'family-notebook')}</span>
+                        <span className="fn-note-mode">✏️ {__('Editing layout', 'professional-notebook')}</span>
                         <div className="fn-note-tools">
-                            <button className="fn-btn" onClick={cancelLayoutEdit}>{__('Cancel', 'family-notebook')}</button>
-                            <button className="fn-btn" onClick={handleSaveToLibrary} title={__('Save to Library', 'family-notebook')} aria-label={__('Save to Library', 'family-notebook')}>💾 <span className="fn-hide-narrow">{__('Save to Library', 'family-notebook')}</span></button>
-                            <button className="fn-btn fn-btn-primary" onClick={() => handleSave(false)} disabled={isSaving}>{isSaving ? __('Saving...', 'family-notebook') : __('Save Changes', 'family-notebook')}</button>
+                            <button className="fn-btn" onClick={cancelLayoutEdit}>{__('Cancel', 'professional-notebook')}</button>
+                            <button className="fn-btn" onClick={handleSaveToLibrary} title={__('Save to Library', 'professional-notebook')} aria-label={__('Save to Library', 'professional-notebook')}>💾 <span className="fn-hide-narrow">{__('Save to Library', 'professional-notebook')}</span></button>
+                            <button className="fn-btn fn-btn-primary" onClick={() => handleSave(false)} disabled={isSaving}>{isSaving ? __('Saving...', 'professional-notebook') : __('Save Changes', 'professional-notebook')}</button>
                         </div>
                     </>
                 ) : (
                     <div className="fn-note-tools" style={{ marginLeft: 'auto' }}>
-                        <button className="fn-btn" onClick={() => window.print()} title={__('Print', 'family-notebook')} aria-label={__('Print', 'family-notebook')}>🖨️ <span className="fn-hide-narrow">{__('Print', 'family-notebook')}</span></button>
-                        {canEdit && <button className="fn-btn" onClick={() => setIsEditMode(true)}>✏️ {__('Edit Layout', 'family-notebook')}</button>}
+                        <button className="fn-btn" onClick={() => window.print()} title={__('Print', 'professional-notebook')} aria-label={__('Print', 'professional-notebook')}>🖨️ <span className="fn-hide-narrow">{__('Print', 'professional-notebook')}</span></button>
+                        {canEdit && <button className="fn-btn" onClick={() => setIsEditMode(true)}>✏️ {__('Edit Layout', 'professional-notebook')}</button>}
                     </div>
                 )}
             </div>
@@ -569,7 +569,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
 
             <div className="fn-print-zone">
                 {isEditMode ? (
-                    <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={__("Untitled Note", 'family-notebook')} style={{ fontSize: '28px', fontWeight: 'bold', border: 'none', paddingBottom: '10px', marginBottom: '20px', width: '100%', outline: 'none', color: '#0f172a', borderBottom: '1px dashed #cbd5e1' }} />
+                    <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={__("Untitled Note", 'professional-notebook')} style={{ fontSize: '28px', fontWeight: 'bold', border: 'none', paddingBottom: '10px', marginBottom: '20px', width: '100%', outline: 'none', color: '#0f172a', borderBottom: '1px dashed #cbd5e1' }} />
                 ) : (
                     <h2 className="fn-note-title-view" style={{ fontSize: '28px', margin: '0 0 20px 0', color: '#0f172a' }}>{title}</h2>
                 )}
@@ -610,9 +610,9 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                                         zIndex: 10 
                                     }}
                                 >
-                                    <button onClick={() => moveBlock(index, 'up')} disabled={index === 0} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === 0 ? 'not-allowed' : 'pointer', opacity: index === 0 ? 0.3 : 1, color: '#64748b' }} title={__("Move Up", 'family-notebook')}>↑</button>
-                                    <button onClick={() => moveBlock(index, 'down')} disabled={index === activeBlocks.length - 1} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === activeBlocks.length - 1 ? 'not-allowed' : 'pointer', opacity: index === activeBlocks.length - 1 ? 0.3 : 1, color: '#64748b' }} title={__("Move Down", 'family-notebook')}>↓</button>
-                                    <button onClick={() => removeBlock(block.id)} style={{ background: 'transparent', border: 'none', padding: '4px 10px', cursor: 'pointer', color: '#ef4444', fontWeight: 'bold' }} title={__("Delete Block", 'family-notebook')}>&times;</button>
+                                    <button onClick={() => moveBlock(index, 'up')} disabled={index === 0} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === 0 ? 'not-allowed' : 'pointer', opacity: index === 0 ? 0.3 : 1, color: '#64748b' }} title={__("Move Up", 'professional-notebook')}>↑</button>
+                                    <button onClick={() => moveBlock(index, 'down')} disabled={index === activeBlocks.length - 1} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === activeBlocks.length - 1 ? 'not-allowed' : 'pointer', opacity: index === activeBlocks.length - 1 ? 0.3 : 1, color: '#64748b' }} title={__("Move Down", 'professional-notebook')}>↓</button>
+                                    <button onClick={() => removeBlock(block.id)} style={{ background: 'transparent', border: 'none', padding: '4px 10px', cursor: 'pointer', color: '#ef4444', fontWeight: 'bold' }} title={__("Delete Block", 'professional-notebook')}>&times;</button>
                                 </div>
                             )}
                         </div>
@@ -622,11 +622,11 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
 
             {isEditMode && canEdit && (
                 <div className="fn-hide-print" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', padding: '15px', backgroundColor: '#f1f5f9', borderRadius: '8px', justifyContent: 'center', alignItems: 'center' }}>
-                    <span style={{ color: '#64748b', fontWeight: 'bold', width: '100%', textAlign: 'center', marginBottom: '5px' }}>{__('Add Block:', 'family-notebook')}</span>
-                    <button onClick={() => addBlock('rich-text')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>📝 {__('Text', 'family-notebook')}</button>
-                    <button onClick={() => addBlock('checklist')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>✅ {__('Checklist', 'family-notebook')}</button>
-                    <button onClick={() => addBlock('chore-chart')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>💰 {__('Chore Chart', 'family-notebook')}</button>
-                    <button onClick={() => addBlock('recipe-prep')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>🍳 {__('Recipe', 'family-notebook')}</button>
+                    <span style={{ color: '#64748b', fontWeight: 'bold', width: '100%', textAlign: 'center', marginBottom: '5px' }}>{__('Add Block:', 'professional-notebook')}</span>
+                    <button onClick={() => addBlock('rich-text')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>📝 {__('Text', 'professional-notebook')}</button>
+                    <button onClick={() => addBlock('checklist')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>✅ {__('Checklist', 'professional-notebook')}</button>
+                    <button onClick={() => addBlock('chore-chart')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>💰 {__('Chore Chart', 'professional-notebook')}</button>
+                    <button onClick={() => addBlock('recipe-prep')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>🍳 {__('Recipe', 'professional-notebook')}</button>
                 </div>
             )}
         </div>

@@ -1,20 +1,20 @@
 # Local Windows build. Releases are built by CI (bin/build-zip.sh); keep the file list in sync.
 # 1. Dynamically find the parent folder and define the zip file path
 $ParentDir = (Get-Item .).Parent.FullName
-$ZipName = "$ParentDir\family-notebook.zip"
+$ZipName = "$ParentDir\professional-notebook.zip"
 
 if (Test-Path $ZipName) { Remove-Item $ZipName -Force }
 
 # 2. Create a temporary staging directory right on your C: drive
-$TempRoot = "C:\temp_fn_build"
-$PluginFolder = "$TempRoot\family-notebook"
+$TempRoot = "C:\temp_pronb_build"
+$PluginFolder = "$TempRoot\professional-notebook"
 if (Test-Path $TempRoot) { Remove-Item $TempRoot -Recurse -Force }
 New-Item -ItemType Directory -Path $PluginFolder -Force | Out-Null
 
 Write-Host "Copying production files..." -ForegroundColor Cyan
 
 # 3. Copy files from your CURRENT directory
-Copy-Item -Path ".\family-notebook.php" -Destination $PluginFolder
+Copy-Item -Path ".\professional-notebook.php" -Destination $PluginFolder
 Copy-Item -Path ".\uninstall.php" -Destination $PluginFolder
 Copy-Item -Path ".\readme.txt" -Destination $PluginFolder
 Copy-Item -Path ".\LICENSE" -Destination $PluginFolder

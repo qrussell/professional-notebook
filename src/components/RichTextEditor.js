@@ -35,26 +35,26 @@ const ALT = isMac ? '⌥' : 'Alt+';
 const SHIFT = isMac ? '⇧' : 'Shift+';
 
 const HIGHLIGHTS = [
-    { color: '#fef08a', label: __('Yellow', 'family-notebook') },
-    { color: '#bbf7d0', label: __('Green', 'family-notebook') },
-    { color: '#bae6fd', label: __('Blue', 'family-notebook') },
-    { color: '#fbcfe8', label: __('Pink', 'family-notebook') },
-    { color: '#fed7aa', label: __('Orange', 'family-notebook') },
+    { color: '#fef08a', label: __('Yellow', 'professional-notebook') },
+    { color: '#bbf7d0', label: __('Green', 'professional-notebook') },
+    { color: '#bae6fd', label: __('Blue', 'professional-notebook') },
+    { color: '#fbcfe8', label: __('Pink', 'professional-notebook') },
+    { color: '#fed7aa', label: __('Orange', 'professional-notebook') },
 ];
 const TEXT_COLORS = [
-    { color: '#dc2626', label: __('Red', 'family-notebook') },
-    { color: '#ea580c', label: __('Orange', 'family-notebook') },
-    { color: '#16a34a', label: __('Green', 'family-notebook') },
-    { color: '#2563eb', label: __('Blue', 'family-notebook') },
-    { color: '#7c3aed', label: __('Purple', 'family-notebook') },
-    { color: '#64748b', label: __('Gray', 'family-notebook') },
+    { color: '#dc2626', label: __('Red', 'professional-notebook') },
+    { color: '#ea580c', label: __('Orange', 'professional-notebook') },
+    { color: '#16a34a', label: __('Green', 'professional-notebook') },
+    { color: '#2563eb', label: __('Blue', 'professional-notebook') },
+    { color: '#7c3aed', label: __('Purple', 'professional-notebook') },
+    { color: '#64748b', label: __('Gray', 'professional-notebook') },
 ];
 const STYLES = [
-    { tag: 'P', label: __('Normal text', 'family-notebook'), keys: `${MOD}${SHIFT}N` },
-    { tag: 'H1', label: __('Heading 1', 'family-notebook'), keys: `${MOD}${ALT}1` },
-    { tag: 'H2', label: __('Heading 2', 'family-notebook'), keys: `${MOD}${ALT}2` },
-    { tag: 'H3', label: __('Heading 3', 'family-notebook'), keys: `${MOD}${ALT}3` },
-    { tag: 'BLOCKQUOTE', label: __('Quote', 'family-notebook'), keys: '' },
+    { tag: 'P', label: __('Normal text', 'professional-notebook'), keys: `${MOD}${SHIFT}N` },
+    { tag: 'H1', label: __('Heading 1', 'professional-notebook'), keys: `${MOD}${ALT}1` },
+    { tag: 'H2', label: __('Heading 2', 'professional-notebook'), keys: `${MOD}${ALT}2` },
+    { tag: 'H3', label: __('Heading 3', 'professional-notebook'), keys: `${MOD}${ALT}3` },
+    { tag: 'BLOCKQUOTE', label: __('Quote', 'professional-notebook'), keys: '' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -679,7 +679,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
 
     const styleGroup = (
                 <div className="fn-rte-group">
-                    <Btn wide label={__('Text style', 'family-notebook')} active={menu === 'style'} onClick={() => setMenu(menu === 'style' ? null : 'style')} className="fn-rte-style">
+                    <Btn wide label={__('Text style', 'professional-notebook')} active={menu === 'style'} onClick={() => setMenu(menu === 'style' ? null : 'style')} className="fn-rte-style">
                         <span>{currentStyle.label}</span>{I.chevron}
                     </Btn>
                     {menu === 'style' && (
@@ -700,77 +700,77 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
             ref={barRef}
             className={`fn-rte-toolbar fn-hide-print${phoneBar ? ' is-phone' : ''}`}
             role="toolbar"
-            aria-label={__('Text formatting', 'family-notebook')}
+            aria-label={__('Text formatting', 'professional-notebook')}
             style={phoneBar && kbTop !== null ? { top: `${kbTop}px` } : undefined}
         >
             <div className="fn-rte-row">
-                <Btn icon={I.undo} label={__('Undo', 'family-notebook')} keys={`${MOD}Z`} disabled={focused && !state.undo} onClick={run(() => exec('undo'))} />
-                <Btn icon={I.redo} label={__('Redo', 'family-notebook')} keys={isMac ? `${MOD}${SHIFT}Z` : `${MOD}Y`} disabled={focused && !state.redo} onClick={run(() => exec('redo'))} />
+                <Btn icon={I.undo} label={__('Undo', 'professional-notebook')} keys={`${MOD}Z`} disabled={focused && !state.undo} onClick={run(() => exec('undo'))} />
+                <Btn icon={I.redo} label={__('Redo', 'professional-notebook')} keys={isMac ? `${MOD}${SHIFT}Z` : `${MOD}Y`} disabled={focused && !state.redo} onClick={run(() => exec('redo'))} />
                 <Sep />
                 {!phoneBar && <>{styleGroup}<Sep /></>}
-                <Btn icon={I.bold} label={__('Bold', 'family-notebook')} keys={`${MOD}B`} active={state.bold} onClick={run(() => exec('bold'))} />
-                <Btn icon={I.italic} label={__('Italic', 'family-notebook')} keys={`${MOD}I`} active={state.italic} onClick={run(() => exec('italic'))} />
-                <Btn icon={I.underline} label={__('Underline', 'family-notebook')} keys={`${MOD}U`} active={state.underline} onClick={run(() => exec('underline'))} />
-                <Btn icon={I.strike} label={__('Strikethrough', 'family-notebook')} keys={`${MOD}-`} active={state.strike} onClick={run(() => exec('strikeThrough'))} />
+                <Btn icon={I.bold} label={__('Bold', 'professional-notebook')} keys={`${MOD}B`} active={state.bold} onClick={run(() => exec('bold'))} />
+                <Btn icon={I.italic} label={__('Italic', 'professional-notebook')} keys={`${MOD}I`} active={state.italic} onClick={run(() => exec('italic'))} />
+                <Btn icon={I.underline} label={__('Underline', 'professional-notebook')} keys={`${MOD}U`} active={state.underline} onClick={run(() => exec('underline'))} />
+                <Btn icon={I.strike} label={__('Strikethrough', 'professional-notebook')} keys={`${MOD}-`} active={state.strike} onClick={run(() => exec('strikeThrough'))} />
                 <div className="fn-rte-group fn-rte-split">
-                    <Btn icon={<span className="fn-rte-swatch-icon">{I.highlight}<i style={{ background: HIGHLIGHTS[0].color }} /></span>} label={__('Highlight', 'family-notebook')} keys={`${MOD}${ALT}H`} onClick={run(() => highlight(HIGHLIGHTS[0].color))} />
-                    <Btn icon={I.chevron} label={__('Highlight colours', 'family-notebook')} className="fn-rte-caret" active={menu === 'highlight'} onClick={() => setMenu(menu === 'highlight' ? null : 'highlight')} />
+                    <Btn icon={<span className="fn-rte-swatch-icon">{I.highlight}<i style={{ background: HIGHLIGHTS[0].color }} /></span>} label={__('Highlight', 'professional-notebook')} keys={`${MOD}${ALT}H`} onClick={run(() => highlight(HIGHLIGHTS[0].color))} />
+                    <Btn icon={I.chevron} label={__('Highlight colours', 'professional-notebook')} className="fn-rte-caret" active={menu === 'highlight'} onClick={() => setMenu(menu === 'highlight' ? null : 'highlight')} />
                     {menu === 'highlight' && (
                         <div className="fn-rte-pop fn-rte-swatches" role="menu">
                             {HIGHLIGHTS.map((h) => (
                                 <button key={h.color} type="button" role="menuitem" title={h.label} aria-label={h.label} onPointerDown={keep} onMouseDown={keep} onClick={run(() => highlight(h.color))} className="fn-rte-swatch" style={{ background: h.color }} />
                             ))}
-                            <button type="button" role="menuitem" onPointerDown={keep} onMouseDown={keep} onClick={run(() => highlight(null))} className="fn-rte-swatch is-none" title={__('No highlight', 'family-notebook')} aria-label={__('No highlight', 'family-notebook')} />
+                            <button type="button" role="menuitem" onPointerDown={keep} onMouseDown={keep} onClick={run(() => highlight(null))} className="fn-rte-swatch is-none" title={__('No highlight', 'professional-notebook')} aria-label={__('No highlight', 'professional-notebook')} />
                         </div>
                     )}
                 </div>
                 <div className="fn-rte-group">
-                    <Btn icon={I.color} label={__('Text colour', 'family-notebook')} active={menu === 'color'} onClick={() => setMenu(menu === 'color' ? null : 'color')} />
+                    <Btn icon={I.color} label={__('Text colour', 'professional-notebook')} active={menu === 'color'} onClick={() => setMenu(menu === 'color' ? null : 'color')} />
                     {menu === 'color' && (
                         <div className="fn-rte-pop fn-rte-swatches" role="menu">
                             {TEXT_COLORS.map((c) => (
                                 <button key={c.color} type="button" role="menuitem" title={c.label} aria-label={c.label} onPointerDown={keep} onMouseDown={keep} onClick={run(() => textColor(c.color))} className="fn-rte-swatch is-text" style={{ color: c.color }}>A</button>
                             ))}
-                            <button type="button" role="menuitem" onPointerDown={keep} onMouseDown={keep} onClick={run(() => textColor(null))} className="fn-rte-swatch is-text" title={__('Automatic', 'family-notebook')} aria-label={__('Automatic', 'family-notebook')}>A</button>
+                            <button type="button" role="menuitem" onPointerDown={keep} onMouseDown={keep} onClick={run(() => textColor(null))} className="fn-rte-swatch is-text" title={__('Automatic', 'professional-notebook')} aria-label={__('Automatic', 'professional-notebook')}>A</button>
                         </div>
                     )}
                 </div>
                 <Sep />
-                <Btn icon={I.bullets} label={__('Bullets', 'family-notebook')} keys={`${MOD}.`} active={state.ul} onClick={run(toggleBullets)} />
-                <Btn icon={I.numbers} label={__('Numbering', 'family-notebook')} keys={`${MOD}/`} active={state.ol} onClick={run(() => exec('insertOrderedList'))} />
-                <Btn icon={I.todo} label={__('To-do checkbox', 'family-notebook')} keys={`${MOD}1`} active={state.todo} onClick={run(toggleTodo)} />
+                <Btn icon={I.bullets} label={__('Bullets', 'professional-notebook')} keys={`${MOD}.`} active={state.ul} onClick={run(toggleBullets)} />
+                <Btn icon={I.numbers} label={__('Numbering', 'professional-notebook')} keys={`${MOD}/`} active={state.ol} onClick={run(() => exec('insertOrderedList'))} />
+                <Btn icon={I.todo} label={__('To-do checkbox', 'professional-notebook')} keys={`${MOD}1`} active={state.todo} onClick={run(toggleTodo)} />
                 {phoneBar && <><Sep />{styleGroup}</>}
-                <Btn icon={I.outdent} label={__('Decrease indent', 'family-notebook')} keys={`${SHIFT}Tab`} disabled={focused && !state.inList} onClick={run(() => indent(true))} />
-                <Btn icon={I.indent} label={__('Increase indent', 'family-notebook')} keys="Tab" onClick={run(() => indent(false))} />
+                <Btn icon={I.outdent} label={__('Decrease indent', 'professional-notebook')} keys={`${SHIFT}Tab`} disabled={focused && !state.inList} onClick={run(() => indent(true))} />
+                <Btn icon={I.indent} label={__('Increase indent', 'professional-notebook')} keys="Tab" onClick={run(() => indent(false))} />
                 <Sep />
                 <div className="fn-rte-group">
-                    <Btn icon={I.link} label={__('Link', 'family-notebook')} keys={`${MOD}K`} active={menu === 'link'} onClick={(e) => { e.preventDefault(); openLink(); }} />
+                    <Btn icon={I.link} label={__('Link', 'professional-notebook')} keys={`${MOD}K`} active={menu === 'link'} onClick={(e) => { e.preventDefault(); openLink(); }} />
                     {menu === 'link' && (
                         <form className="fn-rte-pop fn-rte-linkbox" onSubmit={applyLink}>
                             <input ref={linkInputRef} type="text" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false}
                                 value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)}
                                 onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setMenu(null); savedRange.current = linkRange.current; restore(); } }}
                                 onBlur={onBlur}
-                                placeholder={__('Paste or type a link', 'family-notebook')} aria-label={__('Link address', 'family-notebook')} />
-                            <button type="submit" className="fn-rte-btn is-primary" aria-label={__('Apply link', 'family-notebook')} title={__('Apply link', 'family-notebook')}>{I.done}</button>
+                                placeholder={__('Paste or type a link', 'professional-notebook')} aria-label={__('Link address', 'professional-notebook')} />
+                            <button type="submit" className="fn-rte-btn is-primary" aria-label={__('Apply link', 'professional-notebook')} title={__('Apply link', 'professional-notebook')}>{I.done}</button>
                         </form>
                     )}
                 </div>
                 <div className="fn-rte-group">
-                    <Btn icon={state.align === 'center' ? I.alignCenter : state.align === 'right' ? I.alignRight : I.alignLeft} label={__('Alignment', 'family-notebook')} active={menu === 'align'} onClick={() => setMenu(menu === 'align' ? null : 'align')} />
+                    <Btn icon={state.align === 'center' ? I.alignCenter : state.align === 'right' ? I.alignRight : I.alignLeft} label={__('Alignment', 'professional-notebook')} active={menu === 'align'} onClick={() => setMenu(menu === 'align' ? null : 'align')} />
                     {menu === 'align' && (
                         <div className="fn-rte-pop fn-rte-inline" role="menu">
-                            <Btn icon={I.alignLeft} label={__('Align left', 'family-notebook')} active={state.align === 'left' || state.align === 'start'} onClick={run(() => align('left'))} />
-                            <Btn icon={I.alignCenter} label={__('Center', 'family-notebook')} active={state.align === 'center'} onClick={run(() => align('center'))} />
-                            <Btn icon={I.alignRight} label={__('Align right', 'family-notebook')} active={state.align === 'right'} onClick={run(() => align('right'))} />
+                            <Btn icon={I.alignLeft} label={__('Align left', 'professional-notebook')} active={state.align === 'left' || state.align === 'start'} onClick={run(() => align('left'))} />
+                            <Btn icon={I.alignCenter} label={__('Center', 'professional-notebook')} active={state.align === 'center'} onClick={run(() => align('center'))} />
+                            <Btn icon={I.alignRight} label={__('Align right', 'professional-notebook')} active={state.align === 'right'} onClick={run(() => align('right'))} />
                         </div>
                     )}
                 </div>
-                <Btn icon={I.clear} label={__('Clear formatting', 'family-notebook')} keys={`${MOD}${SHIFT}N`} onClick={run(clearFormatting)} />
+                <Btn icon={I.clear} label={__('Clear formatting', 'professional-notebook')} keys={`${MOD}${SHIFT}N`} onClick={run(clearFormatting)} />
                 {phoneBar && (
                     <>
                         <Sep />
-                        <Btn icon={I.done} label={__('Done', 'family-notebook')} className="is-primary fn-rte-done" onClick={() => { flush(); editorRef.current.blur(); }} />
+                        <Btn icon={I.done} label={__('Done', 'professional-notebook')} className="is-primary fn-rte-done" onClick={() => { flush(); editorRef.current.blur(); }} />
                     </>
                 )}
             </div>
@@ -788,8 +788,8 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
                 suppressContentEditableWarning={true}
                 role={editable ? 'textbox' : undefined}
                 aria-multiline={editable ? 'true' : undefined}
-                aria-label={__('Text', 'family-notebook')}
-                data-placeholder={__('Click here and start typing…', 'family-notebook')}
+                aria-label={__('Text', 'professional-notebook')}
+                data-placeholder={__('Click here and start typing…', 'professional-notebook')}
                 spellCheck={editable}
                 onFocus={editable ? onFocus : undefined}
                 onBlur={editable ? onBlur : undefined}
@@ -804,8 +804,8 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
             {focused && bubble && menu !== 'link' && (
                 <div className="fn-rte-bubble fn-hide-print" style={{ top: bubble.top, left: bubble.left }} onPointerDown={keep} onMouseDown={keep}>
                     <a href={bubble.href} target="_blank" rel="noopener noreferrer" className="fn-rte-bubble-url">{I.open}<span>{bubble.href.replace(/^https?:\/\/(www\.)?/, '')}</span></a>
-                    <button type="button" onClick={openLink}>{__('Edit', 'family-notebook')}</button>
-                    <button type="button" onClick={removeLink}>{__('Remove', 'family-notebook')}</button>
+                    <button type="button" onClick={openLink}>{__('Edit', 'professional-notebook')}</button>
+                    <button type="button" onClick={removeLink}>{__('Remove', 'professional-notebook')}</button>
                 </div>
             )}
             {phoneBar && <div className="fn-rte-phone-spacer" aria-hidden="true" />}
