@@ -97,13 +97,13 @@ const WorkspaceView = ({ workspace, onBack }) => {
     useEffect(() => {
         const el = rootRef.current;
         if (!el) return;
-        const top = el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(el).getPropertyValue('--fn-sticky-top')) || 0);
+        const top = el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(el).getPropertyValue('--pn-sticky-top')) || 0);
         if (window.scrollY > top) window.scrollTo({ top, behavior: 'auto' });
     }, [depth, nav.folder, nav.note]);
 
     // Installed iPhone app has no browser Back: swipe in from the left edge to go back.
     useEffect(() => {
-        if (!document.body.classList.contains('fn-is-standalone')) return;
+        if (!document.body.classList.contains('pn-is-standalone')) return;
         let start = null;
         const onStart = (e) => { const t = e.touches[0]; start = t.clientX < 24 ? { x: t.clientX, y: t.clientY } : null; };
         const onEnd = (e) => {
@@ -415,12 +415,12 @@ const WorkspaceView = ({ workspace, onBack }) => {
     
     // --- DERIVED UI BITS ---
     const isLightHeader = headerTextColor !== '#ffffff';
-    const themeVars = { '--fn-accent': displayColor, '--fn-accent-text': headerTextColor };
+    const themeVars = { '--pn-accent': displayColor, '--pn-accent-text': headerTextColor };
     const noteCount = (folderId) => items.filter(i => i.parent_id === folderId).length;
     const countLabel = (n) => sprintf(_n('%d note', '%d notes', n, 'professional-notebook'), n);
     const activeNote = activeNoteId ? items.find(i => Number(i.id) === activeNoteId) : null;
     const viewKey = `${nav.folder || 0}-${nav.note || 0}`;
-    const viewAnim = `fn-view-${isMobile ? getDirection() : 'fade'}`;
+    const viewAnim = `pn-view-${isMobile ? getDirection() : 'fade'}`;
 
     const deleteWorkspace = () => {
         if (window.confirm(__("Are you sure you want to delete this workspace and ALL notes? This cannot be undone.", 'professional-notebook'))) {
@@ -457,17 +457,17 @@ const WorkspaceView = ({ workspace, onBack }) => {
 
     // --- PIECES ---
     const folderRows = (
-        <div className="fn-list">
+        <div className="pn-list">
             {folders.map(folder => {
                 const n = noteCount(folder.id);
                 return (
-                    <button type="button" key={folder.id} className="fn-row" onClick={() => openFolder(folder)}>
-                        <span className="fn-row-icon" aria-hidden="true">📁</span>
-                        <span className="fn-row-text">
-                            <span className="fn-row-title" style={{ display: 'block' }}>{folder.title}</span>
-                            <span className="fn-row-meta" style={{ display: 'block' }}>{countLabel(n)}</span>
+                    <button type="button" key={folder.id} className="pn-row" onClick={() => openFolder(folder)}>
+                        <span className="pn-row-icon" aria-hidden="true">📁</span>
+                        <span className="pn-row-text">
+                            <span className="pn-row-title" style={{ display: 'block' }}>{folder.title}</span>
+                            <span className="pn-row-meta" style={{ display: 'block' }}>{countLabel(n)}</span>
                         </span>
-                        <span className="fn-row-chev">{Icon.chevron(22)}</span>
+                        <span className="pn-row-chev">{Icon.chevron(22)}</span>
                     </button>
                 );
             })}
@@ -475,12 +475,12 @@ const WorkspaceView = ({ workspace, onBack }) => {
     );
 
     const emptyWorkspace = (
-        <div className="fn-empty">
-            <span className="fn-empty-icon" aria-hidden="true">📂</span>
+        <div className="pn-empty">
+            <span className="pn-empty-icon" aria-hidden="true">📂</span>
             <h3>{__('No folders yet', 'professional-notebook')}</h3>
             <p>{__('Folders keep related notes together, like Meals or Chores.', 'professional-notebook')}</p>
             {canEdit && (
-                <button className="fn-btn fn-btn-primary fn-btn-lg" onClick={() => { setQuickAddType('folder'); setIsQuickAddOpen(true); }}>
+                <button className="pn-btn pn-btn-primary pn-btn-lg" onClick={() => { setQuickAddType('folder'); setIsQuickAddOpen(true); }}>
                     {Icon.plus(18)} {__('Create Your First Folder', 'professional-notebook')}
                 </button>
             )}
@@ -488,10 +488,10 @@ const WorkspaceView = ({ workspace, onBack }) => {
     );
 
     const workspaceHome = isLoading ? (
-        <div className="fn-list">{[0, 1, 2].map(i => <div key={i} className="fn-skeleton" style={{ height: '68px' }} />)}</div>
+        <div className="pn-list">{[0, 1, 2].map(i => <div key={i} className="pn-skeleton" style={{ height: '68px' }} />)}</div>
     ) : folders.length === 0 ? emptyWorkspace : isMobile ? (
         <>
-            <div className="fn-section-head">
+            <div className="pn-section-head">
                 <div>
                     <h3>{__('Folders', 'professional-notebook')}</h3>
                 </div>
@@ -500,18 +500,18 @@ const WorkspaceView = ({ workspace, onBack }) => {
         </>
     ) : (
         <>
-            <div className="fn-section-head">
+            <div className="pn-section-head">
                 <div>
                     <h3>{__('Select a Folder', 'professional-notebook')}</h3>
-                    <div className="fn-sub">{sprintf(_n('%d folder in this workspace', '%d folders in this workspace', folders.length, 'professional-notebook'), folders.length)}</div>
+                    <div className="pn-sub">{sprintf(_n('%d folder in this workspace', '%d folders in this workspace', folders.length, 'professional-notebook'), folders.length)}</div>
                 </div>
             </div>
-            <div className="fn-card-grid">
+            <div className="pn-card-grid">
                 {folders.map(folder => (
-                    <button type="button" key={folder.id} className="fn-card" onClick={() => openFolder(folder)}>
-                        <span className="fn-row-icon" aria-hidden="true">📁</span>
-                        <span className="fn-card-title">{folder.title}</span>
-                        <span className="fn-row-meta">{countLabel(noteCount(folder.id))}</span>
+                    <button type="button" key={folder.id} className="pn-card" onClick={() => openFolder(folder)}>
+                        <span className="pn-row-icon" aria-hidden="true">📁</span>
+                        <span className="pn-card-title">{folder.title}</span>
+                        <span className="pn-row-meta">{countLabel(noteCount(folder.id))}</span>
                     </button>
                 ))}
             </div>
@@ -520,57 +520,57 @@ const WorkspaceView = ({ workspace, onBack }) => {
 
     const folderView = selectedFolder && (
         <div>
-            <div className="fn-section-head">
+            <div className="pn-section-head">
                 <div style={{ minWidth: 0 }}>
                     {!isMobile && <h3>{selectedFolder.title}</h3>}
-                    <div className="fn-sub">{countLabel(activeNotes.length)}</div>
+                    <div className="pn-sub">{countLabel(activeNotes.length)}</div>
                 </div>
-                <div className="fn-section-actions">
+                <div className="pn-section-actions">
                     {canEdit && (
-                        <button className="fn-btn fn-btn-primary" onClick={() => setIsCreatingNote(!isCreatingNote)}>
+                        <button className="pn-btn pn-btn-primary" onClick={() => setIsCreatingNote(!isCreatingNote)}>
                             {Icon.plus(18)} {__('New Note', 'professional-notebook')}
                         </button>
                     )}
-                    {!isMobile && <ActionMenu items={folderActions} isMobile={isMobile} buttonClass="fn-icon-btn fn-icon-btn-outline" label={__('Folder actions', 'professional-notebook')} title={selectedFolder.title} />}
+                    {!isMobile && <ActionMenu items={folderActions} isMobile={isMobile} buttonClass="pn-icon-btn pn-icon-btn-outline" label={__('Folder actions', 'professional-notebook')} title={selectedFolder.title} />}
                 </div>
             </div>
 
             {isCreatingNote && (
-                <form onSubmit={(e) => handleCreateItem(e, false)} className="fn-form fn-inline-form">
-                    <div className="fn-field">
-                        <label className="fn-label" htmlFor="fn-new-note-title">{__('Create a New Note', 'professional-notebook')}</label>
-                        <input id="fn-new-note-title" className="fn-input" type="text" value={newNoteTitle} onChange={(e) => setNewNoteTitle(e.target.value)} placeholder={__("Note Title (e.g. Costco Trip)", 'professional-notebook')} autoFocus />
+                <form onSubmit={(e) => handleCreateItem(e, false)} className="pn-form pn-inline-form">
+                    <div className="pn-field">
+                        <label className="pn-label" htmlFor="pn-new-note-title">{__('Create a New Note', 'professional-notebook')}</label>
+                        <input id="pn-new-note-title" className="pn-input" type="text" value={newNoteTitle} onChange={(e) => setNewNoteTitle(e.target.value)} placeholder={__("Note Title (e.g. Costco Trip)", 'professional-notebook')} autoFocus />
                     </div>
-                    <div className="fn-field">
-                        <label className="fn-label" htmlFor="fn-new-note-tpl">{__('Start From Template', 'professional-notebook')}</label>
-                        <select id="fn-new-note-tpl" className="fn-input" value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)}>
+                    <div className="pn-field">
+                        <label className="pn-label" htmlFor="pn-new-note-tpl">{__('Start From Template', 'professional-notebook')}</label>
+                        <select id="pn-new-note-tpl" className="pn-input" value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)}>
                             <option value="">{__('Blank Note', 'professional-notebook')}</option>
                             {templates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
                         </select>
                     </div>
-                    <div className="fn-form-actions">
-                        <button type="button" className="fn-btn" onClick={() => setIsCreatingNote(false)}>{__('Cancel', 'professional-notebook')}</button>
-                        <button type="submit" className="fn-btn fn-btn-primary">{__('Create Note', 'professional-notebook')}</button>
+                    <div className="pn-form-actions">
+                        <button type="button" className="pn-btn" onClick={() => setIsCreatingNote(false)}>{__('Cancel', 'professional-notebook')}</button>
+                        <button type="submit" className="pn-btn pn-btn-primary">{__('Create Note', 'professional-notebook')}</button>
                     </div>
                 </form>
             )}
 
             {activeNotes.length === 0 && !isCreatingNote ? (
-                <div className="fn-empty">
-                    <span className="fn-empty-icon" aria-hidden="true">📝</span>
+                <div className="pn-empty">
+                    <span className="pn-empty-icon" aria-hidden="true">📝</span>
                     <h3>{__('This folder is empty.', 'professional-notebook')}</h3>
                     {canEdit && <p>{__('Add a note for a list, a recipe or a chore chart.', 'professional-notebook')}</p>}
                 </div>
             ) : (
-                <div className="fn-list">
+                <div className="pn-list">
                     {activeNotes.map(note => (
-                        <div key={note.id} className="fn-row" role="button" tabIndex={0}
+                        <div key={note.id} className="pn-row" role="button" tabIndex={0}
                             onClick={() => openNote(note.id)}
                             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNote(note.id); } }}>
-                            <span className="fn-row-icon" aria-hidden="true">📝</span>
-                            <span className="fn-row-text"><span className="fn-row-title" style={{ display: 'block' }}>{note.title}</span></span>
+                            <span className="pn-row-icon" aria-hidden="true">📝</span>
+                            <span className="pn-row-text"><span className="pn-row-title" style={{ display: 'block' }}>{note.title}</span></span>
                             {canEdit && <ActionMenu items={noteActions(note)} isMobile={isMobile} label={__('Note actions', 'professional-notebook')} title={note.title} />}
-                            <span className="fn-row-chev">{Icon.chevron(22)}</span>
+                            <span className="pn-row-chev">{Icon.chevron(22)}</span>
                         </div>
                     ))}
                 </div>
@@ -603,7 +603,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const content = activeNoteId ? noteView : selectedFolder ? folderView : workspaceHome;
 
     return (
-        <div ref={rootRef} className={`fn-ws ${isMobile ? 'is-mobile' : ''}`} style={{ ...themeVars, position: 'relative', overflowX: 'clip', width: '100%' }}>
+        <div ref={rootRef} className={`pn-ws ${isMobile ? 'is-mobile' : ''}`} style={{ ...themeVars, position: 'relative', overflowX: 'clip', width: '100%' }}>
             <style>{`
                 @media (max-width: 767px) {
                     html, body, #page-container, #et-main-area, #main-content,
@@ -614,38 +614,38 @@ const WorkspaceView = ({ workspace, onBack }) => {
                         margin-left: 0 !important; margin-right: 0 !important;
                     }
                 }
-                .fn-icon-btn-outline { border: 1px solid #cbd5e1; color: #475569; }
-                .fn-inline-form { background: var(--fn-soft); border: 1px solid var(--fn-line); border-radius: var(--fn-radius); padding: 18px; margin-bottom: 18px; }
-                .fn-ws .fn-main .fn-print-zone h2 { letter-spacing: -.01em; }
+                .pn-icon-btn-outline { border: 1px solid #cbd5e1; color: #475569; }
+                .pn-inline-form { background: var(--pn-soft); border: 1px solid var(--pn-line); border-radius: var(--pn-radius); padding: 18px; margin-bottom: 18px; }
+                .pn-ws .pn-main .pn-print-zone h2 { letter-spacing: -.01em; }
             `}</style>
 
             <input type="file" accept=".json" ref={fileInputRef} style={{ display: 'none' }} onChange={handleFileChange} />
 
             {/* APP BAR: back, where you are, workspace actions */}
-            <header className={`fn-appbar fn-hide-print ${isLightHeader ? 'is-light' : ''}`}>
-                <button type="button" className="fn-back-pill" onClick={goBack} aria-label={sprintf(__('Back to %s', 'professional-notebook'), backLabel)} title={sprintf(__('Back to %s', 'professional-notebook'), backLabel)}>
-                    {Icon.back(20)}<span className="fn-back-label">{backLabel}</span>
+            <header className={`pn-appbar pn-hide-print ${isLightHeader ? 'is-light' : ''}`}>
+                <button type="button" className="pn-back-pill" onClick={goBack} aria-label={sprintf(__('Back to %s', 'professional-notebook'), backLabel)} title={sprintf(__('Back to %s', 'professional-notebook'), backLabel)}>
+                    {Icon.back(20)}<span className="pn-back-label">{backLabel}</span>
                 </button>
-                <div className="fn-appbar-title">
+                <div className="pn-appbar-title">
                     {isMobile ? (
                         <h2>{barTitle}</h2>
                     ) : (
                         <>
-                            <nav className="fn-crumbs" aria-label={__('Breadcrumb', 'professional-notebook')}>
-                                <button type="button" className="fn-crumb" onClick={() => navigate({})}>{__('Workspaces', 'professional-notebook')}</button>
-                                {(selectedFolder || activeNote) && <><span className="fn-crumb-sep">{Icon.chevron(14)}</span><button type="button" className="fn-crumb" onClick={() => toWorkspace()}>{workspace.name}</button></>}
-                                {activeNote && selectedFolder && <><span className="fn-crumb-sep">{Icon.chevron(14)}</span><button type="button" className="fn-crumb" onClick={() => openFolder(selectedFolder)}>{selectedFolder.title}</button></>}
+                            <nav className="pn-crumbs" aria-label={__('Breadcrumb', 'professional-notebook')}>
+                                <button type="button" className="pn-crumb" onClick={() => navigate({})}>{__('Workspaces', 'professional-notebook')}</button>
+                                {(selectedFolder || activeNote) && <><span className="pn-crumb-sep">{Icon.chevron(14)}</span><button type="button" className="pn-crumb" onClick={() => toWorkspace()}>{workspace.name}</button></>}
+                                {activeNote && selectedFolder && <><span className="pn-crumb-sep">{Icon.chevron(14)}</span><button type="button" className="pn-crumb" onClick={() => openFolder(selectedFolder)}>{selectedFolder.title}</button></>}
                             </nav>
                             <h2>{barTitle}</h2>
                         </>
                     )}
                 </div>
-                <div className="fn-appbar-actions">
+                <div className="pn-appbar-actions">
                     {!isMobile && canManageUsers && (
-                        <button type="button" className="fn-appbar-btn" onClick={() => setIsManagingUsers(true)}>{Icon.users(18)} {__('Manage Access', 'professional-notebook')}</button>
+                        <button type="button" className="pn-appbar-btn" onClick={() => setIsManagingUsers(true)}>{Icon.users(18)} {__('Manage Access', 'professional-notebook')}</button>
                     )}
                     {!isMobile && (
-                        <button type="button" className="fn-appbar-btn" onClick={() => navigate({})} title={__('Switch Workspace', 'professional-notebook')}>{Icon.grid(18)} {__('Switch Workspace', 'professional-notebook')}</button>
+                        <button type="button" className="pn-appbar-btn" onClick={() => navigate({})} title={__('Switch Workspace', 'professional-notebook')}>{Icon.grid(18)} {__('Switch Workspace', 'professional-notebook')}</button>
                     )}
                     {isMobile && selectedFolder && !activeNote && <ActionMenu items={folderActions} isMobile label={__('Folder actions', 'professional-notebook')} title={selectedFolder.title} />}
                     {!(isMobile && selectedFolder) && <ActionMenu items={workspaceActions} isMobile={isMobile} label={__('Workspace actions', 'professional-notebook')} title={workspace.name} />}
@@ -653,66 +653,66 @@ const WorkspaceView = ({ workspace, onBack }) => {
             </header>
 
             {isMobile ? (
-                <div key={viewKey} className={`fn-body-mobile ${viewAnim}`}>
+                <div key={viewKey} className={`pn-body-mobile ${viewAnim}`}>
                     {selectedFolder && (
-                        <nav className="fn-trail fn-hide-print" ref={(el) => { if (el) el.scrollLeft = el.scrollWidth; }} aria-label={__('Breadcrumb', 'professional-notebook')}>
+                        <nav className="pn-trail pn-hide-print" ref={(el) => { if (el) el.scrollLeft = el.scrollWidth; }} aria-label={__('Breadcrumb', 'professional-notebook')}>
                             <button type="button" onClick={() => navigate({})} aria-label={__('Workspaces', 'professional-notebook')} title={__('Workspaces', 'professional-notebook')}>{Icon.grid(16)}</button>
-                            <span className="fn-trail-sep" aria-hidden="true">{Icon.chevron(14)}</span>
+                            <span className="pn-trail-sep" aria-hidden="true">{Icon.chevron(14)}</span>
                             <button type="button" onClick={() => toWorkspace()}>{workspace.name}</button>
-                            <span className="fn-trail-sep" aria-hidden="true">{Icon.chevron(14)}</span>
+                            <span className="pn-trail-sep" aria-hidden="true">{Icon.chevron(14)}</span>
                             {activeNote ? (
                                 <button type="button" onClick={() => openFolder(selectedFolder)}>📁 {selectedFolder.title}</button>
                             ) : (
-                                <span className="fn-trail-here" aria-current="page">📁 {selectedFolder.title}</span>
+                                <span className="pn-trail-here" aria-current="page">📁 {selectedFolder.title}</span>
                             )}
                         </nav>
                     )}
                     {content}
                 </div>
             ) : (
-                <div className="fn-layout">
-                    <aside className="fn-sidebar fn-hide-print" aria-label={__('Folders', 'professional-notebook')}>
-                        <div className="fn-sidebar-head">
+                <div className="pn-layout">
+                    <aside className="pn-sidebar pn-hide-print" aria-label={__('Folders', 'professional-notebook')}>
+                        <div className="pn-sidebar-head">
                             <h3>{__('Folders', 'professional-notebook')}</h3>
                             {canEdit && (
-                                <button type="button" className="fn-icon-btn" style={{ color: 'var(--fn-muted)', width: '32px', height: '32px' }} onClick={() => setIsCreatingFolder(!isCreatingFolder)} title={__('New Folder', 'professional-notebook')} aria-label={__('New Folder', 'professional-notebook')}>{Icon.plus(18)}</button>
+                                <button type="button" className="pn-icon-btn" style={{ color: 'var(--pn-muted)', width: '32px', height: '32px' }} onClick={() => setIsCreatingFolder(!isCreatingFolder)} title={__('New Folder', 'professional-notebook')} aria-label={__('New Folder', 'professional-notebook')}>{Icon.plus(18)}</button>
                             )}
                         </div>
                         {isCreatingFolder && (
-                            <form onSubmit={(e) => handleCreateItem(e, true)} className="fn-form" style={{ marginBottom: '12px', gap: '8px' }}>
-                                <input className="fn-input" type="text" value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} placeholder={__("Folder name...", 'professional-notebook')} autoFocus
+                            <form onSubmit={(e) => handleCreateItem(e, true)} className="pn-form" style={{ marginBottom: '12px', gap: '8px' }}>
+                                <input className="pn-input" type="text" value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} placeholder={__("Folder name...", 'professional-notebook')} autoFocus
                                     onKeyDown={(e) => { if (e.key === 'Escape') setIsCreatingFolder(false); }} />
                                 <div style={{ display: 'flex', gap: '6px' }}>
-                                    <button type="button" className="fn-btn" style={{ flex: 1 }} onClick={() => setIsCreatingFolder(false)}>{__('Cancel', 'professional-notebook')}</button>
-                                    <button type="submit" className="fn-btn fn-btn-primary" style={{ flex: 1 }}>{__('Save', 'professional-notebook')}</button>
+                                    <button type="button" className="pn-btn" style={{ flex: 1 }} onClick={() => setIsCreatingFolder(false)}>{__('Cancel', 'professional-notebook')}</button>
+                                    <button type="submit" className="pn-btn pn-btn-primary" style={{ flex: 1 }}>{__('Save', 'professional-notebook')}</button>
                                 </div>
                             </form>
                         )}
                         {isLoading ? (
-                            [0, 1, 2].map(i => <div key={i} className="fn-skeleton" style={{ height: '40px', marginBottom: '6px' }} />)
+                            [0, 1, 2].map(i => <div key={i} className="pn-skeleton" style={{ height: '40px', marginBottom: '6px' }} />)
                         ) : (
-                            <ul className="fn-folder-nav">
+                            <ul className="pn-folder-nav">
                                 {folders.map(folder => (
                                     <li key={folder.id}>
-                                        <button type="button" className={`fn-folder-link ${selectedFolder && selectedFolder.id === folder.id ? 'is-active' : ''}`}
+                                        <button type="button" className={`pn-folder-link ${selectedFolder && selectedFolder.id === folder.id ? 'is-active' : ''}`}
                                             aria-current={selectedFolder && selectedFolder.id === folder.id ? 'page' : undefined}
                                             onClick={() => openFolder(folder)}>
                                             <span aria-hidden="true">📁</span>
-                                            <span className="fn-folder-name">{folder.title}</span>
-                                            <span className="fn-count">{noteCount(folder.id)}</span>
+                                            <span className="pn-folder-name">{folder.title}</span>
+                                            <span className="pn-count">{noteCount(folder.id)}</span>
                                         </button>
                                     </li>
                                 ))}
                             </ul>
                         )}
-                        {folders.length === 0 && !isLoading && <p style={{ color: 'var(--fn-muted)', fontSize: '14px', margin: '8px 4px' }}>{__('No folders yet.', 'professional-notebook')}</p>}
+                        {folders.length === 0 && !isLoading && <p style={{ color: 'var(--pn-muted)', fontSize: '14px', margin: '8px 4px' }}>{__('No folders yet.', 'professional-notebook')}</p>}
                         {canEdit && (
-                            <button type="button" className="fn-btn fn-btn-block" style={{ marginTop: '12px', fontSize: '13px', minHeight: '36px', color: 'var(--fn-muted)' }} onClick={() => fileInputRef.current && fileInputRef.current.click()} disabled={isImporting}>
+                            <button type="button" className="pn-btn pn-btn-block" style={{ marginTop: '12px', fontSize: '13px', minHeight: '36px', color: 'var(--pn-muted)' }} onClick={() => fileInputRef.current && fileInputRef.current.click()} disabled={isImporting}>
                                 {isImporting ? __('Importing...', 'professional-notebook') : __('↑ Upload Template', 'professional-notebook')}
                             </button>
                         )}
                     </aside>
-                    <main className="fn-main">
+                    <main className="pn-main">
                         <div key={viewKey} className={viewAnim}>{content}</div>
                     </main>
                 </div>
@@ -720,7 +720,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
 
             {/* QUICK ADD */}
             {canEdit && !activeNoteId && (
-                <button type="button" className="fn-fab fn-hide-print" onClick={() => {
+                <button type="button" className="pn-fab pn-hide-print" onClick={() => {
                     if (selectedFolder) setQuickAddTargetFolder(String(selectedFolder.id));
                     setQuickAddType(folders.length === 0 ? 'folder' : 'note');
                     setIsQuickAddOpen(true);
@@ -731,27 +731,27 @@ const WorkspaceView = ({ workspace, onBack }) => {
 
             {isQuickAddOpen && (
                 <Sheet title={__('Quick Add', 'professional-notebook')} onClose={() => setIsQuickAddOpen(false)}>
-                    <div className="fn-seg" role="tablist" style={{ marginBottom: '16px' }}>
+                    <div className="pn-seg" role="tablist" style={{ marginBottom: '16px' }}>
                         <button type="button" role="tab" aria-selected={quickAddType === 'note'} className={quickAddType === 'note' ? 'is-on' : ''} onClick={() => setQuickAddType('note')}>📝 {__('New Note', 'professional-notebook')}</button>
                         <button type="button" role="tab" aria-selected={quickAddType === 'folder'} className={quickAddType === 'folder' ? 'is-on' : ''} onClick={() => setQuickAddType('folder')}>📁 {__('New Folder', 'professional-notebook')}</button>
                     </div>
-                    <form onSubmit={handleQuickAddSubmit} className="fn-form">
+                    <form onSubmit={handleQuickAddSubmit} className="pn-form">
                         {quickAddType === 'folder' ? (
-                            <input className="fn-input" type="text" value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} placeholder={__("Folder Name...", 'professional-notebook')} required autoFocus />
+                            <input className="pn-input" type="text" value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} placeholder={__("Folder Name...", 'professional-notebook')} required autoFocus />
                         ) : (
                             <>
-                                <input className="fn-input" type="text" value={newNoteTitle} onChange={(e) => setNewNoteTitle(e.target.value)} placeholder={__("Note Title...", 'professional-notebook')} required autoFocus />
-                                <select className="fn-input" value={quickAddTargetFolder} onChange={(e) => setQuickAddTargetFolder(e.target.value)} required>
+                                <input className="pn-input" type="text" value={newNoteTitle} onChange={(e) => setNewNoteTitle(e.target.value)} placeholder={__("Note Title...", 'professional-notebook')} required autoFocus />
+                                <select className="pn-input" value={quickAddTargetFolder} onChange={(e) => setQuickAddTargetFolder(e.target.value)} required>
                                     <option value="" disabled>{__('-- Select Destination Folder --', 'professional-notebook')}</option>
                                     {folders.map(f => <option key={f.id} value={f.id}>{f.title}</option>)}
                                 </select>
-                                <select className="fn-input" value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)}>
+                                <select className="pn-input" value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)}>
                                     <option value="">{__('(Optional) Start from Template', 'professional-notebook')}</option>
                                     {templates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
                                 </select>
                             </>
                         )}
-                        <button type="submit" className="fn-btn fn-btn-primary fn-btn-lg">
+                        <button type="submit" className="pn-btn pn-btn-primary pn-btn-lg">
                             {quickAddType === 'note' ? __('Create Note', 'professional-notebook') : __('Create Folder', 'professional-notebook')}
                         </button>
                     </form>
@@ -760,11 +760,11 @@ const WorkspaceView = ({ workspace, onBack }) => {
 
             {renameFolderValue !== null && selectedFolder && (
                 <Sheet title={__('Rename Folder', 'professional-notebook')} onClose={() => setRenameFolderValue(null)}>
-                    <form onSubmit={handleRenameFolder} className="fn-form">
-                        <input className="fn-input" type="text" value={renameFolderValue} onChange={(e) => setRenameFolderValue(e.target.value)} placeholder={__("Enter new folder name:", 'professional-notebook')} autoFocus required />
-                        <div className="fn-form-actions">
-                            <button type="button" className="fn-btn" onClick={() => setRenameFolderValue(null)}>{__('Cancel', 'professional-notebook')}</button>
-                            <button type="submit" className="fn-btn fn-btn-primary">{__('Save', 'professional-notebook')}</button>
+                    <form onSubmit={handleRenameFolder} className="pn-form">
+                        <input className="pn-input" type="text" value={renameFolderValue} onChange={(e) => setRenameFolderValue(e.target.value)} placeholder={__("Enter new folder name:", 'professional-notebook')} autoFocus required />
+                        <div className="pn-form-actions">
+                            <button type="button" className="pn-btn" onClick={() => setRenameFolderValue(null)}>{__('Cancel', 'professional-notebook')}</button>
+                            <button type="submit" className="pn-btn pn-btn-primary">{__('Save', 'professional-notebook')}</button>
                         </div>
                     </form>
                 </Sheet>
@@ -774,13 +774,13 @@ const WorkspaceView = ({ workspace, onBack }) => {
             {isManagingUsers && (
                 <Sheet title={__('Workspace Access', 'professional-notebook')} onClose={() => setIsManagingUsers(false)} wide>
                     <form onSubmit={handleInviteUser} style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '10px', marginBottom: '24px' }}>
-                        <input className="fn-input" type="email" placeholder={__("Enter user's WordPress email...", 'professional-notebook')} value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required style={{ flex: 1 }} />
-                        <button disabled={isInviting} className="fn-btn fn-btn-primary" style={{ minHeight: '44px' }}>
+                        <input className="pn-input" type="email" placeholder={__("Enter user's WordPress email...", 'professional-notebook')} value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required style={{ flex: 1 }} />
+                        <button disabled={isInviting} className="pn-btn pn-btn-primary" style={{ minHeight: '44px' }}>
                             {isInviting ? __('Sending...', 'professional-notebook') : __('Invite', 'professional-notebook')}
                         </button>
                     </form>
 
-                    <div className="fn-label" style={{ marginBottom: '6px' }}>{__('Current Members', 'professional-notebook')}</div>
+                    <div className="pn-label" style={{ marginBottom: '6px' }}>{__('Current Members', 'professional-notebook')}</div>
                     <ul style={{ listStyle: 'none', padding: 0, margin: 0, maxHeight: '50vh', overflowY: 'auto' }}>
                         {workspaceUsers.map(user => (
                             <li key={user.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '12px 0', borderBottom: '1px solid #f1f5f9' }}>
@@ -793,7 +793,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     {canManageUsers ? (
-                                        <select className="fn-input" style={{ minHeight: '38px', width: 'auto', fontSize: '14px', padding: '6px 10px' }}
+                                        <select className="pn-input" style={{ minHeight: '38px', width: 'auto', fontSize: '14px', padding: '6px 10px' }}
                                             value={user.role || (user.is_owner ? 'owner' : 'viewer')}
                                             onChange={(e) => handleUpdateUserRole(user.id, e.target.value)}
                                             disabled={!isOwner && user.is_owner}>
@@ -806,7 +806,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                                         <span style={{ fontSize: '12px', backgroundColor: '#e2e8f0', padding: '4px 10px', borderRadius: '999px', textTransform: 'capitalize', color: '#64748b' }}>{user.role}</span>
                                     )}
                                     {canManageUsers && !user.is_owner && (
-                                        <button onClick={() => handleRemoveUser(user.id, user.name)} className="fn-btn fn-btn-danger" style={{ minHeight: '38px', padding: '6px 12px' }}>{__('Remove', 'professional-notebook')}</button>
+                                        <button onClick={() => handleRemoveUser(user.id, user.name)} className="pn-btn pn-btn-danger" style={{ minHeight: '38px', padding: '6px 12px' }}>{__('Remove', 'professional-notebook')}</button>
                                     )}
                                 </div>
                             </li>
@@ -819,11 +819,11 @@ const WorkspaceView = ({ workspace, onBack }) => {
             {actionNote && (
                 <Sheet title={actionNote.type === 'copy' ? __('Copy Note', 'professional-notebook') : __('Move Note', 'professional-notebook')} onClose={() => setActionNote(null)}>
                     <p style={{ margin: '0 0 12px', color: '#64748b', fontSize: '14px' }}>{__('Select destination folder:', 'professional-notebook')}</p>
-                    <div className="fn-list" style={{ maxHeight: '50vh', overflowY: 'auto', gap: '8px' }}>
+                    <div className="pn-list" style={{ maxHeight: '50vh', overflowY: 'auto', gap: '8px' }}>
                         {folders.filter(f => actionNote.type === 'copy' || f.id !== selectedFolder?.id).map(f => (
-                            <button type="button" key={f.id} className="fn-row" style={{ minHeight: '54px' }} onClick={() => submitNoteAction(f.id)}>
+                            <button type="button" key={f.id} className="pn-row" style={{ minHeight: '54px' }} onClick={() => submitNoteAction(f.id)}>
                                 <span aria-hidden="true">📁</span>
-                                <span className="fn-row-text"><span className="fn-row-title" style={{ display: 'block', fontSize: '16px' }}>{f.title}</span></span>
+                                <span className="pn-row-text"><span className="pn-row-title" style={{ display: 'block', fontSize: '16px' }}>{f.title}</span></span>
                             </button>
                         ))}
                         {folders.filter(f => actionNote.type === 'copy' || f.id !== selectedFolder?.id).length === 0 && (
@@ -836,18 +836,18 @@ const WorkspaceView = ({ workspace, onBack }) => {
             {/* EDIT WORKSPACE */}
             {isEditingWorkspace && (
                 <Sheet title={__('Edit Workspace', 'professional-notebook')} onClose={() => { setIsEditingWorkspace(false); setEditWorkspaceColor(formatColorForPicker(workspace.color)); setEditWorkspaceName(workspace.name); }}>
-                    <form onSubmit={handleSaveWorkspaceEdit} className="fn-form">
-                        <div className="fn-field">
-                            <label className="fn-label" htmlFor="fn-ws-name">{__('Workspace Name', 'professional-notebook')}</label>
-                            <input id="fn-ws-name" className="fn-input" type="text" value={editWorkspaceName} onChange={(e) => setEditWorkspaceName(e.target.value)} required />
+                    <form onSubmit={handleSaveWorkspaceEdit} className="pn-form">
+                        <div className="pn-field">
+                            <label className="pn-label" htmlFor="pn-ws-name">{__('Workspace Name', 'professional-notebook')}</label>
+                            <input id="pn-ws-name" className="pn-input" type="text" value={editWorkspaceName} onChange={(e) => setEditWorkspaceName(e.target.value)} required />
                         </div>
-                        <div className="fn-field">
-                            <label className="fn-label" htmlFor="fn-ws-color">{__('Theme Color', 'professional-notebook')}</label>
-                            <input id="fn-ws-color" type="color" value={editWorkspaceColor} onChange={(e) => setEditWorkspaceColor(e.target.value)} style={{ width: '100%', height: '44px', padding: '2px', border: '1px solid #cbd5e1', borderRadius: '10px', cursor: 'pointer', background: '#fff' }} />
+                        <div className="pn-field">
+                            <label className="pn-label" htmlFor="pn-ws-color">{__('Theme Color', 'professional-notebook')}</label>
+                            <input id="pn-ws-color" type="color" value={editWorkspaceColor} onChange={(e) => setEditWorkspaceColor(e.target.value)} style={{ width: '100%', height: '44px', padding: '2px', border: '1px solid #cbd5e1', borderRadius: '10px', cursor: 'pointer', background: '#fff' }} />
                         </div>
-                        <div className="fn-form-actions">
-                            <button type="button" className="fn-btn" onClick={() => { setIsEditingWorkspace(false); setEditWorkspaceColor(formatColorForPicker(workspace.color)); setEditWorkspaceName(workspace.name); }}>{__('Cancel', 'professional-notebook')}</button>
-                            <button type="submit" className="fn-btn" style={{ backgroundColor: editWorkspaceColor, color: getContrastTextColor(editWorkspaceColor), borderColor: 'transparent' }}>{__('Save Changes', 'professional-notebook')}</button>
+                        <div className="pn-form-actions">
+                            <button type="button" className="pn-btn" onClick={() => { setIsEditingWorkspace(false); setEditWorkspaceColor(formatColorForPicker(workspace.color)); setEditWorkspaceName(workspace.name); }}>{__('Cancel', 'professional-notebook')}</button>
+                            <button type="submit" className="pn-btn" style={{ backgroundColor: editWorkspaceColor, color: getContrastTextColor(editWorkspaceColor), borderColor: 'transparent' }}>{__('Save Changes', 'professional-notebook')}</button>
                         </div>
                     </form>
                 </Sheet>

@@ -118,8 +118,8 @@ async function overlay(path, data) {
 
 // --- apiFetch middleware ---
 export function offlineMiddleware(options, next) {
-    if (options.fnBypass) {
-        const { fnBypass, ...rest } = options;
+    if (options.pnBypass) {
+        const { pnBypass, ...rest } = options;
         return next(rest);
     }
     const path = options.path;
@@ -289,7 +289,7 @@ async function pushEntry(e) {
         try {
             const data = { content, last_modified: lastModified };
             if (e.sendTitle !== undefined) data.title = e.sendTitle;
-            const res = await withTimeout(apiFetch({ path: notePath(e.id), method: 'PUT', data, fnBypass: true }), WRITE_WAIT_MS);
+            const res = await withTimeout(apiFetch({ path: notePath(e.id), method: 'PUT', data, pnBypass: true }), WRITE_WAIT_MS);
             markOnline();
             await settle(e, content, res.last_modified, merged);
             return null;
@@ -367,7 +367,7 @@ export function discard(noteId) {
 
 // --- Keeping a copy ---
 async function cacheNet(path) {
-    const data = await apiFetch({ path, fnBypass: true });
+    const data = await apiFetch({ path, pnBypass: true });
     await db.put('cache', path, { data, at: Date.now() });
     return data;
 }

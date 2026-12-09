@@ -57,8 +57,8 @@ export const OfflineDialog = ({ onClose }) => {
     };
 
     return (
-        <div className="fn-modal-overlay" onClick={onClose}>
-            <div className="fn-modal-content" onClick={e => e.stopPropagation()} style={{ textAlign: 'left' }}>
+        <div className="pn-modal-overlay" onClick={onClose}>
+            <div className="pn-modal-content" onClick={e => e.stopPropagation()} style={{ textAlign: 'left' }}>
                 <h3 style={{ marginTop: 0, color: '#0f172a' }}>{__('Offline use on this device', 'professional-notebook')}</h3>
                 <div className="pronb-offline-notice" role="note">
                     <span aria-hidden="true">📱</span>

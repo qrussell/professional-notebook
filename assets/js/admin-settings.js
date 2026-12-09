@@ -3,12 +3,12 @@
     var all = document.getElementById('pronb_export_all');
     if (!all) return;
     document.getElementById('pronb_export_all').addEventListener('change', function(e) {
-        const checkboxes = document.querySelectorAll('.fn-ws-checkbox');
+        const checkboxes = document.querySelectorAll('.pn-ws-checkbox');
         checkboxes.forEach(cb => cb.checked = e.target.checked);
     });
-    document.querySelectorAll('.fn-ws-checkbox').forEach(cb => {
+    document.querySelectorAll('.pn-ws-checkbox').forEach(cb => {
         cb.addEventListener('change', function() {
-            const allChecked = document.querySelectorAll('.fn-ws-checkbox:checked').length === document.querySelectorAll('.fn-ws-checkbox').length;
+            const allChecked = document.querySelectorAll('.pn-ws-checkbox:checked').length === document.querySelectorAll('.pn-ws-checkbox').length;
             document.getElementById('pronb_export_all').checked = allChecked;
         });
     });

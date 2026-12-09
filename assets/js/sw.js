@@ -2,12 +2,12 @@
 const PRONB_OFFLINE = __PRONB_OFFLINE__;
 const NAV_WAIT_MS = 4000;
 
-async function fnShellCaches() {
+async function pnShellCaches() {
     return (await caches.keys()).filter((n) => n.indexOf('pronb-shell-') === 0);
 }
 
-async function fnWipe() {
-    await Promise.all((await fnShellCaches()).map((n) => caches.delete(n)));
+async function pnWipe() {
+    await Promise.all((await pnShellCaches()).map((n) => caches.delete(n)));
     if (self.indexedDB && indexedDB.databases) {
         const dbs = await indexedDB.databases();
         dbs.filter((d) => d.name && d.name.indexOf('pronb-offline-') === 0).forEach((d) => indexedDB.deleteDatabase(d.name));
@@ -15,12 +15,12 @@ async function fnWipe() {
 }
 
 // Put into a stored copy only while it still exists (a logout may have just wiped it).
-async function fnRefresh(name, key, res) {
+async function pnRefresh(name, key, res) {
     if (await caches.has(name)) await (await caches.open(name)).put(key, res);
 }
 
-async function fnFromShell(request) {
-    for (const name of await fnShellCaches()) {
+async function pnFromShell(request) {
+    for (const name of await pnShellCaches()) {
         const hit = await (await caches.open(name)).match(request, { ignoreVary: true });
         if (hit) return { hit, name };
     }
@@ -29,7 +29,7 @@ async function fnFromShell(request) {
 
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
-    e.waitUntil((PRONB_OFFLINE ? Promise.resolve() : fnWipe()).then(() => clients.claim()));
+    e.waitUntil((PRONB_OFFLINE ? Promise.resolve() : pnWipe()).then(() => clients.claim()));
 });
 
 self.addEventListener('fetch', (e) => {
@@ -42,19 +42,19 @@ self.addEventListener('fetch', (e) => {
     if (req.mode === 'navigate') {
         e.respondWith((async () => {
             const network = fetch(req);
-            const stored = await fnFromShell(req);
+            const stored = await pnFromShell(req);
             if (!stored) return network;
             // Network first; a missing or slow network gets the stored copy.
             const timeout = new Promise((resolve) => setTimeout(() => resolve(null), NAV_WAIT_MS));
             try {
                 const res = await Promise.race([network, timeout]);
                 if (res) {
-                    if (res.headers.get('X-PRONB-Offline') === 'wipe') await fnWipe();
-                    else if (res.ok && !res.redirected && res.type === 'basic') fnRefresh(stored.name, req.url, res.clone());
+                    if (res.headers.get('X-PRONB-Offline') === 'wipe') await pnWipe();
+                    else if (res.ok && !res.redirected && res.type === 'basic') pnRefresh(stored.name, req.url, res.clone());
                     return res;
                 }
                 network.then((r) => {
-                    if (r.ok && !r.redirected && r.type === 'basic' && r.headers.get('X-PRONB-Offline') !== 'wipe') return fnRefresh(stored.name, req.url, r);
+                    if (r.ok && !r.redirected && r.type === 'basic' && r.headers.get('X-PRONB-Offline') !== 'wipe') return pnRefresh(stored.name, req.url, r);
                 }).catch(() => {});
             } catch (err) { /* offline */ }
             return stored.hit;
@@ -64,10 +64,10 @@ self.addEventListener('fetch', (e) => {
 
     if (url.pathname.indexOf('/wp-content/') !== -1 || url.pathname.indexOf('/wp-includes/') !== -1) {
         e.respondWith((async () => {
-            const stored = await fnFromShell(req);
+            const stored = await pnFromShell(req);
             if (!stored) return fetch(req);
             // Versioned files: the stored copy is good. Refresh it in the background.
-            e.waitUntil(fetch(req).then((r) => { if (r.ok) return fnRefresh(stored.name, req, r); }).catch(() => {}));
+            e.waitUntil(fetch(req).then((r) => { if (r.ok) return pnRefresh(stored.name, req, r); }).catch(() => {}));
             return stored.hit;
         })());
     }

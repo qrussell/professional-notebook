@@ -1053,7 +1053,7 @@ function pronb_render_admin_settings() {
                         <div id="pronb_export_checklist" style="margin-left: 20px; margin-bottom: 15px; max-height: 150px; overflow-y: auto; border: 1px solid #e2e8f0; padding: 10px; border-radius: 4px; background: #fff; max-width: 400px;">
                             <?php foreach($workspaces as $ws): ?>
                                 <label style="display:block; margin-bottom: 4px;">
-                                    <input type="checkbox" name="pronb_export_workspaces[]" value="<?php echo esc_attr($ws->id); ?>" class="fn-ws-checkbox" checked>
+                                    <input type="checkbox" name="pronb_export_workspaces[]" value="<?php echo esc_attr($ws->id); ?>" class="pn-ws-checkbox" checked>
                                     <?php echo esc_html($ws->workspace_name); ?>
                                 </label>
                             <?php endforeach; ?>
@@ -1456,8 +1456,8 @@ function pronb_render_app_shortcode() {
     }
     
     return '
-        <div class="fn-native-app-header">
-            ' . ( pronb_app_icon_id() ? '<img class="fn-native-app-icon" src="' . esc_url( pronb_app_icon( 192 )[0] ) . '" alt="" width="28" height="28">' : '' ) . '
+        <div class="pn-native-app-header">
+            ' . ( pronb_app_icon_id() ? '<img class="pn-native-app-icon" src="' . esc_url( pronb_app_icon( 192 )[0] ) . '" alt="" width="28" height="28">' : '' ) . '
             <h1>' . esc_html( pronb_app_name() ) . '</h1>
         </div>
         <div id="professional-notebook-root">' . esc_html__('Loading...', 'professional-notebook') . '</div>
