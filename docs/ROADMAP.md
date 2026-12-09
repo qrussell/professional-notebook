@@ -32,7 +32,7 @@ Worked example: a real estate agent creates a "Smith home search" workspace from
 | --- | --- | --- | --- |
 | Administrator | The developer | Everything; plugin settings page under **Professional Notebook** | Yes |
 | Notebook Owner (`pronb_owner`) | The business or professional; one per site (decided 2026-12-09, section 8) | `read`, `pronb_manage_notebook`, `pronb_manage_workspaces`, `upload_files` (logo/icon/photo uploads through the portal only) | No: redirected to the app page |
-| Notebook Staff (`pronb_staff`), release not decided yet (section 8) | A team member at the business, working under the owner's branding (decided 2026-12-09) | `read`, `pronb_manage_workspaces` | No |
+| Notebook Staff (`pronb_staff`), 1.0.0 | An employee of the business, working under the owner's branding (decided 2026-12-09) | `read`, `pronb_manage_workspaces` | No |
 | Notebook Member (`pronb_member`) | A client the owner invited, or someone a member invited | `read` | No |
 
 Notes:
@@ -75,7 +75,7 @@ Decision for Quentin: release 0.1.0 as a tag, or go straight to 1.0.0 (or 1.0.0-
 Goal: a business can run its notebook without WordPress admin, share a workspace with a client and see the client create their own.
 
 **1.0.0-a Roles and data (do first)**
-- Create the WordPress roles in section 3 on activation (`add_role`), remove them on uninstall (reassign users to `subscriber`).
+- Create the WordPress roles in section 3 on activation (`add_role`): Notebook Owner, Notebook Staff and Notebook Member, so the business's own people (owner and staff) are kept apart from its clients from the first release. Remove them on uninstall (reassign users to `subscriber`). Extend `tests/site/api_test.py` with staff checks alongside owner and member.
 - Data version 2 (`PRONB_DATA_VERSION`), migrated in `pronb_create_custom_tables()` with `dbDelta`:
   - `pronb_workspaces`: add `kind varchar(20) NOT NULL DEFAULT 'personal'` (`shared` | `personal`), `logo_id bigint(20) NOT NULL DEFAULT 0`, `cover_id bigint(20) NOT NULL DEFAULT 0`, `contact longtext NULL` (JSON: name, title, photo_id, phone, email, website, address), `archived tinyint(1) NOT NULL DEFAULT 0`, `created_at datetime NULL`.
   - New table `pronb_invites`: `id`, `workspace_id`, `email varchar(190)`, `token_hash char(64)` (sha256 of a 32-byte random token; the raw token only goes in the email), `app_role varchar(50)`, `invited_by`, `created_at`, `expires_at` (14 days), `accepted_at NULL`, `accepted_user_id NULL`.
@@ -168,7 +168,7 @@ Carry Family Notebook features across as they ship there (plan: [Family Notebook
 | 1.5.0 Together | Comments and @mentions (unlocks Contributor commenting), email alerts, weekly digest, invite link + QR, workspace logo (already in 1.0.0 here) |
 | 1.6.0 Private media | Photos and Files blocks, browser-side resize, membership-checked file endpoint, storage limits |
 
-Professional-only additions in this phase: **Collections / property cards** (address, listing link, price, beds and baths, photos, status Interested / Tour booked / Offer made / Passed, client rating, comments), **Staff role**, **Recommended pros** shown read-only in every shared workspace and editable once in the portal.
+Professional-only additions in this phase: **Collections / property cards** (address, listing link, price, beds and baths, photos, status Interested / Tour booked / Offer made / Passed, client rating, comments), **Recommended pros** shown read-only in every shared workspace and editable once in the portal.
 
 ## 5. Branding layers
 
@@ -199,10 +199,10 @@ See CLAUDE.md, "Carrying changes over from Family Notebook". In short: shared fe
 
 - **One notebook owner per site** (Quentin, 2026-12-09). A site has a single `pronb_owner` (`pronb_owner_user_id`) and one brand. A business that needs several brands or independent owners (for example a brokerage whose agents each want their own notebook) runs separate websites, each with its own branding and its own Professional Notebook instance. The portal, options and data model don't need to support several owners or brands on one site.
 - **Teams use the one owner and the one brand** (Quentin, 2026-12-09). A business's team works under its notebook owner and the app branding the owner sets. Team members are added as Notebook Staff (`pronb_staff`): they create and manage shared workspaces and invite their own clients (`pronb_manage_workspaces`; the portal shows them Workspaces and Members only), but have no branding of their own; app and business branding stay the owner's.
+- **Staff role in 1.0.0** (Quentin, 2026-12-09). Notebook Staff ships with the first owner-portal release, in step 1.0.0-a with the Owner and Member roles (moved from 1.2.0+), to separate the business's employees and owner from its clients and users.
 
 ### Open questions (ask Quentin before building the affected part)
 
-- Which release gets the Notebook Staff role (`pronb_staff`, section 3)? The plan had it in 1.2.0+.
 - Clients as Viewers or Contributors in shared workspaces by default? (Assumed Viewer, Contributor per invite.)
 - Can a member hide the "Provided by" footer?
 - Can members invite anyone into their own workspaces, or can the owner limit or turn that off?
