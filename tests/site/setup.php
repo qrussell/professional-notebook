@@ -1,0 +1,24 @@
+<?php
+// Activates the plugins, creates test users with application passwords and the app pages.
+$_SERVER['HTTP_HOST']='localhost:8099'; $_SERVER['REQUEST_URI']='/';
+require getenv('SITE').'/wp-load.php';
+require_once ABSPATH.'wp-admin/includes/plugin.php';
+$fn = file_exists(WP_PLUGIN_DIR.'/family-notebook/family-notebook.php');
+if ($fn) activate_plugin('family-notebook/family-notebook.php');
+activate_plugin('professional-notebook/professional-notebook.php');
+$creds = ['admin'=>['id'=>1]];
+foreach (['organizer','member','viewer','outsider'] as $u) {
+    $id = username_exists($u) ?: wp_insert_user(['user_login'=>$u,'user_pass'=>"$u-pass-123",'user_email'=>"$u@example.test",'display_name'=>ucfirst($u),'role'=>'subscriber']);
+    $creds[$u] = ['id'=>$id];
+}
+foreach ($creds as $u=>$c) { $pw = WP_Application_Passwords::create_new_application_password($c['id'], ['name'=>'test']); $creds[$u]['app'] = $pw[0]; }
+wp_insert_post(['post_title'=>'Pro','post_name'=>'pro','post_content'=>'[professional_notebook_app]','post_status'=>'publish','post_type'=>'page']);
+update_option('pronb_app_login_url', home_url('/pro/'));
+if ($fn) {
+    wp_insert_post(['post_title'=>'Family','post_name'=>'family','post_content'=>'[family_notebook_app]','post_status'=>'publish','post_type'=>'page']);
+    update_option('famnb_app_login_url', home_url('/family/'));
+}
+update_option('permalink_structure','/%postname%/');
+file_put_contents(getenv('CREDS'), json_encode($creds));
+global $wpdb;
+foreach (['pronb','famnb'] as $p) echo "$p: workspaces ", (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}{$p}_workspaces"), ", notes ", (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type='{$p}_note_page'"), "\n";
