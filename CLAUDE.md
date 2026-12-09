@@ -1,0 +1,130 @@
+# Professional Notebook: working notes for agents
+
+Read this first, then [docs/ROADMAP.md](docs/ROADMAP.md) (what to build, in what order, with acceptance criteria). This file is how to work here. It was written on 2026-12-09 when development moved from the Family Notebook project to its own project.
+
+## What this is
+
+A WordPress plugin: a branded, private notebook a business hosts on its own site for its clients. React single-page app inside a WordPress page (shortcode `[professional_notebook_app]`), WordPress REST API backend, one main PHP file. Forked from Family Notebook 1.2.6; current version 0.1.0 (on `main`, not released).
+
+Owner and decision-maker: Quentin (GitHub `qrussell`, WordPress.org `qrussell`). He is the developer who installs it for businesses. Talk to him in plain language, lead with the outcome, keep replies short.
+
+## Repositories
+
+| | |
+| --- | --- |
+| Primary | GitLab `https://gitlab.cielocloud.dev/lab/professional-notebook` (project id **17**, private). Fallback host when GitLab answers 502: `gitlab-cf.cielocloud.dev`, same paths. |
+| Mirror | GitHub `qrussell/professional-notebook` (private). GitLab push mirror (id 21) copies **only protected refs**: `main` and `v*` tags. Feature branches never reach GitHub. Never push to GitHub directly. |
+| Upstream | Family Notebook, GitLab `lab/family-notebook` (project id 3), GitHub `qrussell/family-notebook`. |
+
+In Quentin's cloud environment the proxy injects the GitLab token: plain `git clone https://gitlab.cielocloud.dev/lab/professional-notebook.git` and `curl https://gitlab.cielocloud.dev/api/v4/...` work with no credentials. Clone from GitLab, not GitHub.
+
+`main` is protected (push: no one; merge: Maintainers; no force push). Tags `v*` are protected (create: Maintainers).
+
+## How work flows
+
+1. Branch from `main`: `feature/…`, `fix/…`, `docs/…`, `release/X.Y.Z`.
+2. Commit as `Quentin <34384024+qrussell@users.noreply.github.com>` (`git -c user.name=Quentin -c user.email=34384024+qrussell@users.noreply.github.com commit …`), sentence-case messages.
+3. Push the branch and open a merge request through the API:
+   ```bash
+   curl -s -X POST "https://gitlab.cielocloud.dev/api/v4/projects/17/merge_requests" \
+     --form-string source_branch=feature/x --form-string target_branch=main \
+     --form-string title="…" --form-string description="…" --form-string remove_source_branch=true
+   ```
+   Watch the pipeline (`/projects/17/merge_requests/<iid>/pipelines`, then `/pipelines/<id>/jobs`). CI runs `build` (node:22, `bin/build-zip.sh` and the `--wporg` build).
+4. **Merge only when Quentin says so** (`curl -X PUT …/merge_requests/<iid>/merge --form-string should_remove_source_branch=true`). A merged MR is not permission to tag.
+5. After a merge, check the mirror: `curl -s …/projects/17/remote_mirrors | jq '.[]|{update_status,last_error}'`.
+
+## Releasing (only on Quentin's explicit go, e.g. "release 1.0.0")
+
+Full steps: [docs/RELEASING.md](docs/RELEASING.md). Summary:
+
+- Version in three places, identical: ` * Version:` in `professional-notebook.php`, `Stable tag:` in `readme.txt`, `"version"` in `package.json` (and `package-lock.json`: `npm version X.Y.Z --no-git-tag-version`).
+- `CHANGELOG.md`: new `## X.Y.Z (YYYY-MM-DD)` section at the top, one-line summary, then `### New`, `### Fixes`, `### Security`, `### Under the hood`, `### Upgrading` as needed, bold lead phrases, written for site owners, **full URLs only**. This section is published word for word as the release notes on **both** GitLab and GitHub (`bin/release-notes.sh X.Y.Z` prints it). Never hand-edit one site's release text.
+- `readme.txt`: short matching `= X.Y.Z =` entry under `== Changelog ==`.
+- Do the bump on a `release/X.Y.Z` branch via MR. After merge, tag the merge commit: `git tag -a vX.Y.Z -m "Professional Notebook X.Y.Z" && git push origin vX.Y.Z`. The build fails if the tag differs from `Version:`.
+- GitLab CI creates the GitLab release (zip in the package registry); the mirrored tag triggers `.github/workflows/release.yml`, which creates the GitHub release with `professional-notebook.zip` as its only asset (the plugin's updater downloads `assets[0]` of `releases/latest`).
+- Previews: `X.Y.Z-beta.N` / `-rc.N` everywhere, tag `vX.Y.Z-beta.N`; published as GitHub prereleases. Never `-preview` (PHP `version_compare` treats it as newer than the final).
+- Version numbers: patch (`1.0.x`) for fix-mostly releases and small features, minor (`1.x.0`) for real feature releases. Ask Quentin if unsure.
+- WordPress.org: `bin/build-zip.sh --wporg` builds `dist/wporg/professional-notebook.zip` without the GitHub updater. Run Plugin Check on it (0 errors expected). Not submitted yet; Quentin uploads it himself at wordpress.org/plugins/developers/add/. Once listed, keep GitHub and WordPress.org versions in sync.
+
+Plugin header conventions (Quentin's standard): `Author: Cielo Cloud Plugins` (two words), `Author URI: https://cielocloud.org/`, `Plugin URI:` the plugin's own site (currently `https://professional-notebook.cielocloud.org/`, not live yet); keep the two URIs different. `Contributors: qrussell` in readme.txt. Prefix must stay 4+ characters (`pronb_`).
+
+## Code map
+
+| Path | What it is |
+| --- | --- |
+| `professional-notebook.php` | Everything server-side (~1,900 lines), in numbered sections: 1 toolbar rules on the app page; 2 post types `pronb_note_page`, `pronb_template`; 3 security helpers (`pronb_user_role`, `pronb_forbidden`, `pronb_sanitize_note_content`, `pronb_encode_note_content`); 4 enqueue the app (`build/index.js`, settings passed to JS); 5 REST routes and their callbacks; then emails/invites, admin settings page (`pronb_render_admin_page`), join codes, manifest and service worker routes, app name/icon helpers, login card, activation (`pronb_plugin_activation`, `pronb_create_custom_tables`, bundled starter kit), export/import, recipe importer (`/scrape-recipe`). |
+| `includes/github-updater.php` | Updates from GitHub Releases (GitHub build only; the `--wporg` build leaves it out). Constant `PRONB_GITHUB_REPO`. |
+| `includes/class-pronb-update-details.php` | "View details" popup content for GitHub updates. |
+| `uninstall.php` | Deletes `pronb_` posts, tables and options only. Must never touch `famnb_` or `fn_` data. |
+| `src/index.js`, `src/App.js` | App entry: REST nonce middleware, offline setup, workspace list vs workspace view, app header. |
+| `src/nav.js` | Hash navigation `#/w/<ws>/f/<folder>/n/<note>` with pushState, so Back works on phones; leave guard for unsaved layout edits. Add portal routes here (`#/portal/...`). |
+| `src/components/WorkspaceList.js` | Workspace list and create form. |
+| `src/components/WorkspaceView.js` | Folders, notes, quick add, Manage Access (members, roles, invites), templates, export/import, install prompt, service worker registration. |
+| `src/components/NoteEditor.js` | A note: title, pages (tabs), blocks, Edit Layout mode, autosave and 3-way merge on conflicts. |
+| `src/components/Blocks.js` | Checklist, Chore Chart, Recipe blocks (re-exports the text block). |
+| `src/components/RichTextEditor.js` | OneNote-style text block (contenteditable, toolbar, Markdown shortcuts, paste cleaning). |
+| `src/components/PageTabs.js` | Note page tabs (tap opens, long press for options). |
+| `src/components/ui.js` | Shared styles (CSS variables `--fn-accent`), Sheet (bottom sheet on phones), ActionMenu, icons. CSS classes keep the `fn-` prefix (harmless; scoped to the app page). |
+| `src/offline/` | Offline mode: apiFetch middleware, IndexedDB outbox/cache (`idb.js`), shared 3-way merge (`merge.js`). |
+| `assets/js/sw.js` | Service worker source, served at `/pronb-sw.js` by PHP. |
+| `starter-kit.json` | Folders, notes and templates cloned into new workspaces (still Family Notebook's family content). |
+| `bin/build-zip.sh`, `build-zip.ps1` | Release zip (Linux / Windows). `bin/release-notes.sh` prints a CHANGELOG section. |
+| `tests/site/` | Throwaway WordPress and tests (below). Not shipped. |
+
+### Data (0.1.0)
+
+- Tables `{prefix}pronb_workspaces` (`id`, `workspace_name`, `theme_color`, `join_code`, `created_by`) and `{prefix}pronb_workspace_members` (`workspace_id`, `user_id`, `app_role` = `owner` | `organizer` | `user` | `viewer`).
+- Folders and notes are `pronb_note_page` posts (folders have `post_parent` 0), meta `_pronb_workspace_id`; templates are `pronb_template` posts (workspace 0 = global). Note content is JSON in `post_content`: `{"tabs":[{"id","title","blocks":[{"id","type",…}]}]}`; block types `rich-text`, `checklist`, `chore-chart`, `recipe-prep`.
+- Options: `pronb_app_name`, `pronb_app_icon_id`, `pronb_app_login_url`, `pronb_starter_workspace_id`, `pronb_offline_mode`, `pronb_offline_notice`, `pronb_toolbar_roles`, `pronb_data_version` (constant `PRONB_DATA_VERSION` = 1; raise it and migrate in `pronb_create_custom_tables()` when the schema changes).
+- REST namespace `professional-notebook/v1`: `/workspaces`, `/workspaces/create`, `/workspaces/<id>`, `/workspaces/<id>/users[/<user_id>]`, `/notes`, `/notes/create`, `/notes/<id>`, `/notes/<id>/copy`, `/templates[/<id>]`, `/export/<id>`, `/import`, `/scrape-recipe`. Permission checks go through `pronb_user_role()`.
+
+## Things that bite (inherited from Family Notebook)
+
+- **Note JSON and kses.** `wp_insert_post` runs kses over `post_content` for users without `unfiltered_html`; it mangles HTML inside JSON. Always store note content through `pronb_encode_note_content()` (it uses `JSON_HEX_*` flags). HTML fields (`content`, `instructions`) are cleaned with `wp_kses_post` in `pronb_sanitize_note_content`; new fields need their own sanitizing. Colours are saved as hex because kses strips `rgb()`.
+- **Note version token** = `post_modified` + `#` + `_pronb_rev` counter (`pronb_note_version`), because `post_modified` has 1-second resolution. PUT returns the stored (kses-cleaned) content so the client merges against it.
+- **Offline:** newer `@wordpress/api-fetch` throws `offline_error` (not only `fetch_error`) when the browser is offline. Don't add a second nonce middleware; core's `apiFetch.nonceMiddleware` refreshes expired nonces. Only note-content PUTs are queued offline.
+- **Text editor:** Chrome nests new lists inside `<p>`; `liftLists()` fixes it. While someone types, `isTextEditing()` stops the poller and offline sync from replacing the note.
+- **Service worker** is registered with `scope: location.pathname`. If Family Notebook is on the same site, the two apps must be on different pages.
+- **Mirror** copies protected refs only; don't expect feature branches on GitHub.
+- **Quentin's Windows PC** (if you work through his folders): commits are LF but his working copy is CRLF (`git diff --ignore-cr-at-eol`); the PC's VM can't reach GitLab or GitHub, so move commits with `git bundle`; device tools can't write into `.github/`.
+- **Cloud sandboxes** often block wordpress.org downloads; get WordPress from the GitHub mirror (`WordPress/WordPress`) and Plugin Check from `WordPress/plugin-check` + Composer.
+
+## Testing
+
+`tests/site/setup-site.sh` builds a throwaway WordPress (GitHub mirror of WordPress 6.8.3 + SQLite integration v2.2.15, served by `php -S localhost:8099`), installs this plugin from `bin/build-zip.sh`, and Family Notebook too when `FN_ZIP=/path/family-notebook.zip` is set. It creates users `admin` (password `admin-pass-123`), `organizer`, `member`, `viewer`, `outsider` with application passwords in `/tmp/pronb-site/creds.json`, and app pages `/pro/` (and `/family/`).
+
+| Script | Checks | Result on 2026-12-09 |
+| --- | --- | --- |
+| `python3 tests/site/api_test.py` | 48 REST role and security checks (who can read, edit, invite, delete; importer refuses internal URLs) | 48/48 |
+| `python3 tests/site/side_by_side.py` | Needs FN_ZIP. Neither plugin sees the other's workspaces or notes; each page has only its own app | 9/9 |
+| `node tests/site/browser_check.js` | Signs in, loads each app page, registers both service workers, reports page errors. Copy it outside the repo first (`cp … /tmp/x.js && node /tmp/x.js`) so Node uses the preinstalled Playwright, not the repo's | No errors; SW scopes `/pro/` and `/` |
+| `SITE=/tmp/pronb-site/site php tests/site/uninstall_check.php` | Uninstalls this plugin; Family Notebook data must remain (destructive: rebuild after) | pronb 0 posts/options; famnb intact |
+
+Extend `api_test.py` for every new route and role (the 1.0.0 acceptance list in the roadmap). For upgrades, install the previous release zip, create data, then install the new zip and check the data (Family Notebook's harness did this with WordPress's own `bulk_upgrade` inside the web server, against a mock GitHub release).
+
+Plugin Check: clone `WordPress/plugin-check`, `composer install --no-dev --prefer-source`, WP-CLI via `composer require --prefer-source wp-cli/wp-cli wp-cli/core-command wp-cli/extension-command`, then `vendor/bin/wp plugin check professional-notebook --allow-root` against the `--wporg` build.
+
+## Carrying changes over from Family Notebook
+
+Features that suit both plugins are built in Family Notebook first (its roadmap: block registry, Links and Contacts blocks, search, text formats, templates, comments, email alerts, private media). To bring one across:
+
+```bash
+git remote add family https://gitlab.cielocloud.dev/lab/family-notebook.git   # once
+git fetch family main
+git checkout -b feature/from-fn-<topic> origin/main
+git cherry-pick -x <sha>…            # file paths match; family-notebook.php → professional-notebook.php needs a manual apply
+# then rename in the picked changes: famnb→pronb, FAMNB→PRONB, family-notebook→professional-notebook,
+# family_notebook→professional_notebook, "Family Notebook"→"Professional Notebook", fn-sw.js→pronb-sw.js,
+# fn-shell-→pronb-shell-, fn-offline-→pronb-offline-
+npm ci && npm run build               # commit build/ too: the zip ships the built app
+```
+
+Check the result never reads or writes `famnb_` data. Security fixes go to both plugins on the same day, each as its own patch release.
+
+## Rules
+
+- Merges, tags and releases need Quentin's explicit go. Anything else on a branch is fine to do and report.
+- Release notes come only from `CHANGELOG.md` and are identical on GitLab and GitHub.
+- No tracking, analytics or outside services; every outside request is listed in readme.txt **External services**.
+- Professional-only features (owner portal, business profile, roles, announcements, marketing consent) never go into Family Notebook.
