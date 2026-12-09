@@ -1,18 +1,18 @@
-# Releasing Family Notebook
+# Releasing Professional Notebook
 
-GitLab (`gitlab.cielocloud.dev/lab/family-notebook`) is the main repository. A push mirror copies branches and tags to GitHub (`qrussell/family-notebook`). Each site builds its own release from the same tag:
+GitLab (`gitlab.cielocloud.dev/lab/professional-notebook`) is the main repository. A push mirror copies `main` and `v*` tags to GitHub (`qrussell/professional-notebook`). Each site builds its own release from the same tag:
 
 | Where  | What runs                         | Result                                                           |
 |--------|-----------------------------------|------------------------------------------------------------------|
 | GitLab | `.gitlab-ci.yml`                  | GitLab release, zip in the project's package registry            |
-| GitHub | `.github/workflows/release.yml`   | GitHub release with `family-notebook.zip` (used by the auto-updater) |
+| GitHub | `.github/workflows/release.yml`   | GitHub release with `professional-notebook.zip` (used by the auto-updater) |
 
 Both run `bin/build-zip.sh`, so the zips have the same contents.
 
 ## Cutting a release
 
 1. Bump the version in three places:
-   - `Version:` in `family-notebook.php`
+   - `Version:` in `professional-notebook.php`
    - `Stable tag:` in `readme.txt`
    - `version` in `package.json`
 2. Write the release notes in two places, with the same changes in each:
@@ -23,14 +23,12 @@ Both run `bin/build-zip.sh`, so the zips have the same contents.
 3. Commit, then tag and push:
 
    ```bash
-   git tag -a v1.1.5 -m "Family Notebook 1.1.5"
+   git tag -a v0.1.0 -m "Professional Notebook 0.1.0"
    git push origin main
-   git push origin v1.1.5
+   git push origin v0.1.0
    ```
 
 The build fails if the tag doesn't match the `Version:` header.
-
-4. After the tag is pushed, update the website in a separate MR: set `data-version` on `<html>` in `docs/index.html` to the new version (every version shown on the page is filled from it). Then run `python3 bin/build-guide-page.py` so the user guide page (`docs/guide/index.html`) shows the same version, and commit both. The `site-version` CI job flags the page when it differs from the latest tag. The site is live as soon as that MR merges.
 
 To build a zip locally, run `bin/build-zip.sh` on Linux, macOS or Git Bash, or `build-zip.ps1` on Windows.
 
@@ -40,27 +38,27 @@ Use `X.Y.Z-beta.N` or `X.Y.Z-rc.N` in every version place, give it its own CHANG
 
 ## WordPress.org
 
-Family Notebook is published in two ways from the same code:
+Professional Notebook is published in two ways from the same code:
 
-- **GitHub and GitLab releases** (`dist/family-notebook.zip`): include `includes/github-updater.php`, so those sites update from GitHub Releases.
-- **WordPress.org** (`dist/wporg/family-notebook.zip`, built by `bin/build-zip.sh --wporg`, also a CI job artifact): the same files without the GitHub updater and `readme.md`. WordPress.org does not allow plugins to update from anywhere else.
+- **GitHub and GitLab releases** (`dist/professional-notebook.zip`): include `includes/github-updater.php`, so those sites update from GitHub Releases.
+- **WordPress.org** (`dist/wporg/professional-notebook.zip`, built by `bin/build-zip.sh --wporg`, also a CI job artifact): the same files without the GitHub updater and `readme.md`. WordPress.org does not allow plugins to update from anywhere else.
 
 Keep `readme.txt` within the directory rules: `Tested up to` is the latest major WordPress version tested (for example `7.1`), `Stable tag` equals `Version:`, short description under 150 characters, at most 5 tags, and the **External services** section lists every outside request the plugin makes.
 
 ### First submission (once)
 
-1. Sign in at wordpress.org as `qrussell`, open <https://wordpress.org/plugins/developers/add/>, upload `dist/wporg/family-notebook.zip` and submit. The slug requested is `family-notebook`.
+1. Sign in at wordpress.org as `qrussell`, open <https://wordpress.org/plugins/developers/add/>, upload `dist/wporg/professional-notebook.zip` and submit. The slug requested is `professional-notebook`.
 2. Answer the review team's email (from `plugins@wordpress.org`) by fixing the code via a merge request here and uploading a new zip on the same page.
-3. After approval you get an SVN repository at `https://plugins.svn.wordpress.org/family-notebook/`.
+3. After approval you get an SVN repository at `https://plugins.svn.wordpress.org/professional-notebook/`.
 
 ### Publishing a version to WordPress.org (after each release)
 
 Use your WordPress.org username and the SVN password from your wordpress.org profile (**Account & Security**).
 
 ```bash
-svn co https://plugins.svn.wordpress.org/family-notebook svn-fn && cd svn-fn
+svn co https://plugins.svn.wordpress.org/professional-notebook svn-fn && cd svn-fn
 # trunk = the unzipped WordPress.org build
-rm -rf trunk/* && unzip -q ../dist/wporg/family-notebook.zip -d /tmp/fn && cp -R /tmp/fn/family-notebook/. trunk/
+rm -rf trunk/* && unzip -q ../dist/wporg/professional-notebook.zip -d /tmp/fn && cp -R /tmp/fn/professional-notebook/. trunk/
 # directory artwork (icon, banner, screenshots) goes in /assets, not in the plugin
 cp ../.wordpress-org/* assets/
 svn add --force trunk assets
@@ -103,7 +101,7 @@ The jobs use the Docker executor with the `node:22-bookworm` image.
 
 Set this up under **Settings → Repository → Mirroring repositories**:
 
-- URL: `https://github.com/qrussell/family-notebook.git`
+- URL: `https://github.com/qrussell/professional-notebook.git`
 - Direction: Push
 - Password: a GitHub fine-grained token for that repo with **Contents: Read and write** and **Workflows: Read and write**. Without the Workflows permission, GitHub rejects pushes that change `.github/workflows/`.
 

@@ -1,4 +1,4 @@
-/* Family Notebook: hides the theme's header and footer when the app runs installed (standalone). */
+/* Professional Notebook: hides the theme's header and footer when the app runs installed (standalone). */
 .fn-native-app-header { display: none; }
 
 @media (display-mode: standalone) {

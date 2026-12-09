@@ -8,7 +8,7 @@ stages:
   - release
 
 variables:
-  PACKAGE_URL: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/family-notebook/${CI_COMMIT_TAG}/family-notebook.zip"
+  PACKAGE_URL: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/professional-notebook/${CI_COMMIT_TAG}/professional-notebook.zip"
 
 build:
   stage: build
@@ -28,31 +28,18 @@ build:
     - npm config set cache .npm
   script:
     - RELEASE_TAG="${CI_COMMIT_TAG:-}" bin/build-zip.sh
-    - bin/build-zip.sh --no-npm --wporg   # dist/wporg/family-notebook.zip, for WordPress.org (job artifact only)
+    - bin/build-zip.sh --no-npm --wporg   # dist/wporg/professional-notebook.zip, for WordPress.org (job artifact only)
     - |
       if [ -n "${CI_COMMIT_TAG:-}" ]; then
         curl --fail --show-error --silent \
           --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
-          --upload-file dist/family-notebook.zip \
+          --upload-file dist/professional-notebook.zip \
           "${PACKAGE_URL}"
       fi
   artifacts:
     paths:
       - dist/
     expire_in: 30 days
-
-site-version:
-  stage: build
-  image: node:22-bookworm
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  variables:
-    GIT_DEPTH: "0"
-  # Flags a website that lags a release (or runs ahead of it) without blocking the pipeline.
-  allow_failure: true
-  script:
-    - bin/check-site-version.sh
 
 release:
   stage: release
@@ -70,6 +57,6 @@ release:
     description: ./dist/release-notes.md
     assets:
       links:
-        - name: family-notebook.zip
+        - name: professional-notebook.zip
           url: $PACKAGE_URL
           link_type: package

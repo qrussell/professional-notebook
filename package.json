@@ -1,7 +1,7 @@
 {
-  "name": "family-notebook",
-  "version": "1.2.6",
-  "description": "React SPA for Family Notebook",
+  "name": "professional-notebook",
+  "version": "0.1.0",
+  "description": "React SPA for Professional Notebook",
   "main": "build/index.js",
   "scripts": {
     "build": "wp-scripts build",

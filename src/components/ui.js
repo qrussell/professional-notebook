@@ -74,7 +74,7 @@ export const Sheet = ({ title, onClose, children, wide = false, className = '' }
                 {title && (
                     <div className="fn-sheet-head">
                         <h3>{title}</h3>
-                        <button type="button" className="fn-icon-btn" onClick={onClose} aria-label={__('Close', 'family-notebook')}>{Icon.close(20)}</button>
+                        <button type="button" className="fn-icon-btn" onClick={onClose} aria-label={__('Close', 'professional-notebook')}>{Icon.close(20)}</button>
                     </div>
                 )}
                 <div className="fn-sheet-body">{children}</div>
@@ -114,7 +114,7 @@ export const ActionMenu = ({ items, label, isMobile, buttonClass = 'fn-icon-btn'
 
     return (
         <div className="fn-menu-wrap" ref={wrapRef} onClick={(e) => e.stopPropagation()}>
-            <button type="button" className={buttonClass} aria-haspopup="menu" aria-expanded={open} aria-label={label || __('More actions', 'family-notebook')} title={label || __('More actions', 'family-notebook')} onClick={() => setOpen(!open)}>
+            <button type="button" className={buttonClass} aria-haspopup="menu" aria-expanded={open} aria-label={label || __('More actions', 'professional-notebook')} title={label || __('More actions', 'professional-notebook')} onClick={() => setOpen(!open)}>
                 {Icon.more(20)}
             </button>
             {open && !isMobile && (

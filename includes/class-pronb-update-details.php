@@ -1,6 +1,6 @@
 <?php
 /**
- * "View details" listing for Family Notebook updates from GitHub.
+ * "View details" listing for Professional Notebook updates from GitHub.
  *
  * WordPress shows a plugin's details in a popup (Plugins → View details) with
  * tabs built from the plugin's readme.txt. For plugins hosted on WordPress.org
@@ -16,7 +16,7 @@
  * The Reviews tab and star ratings only exist for plugins on WordPress.org.
  * Only shipped in the GitHub/GitLab release zip, next to the updater.
  *
- * @package FamilyNotebook
+ * @package ProfessionalNotebook
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -26,16 +26,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Fills the plugin_information response for this plugin.
  */
-class FAMNB_Update_Details {
+class PRONB_Update_Details {
 
 	/** GitHub repository, owner/name. */
-	const REPO = 'qrussell/family-notebook';
+	const REPO = 'qrussell/professional-notebook';
 
 	/** Plugin slug (folder name). */
-	const SLUG = 'family-notebook';
+	const SLUG = 'professional-notebook';
 
 	/** Plugin homepage, shown as "Plugin Homepage". */
-	const HOMEPAGE = 'https://family-notebook.cielocloud.org/';
+	const HOMEPAGE = 'https://professional-notebook.cielocloud.org/';
 
 	/** Files in .wordpress-org/ on the main branch. */
 	const BANNER_LOW  = 'banner-772x250.png';
@@ -138,7 +138,7 @@ class FAMNB_Update_Details {
 			}
 		}
 
-		$res->name     = 'Family Notebook';
+		$res->name     = 'Professional Notebook';
 		$res->slug     = self::SLUG;
 		$res->homepage = self::HOMEPAGE;
 		// Not on WordPress.org: hide the "WordPress.org Plugin Page" link.

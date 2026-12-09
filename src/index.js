@@ -1,7 +1,7 @@
 import { render } from '@wordpress/element';
 import App from './App';
 
-const rootElement = document.getElementById('family-notebook-root');
+const rootElement = document.getElementById('professional-notebook-root');
 
 if (rootElement) {
     // Note: @wordpress/element is a wrapper for React. 

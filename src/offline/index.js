@@ -3,7 +3,7 @@
  * queues note edits made without a connection, then syncs them when the network
  * comes back (three-way merge with whatever changed on the server meanwhile).
  *
- * The site admin allows it (Family Notebook settings); each person then turns it on
+ * The site admin allows it (Professional Notebook settings); each person then turns it on
  * per device. All local data is scoped to this site + user and is wiped on logout.
  */
 import { __ } from '@wordpress/i18n';
@@ -11,18 +11,18 @@ import apiFetch from '@wordpress/api-fetch';
 import { idb, deleteDatabase } from './idb';
 import { mergeNoteTabs, toTabs } from './merge';
 
-const cfg = (window.famnbAppConfig && window.famnbAppConfig.offline) || {};
+const cfg = (window.pronbAppConfig && window.pronbAppConfig.offline) || {};
 const SCOPE = cfg.scope || '0-0';
-const SITE_PREFIX = `fn-offline-${String(SCOPE).split('-')[0]}-`;
-const DB_NAME = `fn-offline-${SCOPE}`;
-const SHELL_CACHE = `fn-shell-${SCOPE}`;
-const OPT_KEY = `fn-offline-optin-${SCOPE}`;
-const DISMISS_KEY = `fn-offline-dismissed-${SCOPE}`;
-const PREFETCH_KEY = `fn-offline-prefetched-${SCOPE}`;
+const SITE_PREFIX = `pronb-offline-${String(SCOPE).split('-')[0]}-`;
+const DB_NAME = `pronb-offline-${SCOPE}`;
+const SHELL_CACHE = `pronb-shell-${SCOPE}`;
+const OPT_KEY = `pronb-offline-optin-${SCOPE}`;
+const DISMISS_KEY = `pronb-offline-dismissed-${SCOPE}`;
+const PREFETCH_KEY = `pronb-offline-prefetched-${SCOPE}`;
 
-const NS = '/family-notebook/v1/';
-const CACHEABLE = /^\/family-notebook\/v1\/(workspaces$|notes\?workspace_id=\d+$|notes\/\d+$|templates\?workspace_id=\d+$)/;
-const NOTE_PUT = /^\/family-notebook\/v1\/notes\/(\d+)$/;
+const NS = '/professional-notebook/v1/';
+const CACHEABLE = /^\/professional-notebook\/v1\/(workspaces$|notes\?workspace_id=\d+$|notes\/\d+$|templates\?workspace_id=\d+$)/;
+const NOTE_PUT = /^\/professional-notebook\/v1\/notes\/(\d+)$/;
 const notePath = (id) => `${NS}notes/${id}`;
 
 const READ_WAIT_MS = 3500;   // a read slower than this shows the saved copy instead
@@ -41,7 +41,7 @@ const ls = {
 const supported = () => typeof window.indexedDB !== 'undefined';
 export const isAllowed = () => !!cfg.enabled && supported();
 export const isActive = () => isAllowed() && ls.get(OPT_KEY) === '1';
-export const noticeText = () => cfg.notice || __('Your notebooks will be stored locally on this device so they open quickly and keep working without a connection. Changes you make offline sync when you are back online. Only turn this on for a device you trust.', 'family-notebook');
+export const noticeText = () => cfg.notice || __('Your notebooks will be stored locally on this device so they open quickly and keep working without a connection. Changes you make offline sync when you are back online. Only turn this on for a device you trust.', 'professional-notebook');
 export const wasPromptDismissed = () => ls.get(DISMISS_KEY) === '1';
 export const dismissPrompt = () => ls.set(DISMISS_KEY, '1');
 
@@ -76,8 +76,8 @@ const NET_CODES = ['fetch_error', 'offline_error'];
 const isNetErr = (e) => !!e && (e === TIMEOUT || NET_CODES.indexOf(e.code) !== -1 || e.name === 'TypeError');
 const statusOf = (e) => (e && ((e.data && e.data.status) || e.status)) || 0;
 const offlineError = () => ({
-    code: 'fn_offline',
-    message: __('You are offline. This needs a connection, so try again when you are back online.', 'family-notebook'),
+    code: 'pronb_offline',
+    message: __('You are offline. This needs a connection, so try again when you are back online.', 'professional-notebook'),
     data: { status: 0 },
 });
 function emit(name, detail) { window.dispatchEvent(new CustomEvent(name, { detail })); }
@@ -312,14 +312,14 @@ async function pushEntry(e) {
                     if (!cur || cur.rev !== e.rev) { again = true; return; }
                     await db.put('outbox', e.id, { ...cur, status: 'conflict', serverTabs: toTabs(serverContent), dbModified: err.data && err.data.db_modified });
                 });
-                emit('fn-offline-conflict', { noteId: e.id });
+                emit('pronb-offline-conflict', { noteId: e.id });
                 return null;
             }
             if (st === 403 || st === 404) {
                 // The note was deleted or this user lost edit access: nothing to sync to.
                 await locked(() => db.del('outbox', e.id));
                 await db.del('cache', notePath(e.id)).catch(() => {});
-                emit('fn-offline-dropped', { noteId: e.id, title: e.title, reason: st });
+                emit('pronb-offline-dropped', { noteId: e.id, title: e.title, reason: st });
                 return null;
             }
             return STOP; // server error: leave it queued and retry later
@@ -349,7 +349,7 @@ async function settle(e, sentContent, lastModified, merged) {
         }
     });
     await storeNote(e.id, e.sendTitle, sentContent, lastModified);
-    emit('fn-offline-synced', { noteId: e.id, lastModified, merged, content: sentContent, stillPending });
+    emit('pronb-offline-synced', { noteId: e.id, lastModified, merged, content: sentContent, stillPending });
 }
 
 /** The unsynced version of a note that could not be merged automatically, if any. */
@@ -433,7 +433,7 @@ async function cacheShell() {
 
 function registerWorker() {
     if ('serviceWorker' in navigator) {
-        return navigator.serviceWorker.register('/fn-sw.js').catch(() => {});
+        return navigator.serviceWorker.register('/pronb-sw.js', { scope: window.location.pathname }).catch(() => {});
     }
     return Promise.resolve();
 }
@@ -477,7 +477,7 @@ async function wipeOtherUsers() {
             .map(d => deleteDatabase(d.name)));
     }
     if ('caches' in window) {
-        const shellPrefix = SITE_PREFIX.replace('fn-offline-', 'fn-shell-');
+        const shellPrefix = SITE_PREFIX.replace('pronb-offline-', 'pronb-shell-');
         const names = await caches.keys().catch(() => []);
         await Promise.all(names.filter(n => n.indexOf(shellPrefix) === 0 && n !== SHELL_CACHE).map(n => caches.delete(n)));
     }
