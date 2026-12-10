@@ -186,7 +186,7 @@ const closestIn = (node, selector, root) => {
     }
     return null;
 };
-const BLOCK_SEL = 'p,h1,h2,h3,h4,blockquote,li,div:not(.fn-rte-content)';
+const BLOCK_SEL = 'p,h1,h2,h3,h4,blockquote,li,div:not(.pn-rte-content)';
 
 /** Chrome puts new lists inside the paragraph (<p><ul>); lift them out, keeping the caret. */
 const liftLists = (root) => {
@@ -223,7 +223,7 @@ const keep = (e) => e.preventDefault(); // toolbar taps must not take focus from
 const Btn = ({ icon, label, keys, active, disabled, onClick, children, wide, className = '' }) => (
     <button
         type="button"
-        className={`fn-rte-btn${active ? ' is-active' : ''}${wide ? ' is-wide' : ''} ${className}`}
+        className={`pn-rte-btn${active ? ' is-active' : ''}${wide ? ' is-wide' : ''} ${className}`}
         onPointerDown={keep}
         onMouseDown={keep}
         onClick={onClick}
@@ -236,7 +236,7 @@ const Btn = ({ icon, label, keys, active, disabled, onClick, children, wide, cla
     </button>
 );
 
-const Sep = () => <span className="fn-rte-sep" aria-hidden="true" />;
+const Sep = () => <span className="pn-rte-sep" aria-hidden="true" />;
 
 // ---------------------------------------------------------------------------
 // The block
@@ -324,7 +324,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
             document.removeEventListener('visibilitychange', onVis);
             if (timer.current) flush();
             markBusy(false);
-            document.body.classList.remove('fn-text-editing');
+            document.body.classList.remove('pn-text-editing');
         };
     }, []);
 
@@ -337,7 +337,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
         const node = range.startContainer;
         const blockEl = closestIn(node, 'h1,h2,h3,blockquote', el);
         const li = closestIn(node, 'li', el);
-        const todo = li && li.parentElement && li.parentElement.classList.contains('fn-todo');
+        const todo = li && li.parentElement && li.parentElement.classList.contains('pn-todo');
         const link = closestIn(node, 'a[href]', el);
         const alignEl = closestIn(node, BLOCK_SEL, el);
         const align = alignEl ? (alignEl.style.textAlign || alignEl.getAttribute('align') || 'left') : 'left';
@@ -393,7 +393,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
         markBusy(true);
         exec('defaultParagraphSeparator', 'p');
         exec('styleWithCSS', false);
-        if (isMobile) document.body.classList.add('fn-text-editing');
+        if (isMobile) document.body.classList.add('pn-text-editing');
         refreshState();
     };
     const onBlur = () => {
@@ -403,7 +403,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
             setFocused(false);
             setMenu(null);
             setBubble(null);
-            document.body.classList.remove('fn-text-editing');
+            document.body.classList.remove('pn-text-editing');
             flush();
             markBusy(false);
         }, 120);
@@ -447,7 +447,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
         if (!range) return;
         const li = closestIn(range.startContainer, 'li', el);
         const list = li && li.parentElement;
-        if (list && list.classList.contains('fn-todo')) {
+        if (list && list.classList.contains('pn-todo')) {
             // Second press on a to-do ticks it, like OneNote's Ctrl+1.
             li.setAttribute('data-checked', li.getAttribute('data-checked') === 'true' ? 'false' : 'true');
             return;
@@ -459,7 +459,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
         const r2 = selectionIn(el);
         const ul = r2 && closestIn(r2.startContainer, 'ul', el);
         if (ul) {
-            ul.classList.add('fn-todo');
+            ul.classList.add('pn-todo');
             ul.querySelectorAll(':scope > li').forEach((item) => { if (!item.hasAttribute('data-checked')) item.setAttribute('data-checked', 'false'); });
         }
     };
@@ -468,8 +468,8 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
         const el = editorRef.current;
         const range = selectionIn(el);
         const ul = range && closestIn(range.startContainer, 'ul', el);
-        if (ul && ul.classList.contains('fn-todo')) {
-            ul.classList.remove('fn-todo');
+        if (ul && ul.classList.contains('pn-todo')) {
+            ul.classList.remove('pn-todo');
             ul.querySelectorAll('li[data-checked]').forEach((li) => li.removeAttribute('data-checked'));
             return;
         }
@@ -549,7 +549,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
         const el = editorRef.current;
         const range = selectionIn(el);
         if (!range || !range.collapsed) return false;
-        const blockEl = closestIn(range.startContainer, 'p,div:not(.fn-rte-content),h1,h2,h3', el) || el;
+        const blockEl = closestIn(range.startContainer, 'p,div:not(.pn-rte-content),h1,h2,h3', el) || el;
         if (closestIn(range.startContainer, 'li', el)) return false;
         const pre = document.createRange();
         pre.setStart(blockEl, 0);
@@ -622,7 +622,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
             setTimeout(() => {
                 const range = selectionIn(editorRef.current);
                 const li = range && closestIn(range.startContainer, 'li', editorRef.current);
-                if (li && li.parentElement.classList.contains('fn-todo') && !li.textContent.trim()) li.setAttribute('data-checked', 'false');
+                if (li && li.parentElement.classList.contains('pn-todo') && !li.textContent.trim()) li.setAttribute('data-checked', 'false');
             }, 0);
         }
     };
@@ -650,7 +650,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
 
     // Ticking a to-do works while just reading the note, as long as you can edit it.
     const onPointerDownContent = (e) => {
-        const li = e.target.closest && e.target.closest('ul.fn-todo > li');
+        const li = e.target.closest && e.target.closest('ul.pn-todo > li');
         if (!li || !editorRef.current.contains(li)) return;
         const r = li.getBoundingClientRect();
         if (e.clientX > r.left + 2) return; // only the box, which sits left of the text
@@ -678,15 +678,15 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
     const phoneBar = isMobile && focused;
 
     const styleGroup = (
-                <div className="fn-rte-group">
-                    <Btn wide label={__('Text style', 'professional-notebook')} active={menu === 'style'} onClick={() => setMenu(menu === 'style' ? null : 'style')} className="fn-rte-style">
+                <div className="pn-rte-group">
+                    <Btn wide label={__('Text style', 'professional-notebook')} active={menu === 'style'} onClick={() => setMenu(menu === 'style' ? null : 'style')} className="pn-rte-style">
                         <span>{currentStyle.label}</span>{I.chevron}
                     </Btn>
                     {menu === 'style' && (
-                        <div className="fn-rte-pop" role="menu">
+                        <div className="pn-rte-pop" role="menu">
                             {STYLES.map((s) => (
                                 <button key={s.tag} type="button" role="menuitem" onPointerDown={keep} onMouseDown={keep} onClick={run(() => setStyle(s.tag))}
-                                    className={`fn-rte-menuitem fn-rte-style-${s.tag.toLowerCase()}${state.style === s.tag ? ' is-active' : ''}`}>
+                                    className={`pn-rte-menuitem pn-rte-style-${s.tag.toLowerCase()}${state.style === s.tag ? ' is-active' : ''}`}>
                                     <span>{s.label}</span>{s.keys && <kbd>{s.keys}</kbd>}
                                 </button>
                             ))}
@@ -698,12 +698,12 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
     const toolbar = showBar && (
         <div
             ref={barRef}
-            className={`fn-rte-toolbar fn-hide-print${phoneBar ? ' is-phone' : ''}`}
+            className={`pn-rte-toolbar pn-hide-print${phoneBar ? ' is-phone' : ''}`}
             role="toolbar"
             aria-label={__('Text formatting', 'professional-notebook')}
             style={phoneBar && kbTop !== null ? { top: `${kbTop}px` } : undefined}
         >
-            <div className="fn-rte-row">
+            <div className="pn-rte-row">
                 <Btn icon={I.undo} label={__('Undo', 'professional-notebook')} keys={`${MOD}Z`} disabled={focused && !state.undo} onClick={run(() => exec('undo'))} />
                 <Btn icon={I.redo} label={__('Redo', 'professional-notebook')} keys={isMac ? `${MOD}${SHIFT}Z` : `${MOD}Y`} disabled={focused && !state.redo} onClick={run(() => exec('redo'))} />
                 <Sep />
@@ -712,26 +712,26 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
                 <Btn icon={I.italic} label={__('Italic', 'professional-notebook')} keys={`${MOD}I`} active={state.italic} onClick={run(() => exec('italic'))} />
                 <Btn icon={I.underline} label={__('Underline', 'professional-notebook')} keys={`${MOD}U`} active={state.underline} onClick={run(() => exec('underline'))} />
                 <Btn icon={I.strike} label={__('Strikethrough', 'professional-notebook')} keys={`${MOD}-`} active={state.strike} onClick={run(() => exec('strikeThrough'))} />
-                <div className="fn-rte-group fn-rte-split">
-                    <Btn icon={<span className="fn-rte-swatch-icon">{I.highlight}<i style={{ background: HIGHLIGHTS[0].color }} /></span>} label={__('Highlight', 'professional-notebook')} keys={`${MOD}${ALT}H`} onClick={run(() => highlight(HIGHLIGHTS[0].color))} />
-                    <Btn icon={I.chevron} label={__('Highlight colours', 'professional-notebook')} className="fn-rte-caret" active={menu === 'highlight'} onClick={() => setMenu(menu === 'highlight' ? null : 'highlight')} />
+                <div className="pn-rte-group pn-rte-split">
+                    <Btn icon={<span className="pn-rte-swatch-icon">{I.highlight}<i style={{ background: HIGHLIGHTS[0].color }} /></span>} label={__('Highlight', 'professional-notebook')} keys={`${MOD}${ALT}H`} onClick={run(() => highlight(HIGHLIGHTS[0].color))} />
+                    <Btn icon={I.chevron} label={__('Highlight colours', 'professional-notebook')} className="pn-rte-caret" active={menu === 'highlight'} onClick={() => setMenu(menu === 'highlight' ? null : 'highlight')} />
                     {menu === 'highlight' && (
-                        <div className="fn-rte-pop fn-rte-swatches" role="menu">
+                        <div className="pn-rte-pop pn-rte-swatches" role="menu">
                             {HIGHLIGHTS.map((h) => (
-                                <button key={h.color} type="button" role="menuitem" title={h.label} aria-label={h.label} onPointerDown={keep} onMouseDown={keep} onClick={run(() => highlight(h.color))} className="fn-rte-swatch" style={{ background: h.color }} />
+                                <button key={h.color} type="button" role="menuitem" title={h.label} aria-label={h.label} onPointerDown={keep} onMouseDown={keep} onClick={run(() => highlight(h.color))} className="pn-rte-swatch" style={{ background: h.color }} />
                             ))}
-                            <button type="button" role="menuitem" onPointerDown={keep} onMouseDown={keep} onClick={run(() => highlight(null))} className="fn-rte-swatch is-none" title={__('No highlight', 'professional-notebook')} aria-label={__('No highlight', 'professional-notebook')} />
+                            <button type="button" role="menuitem" onPointerDown={keep} onMouseDown={keep} onClick={run(() => highlight(null))} className="pn-rte-swatch is-none" title={__('No highlight', 'professional-notebook')} aria-label={__('No highlight', 'professional-notebook')} />
                         </div>
                     )}
                 </div>
-                <div className="fn-rte-group">
+                <div className="pn-rte-group">
                     <Btn icon={I.color} label={__('Text colour', 'professional-notebook')} active={menu === 'color'} onClick={() => setMenu(menu === 'color' ? null : 'color')} />
                     {menu === 'color' && (
-                        <div className="fn-rte-pop fn-rte-swatches" role="menu">
+                        <div className="pn-rte-pop pn-rte-swatches" role="menu">
                             {TEXT_COLORS.map((c) => (
-                                <button key={c.color} type="button" role="menuitem" title={c.label} aria-label={c.label} onPointerDown={keep} onMouseDown={keep} onClick={run(() => textColor(c.color))} className="fn-rte-swatch is-text" style={{ color: c.color }}>A</button>
+                                <button key={c.color} type="button" role="menuitem" title={c.label} aria-label={c.label} onPointerDown={keep} onMouseDown={keep} onClick={run(() => textColor(c.color))} className="pn-rte-swatch is-text" style={{ color: c.color }}>A</button>
                             ))}
-                            <button type="button" role="menuitem" onPointerDown={keep} onMouseDown={keep} onClick={run(() => textColor(null))} className="fn-rte-swatch is-text" title={__('Automatic', 'professional-notebook')} aria-label={__('Automatic', 'professional-notebook')}>A</button>
+                            <button type="button" role="menuitem" onPointerDown={keep} onMouseDown={keep} onClick={run(() => textColor(null))} className="pn-rte-swatch is-text" title={__('Automatic', 'professional-notebook')} aria-label={__('Automatic', 'professional-notebook')}>A</button>
                         </div>
                     )}
                 </div>
@@ -743,23 +743,23 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
                 <Btn icon={I.outdent} label={__('Decrease indent', 'professional-notebook')} keys={`${SHIFT}Tab`} disabled={focused && !state.inList} onClick={run(() => indent(true))} />
                 <Btn icon={I.indent} label={__('Increase indent', 'professional-notebook')} keys="Tab" onClick={run(() => indent(false))} />
                 <Sep />
-                <div className="fn-rte-group">
+                <div className="pn-rte-group">
                     <Btn icon={I.link} label={__('Link', 'professional-notebook')} keys={`${MOD}K`} active={menu === 'link'} onClick={(e) => { e.preventDefault(); openLink(); }} />
                     {menu === 'link' && (
-                        <form className="fn-rte-pop fn-rte-linkbox" onSubmit={applyLink}>
+                        <form className="pn-rte-pop pn-rte-linkbox" onSubmit={applyLink}>
                             <input ref={linkInputRef} type="text" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false}
                                 value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)}
                                 onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setMenu(null); savedRange.current = linkRange.current; restore(); } }}
                                 onBlur={onBlur}
                                 placeholder={__('Paste or type a link', 'professional-notebook')} aria-label={__('Link address', 'professional-notebook')} />
-                            <button type="submit" className="fn-rte-btn is-primary" aria-label={__('Apply link', 'professional-notebook')} title={__('Apply link', 'professional-notebook')}>{I.done}</button>
+                            <button type="submit" className="pn-rte-btn is-primary" aria-label={__('Apply link', 'professional-notebook')} title={__('Apply link', 'professional-notebook')}>{I.done}</button>
                         </form>
                     )}
                 </div>
-                <div className="fn-rte-group">
+                <div className="pn-rte-group">
                     <Btn icon={state.align === 'center' ? I.alignCenter : state.align === 'right' ? I.alignRight : I.alignLeft} label={__('Alignment', 'professional-notebook')} active={menu === 'align'} onClick={() => setMenu(menu === 'align' ? null : 'align')} />
                     {menu === 'align' && (
-                        <div className="fn-rte-pop fn-rte-inline" role="menu">
+                        <div className="pn-rte-pop pn-rte-inline" role="menu">
                             <Btn icon={I.alignLeft} label={__('Align left', 'professional-notebook')} active={state.align === 'left' || state.align === 'start'} onClick={run(() => align('left'))} />
                             <Btn icon={I.alignCenter} label={__('Center', 'professional-notebook')} active={state.align === 'center'} onClick={run(() => align('center'))} />
                             <Btn icon={I.alignRight} label={__('Align right', 'professional-notebook')} active={state.align === 'right'} onClick={run(() => align('right'))} />
@@ -770,7 +770,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
                 {phoneBar && (
                     <>
                         <Sep />
-                        <Btn icon={I.done} label={__('Done', 'professional-notebook')} className="is-primary fn-rte-done" onClick={() => { flush(); editorRef.current.blur(); }} />
+                        <Btn icon={I.done} label={__('Done', 'professional-notebook')} className="is-primary pn-rte-done" onClick={() => { flush(); editorRef.current.blur(); }} />
                     </>
                 )}
             </div>
@@ -778,12 +778,12 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
     );
 
     return (
-        <div ref={wrapRef} className={`fn-rte${focused ? ' is-focused' : ''}${editable ? ' is-editable' : ''}`}>
+        <div ref={wrapRef} className={`pn-rte${focused ? ' is-focused' : ''}${editable ? ' is-editable' : ''}`}>
             <style>{rteStyles}</style>
             {toolbar}
             <div
                 ref={editorRef}
-                className={`fn-rte-content${empty ? ' is-empty' : ''}`}
+                className={`pn-rte-content${empty ? ' is-empty' : ''}`}
                 contentEditable={editable}
                 suppressContentEditableWarning={true}
                 role={editable ? 'textbox' : undefined}
@@ -802,93 +802,93 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
                 onClick={onClickContent}
             />
             {focused && bubble && menu !== 'link' && (
-                <div className="fn-rte-bubble fn-hide-print" style={{ top: bubble.top, left: bubble.left }} onPointerDown={keep} onMouseDown={keep}>
-                    <a href={bubble.href} target="_blank" rel="noopener noreferrer" className="fn-rte-bubble-url">{I.open}<span>{bubble.href.replace(/^https?:\/\/(www\.)?/, '')}</span></a>
+                <div className="pn-rte-bubble pn-hide-print" style={{ top: bubble.top, left: bubble.left }} onPointerDown={keep} onMouseDown={keep}>
+                    <a href={bubble.href} target="_blank" rel="noopener noreferrer" className="pn-rte-bubble-url">{I.open}<span>{bubble.href.replace(/^https?:\/\/(www\.)?/, '')}</span></a>
                     <button type="button" onClick={openLink}>{__('Edit', 'professional-notebook')}</button>
                     <button type="button" onClick={removeLink}>{__('Remove', 'professional-notebook')}</button>
                 </div>
             )}
-            {phoneBar && <div className="fn-rte-phone-spacer" aria-hidden="true" />}
+            {phoneBar && <div className="pn-rte-phone-spacer" aria-hidden="true" />}
         </div>
     );
 };
 
 export const rteStyles = `
-.fn-rte { position: relative; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px; transition: border-color .15s, box-shadow .15s; }
-.fn-rte.is-editable:hover { border-color: #cbd5e1; }
-.fn-rte.is-focused { border-color: color-mix(in srgb, var(--fn-accent, #0284c7) 55%, #e2e8f0); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fn-accent, #0284c7) 14%, transparent); }
-.fn-rte-content { padding: 18px 22px; min-height: 120px; outline: none; color: #334155; line-height: 1.6; font-size: 16px; overflow-wrap: anywhere; cursor: default; }
-.fn-rte.is-editable .fn-rte-content { cursor: text; }
-.fn-rte-content.is-empty::before { content: attr(data-placeholder); color: #94a3b8; pointer-events: none; position: absolute; }
-.fn-rte-content > :first-child { margin-top: 0; }
-.fn-rte-content > :last-child { margin-bottom: 0; }
-.fn-rte-content p { margin: 0 0 .6em; }
-.fn-rte-content h1 { font-size: 1.75em; line-height: 1.25; margin: .6em 0 .35em; color: #0f172a; }
-.fn-rte-content h2 { font-size: 1.4em; line-height: 1.3; margin: .6em 0 .35em; color: #0f172a; }
-.fn-rte-content h3 { font-size: 1.15em; line-height: 1.35; margin: .6em 0 .3em; color: #0f172a; }
-.fn-rte-content blockquote { margin: .6em 0; padding: 2px 0 2px 14px; border-left: 3px solid color-mix(in srgb, var(--fn-accent, #0284c7) 55%, #cbd5e1); color: #475569; font-style: italic; }
-.fn-rte-content ul, .fn-rte-content ol { margin: 0 0 .6em; padding-left: 1.6em; }
-.fn-rte-content li { margin: .15em 0; }
-.fn-rte-content li > ul, .fn-rte-content li > ol { margin: .15em 0; }
-.fn-rte-content a { color: var(--fn-accent, #0284c7); text-decoration: underline; text-underline-offset: 2px; }
-.fn-rte-content ul.fn-todo { list-style: none; padding-left: 1.9em; }
-.fn-rte-content ul.fn-todo > li { position: relative; }
-.fn-rte-content ul.fn-todo > li::before { content: ''; position: absolute; left: -1.75em; top: .22em; width: 1.1em; height: 1.1em; border: 2px solid #94a3b8; border-radius: 4px; background: #fff; box-sizing: border-box; cursor: pointer; }
-.fn-rte-content ul.fn-todo > li[data-checked="true"]::before { background: var(--fn-accent, #0284c7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / 80% no-repeat; border-color: var(--fn-accent, #0284c7); }
-.fn-rte-content ul.fn-todo > li[data-checked="true"] { color: #94a3b8; text-decoration: line-through; }
-.fn-rte:not(.is-editable) ul.fn-todo > li::before { cursor: default; }
+.pn-rte { position: relative; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px; transition: border-color .15s, box-shadow .15s; }
+.pn-rte.is-editable:hover { border-color: #cbd5e1; }
+.pn-rte.is-focused { border-color: color-mix(in srgb, var(--pn-accent, #0284c7) 55%, #e2e8f0); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pn-accent, #0284c7) 14%, transparent); }
+.pn-rte-content { padding: 18px 22px; min-height: 120px; outline: none; color: #334155; line-height: 1.6; font-size: 16px; overflow-wrap: anywhere; cursor: default; }
+.pn-rte.is-editable .pn-rte-content { cursor: text; }
+.pn-rte-content.is-empty::before { content: attr(data-placeholder); color: #94a3b8; pointer-events: none; position: absolute; }
+.pn-rte-content > :first-child { margin-top: 0; }
+.pn-rte-content > :last-child { margin-bottom: 0; }
+.pn-rte-content p { margin: 0 0 .6em; }
+.pn-rte-content h1 { font-size: 1.75em; line-height: 1.25; margin: .6em 0 .35em; color: #0f172a; }
+.pn-rte-content h2 { font-size: 1.4em; line-height: 1.3; margin: .6em 0 .35em; color: #0f172a; }
+.pn-rte-content h3 { font-size: 1.15em; line-height: 1.35; margin: .6em 0 .3em; color: #0f172a; }
+.pn-rte-content blockquote { margin: .6em 0; padding: 2px 0 2px 14px; border-left: 3px solid color-mix(in srgb, var(--pn-accent, #0284c7) 55%, #cbd5e1); color: #475569; font-style: italic; }
+.pn-rte-content ul, .pn-rte-content ol { margin: 0 0 .6em; padding-left: 1.6em; }
+.pn-rte-content li { margin: .15em 0; }
+.pn-rte-content li > ul, .pn-rte-content li > ol { margin: .15em 0; }
+.pn-rte-content a { color: var(--pn-accent, #0284c7); text-decoration: underline; text-underline-offset: 2px; }
+.pn-rte-content ul.pn-todo { list-style: none; padding-left: 1.9em; }
+.pn-rte-content ul.pn-todo > li { position: relative; }
+.pn-rte-content ul.pn-todo > li::before { content: ''; position: absolute; left: -1.75em; top: .22em; width: 1.1em; height: 1.1em; border: 2px solid #94a3b8; border-radius: 4px; background: #fff; box-sizing: border-box; cursor: pointer; }
+.pn-rte-content ul.pn-todo > li[data-checked="true"]::before { background: var(--pn-accent, #0284c7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / 80% no-repeat; border-color: var(--pn-accent, #0284c7); }
+.pn-rte-content ul.pn-todo > li[data-checked="true"] { color: #94a3b8; text-decoration: line-through; }
+.pn-rte:not(.is-editable) ul.pn-todo > li::before { cursor: default; }
 
-.fn-rte-toolbar { position: sticky; top: calc(var(--fn-sticky-top, 0px) + 74px); z-index: 30; background: #f8fafc; border-bottom: 1px solid #e2e8f0; border-radius: 10px 10px 0 0; padding: 6px 8px; }
-.fn-rte-row { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
-.fn-rte-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 34px; height: 34px; padding: 0 7px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #334155; font: inherit; font-size: 14px; cursor: pointer; flex-shrink: 0; }
-.fn-rte-btn:hover:not(:disabled) { background: #e2e8f0; }
-.fn-rte-btn.is-active { background: color-mix(in srgb, var(--fn-accent, #0284c7) 16%, white); color: color-mix(in srgb, var(--fn-accent, #0284c7) 80%, black); border-color: color-mix(in srgb, var(--fn-accent, #0284c7) 30%, white); }
-.fn-rte-btn:disabled { opacity: .35; cursor: default; }
-.fn-rte-btn.is-primary { background: var(--fn-accent, #0284c7); color: var(--fn-accent-text, #fff); }
-.fn-rte-btn.is-wide { min-width: 128px; justify-content: space-between; font-weight: 600; background: #fff; border-color: #e2e8f0; }
-.fn-rte-sep { width: 1px; height: 22px; background: #e2e8f0; margin: 0 4px; flex-shrink: 0; }
-.fn-rte-group { position: relative; display: inline-flex; flex-shrink: 0; }
-.fn-rte-split .fn-rte-btn:first-child { border-radius: 7px 0 0 7px; padding-right: 3px; }
-.fn-rte-split .fn-rte-caret { min-width: 18px; padding: 0 3px; border-radius: 0 7px 7px 0; }
-.fn-rte-swatch-icon { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
-.fn-rte-swatch-icon i { display: block; width: 16px; height: 4px; border-radius: 2px; margin-top: 1px; }
-.fn-rte-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 12px 28px -10px rgba(15,23,42,.35); padding: 6px; min-width: 240px; }
-.fn-rte-menuitem { display: flex; width: 100%; white-space: nowrap; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 10px; border: none; background: none; border-radius: 7px; cursor: pointer; color: #334155; text-align: left; font: inherit; font-size: 15px; }
-.fn-rte-menuitem:hover, .fn-rte-menuitem.is-active { background: #f1f5f9; }
-.fn-rte-menuitem kbd { font: 12px/1 ui-monospace, monospace; color: #94a3b8; background: none; }
-.fn-rte-style-h1 span { font-size: 22px; font-weight: 700; }
-.fn-rte-style-h2 span { font-size: 19px; font-weight: 700; }
-.fn-rte-style-h3 span { font-size: 16px; font-weight: 700; }
-.fn-rte-style-blockquote span { font-style: italic; border-left: 3px solid #cbd5e1; padding-left: 8px; }
-.fn-rte-swatches, .fn-rte-inline { display: flex; gap: 6px; min-width: 0; }
-.fn-rte-swatch { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(15,23,42,.12); cursor: pointer; padding: 0; flex-shrink: 0; }
-.fn-rte-swatch.is-text { background: #fff; font-weight: 800; font-size: 16px; border-radius: 8px; }
-.fn-rte-swatch.is-none { background: linear-gradient(135deg, #fff 45%, #ef4444 45%, #ef4444 55%, #fff 55%); }
-.fn-rte-linkbox { display: flex; gap: 6px; min-width: 300px; align-items: center; }
-.fn-rte-linkbox input { flex: 1; min-width: 0; height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 10px; font-size: 16px; }
-.fn-rte-linkbox input:focus { outline: none; border-color: var(--fn-accent, #0284c7); }
-.fn-rte-bubble { position: absolute; z-index: 35; display: flex; align-items: center; gap: 2px; background: #0f172a; color: #fff; border-radius: 10px; padding: 4px; box-shadow: 0 10px 24px -8px rgba(15,23,42,.5); max-width: 320px; font-size: 14px; }
-.fn-rte-bubble a { display: inline-flex; align-items: center; gap: 6px; color: #bae6fd; padding: 6px 8px; min-width: 0; text-decoration: none; }
-.fn-rte-bubble a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
-.fn-rte-bubble button { background: none; border: none; color: #fff; padding: 6px 8px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 14px; }
-.fn-rte-bubble button:hover { background: rgba(255,255,255,.12); }
+.pn-rte-toolbar { position: sticky; top: calc(var(--pn-sticky-top, 0px) + 74px); z-index: 30; background: #f8fafc; border-bottom: 1px solid #e2e8f0; border-radius: 10px 10px 0 0; padding: 6px 8px; }
+.pn-rte-row { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.pn-rte-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 34px; height: 34px; padding: 0 7px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #334155; font: inherit; font-size: 14px; cursor: pointer; flex-shrink: 0; }
+.pn-rte-btn:hover:not(:disabled) { background: #e2e8f0; }
+.pn-rte-btn.is-active { background: color-mix(in srgb, var(--pn-accent, #0284c7) 16%, white); color: color-mix(in srgb, var(--pn-accent, #0284c7) 80%, black); border-color: color-mix(in srgb, var(--pn-accent, #0284c7) 30%, white); }
+.pn-rte-btn:disabled { opacity: .35; cursor: default; }
+.pn-rte-btn.is-primary { background: var(--pn-accent, #0284c7); color: var(--pn-accent-text, #fff); }
+.pn-rte-btn.is-wide { min-width: 128px; justify-content: space-between; font-weight: 600; background: #fff; border-color: #e2e8f0; }
+.pn-rte-sep { width: 1px; height: 22px; background: #e2e8f0; margin: 0 4px; flex-shrink: 0; }
+.pn-rte-group { position: relative; display: inline-flex; flex-shrink: 0; }
+.pn-rte-split .pn-rte-btn:first-child { border-radius: 7px 0 0 7px; padding-right: 3px; }
+.pn-rte-split .pn-rte-caret { min-width: 18px; padding: 0 3px; border-radius: 0 7px 7px 0; }
+.pn-rte-swatch-icon { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+.pn-rte-swatch-icon i { display: block; width: 16px; height: 4px; border-radius: 2px; margin-top: 1px; }
+.pn-rte-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 12px 28px -10px rgba(15,23,42,.35); padding: 6px; min-width: 240px; }
+.pn-rte-menuitem { display: flex; width: 100%; white-space: nowrap; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 10px; border: none; background: none; border-radius: 7px; cursor: pointer; color: #334155; text-align: left; font: inherit; font-size: 15px; }
+.pn-rte-menuitem:hover, .pn-rte-menuitem.is-active { background: #f1f5f9; }
+.pn-rte-menuitem kbd { font: 12px/1 ui-monospace, monospace; color: #94a3b8; background: none; }
+.pn-rte-style-h1 span { font-size: 22px; font-weight: 700; }
+.pn-rte-style-h2 span { font-size: 19px; font-weight: 700; }
+.pn-rte-style-h3 span { font-size: 16px; font-weight: 700; }
+.pn-rte-style-blockquote span { font-style: italic; border-left: 3px solid #cbd5e1; padding-left: 8px; }
+.pn-rte-swatches, .pn-rte-inline { display: flex; gap: 6px; min-width: 0; }
+.pn-rte-swatch { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(15,23,42,.12); cursor: pointer; padding: 0; flex-shrink: 0; }
+.pn-rte-swatch.is-text { background: #fff; font-weight: 800; font-size: 16px; border-radius: 8px; }
+.pn-rte-swatch.is-none { background: linear-gradient(135deg, #fff 45%, #ef4444 45%, #ef4444 55%, #fff 55%); }
+.pn-rte-linkbox { display: flex; gap: 6px; min-width: 300px; align-items: center; }
+.pn-rte-linkbox input { flex: 1; min-width: 0; height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 10px; font-size: 16px; }
+.pn-rte-linkbox input:focus { outline: none; border-color: var(--pn-accent, #0284c7); }
+.pn-rte-bubble { position: absolute; z-index: 35; display: flex; align-items: center; gap: 2px; background: #0f172a; color: #fff; border-radius: 10px; padding: 4px; box-shadow: 0 10px 24px -8px rgba(15,23,42,.5); max-width: 320px; font-size: 14px; }
+.pn-rte-bubble a { display: inline-flex; align-items: center; gap: 6px; color: #bae6fd; padding: 6px 8px; min-width: 0; text-decoration: none; }
+.pn-rte-bubble a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.pn-rte-bubble button { background: none; border: none; color: #fff; padding: 6px 8px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 14px; }
+.pn-rte-bubble button:hover { background: rgba(255,255,255,.12); }
 
 /* Phones: one scrolling row pinned right above the on-screen keyboard. */
-.fn-rte-toolbar.is-phone { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 100000; border-radius: 0; border-top: 1px solid #e2e8f0; border-bottom: none; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: rgba(248,250,252,.97); backdrop-filter: blur(8px); box-shadow: 0 -6px 18px -10px rgba(15,23,42,.3); }
-.fn-rte-toolbar.is-phone[style*="top"] { bottom: auto; padding-bottom: 6px; }
-.fn-rte-toolbar.is-phone .fn-rte-row { flex-wrap: nowrap; overflow-x: auto; overflow-y: visible; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-.fn-rte-toolbar.is-phone .fn-rte-row::-webkit-scrollbar { display: none; }
-.fn-rte-toolbar.is-phone .fn-rte-btn { min-width: 42px; height: 42px; }
-.fn-rte-toolbar.is-phone .fn-rte-btn.is-wide { min-width: 120px; }
-.fn-rte-toolbar.is-phone .fn-rte-group { position: static; }
-.fn-rte-toolbar.is-phone .fn-rte-pop { position: absolute; top: auto; bottom: calc(100% + 6px); left: 8px; right: 8px; }
-.fn-rte-toolbar.is-phone .fn-rte-swatches, .fn-rte-toolbar.is-phone .fn-rte-inline { justify-content: center; }
-.fn-rte-toolbar.is-phone .fn-rte-linkbox { min-width: 0; }
-.fn-rte-toolbar.is-phone .fn-rte-done { position: sticky; right: 0; margin-left: auto; box-shadow: -10px 0 10px -4px rgba(248,250,252,.95); }
-.fn-rte-phone-spacer { height: 64px; }
-body.fn-text-editing .fn-fab { display: none !important; }
+.pn-rte-toolbar.is-phone { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 100000; border-radius: 0; border-top: 1px solid #e2e8f0; border-bottom: none; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: rgba(248,250,252,.97); backdrop-filter: blur(8px); box-shadow: 0 -6px 18px -10px rgba(15,23,42,.3); }
+.pn-rte-toolbar.is-phone[style*="top"] { bottom: auto; padding-bottom: 6px; }
+.pn-rte-toolbar.is-phone .pn-rte-row { flex-wrap: nowrap; overflow-x: auto; overflow-y: visible; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.pn-rte-toolbar.is-phone .pn-rte-row::-webkit-scrollbar { display: none; }
+.pn-rte-toolbar.is-phone .pn-rte-btn { min-width: 42px; height: 42px; }
+.pn-rte-toolbar.is-phone .pn-rte-btn.is-wide { min-width: 120px; }
+.pn-rte-toolbar.is-phone .pn-rte-group { position: static; }
+.pn-rte-toolbar.is-phone .pn-rte-pop { position: absolute; top: auto; bottom: calc(100% + 6px); left: 8px; right: 8px; }
+.pn-rte-toolbar.is-phone .pn-rte-swatches, .pn-rte-toolbar.is-phone .pn-rte-inline { justify-content: center; }
+.pn-rte-toolbar.is-phone .pn-rte-linkbox { min-width: 0; }
+.pn-rte-toolbar.is-phone .pn-rte-done { position: sticky; right: 0; margin-left: auto; box-shadow: -10px 0 10px -4px rgba(248,250,252,.95); }
+.pn-rte-phone-spacer { height: 64px; }
+body.pn-text-editing .pn-fab { display: none !important; }
 
-@media print { .fn-rte { border: none; } .fn-rte-content { padding: 0; } }
+@media print { .pn-rte { border: none; } .pn-rte-content { padding: 0; } }
 `;
 
 export default RichTextBlock;

@@ -250,12 +250,12 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
         <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '15px', backgroundColor: '#f8fafc' }}>
             
             <style>{`
-                .fn-chore-row-layout {
+                .pn-chore-row-layout {
                     display: flex;
                     flex-direction: column;
                     gap: 12px;
                 }
-                .fn-chore-task-title {
+                .pn-chore-task-title {
                     font-size: 16px;
                     font-weight: bold;
                     color: #334155;
@@ -266,7 +266,7 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
                     z-index: 10;
                     padding: 5px 0;
                 }
-                .fn-chore-days-container {
+                .pn-chore-days-container {
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
@@ -274,7 +274,7 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
                     overflow-x: auto;
                     padding-bottom: 8px;
                 }
-                .fn-chore-day-item {
+                .pn-chore-day-item {
                     display: flex;
                     flex-direction: column;
                     align-items: center;
@@ -284,24 +284,24 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
                 }
                 
                 @media (min-width: 768px) {
-                    .fn-chore-row-layout {
+                    .pn-chore-row-layout {
                         flex-direction: row;
                         align-items: center;
                         justify-content: space-between;
                     }
-                    .fn-chore-task-title {
+                    .pn-chore-task-title {
                         flex: 1;
                         position: static;
                         padding: 0;
                         margin-right: 20px;
                     }
-                    .fn-chore-days-container {
+                    .pn-chore-days-container {
                         width: auto;
                         gap: 15px;
                         overflow-x: visible;
                         padding-bottom: 0;
                     }
-                    .fn-chore-day-item {
+                    .pn-chore-day-item {
                         min-width: auto;
                     }
                 }
@@ -382,16 +382,16 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
                             {groupedRows[cat].map(row => (
                                 <div key={row.id} style={{ backgroundColor: 'white', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '15px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
                                     
-                                    <div className="fn-chore-row-layout">
-                                        <div className="fn-chore-task-title">
+                                    <div className="pn-chore-row-layout">
+                                        <div className="pn-chore-task-title">
                                             {row.text || __('Untitled Task', 'professional-notebook')}
                                         </div>
                                         
-                                        <div className="fn-chore-days-container">
+                                        <div className="pn-chore-days-container">
                                             {daysOfWeek.map((day, idx) => {
                                                 const isChecked = row.days[idx];
                                                 return (
-                                                    <div key={idx} className="fn-chore-day-item">
+                                                    <div key={idx} className="pn-chore-day-item">
                                                         <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 'bold' }}>{day}</span>
                                                         <div 
                                                             onClick={() => handleToggleDay(row.id, idx)}
@@ -644,14 +644,14 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
             
             {/* CSS Engine completely decouples the flex collapse on mobile */}
             <style>{`
-                .fn-recipe-layout { display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; }
-                .fn-recipe-col-1, .fn-recipe-col-2 { width: 100%; box-sizing: border-box; }
+                .pn-recipe-layout { display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; }
+                .pn-recipe-col-1, .pn-recipe-col-2 { width: 100%; box-sizing: border-box; }
                 
                 /* Only apply flex row ratios on desktop view mode */
                 @media (min-width: 768px) { 
-                    .fn-recipe-layout:not(.is-editing) { flex-direction: row; } 
-                    .fn-recipe-layout:not(.is-editing) .fn-recipe-col-1 { flex: 1; width: auto; }
-                    .fn-recipe-layout:not(.is-editing) .fn-recipe-col-2 { flex: 2; width: auto; }
+                    .pn-recipe-layout:not(.is-editing) { flex-direction: row; } 
+                    .pn-recipe-layout:not(.is-editing) .pn-recipe-col-1 { flex: 1; width: auto; }
+                    .pn-recipe-layout:not(.is-editing) .pn-recipe-col-2 { flex: 2; width: auto; }
                 }
             `}</style>
 
@@ -681,7 +681,7 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
 
             {/* URL IMPORT UI */}
             {isEditMode && (
-                <div className="fn-hide-print" style={{ marginBottom: '20px', padding: '15px', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0', boxSizing: 'border-box' }}>
+                <div className="pn-hide-print" style={{ marginBottom: '20px', padding: '15px', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0', boxSizing: 'border-box' }}>
                     <form onSubmit={handleScrape} style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                         <input 
                             type="url" 
@@ -721,7 +721,7 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
             )}
 
             {showTargetSelector && !isEditMode && (
-                <div className="fn-hide-print" style={{ backgroundColor: '#f8fafc', padding: '15px', borderRadius: '8px', border: '1px solid #10b981', marginBottom: '15px', display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', boxSizing: 'border-box' }}>
+                <div className="pn-hide-print" style={{ backgroundColor: '#f8fafc', padding: '15px', borderRadius: '8px', border: '1px solid #10b981', marginBottom: '15px', display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', boxSizing: 'border-box' }}>
                     <span style={{ fontSize: '14px', fontWeight: 'bold', color: '#0f172a' }}>{__('Send to:', 'professional-notebook')}</span>
                     <select value={targetNoteId} onChange={(e) => setTargetNoteId(e.target.value)} style={{ flex: 1, minWidth: '150px', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px' }}>
                         <option value="" disabled>{__('-- Select Shopping List --', 'professional-notebook')}</option>
@@ -733,10 +733,10 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
                 </div>
             )}
 
-            <div className={`fn-recipe-layout ${isEditMode ? 'is-editing' : ''}`}>
+            <div className={`pn-recipe-layout ${isEditMode ? 'is-editing' : ''}`}>
                 
                 {/* Ingredients Column */}
-                <div className="fn-recipe-col-1" style={{ backgroundColor: '#f8fafc', padding: '15px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <div className="pn-recipe-col-1" style={{ backgroundColor: '#f8fafc', padding: '15px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                     <h4 style={{ margin: '0 0 15px 0', color: '#334155', textTransform: 'uppercase', fontSize: '12px' }}>{__('Ingredients', 'professional-notebook')}</h4>
                     
                     {ingredients.map((ing) => (
@@ -802,7 +802,7 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
                 </div>
 
                 {/* Instructions Column */}
-                <div className="fn-recipe-col-2" style={{ padding: '10px' }}>
+                <div className="pn-recipe-col-2" style={{ padding: '10px' }}>
                     <h4 style={{ margin: '0 0 15px 0', color: '#334155', textTransform: 'uppercase', fontSize: '12px' }}>{__('Instructions', 'professional-notebook')}</h4>
                     <div 
                         contentEditable={isEditMode} 

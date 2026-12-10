@@ -45,7 +45,7 @@ const App = () => {
     useEffect(() => {
         // NEW: Force-apply a standalone class to the body for iOS
         if (isInStandaloneMode() || window.matchMedia('(display-mode: standalone)').matches) {
-            document.body.classList.add('fn-is-standalone');
+            document.body.classList.add('pn-is-standalone');
         }
 
         // Check if user is on iOS and NOT currently in the installed app
@@ -75,17 +75,17 @@ const App = () => {
             let top = 0;
             const bar = document.getElementById('wpadminbar');
             if (bar && window.getComputedStyle(bar).position === 'fixed') top += bar.offsetHeight;
-            const native = document.querySelector('.fn-native-app-header');
+            const native = document.querySelector('.pn-native-app-header');
             if (native) {
                 const cs = window.getComputedStyle(native);
                 if (cs.display !== 'none' && (cs.position === 'sticky' || cs.position === 'fixed')) top += native.offsetHeight;
             }
             const el = containerRef.current;
             if (!el) return;
-            el.style.setProperty('--fn-sticky-top', top + 'px');
+            el.style.setProperty('--pn-sticky-top', top + 'px');
             // Square the app bar's corners when the app runs edge to edge (phones, installed app).
             const r = el.getBoundingClientRect();
-            el.classList.toggle('fn-edge', r.left < 2 && r.right > window.innerWidth - 2);
+            el.classList.toggle('pn-edge', r.left < 2 && r.right > window.innerWidth - 2);
         };
         update();
         window.addEventListener('resize', update);
@@ -106,27 +106,27 @@ const App = () => {
     };
 
     return (
-        <div className="fn-app-container" ref={containerRef}>
+        <div className="pn-app-container" ref={containerRef}>
             {/* RESPONSIVE CSS ENGINE: Maximize space up to 1080px */}
             <style>{`
-                .fn-app-container {
+                .pn-app-container {
                     width: 100%;
                     max-width: 1080px;
                     margin: 0 auto;
                 }
 
                 /* Keep the Dashboard nicely padded since it doesn't have internal panels */
-                .fn-app-header-padding { padding: 16px 20px 0; }
-                .fn-app-list-padding { padding: 0 20px 20px; }
+                .pn-app-header-padding { padding: 16px 20px 0; }
+                .pn-app-list-padding { padding: 0 20px 20px; }
 
                 /* Mobile edge-to-edge overrides for dashboard */
                 @media (max-width: 768px) {
-                    .fn-app-header-padding { padding: 12px 15px 0; }
-                    .fn-app-list-padding { padding: 0 15px 15px; }
+                    .pn-app-header-padding { padding: 12px 15px 0; }
+                    .pn-app-list-padding { padding: 0 15px 15px; }
                 }
 
                 /* NEW: iOS Install Button and Modal Styles */
-                .fn-ios-install-btn {
+                .pn-ios-install-btn {
                     background-color: #e2e8f0;
                     color: #0f172a;
                     border: none;
@@ -139,7 +139,7 @@ const App = () => {
                     align-items: center;
                     gap: 6px;
                 }
-                .fn-modal-overlay {
+                .pn-modal-overlay {
                     position: fixed;
                     top: 0; left: 0; right: 0; bottom: 0;
                     background: rgba(0,0,0,0.6);
@@ -149,7 +149,7 @@ const App = () => {
                     z-index: 999999;
                     padding: 15px;
                 }
-                .fn-modal-content {
+                .pn-modal-content {
                     background: white;
                     padding: 25px;
                     border-radius: 16px;
@@ -171,16 +171,16 @@ const App = () => {
             <OfflineStatusBar />
 
             {!activeWorkspace && (
-                <div className="fn-app-header-padding">
-                    <div className="fn-dash-head">
-                        <h1 className="fn-app-title">
-                            {appConfig.appIcon && <img className="fn-app-icon" src={appConfig.appIcon} alt="" />}
+                <div className="pn-app-header-padding">
+                    <div className="pn-dash-head">
+                        <h1 className="pn-app-title">
+                            {appConfig.appIcon && <img className="pn-app-icon" src={appConfig.appIcon} alt="" />}
                             <span>{appConfig.appName || __('Professional Notebook', 'professional-notebook')}</span>
                         </h1>
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                             <OfflineToggleButton onClick={() => setShowOfflineDialog(true)} />
                             {needsIosInstallPrompt && (
-                                <button className="fn-ios-install-btn" onClick={() => setShowInstallModal(true)}>
+                                <button className="pn-ios-install-btn" onClick={() => setShowInstallModal(true)}>
                                     📱 {__('Install App', 'professional-notebook')}
                                 </button>
                             )}
@@ -190,8 +190,8 @@ const App = () => {
             )}
 
             {loading ? (
-                <div className="fn-app-list-padding" aria-label={__('Loading workspaces...', 'professional-notebook')}>
-                    <div className="fn-ws-grid">{[0, 1].map(i => <div key={i} className="fn-skeleton" style={{ height: '128px' }} />)}</div>
+                <div className="pn-app-list-padding" aria-label={__('Loading workspaces...', 'professional-notebook')}>
+                    <div className="pn-ws-grid">{[0, 1].map(i => <div key={i} className="pn-skeleton" style={{ height: '128px' }} />)}</div>
                 </div>
             ) : (
                 activeWorkspace ? (
@@ -201,7 +201,7 @@ const App = () => {
                         onBack={() => navigate({})} 
                     />
                 ) : (
-                    <div className="fn-app-list-padding">
+                    <div className="pn-app-list-padding">
                         <OfflinePrompt onOpen={() => setShowOfflineDialog(true)} />
                         <WorkspaceList 
                             workspaces={workspaces} 
@@ -216,8 +216,8 @@ const App = () => {
 
             {/* NEW: iOS Install Modal Overlay */}
             {showInstallModal && (
-                <div className="fn-modal-overlay" onClick={() => setShowInstallModal(false)}>
-                    <div className="fn-modal-content" onClick={e => e.stopPropagation()}>
+                <div className="pn-modal-overlay" onClick={() => setShowInstallModal(false)}>
+                    <div className="pn-modal-content" onClick={e => e.stopPropagation()}>
                         <h3 style={{ marginTop: 0, color: '#0f172a' }}>{sprintf(
                             /* translators: %s: the app's name */
                             __('Install %s', 'professional-notebook'), appConfig.appName || __('Professional Notebook', 'professional-notebook'))}</h3>

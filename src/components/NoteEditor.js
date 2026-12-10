@@ -511,7 +511,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 ${pageTabStyles}
                 ${pageChipStyles}
                 /* GLOBAL BOX SIZING FIX FOR ALL BLOCKS */
-                .fn-print-zone, .fn-print-zone * {
+                .pn-print-zone, .pn-print-zone * {
                     box-sizing: border-box !important;
                 }
 
@@ -519,9 +519,9 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 @media print {
                     @page { margin: 0.5in; }
                     #wpadminbar, #main-header, #top-header, #main-footer, footer { display: none !important; }
-                    .et_pb_section:not(:has(.fn-print-zone)), .et_pb_row:not(:has(.fn-print-zone)), .et_pb_column:not(:has(.fn-print-zone)), .et_pb_module:not(:has(.fn-print-zone)) { display: none !important; }
+                    .et_pb_section:not(:has(.pn-print-zone)), .et_pb_row:not(:has(.pn-print-zone)), .et_pb_column:not(:has(.pn-print-zone)), .et_pb_module:not(:has(.pn-print-zone)) { display: none !important; }
                     html, body, #page-container, #et-main-area, #main-content, .et_pb_section, .et_pb_row, .et_pb_column, .et_pb_module { padding: 0 !important; margin: 0 !important; min-height: auto !important; }
-                    .fn-hide-print, button { display: none !important; }
+                    .pn-hide-print, button { display: none !important; }
                 }
 
                 /* NATIVE APP MOBILE EDGE-TO-EDGE OVERRIDE */
@@ -536,42 +536,42 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                         margin-left: 0 !important;
                         margin-right: 0 !important;
                     }
-                    .fn-note-title-view { display: none; }
-                    .fn-print-zone h2, .fn-print-zone input[placeholder="Untitled Note"] { 
+                    .pn-note-title-view { display: none; }
+                    .pn-print-zone h2, .pn-print-zone input[placeholder="Untitled Note"] { 
                         font-size: 24px !important; 
                     }
                 }
             `}</style>
 
-            <div className="fn-hide-print fn-action-bar fn-note-toolbar">
+            <div className="pn-hide-print pn-action-bar pn-note-toolbar">
                 {isEditMode && canEdit ? (
                     <>
-                        <span className="fn-note-mode">✏️ {__('Editing layout', 'professional-notebook')}</span>
-                        <div className="fn-note-tools">
-                            <button className="fn-btn" onClick={cancelLayoutEdit}>{__('Cancel', 'professional-notebook')}</button>
-                            <button className="fn-btn" onClick={handleSaveToLibrary} title={__('Save to Library', 'professional-notebook')} aria-label={__('Save to Library', 'professional-notebook')}>💾 <span className="fn-hide-narrow">{__('Save to Library', 'professional-notebook')}</span></button>
-                            <button className="fn-btn fn-btn-primary" onClick={() => handleSave(false)} disabled={isSaving}>{isSaving ? __('Saving...', 'professional-notebook') : __('Save Changes', 'professional-notebook')}</button>
+                        <span className="pn-note-mode">✏️ {__('Editing layout', 'professional-notebook')}</span>
+                        <div className="pn-note-tools">
+                            <button className="pn-btn" onClick={cancelLayoutEdit}>{__('Cancel', 'professional-notebook')}</button>
+                            <button className="pn-btn" onClick={handleSaveToLibrary} title={__('Save to Library', 'professional-notebook')} aria-label={__('Save to Library', 'professional-notebook')}>💾 <span className="pn-hide-narrow">{__('Save to Library', 'professional-notebook')}</span></button>
+                            <button className="pn-btn pn-btn-primary" onClick={() => handleSave(false)} disabled={isSaving}>{isSaving ? __('Saving...', 'professional-notebook') : __('Save Changes', 'professional-notebook')}</button>
                         </div>
                     </>
                 ) : (
-                    <div className="fn-note-tools" style={{ marginLeft: 'auto' }}>
-                        <button className="fn-btn" onClick={() => window.print()} title={__('Print', 'professional-notebook')} aria-label={__('Print', 'professional-notebook')}>🖨️ <span className="fn-hide-narrow">{__('Print', 'professional-notebook')}</span></button>
-                        {canEdit && <button className="fn-btn" onClick={() => setIsEditMode(true)}>✏️ {__('Edit Layout', 'professional-notebook')}</button>}
+                    <div className="pn-note-tools" style={{ marginLeft: 'auto' }}>
+                        <button className="pn-btn" onClick={() => window.print()} title={__('Print', 'professional-notebook')} aria-label={__('Print', 'professional-notebook')}>🖨️ <span className="pn-hide-narrow">{__('Print', 'professional-notebook')}</span></button>
+                        {canEdit && <button className="pn-btn" onClick={() => setIsEditMode(true)}>✏️ {__('Edit Layout', 'professional-notebook')}</button>}
                     </div>
                 )}
             </div>
 
             {syncNotice && (
-                <div className="fn-hide-print" role="status" onClick={() => setSyncNotice('')} style={{ marginBottom: '15px', padding: '10px 14px', background: '#fffbeb', border: '1px solid #fcd34d', color: '#92400e', borderRadius: '6px', fontSize: '14px', cursor: 'pointer' }}>
+                <div className="pn-hide-print" role="status" onClick={() => setSyncNotice('')} style={{ marginBottom: '15px', padding: '10px 14px', background: '#fffbeb', border: '1px solid #fcd34d', color: '#92400e', borderRadius: '6px', fontSize: '14px', cursor: 'pointer' }}>
                     {syncNotice}
                 </div>
             )}
 
-            <div className="fn-print-zone">
+            <div className="pn-print-zone">
                 {isEditMode ? (
                     <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={__("Untitled Note", 'professional-notebook')} style={{ fontSize: '28px', fontWeight: 'bold', border: 'none', paddingBottom: '10px', marginBottom: '20px', width: '100%', outline: 'none', color: '#0f172a', borderBottom: '1px dashed #cbd5e1' }} />
                 ) : (
-                    <h2 className="fn-note-title-view" style={{ fontSize: '28px', margin: '0 0 20px 0', color: '#0f172a' }}>{title}</h2>
+                    <h2 className="pn-note-title-view" style={{ fontSize: '28px', margin: '0 0 20px 0', color: '#0f172a' }}>{title}</h2>
                 )}
                 
                 <PageTabs
@@ -596,7 +596,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
 
                             {isEditMode && canEdit && (
                                 <div 
-                                    className="fn-hide-print" 
+                                    className="pn-hide-print" 
                                     style={{ 
                                         position: 'absolute', 
                                         top: '-10px', 
@@ -621,7 +621,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
             </div>
 
             {isEditMode && canEdit && (
-                <div className="fn-hide-print" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', padding: '15px', backgroundColor: '#f1f5f9', borderRadius: '8px', justifyContent: 'center', alignItems: 'center' }}>
+                <div className="pn-hide-print" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', padding: '15px', backgroundColor: '#f1f5f9', borderRadius: '8px', justifyContent: 'center', alignItems: 'center' }}>
                     <span style={{ color: '#64748b', fontWeight: 'bold', width: '100%', textAlign: 'center', marginBottom: '5px' }}>{__('Add Block:', 'professional-notebook')}</span>
                     <button onClick={() => addBlock('rich-text')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>📝 {__('Text', 'professional-notebook')}</button>
                     <button onClick={() => addBlock('checklist')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>✅ {__('Checklist', 'professional-notebook')}</button>

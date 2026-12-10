@@ -14,6 +14,6 @@ The starting point: Family Notebook 1.2.6 under its own name.
 
 ### Under the hood
 
-- **Runs beside Family Notebook.** Its own prefix (`pronb_`), text domain, REST namespace (`professional-notebook/v1`), database tables, post types, options, shortcode (`[professional_notebook_app]`), service worker and offline storage, so both plugins can be active on the same site without sharing data.
+- **Runs beside Family Notebook.** Its own prefix (`pronb_`), text domain, REST namespace (`professional-notebook/v1`), database tables, post types, options, shortcode (`[professional_notebook_app]`), service worker and offline storage, and `pn-` CSS classes and variables, so both plugins can be active on the same site without sharing data.
 - **No Family Notebook data migration.** The code that moved data from Family Notebook's pre-1.2 `fn_` names is gone, so Professional Notebook never touches Family Notebook data, including on uninstall.
 - **Service worker scope.** The service worker is registered for the app page's path only, so it does not take over another app on the same site.

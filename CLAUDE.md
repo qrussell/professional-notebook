@@ -65,7 +65,7 @@ Plugin header conventions (Quentin's standard): `Author: Cielo Cloud Plugins` (t
 | `src/components/Blocks.js` | Checklist, Chore Chart, Recipe blocks (re-exports the text block). |
 | `src/components/RichTextEditor.js` | OneNote-style text block (contenteditable, toolbar, Markdown shortcuts, paste cleaning). |
 | `src/components/PageTabs.js` | Note page tabs (tap opens, long press for options). |
-| `src/components/ui.js` | Shared styles (CSS variables `--fn-accent`), Sheet (bottom sheet on phones), ActionMenu, icons. CSS classes keep the `fn-` prefix (harmless; scoped to the app page). |
+| `src/components/ui.js` | Shared styles (CSS variables `--pn-accent`), Sheet (bottom sheet on phones), ActionMenu, icons. CSS classes, CSS variables, keyframes and small JS helpers use the `pn-` / `pn*` prefix (Family Notebook's are `fn-` / `fn*`). |
 | `src/offline/` | Offline mode: apiFetch middleware, IndexedDB outbox/cache (`idb.js`), shared 3-way merge (`merge.js`). |
 | `assets/js/sw.js` | Service worker source, served at `/pronb-sw.js` by PHP. |
 | `starter-kit.json` | Folders, notes and templates cloned into new workspaces (still Family Notebook's family content). |
@@ -116,7 +116,7 @@ git checkout -b feature/from-fn-<topic> origin/main
 git cherry-pick -x <sha>…            # file paths match; family-notebook.php → professional-notebook.php needs a manual apply
 # then rename in the picked changes: famnb→pronb, FAMNB→PRONB, family-notebook→professional-notebook,
 # family_notebook→professional_notebook, "Family Notebook"→"Professional Notebook", fn-sw.js→pronb-sw.js,
-# fn-shell-→pronb-shell-, fn-offline-→pronb-offline-
+# fn-shell-→pronb-shell-, fn-offline-→pronb-offline-; then CSS/JS names fn-→pn- and fnXyz→pnXyz in src/, assets/ and the PHP
 npm ci && npm run build               # commit build/ too: the zip ships the built app
 ```
 

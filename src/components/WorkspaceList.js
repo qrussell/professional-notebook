@@ -49,42 +49,42 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace }) => {
 
     return (
         <div>
-            <p className="fn-dash-sub">{__('Your Workspaces', 'professional-notebook')}</p>
+            <p className="pn-dash-sub">{__('Your Workspaces', 'professional-notebook')}</p>
 
-            <div className="fn-ws-grid">
+            <div className="pn-ws-grid">
                 {workspaces && workspaces.map((workspace) => {
                     const bg = formatColorForPicker(workspace.color);
                     return (
-                        <button type="button" key={workspace.id} className="fn-ws-tile"
+                        <button type="button" key={workspace.id} className="pn-ws-tile"
                             style={{ backgroundColor: bg, color: getContrastTextColor(bg) }}
                             onClick={() => onSelect(workspace)}>
-                            <span className="fn-ws-role">{roleLabel[workspace.role] || ''}</span>
-                            <span className="fn-ws-name">{workspace.name}</span>
+                            <span className="pn-ws-role">{roleLabel[workspace.role] || ''}</span>
+                            <span className="pn-ws-name">{workspace.name}</span>
                         </button>
                     );
                 })}
 
-                <button type="button" className="fn-ws-tile fn-ws-new" onClick={() => setIsCreating(true)}>
+                <button type="button" className="pn-ws-tile pn-ws-new" onClick={() => setIsCreating(true)}>
                     {Icon.plus(20)} {__('New Workspace', 'professional-notebook')}
                 </button>
             </div>
 
             {isCreating && (
                 <Sheet title={__('Create New Workspace', 'professional-notebook')} onClose={() => setIsCreating(false)}>
-                    <form onSubmit={handleSubmit} className="fn-form">
-                        <div className="fn-field">
-                            <label className="fn-label" htmlFor="fn-new-ws-name">{__('Workspace Name', 'professional-notebook')}</label>
-                            <input id="fn-new-ws-name" className="fn-input" type="text" value={newName} onChange={(e) => setNewName(e.target.value)}
+                    <form onSubmit={handleSubmit} className="pn-form">
+                        <div className="pn-field">
+                            <label className="pn-label" htmlFor="pn-new-ws-name">{__('Workspace Name', 'professional-notebook')}</label>
+                            <input id="pn-new-ws-name" className="pn-input" type="text" value={newName} onChange={(e) => setNewName(e.target.value)}
                                 placeholder={__("e.g. The Smith Family", 'professional-notebook')} required autoFocus />
                         </div>
-                        <div className="fn-field">
-                            <label className="fn-label" htmlFor="fn-new-ws-color">{__('Theme Color', 'professional-notebook')}</label>
-                            <input id="fn-new-ws-color" type="color" value={newColor} onChange={(e) => setNewColor(e.target.value)}
+                        <div className="pn-field">
+                            <label className="pn-label" htmlFor="pn-new-ws-color">{__('Theme Color', 'professional-notebook')}</label>
+                            <input id="pn-new-ws-color" type="color" value={newColor} onChange={(e) => setNewColor(e.target.value)}
                                 style={{ width: '100%', height: '44px', padding: '2px', cursor: 'pointer', border: '1px solid #cbd5e1', borderRadius: '10px', background: '#fff' }} />
                         </div>
-                        <div className="fn-form-actions">
-                            <button type="button" className="fn-btn" onClick={() => setIsCreating(false)}>{__('Cancel', 'professional-notebook')}</button>
-                            <button type="submit" className="fn-btn" disabled={isSubmitting}
+                        <div className="pn-form-actions">
+                            <button type="button" className="pn-btn" onClick={() => setIsCreating(false)}>{__('Cancel', 'professional-notebook')}</button>
+                            <button type="submit" className="pn-btn" disabled={isSubmitting}
                                 style={{ backgroundColor: newColor, color: getContrastTextColor(newColor), borderColor: 'transparent' }}>
                                 {isSubmitting ? __('Saving...', 'professional-notebook') : __('Create Workspace', 'professional-notebook')}
                             </button>

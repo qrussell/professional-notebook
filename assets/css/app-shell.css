@@ -1,8 +1,8 @@
 /* Professional Notebook: hides the theme's header and footer when the app runs installed (standalone). */
-.fn-native-app-header { display: none; }
+.pn-native-app-header { display: none; }
 
 @media (display-mode: standalone) {
-    header:not(.fn-appbar), footer, #main-header, #top-header, #main-footer, 
+    header:not(.pn-appbar), footer, #main-header, #top-header, #main-footer, 
     .et-l-header, .et-l-footer, .site-header, .site-footer {
         display: none !important;
     }
@@ -10,38 +10,38 @@
     .et_pb_section, .et_pb_row, .et_pb_column, .entry-content {
         padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; background-color: #f1f5f9 !important;
     }
-    .fn-native-app-header {
+    .pn-native-app-header {
         display: flex !important; align-items: center; justify-content: center; background-color: #0f172a; color: #ffffff;
         padding: 15px 20px; padding-top: max(15px, env(safe-area-inset-top)); box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         position: sticky; top: 0; z-index: 999999;
     }
 }
 
-body.fn-is-standalone header:not(.fn-appbar), body.fn-is-standalone footer, 
-body.fn-is-standalone #main-header, body.fn-is-standalone #top-header, 
-body.fn-is-standalone #main-footer, body.fn-is-standalone .et-l-header, 
-body.fn-is-standalone .et-l-footer, body.fn-is-standalone .site-header, 
-body.fn-is-standalone .site-footer {
+body.pn-is-standalone header:not(.pn-appbar), body.pn-is-standalone footer, 
+body.pn-is-standalone #main-header, body.pn-is-standalone #top-header, 
+body.pn-is-standalone #main-footer, body.pn-is-standalone .et-l-header, 
+body.pn-is-standalone .et-l-footer, body.pn-is-standalone .site-header, 
+body.pn-is-standalone .site-footer {
     display: none !important;
 }
 
-body.fn-is-standalone #page-container, body.fn-is-standalone #et-main-area, 
-body.fn-is-standalone #main-content, body.fn-is-standalone .et_pb_section, 
-body.fn-is-standalone .et_pb_row, body.fn-is-standalone .et_pb_column, 
-body.fn-is-standalone .entry-content {
+body.pn-is-standalone #page-container, body.pn-is-standalone #et-main-area, 
+body.pn-is-standalone #main-content, body.pn-is-standalone .et_pb_section, 
+body.pn-is-standalone .et_pb_row, body.pn-is-standalone .et_pb_column, 
+body.pn-is-standalone .entry-content {
     padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; background-color: #f1f5f9 !important;
 }
 
-body.fn-is-standalone .fn-native-app-header {
+body.pn-is-standalone .pn-native-app-header {
     display: flex !important; align-items: center; justify-content: center; background-color: #0f172a; color: #ffffff;
     padding: 15px 20px; padding-top: max(15px, env(safe-area-inset-top)); box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     position: sticky; top: 0; z-index: 999999;
 }
 
-.fn-native-app-header h1 {
+.pn-native-app-header h1 {
     margin: 0 !important; font-size: 20px !important; font-weight: bold !important; color: #ffffff !important; letter-spacing: 0.5px; padding: 0 !important; line-height: 1 !important;
 }
 
-.fn-native-app-icon {
+.pn-native-app-icon {
     width: 28px; height: 28px; border-radius: 7px; object-fit: cover; margin-right: 10px; flex: none;
 }

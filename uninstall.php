@@ -49,7 +49,7 @@ foreach ( array( 'pronb_workspaces', 'pronb_workspace_members' ) as $pronb_table
 /**
  * 3. DELETE PLUGIN OPTIONS
  */
-foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles' ) as $pronb_option ) {
+foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id' ) as $pronb_option ) {
 	delete_option( 'pronb_' . $pronb_option );
 }
 delete_option( 'pronb_data_version' );

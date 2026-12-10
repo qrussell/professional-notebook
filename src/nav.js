@@ -37,7 +37,7 @@ let leaveGuard = null;
 const listeners = new Set();
 const notify = () => listeners.forEach((fn) => fn(current));
 
-const depth = () => (window.history.state && window.history.state.fnDepth) || 0;
+const depth = () => (window.history.state && window.history.state.pnDepth) || 0;
 
 /** A check run before leaving the open note (unsaved edits). Return false to stay. */
 export const setLeaveGuard = (fn) => { leaveGuard = fn; };
@@ -51,9 +51,9 @@ export const navigate = (patch, { replace = false } = {}) => {
     if (leavingNoteBlocked(next)) return false;
     direction = level(next) >= level(current) ? 'forward' : 'back';
     if (replace) {
-        window.history.replaceState({ ...(window.history.state || {}), fnDepth: depth() }, '', url(next));
+        window.history.replaceState({ ...(window.history.state || {}), pnDepth: depth() }, '', url(next));
     } else {
-        window.history.pushState({ fnDepth: depth() + 1, fnPrev: toHash(current) }, '', url(next));
+        window.history.pushState({ pnDepth: depth() + 1, pnPrev: toHash(current) }, '', url(next));
     }
     current = next;
     notify();
@@ -71,7 +71,7 @@ export const parentOf = (s) => {
 export const goBack = () => {
     if (!level(current)) return;
     const parent = parentOf(current);
-    const prev = window.history.state && window.history.state.fnPrev;
+    const prev = window.history.state && window.history.state.pnPrev;
     if (depth() > 0 && prev === toHash(parent)) {
         window.history.back();
     } else {
@@ -84,7 +84,7 @@ window.addEventListener('popstate', () => {
     if (toHash(next) === toHash(current)) return;
     if (leavingNoteBlocked(next)) {
         // Stay on the note: put its address back.
-        window.history.pushState({ fnDepth: depth() + 1, fnPrev: toHash(next) }, '', url(current));
+        window.history.pushState({ pnDepth: depth() + 1, pnPrev: toHash(next) }, '', url(current));
         return;
     }
     direction = level(next) >= level(current) ? 'forward' : 'back';
