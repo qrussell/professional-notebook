@@ -1,5 +1,7 @@
 // Three-way merge of note content, shared by the note editor (live 409 conflicts)
 // and the offline sync queue (edits made without a connection).
+// Block types whose sub-list merges item by item are listed in blocks/lists.js.
+import { BLOCK_LISTS } from '../blocks/lists';
 
 export function mergeArrayById(baseArray, localArray, serverArray) {
     const mergedArray = [];
@@ -69,8 +71,6 @@ function mergeFields(base, local, server, skipKey) {
     return { obj: out, clash };
 }
 
-// Sub-lists that can be merged item by item inside a block of each type.
-const BLOCK_LISTS = { 'checklist': 'items', 'recipe-prep': 'ingredients', 'chore-chart': 'rows' };
 
 /**
  * Merge note tabs: tabs by id, then blocks inside a tab both sides changed, then

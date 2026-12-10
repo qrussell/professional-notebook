@@ -108,3 +108,13 @@ export const useNav = () => {
     }, []);
     return s;
 };
+
+// A page (tab) to open first when a note opens, e.g. the page a search matched.
+let pendingPage = null;
+export const setPendingPage = (noteId, pageId) => { pendingPage = pageId ? { noteId: Number(noteId), pageId } : null; };
+export const takePendingPage = (noteId) => {
+    if (!pendingPage || pendingPage.noteId !== Number(noteId)) return null;
+    const id = pendingPage.pageId;
+    pendingPage = null;
+    return id;
+};

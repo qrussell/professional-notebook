@@ -1,0 +1,556 @@
+<?php
+/**
+ * Note content: block schemas, type-aware cleaning, the search index and
+ * workspace search, and the built-in note templates.
+ *
+ * Notes are stored as JSON: { schemaVersion, tabs: [ { id, title, blocks: [...] } ] }
+ * (very old notes are a bare list of blocks). Each block has an id and a type;
+ * pronb_block_schemas() says how each field of each type is cleaned.
+ *
+ * @package Professional_Notebook
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Version of the note content format, stored as schemaVersion. Raise it when the format changes. */
+define( 'PRONB_CONTENT_SCHEMA', 1 );
+
+/** Meta key holding the plain text of a note, for search. */
+define( 'PRONB_SEARCH_META', '_pronb_search_text' );
+
+/**
+ * How each block type's fields are cleaned.
+ *
+ * Field rules: text (plain text, shown as text by the app), html (wp_kses_post),
+ * url (http/https only), email, bool, bools (a list of booleans), number, int,
+ * date (YYYY-MM-DD or an ISO time), texts (a list of plain texts), or
+ * [ 'list', [ field => rule ] ] for a list of items that each have an id.
+ * Fields a type does not list are kept and cleaned as plain text (HTML for the
+ * historic "content" and "instructions" names).
+ *
+ * @return array
+ */
+function pronb_block_schemas() {
+	$schemas = array(
+		'rich-text'   => array(
+			'content' => 'html',
+		),
+		'checklist'   => array(
+			'items' => array(
+				'list',
+				array(
+					'text'      => 'text',
+					'category'  => 'text',
+					'completed' => 'bool',
+				),
+			),
+		),
+		'chore-chart' => array(
+			'rows' => array(
+				'list',
+				array(
+					'text'     => 'text',
+					'category' => 'text',
+					'days'     => 'bools',
+				),
+			),
+		),
+		'recipe-prep' => array(
+			'ingredients'     => array(
+				'list',
+				array(
+					'text'      => 'text',
+					'qty'       => 'text',
+					'category'  => 'text',
+					'completed' => 'bool',
+				),
+			),
+			'instructions'    => 'html',
+			'baseServings'    => 'number',
+			'yieldMultiplier' => 'number',
+		),
+		'links'       => array(
+			'title'         => 'text',
+			'categoryHints' => 'texts',
+			'items'         => array(
+				'list',
+				array(
+					'url'      => 'url',
+					'title'    => 'text',
+					'note'     => 'text',
+					'category' => 'text',
+					'pinned'   => 'bool',
+					'addedBy'  => 'int',
+					'addedAt'  => 'date',
+				),
+			),
+		),
+		'contacts'    => array(
+			'title' => 'text',
+			'items' => array(
+				'list',
+				array(
+					'name'    => 'text',
+					'role'    => 'text',
+					'phone'   => 'text',
+					'email'   => 'email',
+					'address' => 'text',
+					'note'    => 'text',
+				),
+			),
+		),
+	);
+
+	/**
+	 * Filters the block schemas, e.g. to add a block type from an add-on.
+	 *
+	 * @param array $schemas Block type => field rules.
+	 */
+	return apply_filters( 'pronb_block_schemas', $schemas );
+}
+
+/** Case-insensitive position of $needle in $haystack, multibyte-aware when mbstring is there. */
+function pronb_stripos( $haystack, $needle ) {
+	return function_exists( 'mb_stripos' ) ? mb_stripos( $haystack, $needle ) : stripos( $haystack, $needle );
+}
+
+/** Plain text: valid UTF-8, no control characters except tab and newlines, at most $max characters. */
+function pronb_clean_text( $value, $max = 2000 ) {
+	if ( is_bool( $value ) || is_array( $value ) || is_object( $value ) || null === $value ) {
+		return '';
+	}
+	$value = wp_check_invalid_utf8( (string) $value, true );
+	$value = preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $value );
+	if ( function_exists( 'mb_substr' ) && mb_strlen( $value ) > $max ) {
+		$value = mb_substr( $value, 0, $max );
+	}
+	return (string) $value;
+}
+
+/** An item, tab or block id: an integer, or a short string of safe characters. */
+function pronb_clean_id( $value ) {
+	if ( is_int( $value ) ) {
+		return $value;
+	}
+	if ( is_float( $value ) ) {
+		return (int) $value;
+	}
+	$value = preg_replace( '/[^A-Za-z0-9_.:-]/', '', (string) ( is_scalar( $value ) ? $value : '' ) );
+	return '' === $value ? uniqid( 'id_' ) : substr( $value, 0, 64 );
+}
+
+/** Clean one value by its rule. Returns null to drop the field. */
+function pronb_clean_field( $value, $rule ) {
+	if ( is_array( $rule ) ) {
+		if ( 'list' !== $rule[0] || ! is_array( $value ) ) {
+			return array();
+		}
+		$items = array();
+		foreach ( array_slice( array_values( $value ), 0, 2000 ) as $item ) {
+			if ( is_array( $item ) ) {
+				$items[] = pronb_clean_object( $item, $rule[1], false );
+			}
+		}
+		return $items;
+	}
+	switch ( $rule ) {
+		case 'html':
+			return is_string( $value ) ? wp_kses_post( $value ) : '';
+		case 'url':
+			$url = is_string( $value ) ? esc_url_raw( trim( $value ), array( 'http', 'https' ) ) : '';
+			return $url ? $url : '';
+		case 'email':
+			return is_string( $value ) ? sanitize_email( $value ) : '';
+		case 'bool':
+			return rest_sanitize_boolean( $value );
+		case 'bools':
+			return is_array( $value ) ? array_map( 'rest_sanitize_boolean', array_slice( array_values( $value ), 0, 31 ) ) : array();
+		case 'number':
+			return is_numeric( $value ) ? $value + 0 : null;
+		case 'int':
+			return absint( $value );
+		case 'date':
+			return ( is_string( $value ) && preg_match( '/^\d{4}-\d{2}-\d{2}(T[0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?$/', $value ) ) ? $value : '';
+		case 'texts':
+			return is_array( $value ) ? array_values( array_filter( array_map( 'pronb_clean_text', array_slice( array_values( $value ), 0, 50 ) ), 'strlen' ) ) : array();
+		case 'text':
+		default:
+			return pronb_clean_text( $value );
+	}
+}
+
+/**
+ * Clean an object (block or list item) by its field rules. Fields without a rule
+ * are kept and cleaned generically; $strict cleans them as for an unknown type.
+ */
+function pronb_clean_object( $obj, $rules, $strict, $depth = 0 ) {
+	$out = array();
+	foreach ( $obj as $key => $value ) {
+		if ( ! is_string( $key ) && ! is_int( $key ) ) {
+			continue;
+		}
+		if ( 'id' === $key ) {
+			$out['id'] = pronb_clean_id( $value );
+		} elseif ( isset( $rules[ $key ] ) ) {
+			$clean = pronb_clean_field( $value, $rules[ $key ] );
+			if ( null !== $clean ) {
+				$out[ $key ] = $clean;
+			}
+		} else {
+			$out[ $key ] = pronb_clean_unknown( $key, $value, $strict, $depth + 1 );
+		}
+	}
+	return $out;
+}
+
+/**
+ * A field no schema describes. HTML is allowed only in the historic "content" and
+ * "instructions" fields; any other text is kept as plain text, and for block types
+ * this site does not know ($strict) tags are removed too.
+ */
+function pronb_clean_unknown( $key, $value, $strict, $depth = 0 ) {
+	if ( is_array( $value ) ) {
+		if ( $depth > 10 ) {
+			return array();
+		}
+		$out = array();
+		foreach ( $value as $k => $v ) {
+			$out[ $k ] = pronb_clean_unknown( $k, $v, $strict, $depth + 1 );
+		}
+		return $out;
+	}
+	if ( is_bool( $value ) || is_int( $value ) || is_float( $value ) || null === $value ) {
+		return $value;
+	}
+	if ( in_array( $key, array( 'content', 'instructions' ), true ) ) {
+		return wp_kses_post( (string) $value );
+	}
+	return $strict ? sanitize_textarea_field( (string) $value ) : pronb_clean_text( $value, 20000 );
+}
+
+/** Clean one block by its type's schema. */
+function pronb_sanitize_block( $block ) {
+	$type    = isset( $block['type'] ) && is_string( $block['type'] ) ? substr( preg_replace( '/[^a-z0-9_-]/', '', strtolower( $block['type'] ) ), 0, 40 ) : '';
+	$schemas = pronb_block_schemas();
+	$known   = isset( $schemas[ $type ] );
+	$out     = pronb_clean_object( $block, $known ? $schemas[ $type ] : array(), ! $known );
+	$out['type'] = $type;
+	if ( ! isset( $out['id'] ) ) {
+		$out['id'] = uniqid( 'blk_' );
+	}
+	return $out;
+}
+
+/** Clean one page (tab) and its blocks. */
+function pronb_sanitize_tab( $tab ) {
+	$blocks = isset( $tab['blocks'] ) && is_array( $tab['blocks'] ) ? $tab['blocks'] : array();
+	unset( $tab['blocks'] );
+	$out           = pronb_clean_object( $tab, array( 'title' => 'text' ), false );
+	$out['blocks'] = pronb_sanitize_blocks( $blocks );
+	if ( ! isset( $out['id'] ) ) {
+		$out['id'] = uniqid( 'tab_' );
+	}
+	return $out;
+}
+
+/** Clean a list of blocks. */
+function pronb_sanitize_blocks( $blocks ) {
+	$out = array();
+	foreach ( array_values( $blocks ) as $block ) {
+		if ( is_array( $block ) ) {
+			$out[] = pronb_sanitize_block( $block );
+		}
+	}
+	return $out;
+}
+
+/**
+ * Clean note content so a member can't store script that runs for other members,
+ * and every field has the type the app expects.
+ *
+ * @param mixed $content { tabs: [...] } or a legacy list of blocks.
+ * @return array
+ */
+function pronb_sanitize_note_content( $content ) {
+	if ( ! is_array( $content ) ) {
+		return array();
+	}
+	if ( array() === $content ) {
+		return $content;
+	}
+	// A legacy note: a plain list of blocks.
+	if ( ! isset( $content['tabs'] ) && array_keys( $content ) === range( 0, count( $content ) - 1 ) ) {
+		return pronb_sanitize_blocks( $content );
+	}
+	$tabs = isset( $content['tabs'] ) && is_array( $content['tabs'] ) ? $content['tabs'] : array();
+	$out  = array( 'tabs' => array() );
+	foreach ( array_values( $tabs ) as $tab ) {
+		if ( is_array( $tab ) ) {
+			$out['tabs'][] = pronb_sanitize_tab( $tab );
+		}
+	}
+	$out['schemaVersion'] = PRONB_CONTENT_SCHEMA;
+	return $out;
+}
+
+/* -------------------------------------------------------------------------
+ * Search index
+ * ---------------------------------------------------------------------- */
+
+/** Plain text of one block: every text field, with HTML fields stripped. */
+function pronb_block_search_text( $block ) {
+	$parts = array();
+	$walk  = function ( $value, $key ) use ( &$walk, &$parts ) {
+		if ( in_array( $key, array( 'id', 'type', 'addedAt', 'addedBy', 'completed', 'pinned', 'days' ), true ) ) {
+			return;
+		}
+		if ( is_array( $value ) ) {
+			foreach ( $value as $k => $v ) {
+				$walk( $v, $k );
+			}
+			return;
+		}
+		if ( ! is_string( $value ) || '' === trim( $value ) ) {
+			return;
+		}
+		if ( in_array( $key, array( 'content', 'instructions' ), true ) ) {
+			$value = html_entity_decode( wp_strip_all_tags( str_replace( array( '</p>', '<br>', '</li>', '</h1>', '</h2>', '</h3>' ), "\n", $value ) ), ENT_QUOTES, 'UTF-8' );
+		}
+		$parts[] = trim( preg_replace( '/[ \t]+/', ' ', $value ) );
+	};
+	$walk( $block, '' );
+	return implode( "\n", array_filter( $parts, 'strlen' ) );
+}
+
+/** Note content as a list of pages: [ [ id, title, text ] ]. */
+function pronb_note_pages_text( $content ) {
+	if ( ! is_array( $content ) ) {
+		return array();
+	}
+	$tabs = isset( $content['tabs'] ) && is_array( $content['tabs'] ) ? $content['tabs'] : array(
+		array(
+			'id'     => '',
+			'title'  => '',
+			'blocks' => $content,
+		),
+	);
+	$pages = array();
+	foreach ( $tabs as $tab ) {
+		if ( ! is_array( $tab ) ) {
+			continue;
+		}
+		$texts = array();
+		foreach ( ( isset( $tab['blocks'] ) && is_array( $tab['blocks'] ) ) ? $tab['blocks'] : array() as $block ) {
+			if ( is_array( $block ) ) {
+				$texts[] = pronb_block_search_text( $block );
+			}
+		}
+		$pages[] = array(
+			'id'    => isset( $tab['id'] ) && is_scalar( $tab['id'] ) ? (string) $tab['id'] : '',
+			'title' => isset( $tab['title'] ) && is_string( $tab['title'] ) ? $tab['title'] : '',
+			'text'  => implode( "\n", array_filter( $texts, 'strlen' ) ),
+		);
+	}
+	return $pages;
+}
+
+/** Write a note's search text from its stored content. */
+function pronb_index_note( $post_id ) {
+	$post = get_post( $post_id );
+	if ( ! $post || 'pronb_note_page' !== $post->post_type ) {
+		return;
+	}
+	$text = array();
+	foreach ( pronb_note_pages_text( json_decode( $post->post_content, true ) ) as $page ) {
+		$text[] = $page['title'] . "\n" . $page['text'];
+	}
+	$text = trim( implode( "\n", $text ) );
+	if ( function_exists( 'mb_substr' ) ) {
+		$text = mb_substr( $text, 0, 100000 );
+	}
+	update_post_meta( $post_id, PRONB_SEARCH_META, wp_slash( $text ) );
+}
+
+add_action( 'save_post_pronb_note_page', 'pronb_index_note_on_save' );
+/** Keep the search text current whenever a note is created, saved, copied or imported. */
+function pronb_index_note_on_save( $post_id ) {
+	if ( wp_is_post_revision( $post_id ) ) {
+		return;
+	}
+	pronb_index_note( $post_id );
+}
+
+/** Index notes in a workspace saved before search existed (at most $limit per call). */
+function pronb_index_missing_notes( $workspace_id, $limit = 300 ) {
+	$ids = get_posts(
+		array(
+			'post_type'      => 'pronb_note_page',
+			'post_status'    => 'publish',
+			'posts_per_page' => $limit,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- runs once per old note.
+			'meta_query'     => array(
+				'relation' => 'AND',
+				array(
+					'key'   => '_pronb_workspace_id',
+					'value' => (int) $workspace_id,
+				),
+				array(
+					'key'     => PRONB_SEARCH_META,
+					'compare' => 'NOT EXISTS',
+				),
+			),
+		)
+	);
+	foreach ( $ids as $id ) {
+		pronb_index_note( $id );
+	}
+}
+
+/** The page of a note that best matches the search words, and a short snippet around the first match. */
+function pronb_search_best_page( $content, $words ) {
+	$best = null;
+	$best_score = -1;
+	foreach ( pronb_note_pages_text( $content ) as $page ) {
+		$hay   = $page['title'] . "\n" . $page['text'];
+		$score = 0;
+		foreach ( $words as $w ) {
+			if ( false !== pronb_stripos( $hay, $w ) ) {
+				++$score;
+			}
+		}
+		if ( $score > $best_score ) {
+			$best_score = $score;
+			$best       = $page;
+		}
+	}
+	if ( ! $best ) {
+		return array( '', '', '' );
+	}
+	$snippet = '';
+	$text    = preg_replace( '/\s+/u', ' ', $best['text'] );
+	foreach ( $words as $w ) {
+		$pos = pronb_stripos( $text, $w );
+		if ( false !== $pos ) {
+			$start   = max( 0, $pos - 50 );
+			$snippet = ( $start > 0 ? '…' : '' ) . mb_substr( $text, $start, 150 ) . ( mb_strlen( $text ) > $start + 150 ? '…' : '' );
+			break;
+		}
+	}
+	return array( $best['id'], $best['title'], $snippet );
+}
+
+/**
+ * GET /search?workspace_id=&q= : notes in the workspace whose title or text
+ * contains every word of q (up to 30, newest first).
+ */
+function pronb_api_search( $request ) {
+	global $wpdb;
+	$ws = intval( $request->get_param( 'workspace_id' ) );
+	if ( ! $ws || ! pronb_is_user_authorized_for_workspace( $ws ) ) {
+		return pronb_forbidden();
+	}
+	$q     = trim( pronb_clean_text( (string) $request->get_param( 'q' ), 200 ) );
+	$words = array_slice( array_values( array_filter( preg_split( '/\s+/u', $q ), 'strlen' ) ), 0, 6 );
+	if ( mb_strlen( $q ) < 2 || ! $words ) {
+		return rest_ensure_response( array() );
+	}
+
+	pronb_index_missing_notes( $ws );
+
+	$where = '';
+	$args  = array( (string) $ws, PRONB_SEARCH_META );
+	foreach ( $words as $w ) {
+		$like   = '%' . $wpdb->esc_like( $w ) . '%';
+		$where .= ' AND ( p.post_title LIKE %s OR s.meta_value LIKE %s )';
+		$args[] = $like;
+		$args[] = $like;
+	}
+	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- $where holds only placeholders; search results change on every save.
+	$rows = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT p.ID, p.post_title, p.post_parent, p.post_content FROM {$wpdb->posts} p
+			INNER JOIN {$wpdb->postmeta} w ON w.post_id = p.ID AND w.meta_key = '_pronb_workspace_id' AND w.meta_value = %s
+			LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = %s
+			WHERE p.post_type = 'pronb_note_page' AND p.post_status = 'publish' AND p.post_parent > 0 {$where}
+			ORDER BY p.post_modified DESC LIMIT 30",
+			$args
+		)
+	);
+	// phpcs:enable
+
+	$out = array();
+	foreach ( (array) $rows as $row ) {
+		list( $page_id, $page_title, $snippet ) = pronb_search_best_page( json_decode( $row->post_content, true ), $words );
+		$out[] = array(
+			'id'         => (int) $row->ID,
+			'title'      => $row->post_title,
+			'parent_id'  => (int) $row->post_parent,
+			'page_id'    => $page_id,
+			'page_title' => $page_title,
+			'snippet'    => $snippet,
+		);
+	}
+	return rest_ensure_response( $out );
+}
+
+/* -------------------------------------------------------------------------
+ * Built-in templates
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Note templates that ship with the plugin, offered to every workspace under
+ * "Built-in". Using one copies it into the note, so it can be changed freely.
+ *
+ * @return array slug => [ title, content ]
+ */
+function pronb_builtin_templates() {
+	$links_page = function ( $id, $title, $hints ) {
+		return array(
+			'id'     => 'tab_' . $id,
+			'title'  => $title,
+			'blocks' => array(
+				array(
+					'id'            => 'blk_' . $id . '_links',
+					'type'          => 'links',
+					'title'         => '',
+					'categoryHints' => $hints,
+					'items'         => array(),
+				),
+			),
+		);
+	};
+	$templates = array(
+		'bookmarks' => array(
+			'title'   => __( 'Bookmarks', 'professional-notebook' ),
+			'content' => array(
+				'tabs' => array(
+					$links_page( 'account', __( 'Your account', 'professional-notebook' ), array( __( 'Portal', 'professional-notebook' ), __( 'Billing', 'professional-notebook' ), __( 'Documents', 'professional-notebook' ) ) ),
+					$links_page( 'resources', __( 'Resources', 'professional-notebook' ), array( __( 'Guides', 'professional-notebook' ), __( 'Forms', 'professional-notebook' ), __( 'FAQs', 'professional-notebook' ) ) ),
+					$links_page( 'booking', __( 'Booking', 'professional-notebook' ), array( __( 'Appointments', 'professional-notebook' ), __( 'Calendars', 'professional-notebook' ), __( 'Video calls', 'professional-notebook' ) ) ),
+					$links_page( 'support', __( 'Support', 'professional-notebook' ), array( __( 'Help desk', 'professional-notebook' ), __( 'Status', 'professional-notebook' ), __( 'Contact', 'professional-notebook' ) ) ),
+				),
+			),
+		),
+	);
+
+	/**
+	 * Filters the built-in note templates.
+	 *
+	 * @param array $templates slug => [ title, content ].
+	 */
+	return apply_filters( 'pronb_builtin_templates', $templates );
+}
+
+/** A built-in template's content by its id ("builtin-bookmarks"), or null. */
+function pronb_builtin_template_content( $template_id ) {
+	if ( ! is_string( $template_id ) || 0 !== strpos( $template_id, 'builtin-' ) ) {
+		return null;
+	}
+	$all  = pronb_builtin_templates();
+	$slug = substr( $template_id, 8 );
+	return isset( $all[ $slug ]['content'] ) ? $all[ $slug ]['content'] : null;
+}

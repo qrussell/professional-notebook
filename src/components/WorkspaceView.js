@@ -2,7 +2,8 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import NoteEditor from './NoteEditor';
-import { useNav, navigate, goBack, getDirection, level as navLevel } from '../nav';
+import { useNav, navigate, goBack, getDirection, level as navLevel, setPendingPage } from '../nav';
+import SearchSheet, { SearchButton } from './SearchSheet';
 import { Sheet, ActionMenu, Icon, useIsMobile, roleLabel } from './ui';
 import { ProvidedBy } from './StayInTouch';
 
@@ -44,6 +45,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const [quickAddType, setQuickAddType] = useState('note');
     const [quickAddTargetFolder, setQuickAddTargetFolder] = useState('');
     const [actionNote, setActionNote] = useState(null);
+    const [isSearching, setIsSearching] = useState(false);
     
     const isMobile = useIsMobile();
     const [renameFolderValue, setRenameFolderValue] = useState(null);
@@ -477,6 +479,20 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const barTitle = activeNote ? activeNote.title : selectedFolder ? selectedFolder.title : workspace.name;
     const backLabel = activeNote && selectedFolder ? selectedFolder.title : selectedFolder ? workspace.name : __('Workspaces', 'professional-notebook');
 
+    // Template choices: the workspace's own, then the ones that ship with the plugin.
+    const ownTemplates = templates.filter(t => !t.builtin);
+    const builtinTemplates = templates.filter(t => t.builtin);
+    const templateOptions = (
+        <>
+            {ownTemplates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
+            {builtinTemplates.length > 0 && (
+                <optgroup label={__('Built-in', 'professional-notebook')}>
+                    {builtinTemplates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
+                </optgroup>
+            )}
+        </>
+    );
+
     // --- PIECES ---
     const folderRows = (
         <div className="pn-list">
@@ -567,7 +583,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                         <label className="pn-label" htmlFor="pn-new-note-tpl">{__('Start From Template', 'professional-notebook')}</label>
                         <select id="pn-new-note-tpl" className="pn-input" value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)}>
                             <option value="">{__('Blank Note', 'professional-notebook')}</option>
-                            {templates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
+                            {templateOptions}
                         </select>
                     </div>
                     <div className="pn-form-actions">
@@ -642,6 +658,15 @@ const WorkspaceView = ({ workspace, onBack }) => {
                 .pn-ws .pn-main .pn-print-zone h2 { letter-spacing: -.01em; }
             `}</style>
 
+            {isSearching && (
+                <SearchSheet workspaceId={workspace.id} folders={folders} onClose={() => setIsSearching(false)}
+                    onOpen={(hit) => {
+                        setIsSearching(false);
+                        setPendingPage(hit.id, Number(hit.id) === activeNoteId ? null : hit.page_id);
+                        openNote(hit.id, hit.parent_id);
+                    }} />
+            )}
+
             <input type="file" accept=".json" ref={fileInputRef} style={{ display: 'none' }} onChange={handleFileChange} />
 
             {/* APP BAR: back, where you are, workspace actions */}
@@ -664,6 +689,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                     )}
                 </div>
                 <div className="pn-appbar-actions">
+                    <SearchButton isMobile={isMobile} onClick={() => setIsSearching(true)} />
                     {!isMobile && canManageUsers && (
                         <button type="button" className="pn-appbar-btn" onClick={() => setIsManagingUsers(true)}>{Icon.users(18)} {__('Manage Access', 'professional-notebook')}</button>
                     )}
@@ -773,7 +799,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                                 </select>
                                 <select className="pn-input" value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)}>
                                     <option value="">{__('(Optional) Start from Template', 'professional-notebook')}</option>
-                                    {templates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
+                                    {templateOptions}
                                 </select>
                             </>
                         )}
