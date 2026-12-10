@@ -54,12 +54,15 @@ Plugin header conventions (Quentin's standard): `Author: Cielo Cloud Plugins` (t
 | Path | What it is |
 | --- | --- |
 | `professional-notebook.php` | Everything server-side (~1,900 lines), in numbered sections: 1 toolbar rules on the app page; 2 post types `pronb_note_page`, `pronb_template`; 3 security helpers (`pronb_get_workspace_role`, `pronb_user_can_edit_workspace`, `pronb_user_can_manage_workspace`, `pronb_forbidden`, `pronb_sanitize_note_content`, `pronb_encode_note_content`); 4 enqueue the app (`build/index.js`, settings passed to JS); 5 REST routes and their callbacks; then emails/invites, admin settings page (`pronb_render_admin_settings`), join codes, manifest and service worker routes, app name/icon helpers, login card, activation (`pronb_plugin_activation`, `pronb_create_custom_tables`, bundled starter kit), export/import, recipe importer (`/scrape-recipe`). |
+| `includes/roles.php` | Site roles `pronb_owner`, `pronb_staff`, `pronb_member` (`pronb_add_roles`), notebook owner (`pronb_owner_user_id`, `pronb_is_notebook_owner`), wp-admin redirect for notebook-only users, `pronb_app_url()`, `GET /me`. Professional-only. |
+| `includes/invites.php` | Email invitations (`pronb_invites` table): tokens, emails, accept, sign-up card on the app page for signed-out visitors (`?pronb_invite=<token>`), `/portal/invites*`, `/workspaces/<id>/invites*`, `/invites/<token>[/accept]`, rate limits (`pronb_rate_limit`). Professional-only. |
 | `includes/github-updater.php` | Updates from GitHub Releases (GitHub build only; the `--wporg` build leaves it out). Constant `PRONB_GITHUB_REPO`. |
 | `includes/class-pronb-update-details.php` | "View details" popup content for GitHub updates. |
 | `uninstall.php` | Deletes `pronb_` posts, tables and options only. Must never touch `famnb_` or `fn_` data. |
 | `src/index.js`, `src/App.js` | App entry: REST nonce middleware, offline setup, workspace list vs workspace view, app header. |
 | `src/nav.js` | Hash navigation `#/w/<ws>/f/<folder>/n/<note>` with pushState, so Back works on phones; leave guard for unsaved layout edits. Add portal routes here (`#/portal/...`). |
-| `src/components/WorkspaceList.js` | Workspace list and create form. |
+| `src/components/WorkspaceList.js` | Workspace list (shared first, then own) and create form ("Share with clients" for owner and staff). |
+| `src/components/InviteCard.js` | Accept card for a signed-in person who opens an invitation link. |
 | `src/components/WorkspaceView.js` | Folders, notes, quick add, Manage Access (members, roles, invites), templates, export/import, install prompt, service worker registration. |
 | `src/components/NoteEditor.js` | A note: title, pages (tabs), blocks, Edit Layout mode, autosave and 3-way merge on conflicts. |
 | `src/components/Blocks.js` | Checklist, Chore Chart, Recipe blocks (re-exports the text block). |
@@ -72,12 +75,13 @@ Plugin header conventions (Quentin's standard): `Author: Cielo Cloud Plugins` (t
 | `bin/build-zip.sh`, `build-zip.ps1` | Release zip (Linux / Windows). `bin/release-notes.sh` prints a CHANGELOG section. |
 | `tests/site/` | Throwaway WordPress and tests (below). Not shipped. |
 
-### Data (0.1.0)
+### Data (data version 2)
 
-- Tables `{prefix}pronb_workspaces` (`id`, `workspace_name`, `theme_color`, `join_code`, `created_by`) and `{prefix}pronb_workspace_members` (`workspace_id`, `user_id`, `app_role` = `owner` | `organizer` | `user` | `viewer`).
+- Tables `{prefix}pronb_workspaces` (`id`, `workspace_name`, `theme_color`, `join_code` (unused since v2, kept because it is NOT NULL), `created_by`, `kind` `shared`|`personal`, `logo_id`, `cover_id`, `contact`, `archived`, `created_at`), `{prefix}pronb_workspace_members` (`workspace_id`, `user_id`, `app_role` = `owner` | `organizer` | `user` | `contributor` | `viewer`; UI labels Workspace owner, Manager, Editor, Contributor, Viewer) and `{prefix}pronb_invites` (sha256 `token_hash`, 14-day `expires_at`, single-use `accepted_at`).
+- WordPress roles `pronb_owner` (`pronb_manage_notebook`, `pronb_manage_workspaces`, `upload_files`), `pronb_staff` (`pronb_manage_workspaces`), `pronb_member` (`read`); administrators get both `pronb_` caps. Uninstall removes them (users left with no role become Subscribers).
 - Folders and notes are `pronb_note_page` posts (folders have `post_parent` 0), meta `_pronb_workspace_id`; templates are `pronb_template` posts (workspace 0 = global). Note content is JSON in `post_content`: `{"tabs":[{"id","title","blocks":[{"id","type",…}]}]}`; block types `rich-text`, `checklist`, `chore-chart`, `recipe-prep`.
-- Options: `pronb_app_name`, `pronb_app_icon_id`, `pronb_app_login_url`, `pronb_starter_workspace_id`, `pronb_offline_mode`, `pronb_offline_notice`, `pronb_toolbar_roles`, `pronb_data_version` (constant `PRONB_DATA_VERSION` = 1; raise it and migrate in `pronb_create_custom_tables()` when the schema changes).
-- REST namespace `professional-notebook/v1`: `/workspaces`, `/workspaces/create`, `/workspaces/<id>`, `/workspaces/<id>/users[/<user_id>]`, `/notes`, `/notes/create`, `/notes/<id>`, `/notes/<id>/copy`, `/templates[/<id>]`, `/export/<id>`, `/import`, `/scrape-recipe`. Permission checks go through `pronb_get_workspace_role()` and the `pronb_user_can_*_workspace()` helpers.
+- Options: `pronb_brand` (array: app_name, short_name, icon_id, logo_id, accent, login_welcome, login_bg_id; replaced 0.1.0's `pronb_app_name` and `pronb_app_icon_id`), `pronb_owner_user_id`, `pronb_app_login_url`, `pronb_starter_workspace_id`, `pronb_offline_mode`, `pronb_offline_notice`, `pronb_toolbar_roles`, `pronb_data_version` (constant `PRONB_DATA_VERSION` = 2; raise it and add a step in `pronb_upgrade_data()`, which runs on activation and on the first request after an update). `pronb_create_custom_tables()` writes one column per line so `dbDelta` can add columns.
+- REST namespace `professional-notebook/v1`: `/workspaces`, `/workspaces/create`, `/workspaces/<id>`, `/workspaces/<id>/users[/<user_id>]`, `/notes`, `/notes/create`, `/notes/<id>`, `/notes/<id>/copy`, `/templates[/<id>]`, `/export/<id>`, `/import`, `/scrape-recipe`, `/me`, `/portal/invites[/<id>[/resend]]`, `/workspaces/<id>/invites[/<invite_id>]`, `/invites/<token>[/accept]`. Contributors' note saves go through `pronb_apply_ticks()` (only ticks are kept). Permission checks go through `pronb_get_workspace_role()` and the `pronb_user_can_*_workspace()` helpers.
 
 ## Things that bite (inherited from Family Notebook)
 
@@ -92,12 +96,13 @@ Plugin header conventions (Quentin's standard): `Author: Cielo Cloud Plugins` (t
 
 ## Testing
 
-`tests/site/setup-site.sh` builds a throwaway WordPress (GitHub mirror of WordPress 6.8.3 + SQLite integration v2.2.15, served by `php -S localhost:8099`), installs this plugin from `bin/build-zip.sh`, and Family Notebook too when `FN_ZIP=/path/family-notebook.zip` is set. It creates users `admin` (password `admin-pass-123`), `organizer`, `member`, `viewer`, `outsider` with application passwords in `/tmp/pronb-site/creds.json`, and app pages `/pro/` (and `/family/`).
+`tests/site/setup-site.sh` builds a throwaway WordPress (GitHub mirror of WordPress 6.8.3 + SQLite integration v2.2.15, served by `php -S localhost:8099`), installs this plugin from `bin/build-zip.sh`, and Family Notebook too when `FN_ZIP=/path/family-notebook.zip` is set. It creates users `admin` (password `admin-pass-123`), `organizer`, `member`, `viewer`, `outsider`, and `owner` (Notebook Owner, set as `pronb_owner_user_id`), `staff`, `client`, `client2` (passwords `<name>-pass-123`) with application passwords in `/tmp/pronb-site/creds.json`, and app pages `/pro/` (and `/family/`).
 
 | Script | Checks | Result on 2026-12-09 |
 | --- | --- | --- |
 | `python3 tests/site/api_test.py` | 48 REST role and security checks (who can read, edit, invite, delete; importer refuses internal URLs) | 48/48 |
 | `python3 tests/site/side_by_side.py` | Needs FN_ZIP. Neither plugin sees the other's workspaces or notes; each page has only its own app | 9/9 |
+| `python3 tests/site/roles_test.py` | 61 checks for 1.0.0-a: site roles, shared/personal workspaces, Contributor, invitations (hashed, single-use, 14 days, revoke, resend), sign-up from a link, wp-admin redirect. Reads invitation links from `wp-content/mail.log` (test mu-plugin `mail-log.php`) | 61/61 (2026-12-10) |
 | `node tests/site/browser_check.js` | Signs in, loads each app page, registers both service workers, reports page errors. Copy it outside the repo first (`cp … /tmp/x.js && node /tmp/x.js`) so Node uses the preinstalled Playwright, not the repo's | No errors; SW scopes `/pro/` and `/` |
 | `SITE=/tmp/pronb-site/site php tests/site/uninstall_check.php` | Uninstalls this plugin; Family Notebook data must remain (destructive: rebuild after) | pronb 0 posts/options; famnb intact |
 
