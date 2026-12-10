@@ -1,6 +1,6 @@
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
-import { Sheet, Icon } from './ui';
+import { Sheet, Icon, roleLabel } from './ui';
 
 // Helper function to safely format ANY database color string
 const formatColorForPicker = (hexColor) => {
@@ -21,48 +21,62 @@ const getContrastTextColor = (hexColor) => {
     return luminance > 0.5 ? '#0f172a' : '#ffffff';
 };
 
-const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace }) => {
+const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, me }) => {
     const [isCreating, setIsCreating] = useState(false);
     const [newName, setNewName] = useState('');
     const [newColor, setNewColor] = useState('#0284c7');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    // The notebook owner and staff can create workspaces shared with clients.
+    const canShare = !!(me && me.can && me.can.manage_workspaces);
+    const [newShared, setNewShared] = useState(false);
 
     const handleSubmit = (e) => {
         e.preventDefault();
         if (!newName.trim()) return;
         
         setIsSubmitting(true);
-        onCreateWorkspace(newName, newColor).then(() => {
+        onCreateWorkspace(newName, newColor, canShare && newShared ? 'shared' : 'personal').then(() => {
             setIsSubmitting(false);
             setIsCreating(false);
             setNewName('');
             setNewColor('#0284c7');
+            setNewShared(false);
         });
     };
 
-    const roleLabel = {
-        owner: __('Owner', 'professional-notebook'),
-        organizer: __('Organizer', 'professional-notebook'),
-        user: __('User', 'professional-notebook'),
-        viewer: __('Viewer', 'professional-notebook'),
+    const list = (workspaces || []).filter(w => !w.archived);
+    const shared = list.filter(w => w.kind === 'shared');
+    const own = list.filter(w => w.kind !== 'shared');
+    const appName = (me && me.brand && me.brand.app_name) || '';
+
+    const tile = (workspace) => {
+        const bg = formatColorForPicker(workspace.color);
+        return (
+            <button type="button" key={workspace.id} className="pn-ws-tile"
+                style={{ backgroundColor: bg, color: getContrastTextColor(bg) }}
+                onClick={() => onSelect(workspace)}>
+                <span className="pn-ws-role">{roleLabel(workspace.role)}</span>
+                <span className="pn-ws-name">{workspace.name}</span>
+            </button>
+        );
     };
 
     return (
         <div>
+            {shared.length > 0 && (
+                <>
+                    <p className="pn-dash-sub">{canShare
+                        ? __('Shared with clients', 'professional-notebook')
+                        /* translators: %s: the app's name */
+                        : (appName ? sprintf(__('From %s', 'professional-notebook'), appName) : __('Shared with you', 'professional-notebook'))}</p>
+                    <div className="pn-ws-grid" style={{ marginBottom: '20px' }}>{shared.map(tile)}</div>
+                </>
+            )}
+
             <p className="pn-dash-sub">{__('Your Workspaces', 'professional-notebook')}</p>
 
             <div className="pn-ws-grid">
-                {workspaces && workspaces.map((workspace) => {
-                    const bg = formatColorForPicker(workspace.color);
-                    return (
-                        <button type="button" key={workspace.id} className="pn-ws-tile"
-                            style={{ backgroundColor: bg, color: getContrastTextColor(bg) }}
-                            onClick={() => onSelect(workspace)}>
-                            <span className="pn-ws-role">{roleLabel[workspace.role] || ''}</span>
-                            <span className="pn-ws-name">{workspace.name}</span>
-                        </button>
-                    );
-                })}
+                {own.map(tile)}
 
                 <button type="button" className="pn-ws-tile pn-ws-new" onClick={() => setIsCreating(true)}>
                     {Icon.plus(20)} {__('New Workspace', 'professional-notebook')}
@@ -82,6 +96,15 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace }) => {
                             <input id="pn-new-ws-color" type="color" value={newColor} onChange={(e) => setNewColor(e.target.value)}
                                 style={{ width: '100%', height: '44px', padding: '2px', cursor: 'pointer', border: '1px solid #cbd5e1', borderRadius: '10px', background: '#fff' }} />
                         </div>
+                        {canShare && (
+                            <label className="pn-field" style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', cursor: 'pointer' }}>
+                                <input type="checkbox" checked={newShared} onChange={(e) => setNewShared(e.target.checked)} style={{ marginTop: '4px' }} />
+                                <span>
+                                    <strong>{__('Share with clients', 'professional-notebook')}</strong><br />
+                                    <span style={{ fontSize: '13px', color: '#64748b' }}>{__('A shared workspace belongs to the business. Clients you invite can view it; they cannot change it.', 'professional-notebook')}</span>
+                                </span>
+                            </label>
+                        )}
                         <div className="pn-form-actions">
                             <button type="button" className="pn-btn" onClick={() => setIsCreating(false)}>{__('Cancel', 'professional-notebook')}</button>
                             <button type="submit" className="pn-btn" disabled={isSubmitting}

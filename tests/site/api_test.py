@@ -18,7 +18,7 @@ items=A.get(f'{B}/notes', params={'workspace_id':W}).json()
 check('new workspace got starter-kit folders cloned', len(items)>0, items)
 
 lst={int(w['id']):w for w in V.get(B+'/workspaces').json()}; check('viewer does not get the join code', 'join_code' not in lst[W], lst[W])
-lst={int(w['id']):w for w in A.get(B+'/workspaces').json()}; check('owner gets the join code (10 chars)', len(lst[W].get('join_code',''))==10, lst[W])
+lst={int(w['id']):w for w in A.get(B+'/workspaces').json()}; check('owner does not get a join code either (invites use tokens)', 'join_code' not in lst[W] and lst[W]['kind']=='personal', lst[W])
 
 folder=M.post(B+'/notes/create', json={'workspace_id':W,'title':'Groceries','parent_id':0}).json(); check('user-role member creates folder', 'id' in folder, folder)
 note=M.post(B+'/notes/create', json={'workspace_id':W,'title':'Weekly list','parent_id':folder['id']}).json(); check('member creates note in folder', 'id' in note, note)

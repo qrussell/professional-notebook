@@ -14,7 +14,7 @@ const storedTabs = (res, sent) => {
     return stored.length ? stored : sent;
 };
 
-const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved, canEdit = true }) => {
+const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved, canEdit = true, canTick = canEdit }) => {
     const [title, setTitle] = useState('');
     const [tabs, setTabs] = useState([]);
     
@@ -227,7 +227,8 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     // Saves made while viewing (ticking items, renaming a page) run one at a time, so
     // quick taps never conflict with each other.
     const silentAutoSave = (currentTabs) => {
-        if (!canEdit) return;
+        // Contributors save too: the server keeps only their ticks.
+        if (!canEdit && !canTick) return;
         const editBase = baseRef.current;
         const viewing = !isEditMode;
         pendingSaves.current += 1;

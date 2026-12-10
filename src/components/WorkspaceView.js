@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import NoteEditor from './NoteEditor';
 import { useNav, navigate, goBack, getDirection, level as navLevel } from '../nav';
-import { Sheet, ActionMenu, Icon, useIsMobile } from './ui';
+import { Sheet, ActionMenu, Icon, useIsMobile, roleLabel } from './ui';
 
 // Helper function to safely format ANY database color string into a valid HTML5 picker color
 const formatColorForPicker = (hexColor) => {
@@ -56,13 +56,17 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const [isManagingUsers, setIsManagingUsers] = useState(false);
     const [workspaceUsers, setWorkspaceUsers] = useState([]);
     const [inviteEmail, setInviteEmail] = useState('');
+    const [inviteRole, setInviteRole] = useState('viewer');
     const [isInviting, setIsInviting] = useState(false);
+    const [pendingInvites, setPendingInvites] = useState([]);
     
     // ROLE & PERMISSIONS LOGIC
     const role = workspace.role || 'viewer';
     const isOwner = role === 'owner';
     const canManageUsers = ['owner', 'organizer'].includes(role);
     const canEdit = ['owner', 'organizer', 'user'].includes(role);
+    // Contributors can tick checklists, chore charts and recipe ingredients, nothing else.
+    const canTick = canEdit || role === 'contributor';
     
     // EDIT WORKSPACE STATE
     const [isEditingWorkspace, setIsEditingWorkspace] = useState(false);
@@ -138,6 +142,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
             apiFetch({ path: `/professional-notebook/v1/workspaces/${workspace.id}/users` })
                 .then(setWorkspaceUsers)
                 .catch(err => console.error("Failed to load users", err));
+            if (canManageUsers) loadInvites();
         }
     }, [isManagingUsers, workspace.id]);
     
@@ -162,22 +167,38 @@ const WorkspaceView = ({ workspace, onBack }) => {
         return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     }, []);
     
+    const loadInvites = () => apiFetch({ path: `/professional-notebook/v1/workspaces/${workspace.id}/invites` })
+        .then(setPendingInvites)
+        .catch(err => console.error("Failed to load invitations", err));
+
+    const handleRevokeInvite = (invite) => {
+        if (!window.confirm(__('Cancel this invitation? The link in the email will stop working.', 'professional-notebook'))) return;
+        apiFetch({ path: `/professional-notebook/v1/workspaces/${workspace.id}/invites/${invite.id}`, method: 'DELETE' })
+            .then(loadInvites)
+            .catch(err => alert(err.message || __('Failed to cancel the invitation.', 'professional-notebook')));
+    };
+
     const handleInviteUser = (e) => {
         e.preventDefault();
         if (!inviteEmail.trim()) return;
         setIsInviting(true);
 
+        let invited = false;
         apiFetch({
             path: `/professional-notebook/v1/workspaces/${workspace.id}/users`,
             method: 'POST',
-            data: { email: inviteEmail }
-        }).then(() => {
+            data: { email: inviteEmail, role: inviteRole }
+        }).then((res) => {
+            invited = res && res.status === 'invite_sent_to_new_user';
+            loadInvites();
             return apiFetch({ path: `/professional-notebook/v1/workspaces/${workspace.id}/users` });
         }).then((updatedUsers) => {
             setWorkspaceUsers(updatedUsers);
             setInviteEmail('');
             setIsInviting(false);
-            alert(__("User added successfully!", 'professional-notebook'));
+            alert(invited
+                ? __('Invitation sent. The link in the email works once and expires in 14 days.', 'professional-notebook')
+                : __("User added successfully!", 'professional-notebook'));
         }).catch((err) => {
             setIsInviting(false);
             alert(err.message || __("Failed to add user.", 'professional-notebook'));
@@ -587,6 +608,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
             workspaceColor={displayColor}
             onClose={() => goBack()}
             canEdit={canEdit}
+            canTick={canTick}
             onNoteCreated={(newNote) => {
                 setItems([...items, newNote]);
                 openNote(newNote.id);
@@ -773,12 +795,36 @@ const WorkspaceView = ({ workspace, onBack }) => {
             {/* MANAGE ACCESS */}
             {isManagingUsers && (
                 <Sheet title={__('Workspace Access', 'professional-notebook')} onClose={() => setIsManagingUsers(false)} wide>
+                    {canManageUsers && (
                     <form onSubmit={handleInviteUser} style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '10px', marginBottom: '24px' }}>
-                        <input className="pn-input" type="email" placeholder={__("Enter user's WordPress email...", 'professional-notebook')} value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required style={{ flex: 1 }} />
+                        <input className="pn-input" type="email" placeholder={__("Email address", 'professional-notebook')} value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required style={{ flex: 1 }} />
+                        <select className="pn-input" aria-label={__('Role', 'professional-notebook')} value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} style={{ width: isMobile ? '100%' : 'auto', minHeight: '44px' }}>
+                            {['viewer', 'contributor', 'user', 'organizer'].map(r => <option key={r} value={r}>{roleLabel(r)}</option>)}
+                        </select>
                         <button disabled={isInviting} className="pn-btn pn-btn-primary" style={{ minHeight: '44px' }}>
                             {isInviting ? __('Sending...', 'professional-notebook') : __('Invite', 'professional-notebook')}
                         </button>
                     </form>
+                    )}
+
+                    {canManageUsers && pendingInvites.length > 0 && (
+                        <>
+                            <div className="pn-label" style={{ marginBottom: '6px' }}>{__('Invitations', 'professional-notebook')}</div>
+                            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 20px' }}>
+                                {pendingInvites.map(inv => (
+                                    <li key={inv.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '10px 0', borderBottom: '1px solid #f1f5f9' }}>
+                                        <div style={{ minWidth: 0 }}>
+                                            <div style={{ fontWeight: 600, color: '#334155', wordBreak: 'break-all' }}>{inv.email}</div>
+                                            <div style={{ fontSize: '13px', color: '#64748b' }}>
+                                                {roleLabel(inv.role)} · {inv.status === 'expired' ? __('Expired', 'professional-notebook') : __('Waiting for a reply', 'professional-notebook')}
+                                            </div>
+                                        </div>
+                                        <button type="button" onClick={() => handleRevokeInvite(inv)} className="pn-btn" style={{ minHeight: '38px', padding: '6px 12px' }}>{__('Cancel invitation', 'professional-notebook')}</button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
+                    )}
 
                     <div className="pn-label" style={{ marginBottom: '6px' }}>{__('Current Members', 'professional-notebook')}</div>
                     <ul style={{ listStyle: 'none', padding: 0, margin: 0, maxHeight: '50vh', overflowY: 'auto' }}>
@@ -787,7 +833,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                                 <div style={{ minWidth: 0 }}>
                                     <div style={{ fontWeight: 600, color: '#334155' }}>
                                         {user.name}
-                                        {user.is_owner && <span style={{ fontSize: '11px', backgroundColor: '#e2e8f0', padding: '2px 8px', borderRadius: '10px', marginLeft: '8px' }}>{__('Owner', 'professional-notebook')}</span>}
+                                        {user.is_owner && <span style={{ fontSize: '11px', backgroundColor: '#e2e8f0', padding: '2px 8px', borderRadius: '10px', marginLeft: '8px' }}>{roleLabel('owner')}</span>}
                                     </div>
                                     <div style={{ fontSize: '13px', color: '#64748b', wordBreak: 'break-all' }}>{user.email}</div>
                                 </div>
@@ -797,13 +843,11 @@ const WorkspaceView = ({ workspace, onBack }) => {
                                             value={user.role || (user.is_owner ? 'owner' : 'viewer')}
                                             onChange={(e) => handleUpdateUserRole(user.id, e.target.value)}
                                             disabled={!isOwner && user.is_owner}>
-                                            {(isOwner || user.is_owner) && <option value="owner">{__('Owner', 'professional-notebook')}</option>}
-                                            <option value="organizer">{__('Organizer', 'professional-notebook')}</option>
-                                            <option value="user">{__('User', 'professional-notebook')}</option>
-                                            <option value="viewer">{__('Viewer', 'professional-notebook')}</option>
+                                            {(isOwner || user.is_owner) && <option value="owner">{roleLabel('owner')}</option>}
+                                            {['organizer', 'user', 'contributor', 'viewer'].map(r => <option key={r} value={r}>{roleLabel(r)}</option>)}
                                         </select>
                                     ) : (
-                                        <span style={{ fontSize: '12px', backgroundColor: '#e2e8f0', padding: '4px 10px', borderRadius: '999px', textTransform: 'capitalize', color: '#64748b' }}>{user.role}</span>
+                                        <span style={{ fontSize: '12px', backgroundColor: '#e2e8f0', padding: '4px 10px', borderRadius: '999px', color: '#64748b' }}>{roleLabel(user.role)}</span>
                                     )}
                                     {canManageUsers && !user.is_owner && (
                                         <button onClick={() => handleRemoveUser(user.id, user.name)} className="pn-btn pn-btn-danger" style={{ minHeight: '38px', padding: '6px 12px' }}>{__('Remove', 'professional-notebook')}</button>

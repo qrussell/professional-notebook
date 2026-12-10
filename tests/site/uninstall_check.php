@@ -9,3 +9,10 @@ uninstall_plugin('professional-notebook/professional-notebook.php');
 global $wpdb;
 echo "tables: ", implode(', ', $wpdb->get_col("SELECT name FROM sqlite_master WHERE type='table' AND (name LIKE '%famnb%' OR name LIKE '%pronb%')")), "\n";
 foreach (['famnb','pronb'] as $p) echo "$p: posts ", $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type IN ('{$p}_note_page','{$p}_template')"), ", options ", $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '{$p}%'"), "\n";
+$users = array();
+foreach (['owner','staff','client','admin'] as $u) { $o = get_user_by('login', $u); $users[] = "$u=" . ($o ? implode('+', $o->roles) : 'GONE'); }
+echo "users: ", implode(', ', $users), "\n";
+wp_roles()->for_site();
+echo "pronb roles left: ", implode(', ', array_filter(array_keys(wp_roles()->roles), function ($r) { return 0 === strpos($r, 'pronb_'); })) ?: 'none', "\n";
+echo "admin keeps pronb caps: ", get_role('administrator')->has_cap('pronb_manage_notebook') ? 'yes' : 'no', "\n";
+echo "rate-limit transients: ", $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '%pronb_rl_%'"), "\n";
