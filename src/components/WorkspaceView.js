@@ -11,6 +11,7 @@ import { TemplateGallery, TemplateField } from './TemplateGallery';
 import EmailPrefs from './EmailPrefs';
 import { InviteLink } from './Invite';
 import { WorkspaceCard } from './WorkspaceCard';
+import { StorageUsage } from '../blocks/media';
 
 // Helper function to safely format ANY database color string into a valid HTML5 picker color
 const formatColorForPicker = (hexColor) => {
@@ -908,6 +909,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
                             </li>
                         ))}
                     </ul>
+                    <StorageUsage workspaceId={workspace.id} />
                 </Sheet>
             )}
 

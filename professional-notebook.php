@@ -307,6 +307,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/comment-settings.php';
 require_once PRONB_PLUGIN_DIR . 'includes/email-alerts.php';
 require_once PRONB_PLUGIN_DIR . 'includes/invite-links.php';
 require_once PRONB_PLUGIN_DIR . 'includes/workspace-card.php';
+require_once PRONB_PLUGIN_DIR . 'includes/media.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -356,6 +357,7 @@ function pronb_enqueue_react_app() {
                 'appIcon'   => pronb_app_icon_id() ? pronb_app_icon( 192 )[0] : '',
                 'currentUser' => [ 'id' => get_current_user_id(), 'name' => wp_get_current_user()->display_name ],
                 'emailAlerts' => pronb_email_alerts_enabled(),
+                'mediaUrl'  => home_url( '/' ),
                 'offline'   => [
                     'enabled' => pronb_offline_enabled(),
                     'notice'  => pronb_offline_notice(),
@@ -388,6 +390,8 @@ function pronb_register_api_endpoints() {
     register_rest_route( 'professional-notebook/v1', '/workspaces/(?P<id>\d+)/invite', [['methods' => 'GET', 'callback' => 'pronb_api_get_invite', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'PUT', 'callback' => 'pronb_api_save_invite', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'professional-notebook/v1', '/workspaces/(?P<id>\d+)/invite/reset', ['methods' => 'POST', 'callback' => 'pronb_api_reset_invite', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'professional-notebook/v1', '/workspaces/(?P<id>\d+)/card', [['methods' => 'GET', 'callback' => 'pronb_api_get_card', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'PUT', 'callback' => 'pronb_api_save_card', 'permission_callback' => 'is_user_logged_in']]);
+    register_rest_route( 'professional-notebook/v1', '/media', ['methods' => 'POST', 'callback' => 'pronb_api_upload_media', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'professional-notebook/v1', '/media/usage', ['methods' => 'GET', 'callback' => 'pronb_api_media_usage', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'professional-notebook/v1', '/join', ['methods' => 'POST', 'callback' => 'pronb_api_join', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'professional-notebook/v1', '/upcoming', ['methods' => 'GET', 'callback' => 'pronb_api_upcoming', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'professional-notebook/v1', '/templates', [['methods' => 'GET', 'callback' => 'pronb_api_get_templates', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'pronb_api_save_template', 'permission_callback' => 'is_user_logged_in']]);
@@ -1022,6 +1026,7 @@ function pronb_api_delete_workspace($request) {
     $wpdb->delete($wpdb->prefix . 'pronb_invites', ['workspace_id' => $ws]);
     pronb_forget_join_link( $ws );
     pronb_delete_workspace_card( $ws );
+    pronb_delete_workspace_media( $ws );
     
     $notes = get_posts(['post_type' => ['pronb_note_page', 'pronb_template'], 'post_status' => 'any', 'meta_key' => '_pronb_workspace_id', 'meta_value' => $ws, 'posts_per_page' => -1]);
     foreach($notes as $n) wp_delete_post($n->ID, true);
@@ -1056,6 +1061,8 @@ function pronb_register_plugin_settings() {
     register_setting( 'pronb_settings_group', 'pronb_starter_workspace_id', [ 'type' => 'integer', 'sanitize_callback' => 'absint' ] );
     register_setting( 'pronb_settings_group', 'pronb_offline_mode', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '0' ] );
     register_setting( 'pronb_settings_group', 'pronb_email_alerts', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '1' ] );
+    register_setting( 'pronb_settings_group', 'pronb_media_quota_mb', [ 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => PRONB_MEDIA_QUOTA_MB ] );
+    register_setting( 'pronb_settings_group', 'pronb_media_file_mb', [ 'type' => 'integer', 'sanitize_callback' => function ( $v ) { return max( 1, min( 200, absint( $v ) ) ); }, 'default' => 15 ] );
     register_setting( 'pronb_settings_group', 'pronb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
     register_setting( 'pronb_settings_group', 'pronb_brand', [ 'type' => 'array', 'sanitize_callback' => 'pronb_sanitize_brand', 'default' => [] ] );
     register_setting( 'pronb_settings_group', 'pronb_toolbar_roles', [ 'type' => 'array', 'sanitize_callback' => 'pronb_sanitize_toolbar_roles', 'default' => [] ] );
@@ -1142,6 +1149,16 @@ function pronb_render_admin_settings() {
                             <?php esc_html_e('Send email alerts to members', 'professional-notebook'); ?>
                         </label>
                         <p class="description"><?php esc_html_e('Mentions, comments on notes they take part in, date reminders and an optional weekly summary. Each person chooses which ones they get in the app (workspace menu, Email Alerts). The notebook owner can also turn this off in the owner portal (Email). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin.', 'professional-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('Photos and Files', 'professional-notebook'); ?></th>
+                    <td>
+                        <label><?php esc_html_e('Storage per workspace (MB):', 'professional-notebook'); ?>
+                            <input type="number" min="0" step="1" name="pronb_media_quota_mb" value="<?php echo esc_attr( (int) get_option( 'pronb_media_quota_mb', PRONB_MEDIA_QUOTA_MB ) ); ?>" class="small-text" /></label>
+                        &nbsp; <label><?php esc_html_e('Largest file (MB):', 'professional-notebook'); ?>
+                            <input type="number" min="1" max="200" step="1" name="pronb_media_file_mb" value="<?php echo esc_attr( (int) get_option( 'pronb_media_file_mb', 15 ) ); ?>" class="small-text" /></label>
+                        <p class="description"><?php esc_html_e('Photos are shrunk on the person\'s device before upload. Files are stored in a private folder in uploads, never in the Media Library, and are shown only to members of their workspace. Use 0 for no storage limit. Files that no note uses any more are deleted after 30 days.', 'professional-notebook'); ?></p>
                     </td>
                 </tr>
                 <tr valign="top">
@@ -1638,6 +1655,7 @@ register_deactivation_hook( __FILE__, 'pronb_plugin_deactivation' );
 /** Stop the daily email job; it is scheduled again on the next page load after reactivation. */
 function pronb_plugin_deactivation() {
     wp_clear_scheduled_hook( 'pronb_daily_emails' );
+    wp_clear_scheduled_hook( 'pronb_media_cleanup' );
 }
 function pronb_plugin_activation() {
     pronb_upgrade_data();

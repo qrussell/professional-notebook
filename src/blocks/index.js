@@ -4,7 +4,7 @@
  *
  *   type        stored in block.type
  *   label, icon shown in the Add block sheet
- *   group       section of the Add block sheet: write | lists | organize
+ *   group       section of the Add block sheet: write | lists | organize | media
  *   create()    extra fields of a new block (id and type are added for you)
  *   Component   renders the block; gets { block, updateBlock, isEditMode, canEdit, workspaceId, noteTitle, availableCategories }
  *   listKey     the block's item list (used to give copies fresh ids and to merge)
@@ -18,6 +18,8 @@ import { RichTextBlock, ChecklistBlock, ChoreChartBlock, RecipePrepBlock } from 
 import LinksBlock from './LinksBlock';
 import ContactsBlock from './ContactsBlock';
 import DatesBlock from './DatesBlock';
+import PhotosBlock from './PhotosBlock';
+import FilesBlock from './FilesBlock';
 import { BLOCK_LISTS, newId } from './lists';
 
 const itemCategories = (key) => (block) => (block[key] || []).map(i => i.category);
@@ -30,6 +32,8 @@ const BLOCKS = [
     { type: 'links', label: __('Links', 'professional-notebook'), icon: '🔗', group: 'organize', Component: LinksBlock, create: () => ({ title: '', items: [] }) },
     { type: 'contacts', label: __('Contacts', 'professional-notebook'), icon: '📇', group: 'organize', Component: ContactsBlock, create: () => ({ title: '', items: [] }) },
     { type: 'dates', label: __('Dates', 'professional-notebook'), icon: '📅', group: 'organize', Component: DatesBlock, create: () => ({ title: '', items: [] }) },
+    { type: 'photos', label: __('Photos', 'professional-notebook'), icon: '🖼️', group: 'media', Component: PhotosBlock, create: () => ({ title: '', items: [] }) },
+    { type: 'files', label: __('Files', 'professional-notebook'), icon: '📎', group: 'media', Component: FilesBlock, create: () => ({ title: '', items: [] }) },
 ];
 
 const byType = {};
@@ -41,6 +45,7 @@ export const BLOCK_GROUPS = [
     { id: 'write', label: __('Write', 'professional-notebook') },
     { id: 'lists', label: __('Lists', 'professional-notebook') },
     { id: 'organize', label: __('Organize', 'professional-notebook') },
+    { id: 'media', label: __('Photos and Files', 'professional-notebook') },
 ];
 
 export const blocksInGroup = (group) => BLOCKS.filter(b => b.group === group).map(b => byType[b.type]);
