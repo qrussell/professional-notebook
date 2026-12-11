@@ -358,6 +358,7 @@ function pronb_enqueue_react_app() {
                 'currentUser' => [ 'id' => get_current_user_id(), 'name' => wp_get_current_user()->display_name ],
                 'emailAlerts' => pronb_email_alerts_enabled(),
                 'mediaUrl'  => home_url( '/' ),
+                'startOfWeek' => (int) get_option( 'start_of_week', 0 ),
                 'offline'   => [
                     'enabled' => pronb_offline_enabled(),
                     'notice'  => pronb_offline_notice(),

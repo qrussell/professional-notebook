@@ -22,6 +22,7 @@ import PhotosBlock from './PhotosBlock';
 import FilesBlock from './FilesBlock';
 import TableBlock, { newColumn } from './TableBlock';
 import BoardBlock, { defaultBoardColumns } from './BoardBlock';
+import MealPlanBlock from './MealPlanBlock';
 import { BLOCK_LISTS, newId } from './lists';
 
 const itemCategories = (key) => (block) => (block[key] || []).map(i => i.category);
@@ -34,6 +35,7 @@ const BLOCKS = [
     { type: 'links', label: __('Links', 'professional-notebook'), icon: '🔗', group: 'organize', Component: LinksBlock, create: () => ({ title: '', items: [] }) },
     { type: 'table', label: __('Table', 'professional-notebook'), icon: '▦', group: 'lists', Component: TableBlock, create: () => ({ title: '', columns: [newColumn(__('Name', 'professional-notebook')), newColumn(__('Notes', 'professional-notebook'))], rows: [{ id: newId('row'), cells: {} }] }) },
     { type: 'board', label: __('Board', 'professional-notebook'), icon: '🗂️', group: 'lists', Component: BoardBlock, create: () => ({ title: '', columns: defaultBoardColumns(), items: [] }) },
+    { type: 'meal-plan', label: __('Meal Plan', 'professional-notebook'), icon: '🍽️', group: 'lists', Component: MealPlanBlock, create: () => ({ title: '', meals: ['dinner'], items: [] }) },
     { type: 'contacts', label: __('Contacts', 'professional-notebook'), icon: '📇', group: 'organize', Component: ContactsBlock, create: () => ({ title: '', items: [] }) },
     { type: 'dates', label: __('Dates', 'professional-notebook'), icon: '📅', group: 'organize', Component: DatesBlock, create: () => ({ title: '', items: [] }) },
     { type: 'photos', label: __('Photos', 'professional-notebook'), icon: '🖼️', group: 'media', Component: PhotosBlock, create: () => ({ title: '', items: [] }) },
