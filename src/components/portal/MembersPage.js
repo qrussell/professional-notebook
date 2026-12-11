@@ -1,0 +1,96 @@
+import { __, sprintf } from '@wordpress/i18n';
+import { useState, useEffect } from '@wordpress/element';
+import { api } from './common';
+import { roleLabel } from '../ui';
+
+const kindLabel = (k) => ({ owner: __('Owner', 'professional-notebook'), staff: __('Staff', 'professional-notebook'), admin: __('Administrator', 'professional-notebook'), client: __('Client', 'professional-notebook') })[k] || k;
+const date = (iso) => iso ? new Date(iso).toLocaleDateString() : '';
+
+/** Clients and staff in the shared workspaces, their access, and pending invitations. */
+const MembersPage = ({ me }) => {
+    const [people, setPeople] = useState(null);
+    const [invites, setInvites] = useState([]);
+    const [workspaces, setWorkspaces] = useState([]);
+    const [msg, setMsg] = useState('');
+    const [adding, setAdding] = useState({});
+    const isOwner = !!(me && me.can && me.can.manage_notebook);
+    const load = () => Promise.all([
+        api('/portal/members').then(setPeople),
+        api('/portal/invites').then(setInvites),
+        api('/portal/workspaces').then(l => setWorkspaces(l.filter(w => !w.archived))),
+    ]).catch(err => { setMsg(err.message); setPeople(p => p || []); });
+    useEffect(() => { load(); }, []);
+    if (!people) return <div className="pn-skeleton" style={{ height: '200px' }} />;
+
+    const setAccess = (uid, ws, role) => api(`/portal/members/${uid}`, 'PATCH', { workspaces: [{ id: ws, role }] }).then(load).catch(err => setMsg(err.message));
+    const remove = (p) => {
+        if (!window.confirm(sprintf(__('Remove %s from the notebook? They leave every shared workspace. Their account and their own workspaces stay theirs.', 'professional-notebook'), p.name))) return;
+        api(`/portal/members/${p.id}`, 'DELETE').then(load).catch(err => setMsg(err.message));
+    };
+    const resend = (i) => api(`/portal/invites/${i.id}/resend`, 'POST').then(() => { setMsg(sprintf(__('Invitation sent again to %s.', 'professional-notebook'), i.email)); load(); }).catch(err => setMsg(err.message));
+    const revoke = (i) => { if (window.confirm(__('Cancel this invitation? The link in the email will stop working.', 'professional-notebook'))) api(`/portal/invites/${i.id}`, 'DELETE').then(load).catch(err => setMsg(err.message)); };
+    const open = invites.filter(i => i.status !== 'accepted');
+
+    return (
+        <div>
+            {msg && <p role="status" onClick={() => setMsg('')}>{msg}</p>}
+            {open.length > 0 && <>
+                <h3>{__('Invitations', 'professional-notebook')}</h3>
+                <ul style={{ listStyle: 'none', padding: 0 }}>
+                    {open.map(i => (
+                        <li key={i.id} style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
+                            <div style={{ flex: 1, minWidth: '180px' }}><strong style={{ wordBreak: 'break-all' }}>{i.email}</strong>
+                                <div style={{ fontSize: '13px', color: '#64748b' }}>{i.workspace_name} · {roleLabel(i.role)} · {i.status === 'expired' ? __('expired', 'professional-notebook') : sprintf(__('sent %s', 'professional-notebook'), date(i.created_at))}</div></div>
+                            <button type="button" className="pn-btn" onClick={() => resend(i)}>{__('Resend', 'professional-notebook')}</button>
+                            <button type="button" className="pn-btn" onClick={() => revoke(i)}>{__('Cancel', 'professional-notebook')}</button>
+                        </li>
+                    ))}
+                </ul>
+            </>}
+            <h3>{__('People', 'professional-notebook')}</h3>
+            {people.length === 0 && <p>{__('Nobody yet. Invite clients from Shared workspaces.', 'professional-notebook')}</p>}
+            <ul style={{ listStyle: 'none', padding: 0 }}>
+                {people.map(p => {
+                    const notIn = workspaces.filter(w => !p.workspaces.some(x => x.id === w.id));
+                    return (
+                        <li key={p.id} style={{ padding: '12px', border: '1px solid #e2e8f0', borderRadius: '12px', marginBottom: '10px', background: '#fff' }}>
+                            <div style={{ display: 'flex', gap: '10px', alignItems: 'baseline', flexWrap: 'wrap' }}>
+                                <strong>{p.name}</strong>
+                                <span style={{ fontSize: '12px', background: '#f1f5f9', borderRadius: '999px', padding: '2px 8px' }}>{kindLabel(p.kind)}</span>
+                                <span style={{ fontSize: '13px', color: '#64748b', wordBreak: 'break-all' }}>{p.email}</span>
+                                <span style={{ fontSize: '12px', color: '#94a3b8' }}>{p.last_seen ? sprintf(__('last seen %s', 'professional-notebook'), p.last_seen) : sprintf(__('joined %s', 'professional-notebook'), date(p.registered))}</span>
+                            </div>
+                            <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0' }}>
+                                {p.workspaces.map(w => (
+                                    <li key={w.id} style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', fontSize: '14px', padding: '3px 0' }}>
+                                        <span style={{ minWidth: '140px' }}>{w.name}</span>
+                                        {['viewer', 'contributor'].includes(w.role) ? <>
+                                            <select className="pn-input" style={{ width: 'auto', minHeight: '34px', padding: '4px 8px' }} value={w.role} onChange={e => setAccess(p.id, w.id, e.target.value)} aria-label={sprintf(__('Role in %s', 'professional-notebook'), w.name)}>
+                                                <option value="viewer">{roleLabel('viewer')}</option><option value="contributor">{roleLabel('contributor')}</option>
+                                            </select>
+                                            <button type="button" className="pn-btn" style={{ minHeight: '34px', padding: '4px 10px' }} onClick={() => setAccess(p.id, w.id, null)}>{__('Remove', 'professional-notebook')}</button>
+                                        </> : <span style={{ color: '#64748b' }}>{roleLabel(w.role)}</span>}
+                                    </li>
+                                ))}
+                            </ul>
+                            {p.kind === 'client' && (
+                                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
+                                    {notIn.length > 0 && <>
+                                        <select className="pn-input" style={{ width: 'auto', minHeight: '34px', padding: '4px 8px' }} value={adding[p.id] || ''} onChange={e => setAdding({ ...adding, [p.id]: e.target.value })} aria-label={__('Add to workspace', 'professional-notebook')}>
+                                            <option value="">{__('Add to a workspace…', 'professional-notebook')}</option>
+                                            {notIn.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
+                                        </select>
+                                        <button type="button" className="pn-btn" style={{ minHeight: '34px', padding: '4px 10px' }} disabled={!adding[p.id]} onClick={() => setAccess(p.id, Number(adding[p.id]), 'viewer')}>{__('Add', 'professional-notebook')}</button>
+                                    </>}
+                                    {isOwner && <button type="button" className="pn-btn pn-btn-danger" style={{ minHeight: '34px', padding: '4px 10px' }} onClick={() => remove(p)}>{__('Remove from notebook', 'professional-notebook')}</button>}
+                                </div>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    );
+};
+
+export default MembersPage;

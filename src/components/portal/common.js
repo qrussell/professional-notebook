@@ -96,3 +96,13 @@ export const PhonePreview = ({ appName, logo, accent, card, workspaceName }) => 
         </div>
     </div>
 );
+
+/** Save button with "Saved" / error feedback. */
+export const SaveBar = ({ state, extra }) => (
+    <div className="pn-form-actions" style={{ alignItems: 'center', justifyContent: 'flex-start', flexWrap: 'wrap' }}>
+        <button type="submit" className="pn-btn pn-btn-primary" disabled={state === 'saving'}>{state === 'saving' ? __('Saving...', 'professional-notebook') : __('Save', 'professional-notebook')}</button>
+        {extra}
+        {state === 'saved' && <span role="status" style={{ color: '#15803d' }}>{__('Saved', 'professional-notebook')}</span>}
+        {state && !['saving', 'saved'].includes(state) && <span role="alert" style={{ color: '#b91c1c' }}>{state}</span>}
+    </div>
+);

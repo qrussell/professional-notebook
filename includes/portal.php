@@ -339,3 +339,414 @@ function pronb_api_portal_summary() {
 		)
 	);
 }
+
+/* ---------- Step d: workspaces, members, email, privacy ---------- */
+
+add_action( 'rest_api_init', 'pronb_register_portal_routes_d' );
+function pronb_register_portal_routes_d() {
+	$ns         = 'professional-notebook/v1';
+	$notebook   = function () {
+		return current_user_can( 'pronb_manage_notebook' );
+	};
+	$workspaces = function () {
+		return current_user_can( 'pronb_manage_workspaces' );
+	};
+	register_rest_route( $ns, '/portal/workspaces/(?P<id>\d+)', array( 'methods' => 'PATCH', 'callback' => 'pronb_api_portal_update_workspace', 'permission_callback' => $workspaces ) );
+	register_rest_route( $ns, '/portal/members', array( 'methods' => 'GET', 'callback' => 'pronb_api_portal_members', 'permission_callback' => $workspaces ) );
+	register_rest_route(
+		$ns,
+		'/portal/members/(?P<user_id>\d+)',
+		array(
+			array( 'methods' => 'PATCH', 'callback' => 'pronb_api_portal_update_member', 'permission_callback' => $workspaces ),
+			array( 'methods' => 'DELETE', 'callback' => 'pronb_api_portal_remove_member', 'permission_callback' => $notebook ),
+		)
+	);
+	register_rest_route(
+		$ns,
+		'/portal/email',
+		array(
+			array( 'methods' => 'GET', 'callback' => 'pronb_api_portal_get_email', 'permission_callback' => $notebook ),
+			array( 'methods' => 'POST', 'callback' => 'pronb_api_portal_save_email', 'permission_callback' => $notebook ),
+		)
+	);
+	register_rest_route( $ns, '/portal/email/test', array( 'methods' => 'POST', 'callback' => 'pronb_api_portal_test_email', 'permission_callback' => $notebook ) );
+}
+
+/** Rename, colour, logo, cover, contact card and archive for a shared workspace. */
+function pronb_api_portal_update_workspace( $request ) {
+	global $wpdb;
+	$id = absint( $request['id'] );
+	if ( ! pronb_user_can_manage_shared_workspace( $id ) ) {
+		return new WP_Error( 'not_found', __( 'Workspace not found.', 'professional-notebook' ), array( 'status' => 404 ) );
+	}
+	$p      = (array) $request->get_json_params();
+	$update = array();
+	if ( isset( $p['name'] ) ) {
+		$name = pronb_limit( sanitize_text_field( (string) $p['name'] ), 120 );
+		if ( '' === $name ) {
+			return new WP_Error( 'invalid', __( 'Please enter a workspace name.', 'professional-notebook' ), array( 'status' => 400 ) );
+		}
+		$update['workspace_name'] = $name;
+	}
+	if ( isset( $p['color'] ) && sanitize_hex_color( (string) $p['color'] ) ) {
+		$update['theme_color'] = sanitize_hex_color( (string) $p['color'] );
+	}
+	foreach ( array( 'logo_id', 'cover_id' ) as $key ) {
+		if ( isset( $p[ $key ] ) ) {
+			$img = absint( $p[ $key ] );
+			if ( $img && ! pronb_user_can_use_image( $img ) ) {
+				return pronb_forbidden( __( 'You can only use images you uploaded.', 'professional-notebook' ) );
+			}
+			$update[ $key ] = $img;
+		}
+	}
+	if ( isset( $p['archived'] ) ) {
+		$update['archived'] = $p['archived'] ? 1 : 0;
+	}
+	if ( array_key_exists( 'contact', $p ) ) {
+		// null: use the business profile; otherwise this workspace's own card.
+		if ( is_array( $p['contact'] ) && ! empty( $p['contact']['photo_id'] ) && ! pronb_user_can_use_image( absint( $p['contact']['photo_id'] ) ) ) {
+			return pronb_forbidden( __( 'You can only use images you uploaded.', 'professional-notebook' ) );
+		}
+		$update['contact'] = is_array( $p['contact'] ) ? wp_json_encode( pronb_sanitize_business( $p['contact'], pronb_business_defaults() ) ) : null;
+	}
+	if ( $update ) {
+		$wpdb->update( $wpdb->prefix . 'pronb_workspaces', $update, array( 'id' => $id ) );
+	}
+	return rest_ensure_response( array( 'success' => true ) );
+}
+
+/**
+ * People in the shared workspaces this user manages (the owner: every client and staff
+ * member), with their access, plus everyone holding the Notebook Member role for the
+ * owner. Counts and names only: never what is in anyone's own workspaces.
+ */
+function pronb_api_portal_members() {
+	global $wpdb;
+	$rows   = pronb_portal_workspace_rows();
+	$names  = array();
+	$people = array();
+	foreach ( $rows as $row ) {
+		$names[ (int) $row->id ] = $row->workspace_name;
+	}
+	if ( $names ) {
+		$in      = implode( ',', array_map( 'absint', array_keys( $names ) ) );
+		$members = $wpdb->get_results( "SELECT workspace_id, user_id, app_role FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id IN ($in)" ) ?: array(); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is a list of integers.
+		foreach ( $members as $m ) {
+			$people[ (int) $m->user_id ][] = array( 'id' => (int) $m->workspace_id, 'name' => $names[ (int) $m->workspace_id ], 'role' => $m->app_role );
+		}
+	}
+	$ids = array_keys( $people );
+	if ( current_user_can( 'pronb_manage_notebook' ) ) {
+		$ids = array_unique( array_merge( $ids, get_users( array( 'role' => 'pronb_member', 'fields' => 'ID' ) ) ) );
+	}
+	$out = array();
+	foreach ( $ids as $uid ) {
+		$u = get_userdata( $uid );
+		if ( ! $u ) {
+			continue;
+		}
+		$kind = in_array( 'pronb_owner', (array) $u->roles, true ) || pronb_is_notebook_owner( $u->ID ) ? 'owner'
+			: ( in_array( 'pronb_staff', (array) $u->roles, true ) ? 'staff' : ( user_can( $u, 'manage_options' ) ? 'admin' : 'client' ) );
+		$seen  = get_user_meta( $u->ID, 'pronb_last_seen', true );
+		$out[] = array(
+			'id'         => (int) $u->ID,
+			'name'       => $u->display_name,
+			'email'      => $u->user_email,
+			'kind'       => $kind,
+			'registered' => mysql_to_rfc3339( $u->user_registered ),
+			'last_seen'  => $seen ? (string) $seen : null,
+			'workspaces' => $people[ $u->ID ] ?? array(),
+		);
+	}
+	usort(
+		$out,
+		function ( $a, $b ) {
+			return strcasecmp( $a['name'], $b['name'] );
+		}
+	);
+	return rest_ensure_response( $out );
+}
+
+/**
+ * Sets a client's access to shared workspaces: { workspaces: [ { id, role } ] } where
+ * role is viewer, contributor or null (remove). Only for workspaces the user manages,
+ * and never for the workspace's owner or managers.
+ */
+function pronb_api_portal_update_member( $request ) {
+	global $wpdb;
+	$uid  = absint( $request['user_id'] );
+	$user = get_userdata( $uid );
+	if ( ! $user ) {
+		return new WP_Error( 'not_found', __( 'Person not found.', 'professional-notebook' ), array( 'status' => 404 ) );
+	}
+	$p       = (array) $request->get_json_params();
+	$changes = array();
+	foreach ( (array) ( $p['workspaces'] ?? array() ) as $c ) {
+		$ws   = absint( $c['id'] ?? 0 );
+		$role = isset( $c['role'] ) ? sanitize_key( (string) $c['role'] ) : null;
+		if ( ! pronb_user_can_manage_shared_workspace( $ws ) ) {
+			return pronb_forbidden( __( 'You can only change access to shared workspaces you manage.', 'professional-notebook' ) );
+		}
+		if ( null !== $role && ! in_array( $role, array( 'viewer', 'contributor' ), true ) ) {
+			return new WP_Error( 'invalid', __( 'Invalid role', 'professional-notebook' ), array( 'status' => 400 ) );
+		}
+		$current = pronb_get_workspace_role( $ws, $uid );
+		if ( in_array( $current, array( 'owner', 'organizer' ), true ) ) {
+			return pronb_forbidden( __( 'Workspace owners and managers are changed in the workspace\'s Manage Access.', 'professional-notebook' ) );
+		}
+		$changes[] = array( $ws, $role, $current );
+	}
+	$table = $wpdb->prefix . 'pronb_workspace_members';
+	foreach ( $changes as list( $ws, $role, $current ) ) {
+		if ( null === $role ) {
+			$wpdb->delete( $table, array( 'workspace_id' => $ws, 'user_id' => $uid ) );
+		} elseif ( $current ) {
+			$wpdb->update( $table, array( 'app_role' => $role ), array( 'workspace_id' => $ws, 'user_id' => $uid ) );
+		} else {
+			$wpdb->insert( $table, array( 'workspace_id' => $ws, 'user_id' => $uid, 'app_role' => $role ) );
+			pronb_make_member( $uid );
+		}
+	}
+	return rest_ensure_response( array( 'success' => true ) );
+}
+
+/**
+ * Removes a client from the notebook: out of every shared workspace, and the Notebook
+ * Member role taken away (their account and their own workspaces stay theirs).
+ */
+function pronb_api_portal_remove_member( $request ) {
+	global $wpdb;
+	$uid  = absint( $request['user_id'] );
+	$user = get_userdata( $uid );
+	if ( ! $user || ! in_array( 'pronb_member', (array) $user->roles, true ) || user_can( $user, 'pronb_manage_workspaces' ) ) {
+		return new WP_Error( 'not_found', __( 'Only clients (Notebook Members) can be removed here.', 'professional-notebook' ), array( 'status' => 404 ) );
+	}
+	$shared = $wpdb->get_col( "SELECT id FROM {$wpdb->prefix}pronb_workspaces WHERE kind = 'shared'" );
+	foreach ( $shared as $ws ) {
+		$wpdb->delete( $wpdb->prefix . 'pronb_workspace_members', array( 'workspace_id' => $ws, 'user_id' => $uid ) );
+	}
+	$user->remove_role( 'pronb_member' );
+	if ( empty( $user->roles ) ) {
+		$user->set_role( 'subscriber' );
+	}
+	return rest_ensure_response( array( 'removed' => true ) );
+}
+
+/* ---------- Email texts ---------- */
+
+function pronb_email_defaults() {
+	return array(
+		'sender_name'    => '',
+		'reply_to'       => '',
+		'invite_subject' => '',
+		'invite_body'    => '',
+		'welcome_body'   => '',
+	);
+}
+
+function pronb_get_email_settings() {
+	$saved = get_option( 'pronb_email', array() );
+	return array_merge( pronb_email_defaults(), is_array( $saved ) ? array_intersect_key( $saved, pronb_email_defaults() ) : array() );
+}
+
+function pronb_api_portal_get_email() {
+	return rest_ensure_response( pronb_get_email_settings() + array( 'placeholders' => array( '{name}', '{workspace}', '{inviter}', '{app}', '{business}' ) ) );
+}
+
+function pronb_api_portal_save_email( $request ) {
+	$p = (array) $request->get_json_params();
+	$e = pronb_get_email_settings();
+	foreach ( $p as $key => $v ) {
+		switch ( $key ) {
+			case 'sender_name':
+			case 'invite_subject':
+				$e[ $key ] = pronb_limit( sanitize_text_field( (string) $v ), 150 );
+				break;
+			case 'reply_to':
+				$e[ $key ] = sanitize_email( (string) $v );
+				break;
+			case 'invite_body':
+			case 'welcome_body':
+				$e[ $key ] = pronb_limit( sanitize_textarea_field( (string) $v ), 2000 );
+				break;
+		}
+	}
+	update_option( 'pronb_email', $e, false );
+	return pronb_api_portal_get_email();
+}
+
+/** Fills {workspace}-style placeholders with plain text. */
+function pronb_fill_placeholders( $text, $vars ) {
+	foreach ( $vars as $k => $v ) {
+		$text = str_replace( '{' . $k . '}', (string) $v, $text );
+	}
+	return $text;
+}
+
+/** Sender name and reply-to for the plugin's emails, from the owner's email settings. */
+function pronb_mail_headers() {
+	$e       = pronb_get_email_settings();
+	$headers = array();
+	if ( $e['reply_to'] && is_email( $e['reply_to'] ) ) {
+		$headers[] = 'Reply-To: ' . $e['reply_to'];
+	}
+	return $headers;
+}
+
+function pronb_mail_from_name( $name ) {
+	$e = pronb_get_email_settings();
+	return '' !== $e['sender_name'] ? $e['sender_name'] : $name;
+}
+
+function pronb_api_portal_test_email() {
+	if ( ! pronb_rate_limit( 'email-test-' . get_current_user_id(), 10, HOUR_IN_SECONDS ) ) {
+		return pronb_too_many();
+	}
+	$me = wp_get_current_user();
+	$ok = pronb_send_invite_email( $me->user_email, __( 'Example workspace', 'professional-notebook' ), str_repeat( '0', 64 ), $me->ID );
+	return rest_ensure_response( array( 'sent' => (bool) $ok, 'to' => $me->user_email ) );
+}
+
+/* ---------- Privacy: export and erase (Tools > Export / Erase Personal Data) ---------- */
+
+add_filter( 'wp_privacy_personal_data_exporters', 'pronb_register_privacy_exporters' );
+function pronb_register_privacy_exporters( $exporters ) {
+	$exporters['professional-notebook-profile']     = array(
+		'exporter_friendly_name' => __( 'Professional Notebook profile', 'professional-notebook' ),
+		'callback'               => 'pronb_privacy_export_profile',
+	);
+	$exporters['professional-notebook-memberships'] = array(
+		'exporter_friendly_name' => __( 'Professional Notebook workspaces', 'professional-notebook' ),
+		'callback'               => 'pronb_privacy_export_memberships',
+	);
+	return $exporters;
+}
+
+add_filter( 'wp_privacy_personal_data_erasers', 'pronb_register_privacy_erasers' );
+function pronb_register_privacy_erasers( $erasers ) {
+	$erasers['professional-notebook-profile']     = array(
+		'eraser_friendly_name' => __( 'Professional Notebook profile', 'professional-notebook' ),
+		'callback'             => 'pronb_privacy_erase_profile',
+	);
+	$erasers['professional-notebook-memberships'] = array(
+		'eraser_friendly_name' => __( 'Professional Notebook workspaces', 'professional-notebook' ),
+		'callback'             => 'pronb_privacy_erase_memberships',
+	);
+	return $erasers;
+}
+
+function pronb_privacy_export_profile( $email, $page = 1 ) {
+	global $wpdb;
+	$items = array();
+	$user  = get_user_by( 'email', $email );
+	if ( $user && pronb_is_notebook_owner( $user->ID ) ) {
+		$data = array();
+		foreach ( pronb_get_business() as $k => $v ) {
+			if ( 'social' === $k ) {
+				$v = implode( ', ', array_filter( $v ) );
+			}
+			if ( '' !== (string) $v && 0 !== $v ) {
+				$data[] = array( 'name' => $k, 'value' => (string) $v );
+			}
+		}
+		if ( $data ) {
+			$items[] = array( 'group_id' => 'pronb-business', 'group_label' => __( 'Notebook business profile', 'professional-notebook' ), 'item_id' => 'pronb-business', 'data' => $data );
+		}
+	}
+	$invites = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE email = %s', pronb_invites_table(), $email ) ) ?: array();
+	foreach ( $invites as $inv ) {
+		$f       = pronb_format_invite( $inv );
+		$items[] = array(
+			'group_id'    => 'pronb-invites',
+			'group_label' => __( 'Notebook invitations', 'professional-notebook' ),
+			'item_id'     => 'pronb-invite-' . $inv->id,
+			'data'        => array(
+				array( 'name' => __( 'Workspace', 'professional-notebook' ), 'value' => $f['workspace_name'] ),
+				array( 'name' => __( 'Role', 'professional-notebook' ), 'value' => $f['role'] ),
+				array( 'name' => __( 'Status', 'professional-notebook' ), 'value' => $f['status'] ),
+				array( 'name' => __( 'Sent', 'professional-notebook' ), 'value' => $inv->created_at ),
+			),
+		);
+	}
+	return array( 'data' => $items, 'done' => true );
+}
+
+function pronb_privacy_export_memberships( $email, $page = 1 ) {
+	global $wpdb;
+	$user = get_user_by( 'email', $email );
+	if ( ! $user ) {
+		return array( 'data' => array(), 'done' => true );
+	}
+	$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT w.id, w.workspace_name, w.kind, m.app_role FROM {$wpdb->prefix}pronb_workspace_members m INNER JOIN {$wpdb->prefix}pronb_workspaces w ON w.id = m.workspace_id WHERE m.user_id = %d", $user->ID ) ) ?: array();
+	$items = array();
+	foreach ( $rows as $r ) {
+		$items[] = array(
+			'group_id'    => 'pronb-workspaces',
+			'group_label' => __( 'Notebook workspaces', 'professional-notebook' ),
+			'item_id'     => 'pronb-ws-' . $r->id,
+			'data'        => array(
+				array( 'name' => __( 'Workspace', 'professional-notebook' ), 'value' => $r->workspace_name ),
+				array( 'name' => __( 'Kind', 'professional-notebook' ), 'value' => $r->kind ),
+				array( 'name' => __( 'Role', 'professional-notebook' ), 'value' => $r->app_role ),
+			),
+		);
+	}
+	return array( 'data' => $items, 'done' => true );
+}
+
+function pronb_privacy_erase_profile( $email, $page = 1 ) {
+	global $wpdb;
+	$removed = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE email = %s', pronb_invites_table(), $email ) ) > 0;
+	$user    = get_user_by( 'email', $email );
+	$kept    = false;
+	$msgs    = array();
+	if ( $user ) {
+		foreach ( array( 'pronb_setup_token', 'pronb_setup_done' ) as $meta ) {
+			$removed = delete_user_meta( $user->ID, $meta ) || $removed;
+		}
+		if ( pronb_is_notebook_owner( $user->ID ) ) {
+			$kept   = true;
+			$msgs[] = __( 'The notebook business profile was kept: it belongs to the business. Change it in the owner portal.', 'professional-notebook' );
+		}
+	}
+	return array( 'items_removed' => $removed, 'items_retained' => $kept, 'messages' => $msgs, 'done' => true );
+}
+
+/**
+ * Takes the person out of every workspace. Their own workspaces that nobody else is in
+ * are deleted with their notes; shared workspaces and workspaces others still use are
+ * kept (they hold other people's content).
+ */
+function pronb_privacy_erase_memberships( $email, $page = 1 ) {
+	global $wpdb;
+	$user = get_user_by( 'email', $email );
+	if ( ! $user ) {
+		return array( 'items_removed' => false, 'items_retained' => false, 'messages' => array(), 'done' => true );
+	}
+	$table   = $wpdb->prefix . 'pronb_workspace_members';
+	$rows    = $wpdb->get_results( $wpdb->prepare( "SELECT w.id, w.workspace_name, w.kind, m.app_role FROM {$table} m INNER JOIN {$wpdb->prefix}pronb_workspaces w ON w.id = m.workspace_id WHERE m.user_id = %d", $user->ID ) ) ?: array(); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix.
+	$removed = false;
+	$kept    = false;
+	$msgs    = array();
+	foreach ( $rows as $r ) {
+		$others = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE workspace_id = %d AND user_id <> %d", $r->id, $user->ID ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix.
+		if ( 'personal' === $r->kind && 'owner' === $r->app_role && 0 === $others ) {
+			$notes = get_posts( array( 'post_type' => array( 'pronb_note_page', 'pronb_template' ), 'post_status' => 'any', 'meta_key' => '_pronb_workspace_id', 'meta_value' => $r->id, 'posts_per_page' => -1, 'fields' => 'ids' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+			foreach ( $notes as $n ) {
+				wp_delete_post( $n, true );
+			}
+			$wpdb->delete( $wpdb->prefix . 'pronb_workspaces', array( 'id' => $r->id ) );
+			$wpdb->delete( pronb_invites_table(), array( 'workspace_id' => $r->id ) );
+			$removed = true;
+		} elseif ( 'owner' === $r->app_role && pronb_count_workspace_owners( $r->id ) <= 1 && $others ) {
+			$kept = true;
+			/* translators: %s: workspace name */
+			$msgs[] = sprintf( __( 'Kept membership of "%s": they are its only owner and others use it. Make someone else its owner first.', 'professional-notebook' ), $r->workspace_name );
+			continue;
+		}
+		$wpdb->delete( $table, array( 'workspace_id' => $r->id, 'user_id' => $user->ID ) );
+		$removed = true;
+	}
+	return array( 'items_removed' => $removed, 'items_retained' => $kept, 'messages' => $msgs, 'done' => true );
+}
