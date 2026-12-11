@@ -12,7 +12,11 @@ const { chromium } = require('playwright');
     console.log(path, '| title:', await p.title(), '| text:', (await p.locator('body').innerText()).slice(0, 120).replace(/\s+/g, ' '));
     console.log('  register', sw, await p.evaluate(async (u) => { try { return 'ok ' + (await navigator.serviceWorker.register(u, u.includes('pronb') ? { scope: location.pathname } : undefined)).scope; } catch (e) { return 'err ' + e.message; } }, sw));
   }
-  console.log('service workers:', await p.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).map(r => r.scope)));
+  const scopes = await p.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).map(r => r.scope));
+  console.log('service workers:', scopes);
   console.log('page errors:', errs);
+  const ok = errs.length === 0 && scopes.some(s => s.endsWith('/pro/'));
+  console.log(ok ? 'PASS' : 'FAIL', 'no page errors and the app service worker is registered for /pro/');
+  console.log(`${ok ? 1 : 0}/1 passed`); process.exitCode = ok ? 0 : 1;
   await b.close();
 })();

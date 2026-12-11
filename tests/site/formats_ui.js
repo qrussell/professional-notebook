@@ -34,5 +34,5 @@ const U = 'http://localhost:8099';
   const c = (await api(`/notes/${n.id}`)).content.tabs[0].blocks[0].content;
   check('divider, callout and template are saved', c.includes('<hr') && c.includes('pn-callout') && c.includes('Bring ID') && c.includes('Client meeting'));
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

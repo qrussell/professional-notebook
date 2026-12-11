@@ -37,5 +37,5 @@ const U = 'http://localhost:8099';
   const up = await api(`/upcoming?workspace_id=${ws.id}`);
   check('the due card is in Upcoming', Array.isArray(up) && up.some(u => u.title === 'Order tiles' && u.date === due));
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

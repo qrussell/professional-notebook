@@ -47,5 +47,5 @@ const U = 'http://localhost:8099';
   await x.fill('#pn-join-code', 'NOPENOPE12'); await x.locator('form.pn-form button[type="submit"]').click(); await x.waitForTimeout(1200);
   check('a wrong code shows an error', (await x.locator('.pn-field-error').count()) === 1);
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

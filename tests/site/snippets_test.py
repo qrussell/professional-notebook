@@ -32,3 +32,4 @@ r = M.post(B + '/notes/create', json={'workspace_id': W, 'title': 'N', 'parent_i
 c = M.get(f"{B}/notes/{r['id']}").json()['content']
 check('a text template cannot be used as a note template', 'Intake' not in json.dumps(c) and 'Hi ' not in json.dumps(c), c)
 print(f"\n{sum(results)}/{len(results)} passed")
+raise SystemExit(0 if all(results) else 1)

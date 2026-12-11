@@ -32,5 +32,5 @@ const U = 'http://localhost:8099';
   const tile = p.locator('.pn-ws-tile', { hasText: name });
   check('the workspace tile shows the logo', (await tile.locator('.pn-ws-tile-logo').count()) === 1);
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

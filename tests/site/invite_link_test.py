@@ -66,3 +66,4 @@ check('the login card sends people back with the (cleaned) code', ('pronb_join='
 M.delete(f'{B}/workspaces/{PE}')
 check('deleting a workspace removes its link setting', php(f"echo isset(get_option('pronb_join_links',[])[{PE}]) ? 'yes' : 'no';") == 'no')
 print(f"\n{sum(results)}/{len(results)} passed")
+raise SystemExit(0 if all(results) else 1)

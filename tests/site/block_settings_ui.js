@@ -30,5 +30,5 @@ const U = 'http://localhost:8099';
   t = await tiles();
   check('ticking them again brings them back', t.some(x => x.includes('Meal Plan')) && t.some(x => x.includes('Board')));
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

@@ -35,5 +35,5 @@ const U = 'http://localhost:8099';
   await o.locator('#pn-em-alerts').check(); await o.locator('form.pn-form button[type="submit"]').first().click(); await o.waitForTimeout(1500);
   check('and back on', (await p.api('/me/email-prefs')).enabled === true);
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

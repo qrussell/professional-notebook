@@ -69,6 +69,6 @@ const U = 'http://localhost:8099';
   check('the link shows', await p.locator('a.pn-org-name[href="https://example.com/"]').count() === 1);
   await p.screenshot({ path: '/tmp/pn-organize-view.png', fullPage: true });
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`);
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1;
   await b.close();
 })();

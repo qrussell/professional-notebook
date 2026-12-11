@@ -38,5 +38,5 @@ const U = 'http://localhost:8099';
   const t = saved.content.tabs[0].blocks.find(x => x.type === 'table');
   check('cells are saved', t && JSON.stringify(t.rows).includes('Zinc roof') && JSON.stringify(t.rows).includes('Attic'));
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

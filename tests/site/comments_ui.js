@@ -38,5 +38,5 @@ const U = 'http://localhost:8099';
   await o.selectOption('#pn-comments-who', 'contributors'); await o.waitForTimeout(1200);
   check('and back to "contributors"', (await o.api('/portal/comments')).who === 'contributors');
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

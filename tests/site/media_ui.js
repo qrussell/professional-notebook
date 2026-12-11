@@ -48,5 +48,5 @@ const png = (w, h) => {
   const usage = await api(`/media/usage?workspace_id=${ws.id}`);
   check('storage usage counts both', usage.used > 1000);
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

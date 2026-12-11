@@ -39,5 +39,5 @@ const U = 'http://localhost:8099';
   await p.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`); await p.reload(); await p.waitForTimeout(2500);
   check('uploads are offered again', await p.getByRole('button', { name: '+ Add Files' }).count() === 1);
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

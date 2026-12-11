@@ -44,5 +44,5 @@ const php = (code) => { fs.writeFileSync('/tmp/pronb-wz.php', `<?php $_SERVER['H
   check('the notebook owner never gets the first-run wizard', await o.locator('.pn-wiz').count() === 0);
   php(`require_once ABSPATH.'wp-admin/includes/user.php'; wp_delete_user(get_user_by('login','${fresh}')->ID);`);
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

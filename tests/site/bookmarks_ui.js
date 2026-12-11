@@ -52,5 +52,5 @@ const fs = require('fs');
   saved = await api(`/notes/${n.id}`); items = saved.content.tabs[0].blocks[0].items;
   check('the pasted link is saved with its name', items.some(i => i.url === 'https://booking.example.com/' && i.title === 'Booking page'));
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

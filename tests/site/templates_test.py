@@ -43,3 +43,4 @@ check('a page template is not used to create a whole note', 'Keys' not in json.d
 packs = M.get(B + '/template-packs').json()
 check('workspace template packs (Real estate, Household) still listed', isinstance(packs, (list, dict)) and len(packs) > 0, packs)
 print(f"\n{sum(results)}/{len(results)} passed")
+raise SystemExit(0 if all(results) else 1)

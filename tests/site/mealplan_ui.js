@@ -46,5 +46,5 @@ const U = 'http://localhost:8099';
   const items = saved.content.tabs[0].blocks[0].items || [];
   check('unticked ingredients reach the shopping list', items.some(i => i.text.includes('red lentils')) && !items.some(i => i.text.includes('salt')));
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

@@ -42,3 +42,4 @@ for c in ('client', 'client2'):
 mem = CL.get(f'{B}/workspaces/{sid}/card').json().get('members', [])
 check('a client picking people sees no other clients', mem and all(m.get('name') != 'client2' and 'client2' not in json.dumps(m) for m in mem), mem)
 print(f"\n{sum(results)}/{len(results)} passed")
+raise SystemExit(0 if all(results) else 1)
