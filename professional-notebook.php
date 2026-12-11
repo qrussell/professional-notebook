@@ -431,6 +431,10 @@ function pronb_api_create_workspace($request) {
     // Shared workspaces are the business's (owner and staff); everyone else creates their own.
     $kind = ( 'shared' === ( $params['kind'] ?? '' ) ) ? 'shared' : 'personal';
     if ( 'shared' === $kind && ! current_user_can( 'pronb_manage_workspaces' ) ) return pronb_forbidden( __( 'Only the notebook owner and staff can create shared workspaces.', 'professional-notebook' ) );
+    $template = sanitize_key( $params['template'] ?? '' );
+    if ( '' !== $template && 'blank' !== $template && ! pronb_get_pack_template( $params['pack'] ?? '', $template ) ) {
+        return new WP_Error( 'invalid_template', __( 'That template was not found.', 'professional-notebook' ), [ 'status' => 400 ] );
+    }
 
     $wpdb->insert($wpdb->prefix . 'pronb_workspaces', [
         'workspace_name' => $name,
@@ -458,7 +462,6 @@ function pronb_api_create_workspace($request) {
 
     // A template from a pack (templates/*.json), "blank", or nothing: shared workspaces then
     // start empty and personal ones get the starter kit.
-    $template = sanitize_key( $params['template'] ?? '' );
     if ( '' !== $template && 'blank' !== $template ) {
         pronb_apply_pack_template( $workspace_id, sanitize_key( $params['pack'] ?? '' ), $template );
     }

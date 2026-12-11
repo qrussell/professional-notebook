@@ -44,20 +44,23 @@ function pronb_announcement_link( $value ) {
 	return $url ? $url : '';
 }
 
-/** 'all', or the ids of shared workspaces (others are dropped). */
+/**
+ * 'all', or the ids of shared workspaces (others are dropped). A list with no shared
+ * workspace in it is an error, never widened to everyone.
+ */
 function pronb_announcement_audience( $value ) {
 	global $wpdb;
-	if ( 'all' === $value || ! is_array( $value ) ) {
+	if ( 'all' === $value ) {
 		return 'all';
 	}
-	$ids = array_values( array_unique( array_filter( array_map( 'absint', $value ) ) ) );
+	$ids = is_array( $value ) ? array_values( array_unique( array_filter( array_map( 'absint', $value ) ) ) ) : array();
 	if ( ! $ids ) {
-		return 'all';
+		return new WP_Error( 'invalid_audience', __( 'Choose everyone or at least one shared workspace.', 'professional-notebook' ), array( 'status' => 400 ) );
 	}
 	$in     = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 	$shared = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}pronb_workspaces WHERE kind = 'shared' AND id IN ($in)", $ids ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- placeholders built above.
 	$shared = array_map( 'intval', $shared ?: array() );
-	return $shared ? $shared : 'all';
+	return $shared ? $shared : new WP_Error( 'invalid_audience', __( 'Those workspaces no longer exist or are not shared workspaces.', 'professional-notebook' ), array( 'status' => 400 ) );
 }
 
 function pronb_get_announcement_audience( $post_id ) {
@@ -167,6 +170,13 @@ function pronb_api_portal_save_announcement( $request ) {
 	if ( '' === $title ) {
 		return new WP_Error( 'invalid', __( 'Please enter a title.', 'professional-notebook' ), array( 'status' => 400 ) );
 	}
+	$audience = null;
+	if ( array_key_exists( 'audience', $params ) || ! $id ) {
+		$audience = pronb_announcement_audience( $params['audience'] ?? 'all' );
+		if ( is_wp_error( $audience ) ) {
+			return $audience;
+		}
+	}
 	$data = array(
 		'post_type'    => 'pronb_announcement',
 		'post_title'   => $title,
@@ -193,8 +203,7 @@ function pronb_api_portal_save_announcement( $request ) {
 			update_post_meta( $saved, $field[0], call_user_func( $field[1], $params[ $key ] ?? '' ) );
 		}
 	}
-	if ( array_key_exists( 'audience', $params ) || ! $id ) {
-		$audience = pronb_announcement_audience( $params['audience'] ?? 'all' );
+	if ( null !== $audience ) {
 		update_post_meta( $saved, '_pronb_audience', is_array( $audience ) ? implode( ',', $audience ) : 'all' );
 	}
 	$starts = get_post_meta( $saved, '_pronb_starts_at', true );
@@ -231,13 +240,17 @@ function pronb_announcements_for_user( $user_id ) {
 	if ( user_can( $user_id, 'pronb_manage_notebook' ) ) {
 		return array();
 	}
-	$mine      = pronb_user_workspace_ids( $user_id );
+	$mine = pronb_user_workspace_ids( $user_id );
+	// Only people in the notebook: other site users (shop customers, Family Notebook users) get nothing.
+	if ( ! $mine ) {
+		return array();
+	}
 	$dismissed = pronb_dismissed_announcements( $user_id );
 	$posts     = get_posts(
 		array(
 			'post_type'      => 'pronb_announcement',
 			'post_status'    => 'publish',
-			'posts_per_page' => 100,
+			'posts_per_page' => -1, // A business has a handful; dates and audience are filtered below.
 			'orderby'        => 'date',
 			'order'          => 'DESC',
 			'post__not_in'   => $dismissed, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- a short per-user list.

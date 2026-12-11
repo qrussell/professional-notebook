@@ -19,6 +19,12 @@ const toLocalInput = (iso) => {
 const fromLocalInput = (v) => (v ? new Date(v).toISOString() : '');
 const formatDate = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
+// The stored body is simple HTML (paragraphs, line breaks); the editor shows plain text.
+const htmlToText = (html) => {
+    const doc = new DOMParser().parseFromString(html.replace(/<\/p>\s*<p>/g, '\n\n').replace(/<br\s*\/?>/g, '\n'), 'text/html');
+    return (doc.body.textContent || '').trim();
+};
+
 const stateLabel = (s) => ({
     live: __('Showing', 'professional-notebook'),
     scheduled: __('Scheduled', 'professional-notebook'),
@@ -44,7 +50,7 @@ const AnnouncementsPage = () => {
     const open = (a) => setEditing(a ? {
         ...a,
         // Plain text in the editor; paragraphs come back as <p> on save.
-        body: (a.body || '').replace(/<\/p>\s*<p>/g, '\n\n').replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, ''),
+        body: htmlToText(a.body || ''),
         starts_at: toLocalInput(a.starts_at), ends_at: toLocalInput(a.ends_at),
     } : { ...empty });
 

@@ -178,7 +178,7 @@ function pronb_export_stay_in_touch_data( $email ) {
 		),
 		array(
 			'name'  => __( 'Dismissed announcements', 'professional-notebook' ),
-			'value' => implode( ', ', array_map( 'intval', (array) get_user_meta( $user->ID, 'pronb_dismissed', true ) ) ),
+			'value' => implode( ', ', function_exists( 'pronb_dismissed_announcements' ) ? pronb_dismissed_announcements( $user->ID ) : array() ),
 		),
 	);
 	$items[] = array(
