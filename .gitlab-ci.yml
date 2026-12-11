@@ -56,6 +56,8 @@ build:
 
 .deps:
   script:
+    # Debian 11 (the PHP 7.4 image) has moved to archive.debian.org.
+    - if grep -q bullseye /etc/os-release; then sed -i 's#deb.debian.org#archive.debian.org#g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null; fi
     - apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $PACKAGES > /dev/null
 
 .tests:
@@ -87,7 +89,7 @@ build:
 test-api:
   extends: .tests
   variables:
-    PACKAGES: git unzip zip curl python3 python3-requests
+    PACKAGES: git unzip zip curl procps python3 python3-requests
   image: php:${PHP}-cli
   parallel:
     matrix:
@@ -107,7 +109,7 @@ test-ui:
   image: mcr.microsoft.com/playwright:v1.63.0-noble
   variables:
     WP_TAG: "7.2"
-    PACKAGES: git unzip zip curl php8.3-cli php8.3-sqlite3 php8.3-mbstring php8.3-xml php8.3-curl php8.3-gd python3 python3-requests
+    PACKAGES: git unzip zip curl procps php8.3-cli php8.3-sqlite3 php8.3-mbstring php8.3-xml php8.3-curl php8.3-gd python3 python3-requests
   script:
     - npm install -g --silent playwright@1.63.0
     - export NODE_PATH="$(npm root -g)"
@@ -124,7 +126,7 @@ plugin-check:
   variables:
     LOG_DIR: $CI_PROJECT_DIR/test-logs
   script:
-    - apt-get update -qq && apt-get install -y -qq git unzip zip curl python3 > /dev/null
+    - apt-get update -qq && apt-get install -y -qq git unzip zip curl procps python3 > /dev/null
     - tests/site/plugin-check.sh
   artifacts:
     when: always

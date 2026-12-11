@@ -22,8 +22,6 @@ python3 "$HERE/upgrade_test.py" seed
 rm -rf "$ROOT/site/wp-content/plugins/professional-notebook"
 unzip -q -o "$REPO/dist/professional-notebook.zip" -d "$ROOT/site/wp-content/plugins"
 # WordPress clears OPcache for the new files; restarting the test server does the same here.
-pkill -f '^php -S localhost:8099 ' 2>/dev/null || true; sleep 0.5
-(cd "$ROOT" && setsid nohup php -S localhost:8099 -t site router.php >> "$ROOT/server.log" 2>&1 < /dev/null &)
-for _ in $(seq 1 50); do curl -s -o /dev/null http://localhost:8099/wp-login.php && break; sleep 0.2; done
+"$HERE/server.sh" stop && "$HERE/server.sh" start "$ROOT"
 python3 "$HERE/upgrade_test.py" check
 rm -rf "$WORK"

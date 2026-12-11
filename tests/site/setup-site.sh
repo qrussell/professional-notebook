@@ -10,7 +10,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../.." && pwd)"
 ROOT="${SITE_ROOT:-/tmp/pronb-site}"; WP_TAG="${WP_TAG:-6.8.3}"; SQLITE_TAG="${SQLITE_TAG:-v2.2.15}"
-pkill -f '^php -S localhost:8099 ' 2>/dev/null && sleep 0.5 || true   # stop the old site's server before deleting it
+"$HERE/server.sh" stop   # the old site's server, before its folder is deleted
 rm -rf "$ROOT"; mkdir -p "$ROOT"; cd "$ROOT"
 git -c advice.detachedHead=false clone -q --depth 1 --branch "$WP_TAG" https://github.com/WordPress/WordPress.git site
 # sqlite-database-integration main is a monorepo now; the v2.2.15 tag is the plain plugin.
@@ -26,7 +26,5 @@ unzip -q -o "$PN_ZIP" -d site/wp-content/plugins
 if [ -n "${FN_ZIP:-}" ]; then unzip -q -o "$FN_ZIP" -d site/wp-content/plugins; fi
 SITE="$ROOT/site" php "$HERE/install.php"
 SITE="$ROOT/site" CREDS="$ROOT/creds.json" php "$HERE/setup.php"
-pkill -f '^php -S localhost:8099 ' 2>/dev/null || true
-setsid nohup php -S localhost:8099 -t site router.php > "$ROOT/server.log" 2>&1 < /dev/null &
-for _ in $(seq 1 50); do curl -s -o /dev/null http://localhost:8099/ && break; sleep 0.2; done
+"$HERE/server.sh" start "$ROOT"
 echo "Site: http://localhost:8099 (admin / admin-pass-123). Credentials for tests: $ROOT/creds.json"
