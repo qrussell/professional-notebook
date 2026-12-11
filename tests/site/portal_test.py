@@ -70,6 +70,7 @@ r = STF.patch(f"{B}/portal/workspaces/{ws['id']}", json={'name': 'Hacked'}); che
 r = CL.patch(f"{B}/portal/workspaces/{mine['id']}", json={'name': 'x'}); check('client cannot use portal workspace edits (403)', r.status_code == 403, r.status_code)
 r = A.patch(f"{B}/portal/workspaces/{mine['id']}", json={'name': 'x'}); check("even the administrator cannot edit a personal workspace through the portal (404)", r.status_code == 404, r.status_code)
 r = OWN.patch(f"{B}/portal/workspaces/{ws['id']}", json={'name': 'Renamed <i>ws</i>', 'color': '#abcdef'}); check('owner renames a shared workspace', r.ok and any(w['name'] == 'Renamed ws' for w in OWN.get(B + '/portal/workspaces').json()), r.text)
+r = OWN.patch(f"{B}/portal/workspaces/{ws['id']}", json={'contact': {'name': 'x', 'photo_id': 1}}); check("a workspace contact card cannot use someone else's file as its photo (403)", r.status_code == 403, r.status_code)
 
 # Members
 OWN.patch(f"{B}/portal/members/{C['client']['id']}", json={'workspaces': [{'id': ws['id'], 'role': 'viewer'}]})

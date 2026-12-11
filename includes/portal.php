@@ -405,6 +405,9 @@ function pronb_api_portal_update_workspace( $request ) {
 	}
 	if ( array_key_exists( 'contact', $p ) ) {
 		// null: use the business profile; otherwise this workspace's own card.
+		if ( is_array( $p['contact'] ) && ! empty( $p['contact']['photo_id'] ) && ! pronb_user_can_use_image( absint( $p['contact']['photo_id'] ) ) ) {
+			return pronb_forbidden( __( 'You can only use images you uploaded.', 'professional-notebook' ) );
+		}
 		$update['contact'] = is_array( $p['contact'] ) ? wp_json_encode( pronb_sanitize_business( $p['contact'], pronb_business_defaults() ) ) : null;
 	}
 	if ( $update ) {
