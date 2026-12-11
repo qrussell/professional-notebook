@@ -287,8 +287,8 @@ function pronb_is_valid_parent( $parent_id, $workspace_id ) {
 }
 
 /**
- * Stored in the join_code column (NOT NULL in 0.1.0). Join-code links are no longer
- * sent: invitations use single-use tokens (includes/invites.php).
+ * Stored in the join_code column. Used by invite links (includes/invite-links.php)
+ * only while a workspace's link is on; email invitations use single-use tokens.
  */
 function pronb_generate_join_code() {
     return strtoupper( wp_generate_password( 10, false, false ) );
@@ -305,6 +305,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/dates.php';
 require_once PRONB_PLUGIN_DIR . 'includes/comments.php';
 require_once PRONB_PLUGIN_DIR . 'includes/comment-settings.php';
 require_once PRONB_PLUGIN_DIR . 'includes/email-alerts.php';
+require_once PRONB_PLUGIN_DIR . 'includes/invite-links.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -383,6 +384,9 @@ function pronb_register_api_endpoints() {
     register_rest_route( 'professional-notebook/v1', '/notes/(?P<id>\d+)/comments', [['methods' => 'GET', 'callback' => 'pronb_api_get_comments', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'pronb_api_add_comment', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'professional-notebook/v1', '/comments/(?P<id>\d+)', [['methods' => 'PUT', 'callback' => 'pronb_api_edit_comment', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'DELETE', 'callback' => 'pronb_api_delete_comment', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'professional-notebook/v1', '/me/email-prefs', [['methods' => 'GET', 'callback' => 'pronb_api_get_email_prefs', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'PUT', 'callback' => 'pronb_api_save_email_prefs', 'permission_callback' => 'is_user_logged_in']]);
+    register_rest_route( 'professional-notebook/v1', '/workspaces/(?P<id>\d+)/invite', [['methods' => 'GET', 'callback' => 'pronb_api_get_invite', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'PUT', 'callback' => 'pronb_api_save_invite', 'permission_callback' => 'is_user_logged_in']]);
+    register_rest_route( 'professional-notebook/v1', '/workspaces/(?P<id>\d+)/invite/reset', ['methods' => 'POST', 'callback' => 'pronb_api_reset_invite', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'professional-notebook/v1', '/join', ['methods' => 'POST', 'callback' => 'pronb_api_join', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'professional-notebook/v1', '/upcoming', ['methods' => 'GET', 'callback' => 'pronb_api_upcoming', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'professional-notebook/v1', '/templates', [['methods' => 'GET', 'callback' => 'pronb_api_get_templates', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'pronb_api_save_template', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'professional-notebook/v1', '/search', ['methods' => 'GET', 'callback' => 'pronb_api_search', 'permission_callback' => 'is_user_logged_in']);
@@ -1013,6 +1017,7 @@ function pronb_api_delete_workspace($request) {
     $wpdb->delete($wpdb->prefix . 'pronb_workspaces', ['id' => $ws]);
     $wpdb->delete($wpdb->prefix . 'pronb_workspace_members', ['workspace_id' => $ws]);
     $wpdb->delete($wpdb->prefix . 'pronb_invites', ['workspace_id' => $ws]);
+    pronb_forget_join_link( $ws );
     
     $notes = get_posts(['post_type' => ['pronb_note_page', 'pronb_template'], 'post_status' => 'any', 'meta_key' => '_pronb_workspace_id', 'meta_value' => $ws, 'posts_per_page' => -1]);
     foreach($notes as $n) wp_delete_post($n->ID, true);
@@ -1606,7 +1611,8 @@ function pronb_render_app_shortcode() {
                 </p>
                 <p style="margin: 0;">
                     <input type="submit" name="wp-submit" id="wp-submit" value="<?php esc_attr_e('Log In', 'professional-notebook'); ?>" style="width: 100%; background-color: #0f172a; color: white; border: none; padding: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 16px;" />
-                    <input type="hidden" name="redirect_to" value="<?php echo esc_url( get_permalink() ); ?>" />
+                    <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a join code from an invite link, kept so the Join card shows after signing in. ?>
+                    <input type="hidden" name="redirect_to" value="<?php echo esc_url( empty( $_GET['pronb_join'] ) ? get_permalink() : add_query_arg( 'pronb_join', pronb_clean_join_code( sanitize_text_field( wp_unslash( $_GET['pronb_join'] ) ) ), get_permalink() ) ); ?>" />
                 </p>
             </form>
         </div>

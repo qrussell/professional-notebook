@@ -2,6 +2,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { Sheet, Icon, roleLabel } from './ui';
 import { AnnouncementCards, ProvidedBy, TemplatePicker, templateParams } from './StayInTouch';
+import { JoinWithCode } from './Invite';
 
 // Helper function to safely format ANY database color string
 const formatColorForPicker = (hexColor) => {
@@ -22,8 +23,9 @@ const getContrastTextColor = (hexColor) => {
     return luminance > 0.5 ? '#0f172a' : '#ffffff';
 };
 
-const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, me }) => {
+const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, me }) => {
     const [isCreating, setIsCreating] = useState(false);
+    const [isJoining, setIsJoining] = useState(false);
     const [newName, setNewName] = useState('');
     const [newColor, setNewColor] = useState('#0284c7');
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -88,6 +90,9 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, me }) => {
                     {Icon.plus(20)} {__('New Workspace', 'professional-notebook')}
                 </button>
             </div>
+
+            <p className="pn-join-hint"><button type="button" className="pn-link-btn" onClick={() => setIsJoining(true)}>{__('Have a code? Join a workspace', 'professional-notebook')}</button></p>
+            {isJoining && <JoinWithCode onClose={() => setIsJoining(false)} onJoined={(r) => { setIsJoining(false); onJoined(r); }} />}
 
             <ProvidedBy />
 

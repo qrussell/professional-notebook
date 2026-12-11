@@ -9,6 +9,7 @@ import { Sheet, ActionMenu, Icon, useIsMobile, roleLabel } from './ui';
 import { ProvidedBy } from './StayInTouch';
 import { TemplateGallery, TemplateField } from './TemplateGallery';
 import EmailPrefs from './EmailPrefs';
+import { InviteLink } from './Invite';
 
 // Helper function to safely format ANY database color string into a valid HTML5 picker color
 const formatColorForPicker = (hexColor) => {
@@ -836,6 +837,8 @@ const WorkspaceView = ({ workspace, onBack }) => {
             {/* MANAGE ACCESS */}
             {isManagingUsers && (
                 <Sheet title={__('Workspace Access', 'professional-notebook')} onClose={() => setIsManagingUsers(false)} wide>
+                    {canManageUsers && <InviteLink workspaceId={workspace.id} workspaceName={workspace.name} />}
+                    {canManageUsers && <div className="pn-label" style={{ marginBottom: '6px' }}>{__('Invite by email', 'professional-notebook')}</div>}
                     {canManageUsers && (
                     <form onSubmit={handleInviteUser} style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '10px', marginBottom: '24px' }}>
                         <input className="pn-input" type="email" placeholder={__("Email address", 'professional-notebook')} value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required style={{ flex: 1 }} />
