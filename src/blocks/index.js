@@ -24,6 +24,7 @@ import TableBlock, { newColumn } from './TableBlock';
 import BoardBlock, { defaultBoardColumns } from './BoardBlock';
 import MealPlanBlock from './MealPlanBlock';
 import { BLOCK_LISTS, newId } from './lists';
+import { mediaEnabled } from './media';
 
 const itemCategories = (key) => (block) => (block[key] || []).map(i => i.category);
 
@@ -54,7 +55,8 @@ export const BLOCK_GROUPS = [
     { id: 'media', label: __('Photos and Files', 'professional-notebook') },
 ];
 
-export const blocksInGroup = (group) => BLOCKS.filter(b => b.group === group).map(b => byType[b.type]);
+// Photos and Files leave the Add Block sheet when the site turns file storage off.
+export const blocksInGroup = (group) => BLOCKS.filter(b => b.group === group && (group !== 'media' || mediaEnabled())).map(b => byType[b.type]);
 
 /** A new, empty block of a registered type. */
 export const createBlock = (type) => {

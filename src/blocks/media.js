@@ -85,11 +85,14 @@ export const formatSize = (bytes) => {
     return `${(n / (1024 * 1024)).toFixed(n < 10 * 1024 * 1024 ? 1 : 0)} MB`;
 };
 
+/** False when the site has turned off photo and file storage (Settings > Professional Notebook). */
+export const mediaEnabled = () => String((window.pronbAppConfig || {}).mediaEnabled ?? '1') === '1';
+
 /** "12 MB of 500 MB used" with a bar, for the workspace's managers. */
 export const StorageUsage = ({ workspaceId }) => {
     const [u, setU] = useState(null);
     useEffect(() => { apiFetch({ path: `/professional-notebook/v1/media/usage?workspace_id=${workspaceId}` }).then(setU).catch(() => setU(null)); }, [workspaceId]);
-    if (!u) return null;
+    if (!u || !mediaEnabled()) return null;
     const pct = u.quota > 0 ? Math.min(100, Math.round((u.used / u.quota) * 100)) : 0;
     return (
         <div className="pn-storage">

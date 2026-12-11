@@ -65,6 +65,13 @@ php("delete_option('pronb_media_quota_mb');")
 # Cleanup: used by a note keeps it; unused for 30 days deletes it
 content = {'tabs': [{'id': 't1', 'title': 'P', 'blocks': [{'id': 'b1', 'type': 'photos', 'title': '', 'items': [{'id': 'i1', 'mediaId': ph['id'], 'caption': 'Front'}]}]}]}
 r = M.put(f'{B}/notes/{N}', json={'title': 'House', 'content': content}); check('a note saves a Photos block', r.ok, r.text[:200])
+# Storage switch (Settings): off refuses uploads, existing files stay viewable.
+php("update_option('pronb_media_enabled', '0');")
+r = up(M, {'file': ('off.png', png(10, 10), 'image/png')}); check('with storage off, uploads are refused (403 pronb_media_off)', r.status_code == 403 and r.json().get('code') == 'pronb_media_off', r.text[:200])
+check('usage says storage is off', M.get(B + '/media/usage', params={'workspace_id': WS}).json().get('enabled') is False)
+check('with storage off, an existing photo still opens', browser('viewer').get(f"{SITE}/?pronb_media={ph['id']}").status_code == 200)
+php("delete_option('pronb_media_enabled');")
+r = up(M, {'file': ('on.png', png(10, 10), 'image/png')}); check('storage is on by default again', r.ok, r.text[:200])
 import time; now = int(time.time())
 php(f"pronb_run_media_cleanup({now}); pronb_run_media_cleanup({now + 31*86400});")
 check('a photo a note uses is kept', php(f"echo get_post_type({ph['id']});") == 'pronb_media')

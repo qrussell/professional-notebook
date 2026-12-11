@@ -7,7 +7,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { useState, useRef } from '@wordpress/element';
 import { Sheet, ActionMenu, useIsMobile } from '../components/ui';
 import { newId } from './lists';
-import { mediaUrl, uploadMedia, formatSize } from './media';
+import { mediaUrl, uploadMedia, formatSize, mediaEnabled } from './media';
 
 const ACCEPT = '.pdf,.txt,.csv,.rtf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.jpg,.jpeg,.png,.webp,.gif';
 
@@ -95,7 +95,7 @@ const FilesBlock = ({ block, updateBlock, isEditMode, canEdit = true, workspaceI
             )}
 
             {items.length === 0 && (
-                <p className="pn-org-empty">{canEdit ? __('No files yet. Add manuals, insurance papers or permission slips. Only members of this workspace can open them.', 'professional-notebook') : __('No files yet.', 'professional-notebook')}</p>
+                <p className="pn-org-empty">{canEdit ? (mediaEnabled() ? __('No files yet. Add contracts, guides or forms. Only members of this workspace can open them.', 'professional-notebook') : __('No files yet. Adding files is turned off on this site.', 'professional-notebook')) : __('No files yet.', 'professional-notebook')}</p>
             )}
 
             <ul className="pn-org-list pn-file-list">
@@ -125,7 +125,7 @@ const FilesBlock = ({ block, updateBlock, isEditMode, canEdit = true, workspaceI
             {progress && <p className="pn-upload-progress" role="status">{progress}</p>}
             {error && <p className="pn-field-error" role="alert">{error}</p>}
 
-            {canEdit && (
+            {canEdit && mediaEnabled() && (
                 <div className="pn-org-add-row pn-hide-print">
                     <button type="button" className="pn-org-add" onClick={() => inputRef.current && inputRef.current.click()} disabled={!!progress}>+ {__('Add Files', 'professional-notebook')}</button>
                     <input ref={inputRef} type="file" accept={ACCEPT} multiple hidden onChange={(e) => { addFiles(e.target.files).then(() => { if (inputRef.current) inputRef.current.value = ''; }); }} />
