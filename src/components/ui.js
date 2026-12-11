@@ -255,6 +255,10 @@ a.pn-org-name:hover { text-decoration: underline; }
 .pn-mention-menu button.is-active, .pn-mention-menu button:hover { background: #f1f5f9; }
 .pn-mention-menu .pn-avatar { width: 24px; height: 24px; font-size: 10px; }
 .pn-comment-edit { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+.pn-pref-list { list-style: none; margin: 0 0 8px !important; padding: 0 !important; }
+.pn-pref { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+.pn-pref input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--pn-accent, #0284c7); }
+.pn-pref-help { display: block; color: #64748b; font-size: 14px; margin-top: 2px; }
 .pn-row-comments { flex-shrink: 0; color: #64748b; font-size: 13px; font-weight: 600; margin-right: 4px; }
 .pn-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(1px,1px,1px,1px); white-space: nowrap; }
 .pn-add-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }

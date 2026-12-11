@@ -23,6 +23,11 @@ const EmailPage = () => {
             <TextField id="pn-em-subj" label={__('Invitation subject', 'professional-notebook')} value={e.invite_subject} onChange={set('invite_subject')} placeholder={__('Leave empty for the standard subject', 'professional-notebook')} />
             <TextField id="pn-em-body" type="textarea" label={__('Invitation message', 'professional-notebook')} value={e.invite_body} onChange={set('invite_body')} placeholder={__('Leave empty for the standard message. The Accept button is added below your text.', 'professional-notebook')} />
             <TextField id="pn-em-welcome" type="textarea" label={__('Welcome email after someone creates their account', 'professional-notebook')} value={e.welcome_body} onChange={set('welcome_body')} placeholder={__('Leave empty to send none.', 'professional-notebook')} />
+            <label className="pn-pref" htmlFor="pn-em-alerts">
+                <input id="pn-em-alerts" type="checkbox" checked={!!e.alerts} onChange={(ev) => set('alerts')(ev.target.checked)} />
+                <span><strong>{__('Email alerts', 'professional-notebook')}</strong>
+                    <span className="pn-pref-help">{__('Mentions, comments, date reminders and an optional weekly summary. Each person picks which ones they get in the app (workspace menu, Email Alerts).', 'professional-notebook')}</span></span>
+            </label>
             <p style={{ fontSize: '13px', color: '#64748b' }}>{sprintf(__('You can use %s.', 'professional-notebook'), (e.placeholders || []).join(', '))}</p>
             <SaveBar state={state} extra={<button type="button" className="pn-btn" onClick={() => save({ preventDefault() {} }).then(sendTest)}>{__('Save and send me a test', 'professional-notebook')}</button>} />
             {test && <p role="status">{test}</p>}

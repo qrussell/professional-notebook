@@ -3,7 +3,7 @@
  * Dates: the Dates block (birthdays, appointments, renewals) and the
  * workspace Upcoming list, which also picks up date chips in text.
  *
- * @package FamilyNotebook
+ * @package ProfessionalNotebook
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -155,6 +155,15 @@ function pronb_api_upcoming( $request ) {
 		$today = current_time( 'Y-m-d' );
 	}
 
+	return rest_ensure_response( array_slice( pronb_workspace_upcoming( $ws_id, $today, $days ), 0, 500 ) );
+}
+
+/**
+ * Dates in a workspace's notes from $today until $days ahead, soonest first.
+ *
+ * @return array[]
+ */
+function pronb_workspace_upcoming( $ws_id, $today, $days ) {
 	$notes = get_posts(
 		array(
 			'post_type'      => 'pronb_note_page',
@@ -207,5 +216,6 @@ function pronb_api_upcoming( $request ) {
 			return array( $a['date'], $a['time'] ? $a['time'] : '99', $a['title'] ) <=> array( $b['date'], $b['time'] ? $b['time'] : '99', $b['title'] );
 		}
 	);
-	return rest_ensure_response( array_slice( $out, 0, 500 ) );
+	return $out;
 }
+
