@@ -916,14 +916,14 @@ function pronb_api_add_workspace_user($request) {
     $workspace = $wpdb->get_row($wpdb->prepare("SELECT workspace_name, kind FROM {$wpdb->prefix}pronb_workspaces WHERE id = %d", $ws));
     if (!$workspace) return new WP_Error('404', __('Workspace not found.', 'professional-notebook'));
     
-    $workspace_name = $workspace->workspace_name;
-    $login_url = pronb_app_url();
-
     // The notebook owner never joins members' personal workspaces.
     if ( $u && 'shared' !== $workspace->kind && pronb_is_notebook_owner( $u->ID ) ) return pronb_forbidden( __('The notebook owner cannot be added to members\' own workspaces.', 'professional-notebook') );
 
-    if (!$u) {
-        // No account yet: a single-use invitation link (owner access is never sent by email).
+    if ( $u && pronb_get_workspace_role( $ws, $u->ID ) ) return rest_ensure_response(['success' => true, 'status' => 'already_member']);
+
+    if ( ! $u || 'link' === pronb_invite_existing_setting() ) {
+        // A single-use accept link, the same answer whether or not the email has an account
+        // (owner access is never sent by email). See pronb_invite_existing_setting().
         if ( 'owner' === $requested_role ) $requested_role = 'organizer';
         if ( ! pronb_invite_rate_ok() ) return pronb_too_many( __( 'You have sent a lot of invitations. Please try again in an hour.', 'professional-notebook' ) );
         $invite_id = pronb_invite_by_email( $ws, $email, $requested_role );
@@ -931,37 +931,7 @@ function pronb_api_add_workspace_user($request) {
         return rest_ensure_response(['success' => true, 'status' => 'invite_sent_to_new_user', 'invite_id' => $invite_id]);
     }
 
-    add_filter( 'wp_mail_content_type', 'pronb_set_html_mail_content_type' );
-
-    $table_members = $wpdb->prefix . 'pronb_workspace_members';
-    $existing = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE workspace_id = %d AND user_id = %d", $table_members, $ws, $u->ID));
-
-    if ($existing == 0) {
-        $wpdb->insert($table_members, [
-            'workspace_id' => $ws,
-            'user_id'      => $u->ID,
-            'app_role'     => $requested_role 
-        ]);
-        
-        /* translators: %s: the person's display name */
-        $hi_line = sprintf(esc_html__("Hi %s,", 'professional-notebook'), esc_html($u->display_name));
-        /* translators: %s: workspace name */
-        $granted_line = sprintf(esc_html__("You have been granted access to the workspace %s.", 'professional-notebook'), "<strong>" . esc_html($workspace_name) . "</strong>");
-        $message = "
-            <html>
-            <body style='font-family: sans-serif; color: #334155;'>
-                <h2>" . esc_html__("You've been added to a new workspace!", 'professional-notebook') . "</h2>
-                <p>" . $hi_line . "</p>
-                <p>" . $granted_line . "</p>
-                <p><br><a href='" . esc_url($login_url) . "' style='background:#0284c7; color:#fff; padding:10px 20px; text-decoration:none; border-radius:4px; display:inline-block;'>" . esc_html__("Access Your Workspace", 'professional-notebook') . "</a><br><br></p>
-            </body>
-            </html>
-        ";
-        /* translators: %s: workspace name */
-        wp_mail($email, sprintf(__("Update: Access granted to %s", 'professional-notebook'), $workspace_name), $message);
-    }
-    remove_filter( 'wp_mail_content_type', 'pronb_set_html_mail_content_type' );
-
+    pronb_add_existing_member( $ws, $u, $requested_role );
     return rest_ensure_response(['success' => true, 'status' => 'added_existing_user']);
 }
 

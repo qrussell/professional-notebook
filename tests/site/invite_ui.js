@@ -1,5 +1,6 @@
-// Email invitations in the browser: a member invites people to their own workspace from Workspace
-// Access (existing accounts are added at once, as in Family Notebook); for the owner's invitation to a
+// Email invitations in the browser: the notebook owner's setting for existing accounts (portal Members:
+// accept link by default, or add at once); a member invites people to their own workspace from Workspace
+// Access (existing accounts added at once, then emailed a link after the owner switches back); for the owner's invitation to a
 // shared workspace a signed-in invitee gets the Join card (never joins without a tap; Not now leaves them
 // out); a used link says so; a signed-out invitee with an account signs in from the card; a new
 // person signs up with the news box unticked; the inviter cancels an invitation and its link stops.
@@ -30,9 +31,16 @@ const inviteLink = (to) => {
     return p;
   };
   const t = Date.now();
-  const users = JSON.parse(php(`$o = []; foreach (['host','known','later'] as $u) { $o[$u] = wp_insert_user(['user_login'=>"{$u}${t}",'user_pass'=>"$u-pass-123",'user_email'=>"{$u}${t}@example.test",'role'=>'pronb_member','display_name'=>ucfirst($u)]); } echo json_encode($o);`));
+  const users = JSON.parse(php(`$o = []; foreach (['host','known','later','other'] as $u) { $o[$u] = wp_insert_user(['user_login'=>"{$u}${t}",'user_pass'=>"$u-pass-123",'user_email'=>"{$u}${t}@example.test",'role'=>'pronb_member','display_name'=>ucfirst($u)]); } echo json_encode($o);`));
   const ws = 'Invite house ' + t;
   const memberOf = (uid) => php(`global $wpdb; echo (string) $wpdb->get_var($wpdb->prepare("SELECT m.app_role FROM {$wpdb->prefix}pronb_workspace_members m JOIN {$wpdb->prefix}pronb_workspaces w ON w.id=m.workspace_id WHERE w.workspace_name=%s AND m.user_id=%d", '${ws}', ${uid}));`);
+
+  // The notebook owner's setting: accept link by default; switch to adding existing accounts at once.
+  php(`delete_option('pronb_invite_existing');`);
+  const o = await login('owner', 'owner-pass-123');
+  const setMode = async (mode) => { await o.goto(U + '/pro/#/portal/members'); await o.waitForTimeout(2500); const sel = o.locator('#pn-invite-existing'); const was = await sel.inputValue(); if (mode) { await sel.selectOption(mode); await o.waitForTimeout(1500); } return was; };
+  check('the portal Members page offers the setting, accept link by default', await setMode('add') === 'link');
+  check('the owner switches to adding existing accounts at once', php(`echo get_option('pronb_invite_existing');`) === 'add');
 
   // The host makes a workspace (skipping the first-run wizard) and invites four people.
   const h = await login('host' + t, 'host-pass-123');
@@ -54,7 +62,11 @@ const inviteLink = (to) => {
   const sheet = await h.locator('body').innerText();
   check('Workspace Access lists the two invitations to new people as waiting', [`new${t}`, `gone${t}`].every(x => sheet.includes(x + '@example.test')) && sheet.includes('Waiting for a reply'));
   check('each new person got an email with a link', [`new${t}`, `gone${t}`].every(x => inviteLink(x + '@example.test')));
-  check('someone who already has an account is added with the chosen role (Family Notebook behaviour)', memberOf(users.known) === 'contributor', memberOf(users.known));
+  check('with "Add them at once", someone who already has an account is added with the chosen role', memberOf(users.known) === 'contributor', memberOf(users.known));
+  await setMode('link');
+  let said = ''; h.removeAllListeners('dialog'); h.on('dialog', d => { said = d.message(); d.accept(); });
+  await invite(`other${t}@example.test`, 'viewer');
+  check('with the accept link (default), an existing account is not added but emailed a link, and the inviter is told "Invitation sent"', memberOf(users.other) === '' && !!inviteLink(`other${t}@example.test`) && /Invitation sent/.test(said), { role: memberOf(users.other), said });
 
   // The notebook owner invites existing accounts to a shared workspace: they must accept.
   const C = JSON.parse(fs.readFileSync(ROOT + '/creds.json', 'utf8'));
@@ -110,5 +122,6 @@ const inviteLink = (to) => {
 
   php(`global $wpdb; $wpdb->update($wpdb->prefix.'pronb_workspaces', ['archived'=>1], ['workspace_name'=>'Shared invite ${t}']); require_once ABSPATH.'wp-admin/includes/user.php'; foreach (['host','known','later','new'] as $u) { $x = get_user_by('email', "{$u}${t}@example.test"); if ($x) wp_delete_user($x->ID); }`);
   check('no page errors', errs.length === 0, errs);
+  php(`update_option('pronb_invite_existing', 'add');`);   // as setup.php left it for the other suites
   console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

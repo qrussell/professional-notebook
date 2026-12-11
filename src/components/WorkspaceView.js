@@ -193,13 +193,14 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
         if (!inviteEmail.trim()) return;
         setIsInviting(true);
 
-        let invited = false;
+        let invited = false, already = false;
         apiFetch({
             path: `/professional-notebook/v1/workspaces/${workspace.id}/users`,
             method: 'POST',
             data: { email: inviteEmail, role: inviteRole }
         }).then((res) => {
             invited = res && res.status === 'invite_sent_to_new_user';
+            already = res && res.status === 'already_member';
             loadInvites();
             return apiFetch({ path: `/professional-notebook/v1/workspaces/${workspace.id}/users` });
         }).then((updatedUsers) => {
@@ -208,6 +209,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
             setIsInviting(false);
             alert(invited
                 ? __('Invitation sent. The link in the email works once and expires in 14 days.', 'professional-notebook')
+                : already ? __('That person is already a member.', 'professional-notebook')
                 : __("User added successfully!", 'professional-notebook'));
         }).catch((err) => {
             setIsInviting(false);

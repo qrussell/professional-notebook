@@ -31,6 +31,30 @@ const CommentSetting = () => {
     );
 };
 
+/** What inviting an email that already has an account does (owner only). */
+const InviteExistingSetting = () => {
+    const [mode, setMode] = useState(null);
+    const [state, setState] = useState('');
+    useEffect(() => { api('/portal/invite-existing').then(r => setMode(r.mode)).catch(() => setMode('link')); }, []);
+    if (mode === null) return null;
+    const save = (value) => {
+        setMode(value); setState('saving');
+        api('/portal/invite-existing', 'POST', { mode: value }).then(() => setState('saved')).catch(err => setState(err.message));
+    };
+    return (
+        <div className="pn-field" style={{ marginBottom: '18px' }}>
+            <label className="pn-label" htmlFor="pn-invite-existing">{__('Inviting someone who already has an account', 'professional-notebook')}</label>
+            <select id="pn-invite-existing" className="pn-input" value={mode} onChange={(e) => save(e.target.value)} disabled={state === 'saving'}>
+                <option value="link">{__('Email them a link to accept (recommended)', 'professional-notebook')}</option>
+                <option value="add">{__('Add them at once', 'professional-notebook')}</option>
+            </select>
+            <span style={{ fontSize: '13px', color: '#64748b' }}>
+                {state === 'saved' ? __('Saved.', 'professional-notebook') : (state && state !== 'saving' ? state : __('With a link, people agree before they join, and whoever invites can\'t tell if an email has an account here. Applies to every workspace on the site.', 'professional-notebook'))}
+            </span>
+        </div>
+    );
+};
+
 const MembersPage = ({ me }) => {
     const [people, setPeople] = useState(null);
     const [invites, setInvites] = useState([]);
@@ -58,7 +82,7 @@ const MembersPage = ({ me }) => {
     return (
         <div>
             {msg && <p role="status" onClick={() => setMsg('')}>{msg}</p>}
-            {me && me.can && me.can.manage_notebook && <CommentSetting />}
+            {me && me.can && me.can.manage_notebook && <><CommentSetting /><InviteExistingSetting /></>}
             {open.length > 0 && <>
                 <h3>{__('Invitations', 'professional-notebook')}</h3>
                 <ul style={{ listStyle: 'none', padding: 0 }}>

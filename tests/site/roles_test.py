@@ -41,6 +41,7 @@ r = requests.get(B + '/me'); check('/me needs sign-in (401)', r.status_code == 4
 
 # --- Workspaces: shared and personal ---
 r = CL.post(B + '/workspaces/create', json={'name': 'Hack', 'color': '#123456', 'kind': 'shared'}); check('client cannot create a shared workspace (403)', r.status_code == 403, r.status_code)
+php("delete_option('pronb_invite_existing');")   # this suite checks the default: accept links
 mine = CL.post(B + '/workspaces/create', json={'name': 'Client home', 'color': '#123456'}).json(); check('client creates a personal workspace as its owner', mine.get('kind') == 'personal' and mine.get('role') == 'owner', mine)
 SH = OWN.post(B + '/workspaces/create', json={'name': 'Smith home search', 'color': '#0f766e', 'kind': 'shared'}).json(); check('owner creates a shared workspace as its owner', SH.get('kind') == 'shared' and SH.get('role') == 'owner', SH)
 check('a new shared workspace starts empty (no starter kit)', OWN.get(B + '/notes', params={'workspace_id': SH['id']}).json() == [], '')
@@ -136,6 +137,26 @@ check('the new person is a Notebook Member and a Viewer of the workspace', info 
 r = web.get(f'{SITE_URL}/wp-admin/', allow_redirects=False); check('a member is sent from wp-admin to the app page', r.status_code == 302 and '/pro/' in r.headers.get('Location', ''), (r.status_code, r.headers.get('Location')))
 r = web.get(f'{SITE_URL}/wp-admin/admin-ajax.php', allow_redirects=False); check('admin-ajax.php still answers members', r.status_code != 302, r.status_code)
 page = requests.get(f'{SITE_URL}/pro/?pronb_invite={ftok}').text; check('a used link says so on the app page', 'already been used' in page, '')
+
+# Inviting an email that already has an account (setting pronb_invite_existing, portal Members page).
+r = OWN.get(B + '/portal/invite-existing'); check('by default an existing account gets an accept link', r.ok and r.json().get('mode') == 'link', r.text)
+for who, sess in (('staff', STF), ('client', CL)):
+    r = sess.post(B + '/portal/invite-existing', json={'mode': 'add'}); check(f'{who} cannot change the invite setting', r.status_code in (401, 403), r.status_code)
+ex = CL.post(B + '/workspaces/create', json={'name': 'Existing test', 'color': '#123456'}).json()
+c2email = php("echo get_user_by('login','client2')->user_email;")
+r1 = CL.post(f"{B}/workspaces/{ex['id']}/users", json={'email': c2email, 'role': 'contributor'}).json()
+r2 = CL.post(f"{B}/workspaces/{ex['id']}/users", json={'email': 'nobody-here@example.test', 'role': 'contributor'}).json()
+check('with links, an existing account gets the same answer as a new email', r1.get('status') == r2.get('status') == 'invite_sent_to_new_user', (r1, r2))
+roles_now = {u['email']: u['role'] for u in CL.get(f"{B}/workspaces/{ex['id']}/users").json()}
+check('with links, the existing account is not added before accepting', c2email not in roles_now, roles_now)
+tok = last_token(c2email); check('the existing account is emailed an accept link', bool(tok), '')
+r = CL2.post(f'{B}/invites/{tok}/accept'); check('the existing account joins after accepting', r.ok and {u['email']: u['role'] for u in CL.get(f"{B}/workspaces/{ex['id']}/users").json()}.get(c2email) == 'contributor', r.text)
+r = CL.post(f"{B}/workspaces/{ex['id']}/users", json={'email': c2email, 'role': 'viewer'}).json(); check('inviting a member again says they are already a member', r.get('status') == 'already_member', r)
+r = OWN.post(B + '/portal/invite-existing', json={'mode': 'add'}); check('the notebook owner switches to adding existing accounts at once', r.ok and r.json().get('mode') == 'add', r.text)
+ex2 = CL.post(B + '/workspaces/create', json={'name': 'Existing test 2', 'color': '#123456'}).json()
+r = CL.post(f"{B}/workspaces/{ex2['id']}/users", json={'email': c2email, 'role': 'viewer'}).json()
+check('with add at once, the existing account is added straight away', r.get('status') == 'added_existing_user' and {u['email']: u['role'] for u in CL.get(f"{B}/workspaces/{ex2['id']}/users").json()}.get(c2email) == 'viewer', r)
+php("update_option('pronb_invite_existing', 'add');")   # as setup.php left it for the other suites
 
 passed = sum(1 for _, ok in results if ok)
 print(f'\n{passed}/{len(results)} passed')
