@@ -10,6 +10,7 @@ export const BLOCK_LISTS = {
     'dates': 'items',
     'photos': 'items',
     'files': 'items',
+    'table': 'rows',
 };
 
 /** New id for a list item or block, unique enough across devices. */

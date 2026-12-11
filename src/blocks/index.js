@@ -20,6 +20,7 @@ import ContactsBlock from './ContactsBlock';
 import DatesBlock from './DatesBlock';
 import PhotosBlock from './PhotosBlock';
 import FilesBlock from './FilesBlock';
+import TableBlock, { newColumn } from './TableBlock';
 import { BLOCK_LISTS, newId } from './lists';
 
 const itemCategories = (key) => (block) => (block[key] || []).map(i => i.category);
@@ -30,6 +31,7 @@ const BLOCKS = [
     { type: 'chore-chart', label: __('Chore Chart', 'professional-notebook'), icon: '💰', group: 'lists', Component: ChoreChartBlock, categories: itemCategories('rows') },
     { type: 'recipe-prep', label: __('Recipe', 'professional-notebook'), icon: '🍳', group: 'lists', Component: RecipePrepBlock },
     { type: 'links', label: __('Links', 'professional-notebook'), icon: '🔗', group: 'organize', Component: LinksBlock, create: () => ({ title: '', items: [] }) },
+    { type: 'table', label: __('Table', 'professional-notebook'), icon: '▦', group: 'lists', Component: TableBlock, create: () => ({ title: '', columns: [newColumn(__('Name', 'professional-notebook')), newColumn(__('Notes', 'professional-notebook'))], rows: [{ id: newId('row'), cells: {} }] }) },
     { type: 'contacts', label: __('Contacts', 'professional-notebook'), icon: '📇', group: 'organize', Component: ContactsBlock, create: () => ({ title: '', items: [] }) },
     { type: 'dates', label: __('Dates', 'professional-notebook'), icon: '📅', group: 'organize', Component: DatesBlock, create: () => ({ title: '', items: [] }) },
     { type: 'photos', label: __('Photos', 'professional-notebook'), icon: '🖼️', group: 'media', Component: PhotosBlock, create: () => ({ title: '', items: [] }) },
