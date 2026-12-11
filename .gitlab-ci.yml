@@ -57,7 +57,7 @@ build:
 .deps:
   script:
     # Debian 11 (the PHP 7.4 image) has moved to archive.debian.org.
-    - if grep -q bullseye /etc/os-release; then sed -i 's#deb.debian.org#archive.debian.org#g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null; fi
+    - if grep -q bullseye /etc/os-release; then for f in /etc/apt/sources.list /etc/apt/sources.list.d/*; do if [ -f "$f" ]; then sed -i 's#deb.debian.org#archive.debian.org#g' "$f"; fi; done; fi
     - apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $PACKAGES > /dev/null
 
 .tests:
