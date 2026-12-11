@@ -567,3 +567,121 @@ function pronb_builtin_template_content( $template_id ) {
 	$slug = substr( $template_id, 8 );
 	return isset( $all[ $slug ]['content'] ) ? $all[ $slug ]['content'] : null;
 }
+
+/* -------------------------------------------------------------------------
+ * Text templates (snippets)
+ * ---------------------------------------------------------------------- */
+
+/** "note" or "snippet". Templates saved before snippets existed are note templates. */
+function pronb_template_kind( $template_id ) {
+	return 'snippet' === get_post_meta( $template_id, '_pronb_template_kind', true ) ? 'snippet' : 'note';
+}
+
+/** A text template as stored JSON (see pronb_encode_note_content for the flags). */
+function pronb_encode_snippet( $html ) {
+	$flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+	return wp_slash(
+		wp_json_encode(
+			array(
+				'kind' => 'snippet',
+				'html' => pronb_kses_note_html( $html ),
+			),
+			$flags
+		)
+	);
+}
+
+/**
+ * Text templates that ship with the plugin. Placeholders are filled in when one is
+ * inserted: {{date}}, {{time}}, {{me}}, {{note}}, {{workspace}}.
+ *
+ * @return array slug => [ title, content => [ kind, html ] ]
+ */
+function pronb_builtin_snippets() {
+	$h = function ( $text ) {
+		return esc_html( $text );
+	};
+	$snippets = array(
+		'client-meeting' => array(
+			'title' => __( 'Client meeting', 'professional-notebook' ),
+			'html'  => '<h3>' . $h( __( 'Client meeting', 'professional-notebook' ) ) . ' · {{date}}</h3>'
+				. '<p><strong>' . $h( __( 'Notes by:', 'professional-notebook' ) ) . '</strong> {{me}}</p>'
+				. '<p><strong>' . $h( __( 'Who was there:', 'professional-notebook' ) ) . '</strong> </p>'
+				. '<p><strong>' . $h( __( 'What we discussed:', 'professional-notebook' ) ) . '</strong> </p>'
+				. '<p><strong>' . $h( __( 'Decisions:', 'professional-notebook' ) ) . '</strong> </p>'
+				. '<ul class="pn-todo"><li data-checked="false">' . $h( __( 'Next steps', 'professional-notebook' ) ) . '</li></ul>',
+		),
+		'phone-call' => array(
+			'title' => __( 'Phone call', 'professional-notebook' ),
+			'html'  => '<h3>' . $h( __( 'Phone call', 'professional-notebook' ) ) . ' · {{date}}</h3>'
+				. '<p><strong>' . $h( __( 'Time:', 'professional-notebook' ) ) . '</strong> {{time}}</p>'
+				. '<p><strong>' . $h( __( 'With:', 'professional-notebook' ) ) . '</strong> </p>'
+				. '<p><strong>' . $h( __( 'About:', 'professional-notebook' ) ) . '</strong> </p>'
+				. '<ul class="pn-todo"><li data-checked="false">' . $h( __( 'Follow up', 'professional-notebook' ) ) . '</li></ul>',
+		),
+		'visit-notes' => array(
+			'title' => __( 'Visit notes', 'professional-notebook' ),
+			'html'  => '<h3>' . $h( __( 'Visit notes', 'professional-notebook' ) ) . ' · {{date}}</h3>'
+				. '<p><strong>' . $h( __( 'Where:', 'professional-notebook' ) ) . '</strong> </p>'
+				. '<p><strong>' . $h( __( 'What we liked:', 'professional-notebook' ) ) . '</strong> </p>'
+				. '<p><strong>' . $h( __( 'Concerns:', 'professional-notebook' ) ) . '</strong> </p>'
+				. '<div class="pn-callout" data-tone="info"><p><strong>' . $h( __( 'Questions to ask:', 'professional-notebook' ) ) . '</strong> </p></div>',
+		),
+		'next-steps' => array(
+			'title' => __( 'Next steps', 'professional-notebook' ),
+			'html'  => '<h3>' . $h( __( 'Next steps', 'professional-notebook' ) ) . ' · {{date}}</h3>'
+				. '<p>' . $h( __( 'For', 'professional-notebook' ) ) . ' {{workspace}}</p>'
+				. '<ul class="pn-todo"><li data-checked="false">' . $h( __( 'Step one', 'professional-notebook' ) ) . '</li>' . '<li data-checked="false">' . $h( __( 'Step two', 'professional-notebook' ) ) . '</li></ul>'
+				. '<div class="pn-callout" data-tone="warn"><p><strong>' . $h( __( 'Deadline:', 'professional-notebook' ) ) . '</strong> </p></div>',
+		),
+	);
+	$out = array();
+	foreach ( $snippets as $slug => $s ) {
+		$out[ $slug ] = array(
+			'title'   => $s['title'],
+			'content' => array(
+				'kind' => 'snippet',
+				'html' => $s['html'],
+			),
+		);
+	}
+
+	/**
+	 * Filters the built-in text templates.
+	 *
+	 * @param array $out slug => [ title, content => [ kind, html ] ].
+	 */
+	return apply_filters( 'pronb_builtin_snippets', $out );
+}
+
+/**
+ * Create a template from a backup or starter kit entry (note templates and text templates).
+ *
+ * @param array $t     Entry with title, content and optional kind.
+ * @param int   $ws_id Workspace it belongs to (0 = global).
+ * @return int|WP_Error New template id.
+ */
+function pronb_import_template( $t, $ws_id ) {
+	$is_snippet = 'snippet' === ( $t['kind'] ?? '' );
+	if ( $is_snippet ) {
+		$content = is_string( $t['content'] ) ? json_decode( $t['content'], true ) : $t['content'];
+		$encoded = pronb_encode_snippet( is_array( $content ) && isset( $content['html'] ) ? (string) $content['html'] : '' );
+	} else {
+		$encoded = pronb_encode_note_content( $t['content'] );
+	}
+	$id = wp_insert_post(
+		array(
+			'post_title'   => sanitize_text_field( $t['title'] ?? '' ),
+			'post_content' => $encoded,
+			'post_type'    => 'pronb_template',
+			'post_status'  => 'publish',
+		)
+	);
+	if ( $id && ! is_wp_error( $id ) ) {
+		update_post_meta( $id, '_pronb_workspace_id', intval( $ws_id ) );
+		if ( $is_snippet ) {
+			update_post_meta( $id, '_pronb_template_kind', 'snippet' );
+		}
+	}
+	return $id;
+}

@@ -1,4 +1,4 @@
-// Text formats in the browser: "/" opens the insert menu, typing filters it, Enter inserts; the note keeps it after a reload.
+// Text templates in the browser (from Family Notebook !49), after the text-format checks:: "/" opens the insert menu, typing filters it, Enter inserts; the note keeps it after a reload.
 // cp tests/site/formats_ui.js /tmp/f.js && node /tmp/f.js
 const { chromium } = require('playwright');
 const U = 'http://localhost:8099';
@@ -24,10 +24,15 @@ const U = 'http://localhost:8099';
   check('Enter inserts a divider', await ed.locator('hr').count() === 1);
   await p.keyboard.type('/warning'); await p.waitForTimeout(200); await p.keyboard.press('Enter'); await p.keyboard.type('Bring ID');
   check('a warning callout is inserted', await ed.locator('.pn-callout').count() === 1);
+  await p.keyboard.press('Enter'); await p.keyboard.type('/client'); await p.waitForTimeout(800);
+  check('a built-in text template is offered in the menu', (await p.locator('.pn-slash-item').allInnerTexts()).some(t => t.includes('Client meeting')));
+  await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+  const txt = await ed.innerText();
+  check('the template is inserted with {{me}} and {{date}} filled in', txt.includes('Client meeting') && !txt.includes('{{') && /Notes by:\s*\S/.test(txt));
   await p.locator('body').click({ position: { x: 5, y: 5 } }); await p.waitForTimeout(2500); // blur saves
   await p.reload(); await p.waitForTimeout(2500);
   const c = (await api(`/notes/${n.id}`)).content.tabs[0].blocks[0].content;
-  check('divider and callout are saved', c.includes('<hr') && c.includes('pn-callout') && c.includes('Bring ID'));
+  check('divider, callout and template are saved', c.includes('<hr') && c.includes('pn-callout') && c.includes('Bring ID') && c.includes('Client meeting'));
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
   console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
 })();
