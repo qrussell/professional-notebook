@@ -1,0 +1,54 @@
+// Organize in the browser: Add Block sheet, a Links block, a Contacts block, Search opening the matching page.
+// Copy outside the repo and run with Node (preinstalled Playwright): cp tests/site/organize_ui.js /tmp/o.js && node /tmp/o.js
+const { chromium } = require('playwright');
+const U = 'http://localhost:8099';
+(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' }); const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const ok = []; const check = (n, c) => { ok.push(!!c); console.log(c ? 'PASS' : 'FAIL', n); };
+  await p.goto(U + '/wp-login.php'); await p.fill('#user_login', 'admin'); await p.fill('#user_pass', 'admin-pass-123'); await p.click('#wp-submit'); await p.waitForLoadState('networkidle');
+  // A note to work in, made over REST with the signed-in cookie.
+  const nonce = await (await p.goto(U + '/wp-admin/admin-ajax.php?action=rest-nonce')).text();
+  const api = (path, data) => p.evaluate(async ([path, data, nonce]) => (await fetch('/wp-json/professional-notebook/v1' + path, { method: data ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce }, body: data ? JSON.stringify(data) : undefined })).json(), [path, data, nonce]);
+  const ws = await api('/workspaces/create', { name: 'UI organize', color: '#0f766e' });
+  const f = await api('/notes/create', { workspace_id: ws.id, title: 'Info', parent_id: 0 });
+  const n = await api('/notes/create', { workspace_id: ws.id, title: 'Contacts note', parent_id: f.id });
+  await p.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`); await p.waitForTimeout(2500);
+  // An empty note opens in Edit Layout.
+  await p.getByRole('button', { name: '+ Add Block' }).click();
+  for (const g of ['Write', 'Lists', 'Organize']) check(`Add Block sheet has the ${g} group`, await p.locator('.pn-add-group h4', { hasText: g }).count());
+  await p.locator('.pn-add-tile', { hasText: 'Contacts' }).click();
+  check('a Contacts block was added', await p.locator('.pn-org-block').count() === 1);
+  await p.getByRole('button', { name: '+ Add Block' }).click(); await p.locator('.pn-add-tile', { hasText: 'Links' }).click();
+  check('a Links block was added', await p.locator('.pn-org-block').count() === 2);
+  await p.screenshot({ path: '/tmp/pn-organize-edit.png' }); // not fullPage: its viewport change can make the next click see the old layout
+  await p.waitForTimeout(300); // a click within a few ms of adding a block can still see the old layout; people are slower
+  // Save and leave edit mode (service workers blocked so every request is seen here).
+  await Promise.all([p.waitForResponse(r => r.request().method() !== 'GET' && r.url().includes(`/notes/${n.id}`) /* apiFetch sends PUT as POST + X-HTTP-Method-Override */), p.getByRole('button', { name: 'Save Changes' }).click()]);
+  await p.waitForTimeout(1500);
+  await p.waitForTimeout(500);
+  // Fill contents over REST, then search for them in the UI.
+  const note = await api(`/notes/${n.id}`);
+  check('the two new blocks were saved', note.content && note.content.tabs && note.content.tabs[0].blocks.map(x => x.type).join() === 'contacts,links');
+  const tabs = note.content.tabs; tabs[0].blocks[0].items = [{ id: 'c1', name: 'Avery Quill', role: 'Account manager', phone: '555-0100', email: 'avery@example.test' }];
+  tabs[0].blocks[1].items = [{ id: 'l1', url: 'https://example.com/', title: 'Client portal', category: 'Account' }];
+  tabs.push({ id: 'tab_two', title: 'Second page', blocks: [{ id: 'b2', type: 'rich-text', content: '<p>Zebracorn appointment</p>' }] });
+  await p.evaluate(async ([id, tabs, lm, nonce]) => fetch('/wp-json/professional-notebook/v1/notes/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce }, body: JSON.stringify({ title: 'Contacts note', content: { tabs }, last_modified: lm }) }), [n.id, tabs, note.last_modified, nonce]);
+  await p.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}`); await p.waitForTimeout(2500);
+  await p.getByRole('button', { name: /Search/ }).first().click();
+  await p.locator('.pn-search-form input').fill('zebracorn'); await p.waitForTimeout(1500);
+  check('search shows one result', await p.locator('.pn-search-hit').count() === 1);
+  check('the match is highlighted', await p.locator('.pn-search-snippet mark').count() > 0);
+  await p.screenshot({ path: '/tmp/pn-organize-search.png' });
+  await p.locator('.pn-search-hit').first().click(); await p.waitForTimeout(2500);
+  check('the note opens on the matching page', (await p.locator('body').innerText()).includes('Zebracorn appointment'));
+  // Search left the note on its second page; reload to open it on the first.
+  await p.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`); await p.reload(); await p.waitForTimeout(2500);
+  const body = await p.locator('body').innerText();
+  check('the contact shows with Call and Email buttons', body.includes('Avery Quill') && await p.locator('a.pn-chip-btn[href^="tel:"]').count() && await p.locator('a.pn-chip-btn[href^="mailto:"]').count());
+  check('the link shows', await p.locator('a.pn-org-name[href="https://example.com/"]').count() === 1);
+  await p.screenshot({ path: '/tmp/pn-organize-view.png', fullPage: true });
+  check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`);
+  await b.close();
+})();
