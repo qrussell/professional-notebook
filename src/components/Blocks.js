@@ -5,7 +5,7 @@ import apiFetch from '@wordpress/api-fetch';
 // -----------------------------
 // 1. CHECKLIST BLOCK
 // -----------------------------
-export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
+export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true }) => {
     const [focusedCatId, setFocusedCatId] = useState(null);
     const items = block.items || [];
 
@@ -45,6 +45,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
     };
 
     const handleToggleItem = (itemId, currentCompleted) => {
+        if (!canTick) return; // Viewers: their ticks would never be saved.
         const newItems = items.map(item => item.id === itemId ? { ...item, completed: !currentCompleted } : item);
         updateBlock(block.id, { items: newItems }, true);
     };
@@ -158,7 +159,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
                         )}
                         {groupedItems[cat].map(item => (
                             <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', opacity: item.completed ? 0.6 : 1 }}>
-                                <input type="checkbox" checked={item.completed} onChange={() => handleToggleItem(item.id, item.completed)} style={{ transform: 'scale(1.2)', cursor: 'pointer', flexShrink: 0 }} />
+                                <input type="checkbox" checked={item.completed} disabled={!canTick} onChange={() => handleToggleItem(item.id, item.completed)} style={{ transform: 'scale(1.2)', cursor: canTick ? 'pointer' : 'default', flexShrink: 0 }} />
                                 <span style={{ flex: 1, textAlign: 'left', fontSize: '16px', textDecoration: item.completed ? 'line-through' : 'none', color: '#334155' }}>
                                     {item.text || __('Empty item', 'professional-notebook')}
                                 </span>
@@ -180,7 +181,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
 // -----------------------------
 // 2. CHORE CHART BLOCK
 // -----------------------------
-export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
+export const ChoreChartBlock = ({ block, updateBlock, isEditMode, canTick = true }) => {
     const [focusedCatId, setFocusedCatId] = useState(null);
     const inputRefs = useRef({}); 
     
@@ -209,6 +210,7 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
     };
 
     const handleToggleDay = (rowId, dayIndex) => {
+        if (!canTick) return;
         updateBlock(block.id, {
             rows: rows.map(r => {
                 if (r.id === rowId) {
@@ -477,7 +479,7 @@ export const scaleQty = (qty, multiplier) => {
     return `${scaled}${parsed.rest}`;
 };
 
-export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, noteTitle, canEdit = true }) => {
+export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, noteTitle, canEdit = true, canTick = true }) => {
     const ingredients = block.ingredients || [];
     const instructions = block.instructions || '<p><br></p>';
     const yieldMultiplier = block.yieldMultiplier || 1;
@@ -780,7 +782,8 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
                                     <input 
                                         type="checkbox" 
                                         checked={!!ing.completed} 
-                                        onChange={() => handleUpdateIngredient(ing.id, 'completed', !ing.completed)} 
+                                        disabled={!canTick}
+                                        onChange={() => canTick && handleUpdateIngredient(ing.id, 'completed', !ing.completed)} 
                                         style={{ transform: 'scale(1.2)', cursor: 'pointer', marginTop: '4px', flexShrink: 0 }} 
                                     />
                                     <span style={{ fontSize: '16px', color: ing.completed ? '#94a3b8' : '#334155', textDecoration: ing.completed ? 'line-through' : 'none', wordBreak: 'break-word', whiteSpace: 'pre-wrap' }}>
