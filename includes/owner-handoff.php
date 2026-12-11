@@ -147,9 +147,9 @@ function pronb_send_owner_setup_email( $user, $link ) {
 	$admin = wp_get_current_user();
 	/* translators: 1: name of the person who set up the site, 2: site name */
 	$lead = sprintf( esc_html__( '%1$s has set up a private client notebook for you on %2$s. Choose a password to open it, then add your business name, logo and contact card, and invite your first clients.', 'professional-notebook' ), esc_html( $admin->display_name ), esc_html( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) );
-	/* translators: %s: person's name */
 	$message = '<html><body style="font-family: sans-serif; color: #334155;">'
 		. '<h2>' . esc_html__( 'Set up your notebook', 'professional-notebook' ) . '</h2>'
+		/* translators: %s: person's name */
 		. '<p>' . sprintf( esc_html__( 'Hi %s,', 'professional-notebook' ), esc_html( $user->display_name ) ) . '</p>'
 		. '<p>' . $lead . '</p>'
 		. '<p><br><a href="' . esc_url( $link ) . '" style="background:#0f172a; color:#fff; padding:10px 20px; text-decoration:none; border-radius:6px; display:inline-block;">' . esc_html__( 'Set up your notebook', 'professional-notebook' ) . '</a><br><br></p>'
