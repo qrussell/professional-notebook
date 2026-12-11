@@ -1,0 +1,143 @@
+{
+ "id": "household",
+ "title": "Household",
+ "templates": [
+  {
+   "id": "household",
+   "title": "Household",
+   "color": "#0284c7",
+   "description": "Shopping list, home upkeep through the year and important household information.",
+   "folders": [
+    {
+     "title": "Groceries",
+     "notes": [
+      {
+       "title": "Shopping List",
+       "content": {
+        "tabs": [
+         {
+          "id": "tab_1781239764417",
+          "title": "Page 1",
+          "blocks": [
+           {
+            "id": "blk_6a29be65a1317",
+            "type": "rich-text",
+            "content": "This is my first note, I want to make a list of items"
+           },
+           {
+            "id": "blk_1781120618040",
+            "type": "checklist",
+            "items": [
+             {
+              "id": 1781120619342,
+              "text": "Bananas",
+              "completed": false,
+              "category": "Produce"
+             },
+             {
+              "id": 1781120627973,
+              "text": "Nuts",
+              "completed": false,
+              "category": "Snacks"
+             },
+             {
+              "id": 1781120635316,
+              "text": "Milk",
+              "completed": false,
+              "category": "Dary"
+             },
+             {
+              "id": 1781142404954,
+              "text": "Yogert",
+              "category": "Dary",
+              "completed": false
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "Home",
+     "notes": [
+      {
+       "title": "Home upkeep",
+       "tabs": [
+        {
+         "title": "Home upkeep",
+         "blocks": [
+          {
+           "checklist": [
+            [
+             "Every month",
+             "Test smoke and CO alarms"
+            ],
+            [
+             "Every month",
+             "Clean the kitchen sink disposal and range hood filter"
+            ],
+            [
+             "Spring",
+             "Service the air conditioning"
+            ],
+            [
+             "Spring",
+             "Clean gutters"
+            ],
+            [
+             "Spring",
+             "Check outside taps and hoses"
+            ],
+            [
+             "Autumn",
+             "Service the furnace or boiler"
+            ],
+            [
+             "Autumn",
+             "Clean gutters again"
+            ],
+            [
+             "Autumn",
+             "Drain and shut off outside taps"
+            ],
+            [
+             "Every year",
+             "Flush the water heater"
+            ],
+            [
+             "Every year",
+             "Replace HVAC filters"
+            ],
+            [
+             "Every year",
+             "Check the roof and attic for leaks"
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Important information",
+       "tabs": [
+        {
+         "title": "Important information",
+         "blocks": [
+          {
+           "text": "<h3>Household information</h3><ul><li>Water shut-off:</li><li>Electrical panel:</li><li>Wi-Fi network:</li><li>Bin collection day:</li></ul><h3>Useful numbers</h3><ul><li>Doctor:</li><li>Vet:</li><li>Plumber:</li><li>Electrician:</li></ul>"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

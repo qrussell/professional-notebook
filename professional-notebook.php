@@ -23,6 +23,10 @@ define( 'PRONB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 require_once PRONB_PLUGIN_DIR . 'includes/roles.php';
 require_once PRONB_PLUGIN_DIR . 'includes/invites.php';
+require_once PRONB_PLUGIN_DIR . 'includes/template-packs.php';
+require_once PRONB_PLUGIN_DIR . 'includes/announcements.php';
+require_once PRONB_PLUGIN_DIR . 'includes/consent.php';
+require_once PRONB_PLUGIN_DIR . 'includes/usage.php';
 
 /**
  * 1. The WordPress toolbar on the Professional Notebook page.
@@ -451,9 +455,14 @@ function pronb_api_create_workspace($request) {
     ]);
 
     $starter_id = intval(get_option('pronb_starter_workspace_id', 0));
-    
-    // Shared workspaces start empty (template packs come with the owner portal); personal ones get the starter kit.
-    if ('personal' === $kind && $starter_id > 0 && $starter_id !== $workspace_id) {
+
+    // A template from a pack (templates/*.json), "blank", or nothing: shared workspaces then
+    // start empty and personal ones get the starter kit.
+    $template = sanitize_key( $params['template'] ?? '' );
+    if ( '' !== $template && 'blank' !== $template ) {
+        pronb_apply_pack_template( $workspace_id, sanitize_key( $params['pack'] ?? '' ), $template );
+    }
+    if ('personal' === $kind && '' === $template && $starter_id > 0 && $starter_id !== $workspace_id) {
         $folders = get_posts([
             'post_type'      => 'pronb_note_page',
             'post_parent'    => 0,

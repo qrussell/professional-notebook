@@ -4,6 +4,7 @@ import apiFetch from '@wordpress/api-fetch';
 import NoteEditor from './NoteEditor';
 import { useNav, navigate, goBack, getDirection, level as navLevel } from '../nav';
 import { Sheet, ActionMenu, Icon, useIsMobile, roleLabel } from './ui';
+import { ProvidedBy } from './StayInTouch';
 
 // Helper function to safely format ANY database color string into a valid HTML5 picker color
 const formatColorForPicker = (hexColor) => {
@@ -739,6 +740,9 @@ const WorkspaceView = ({ workspace, onBack }) => {
                     </main>
                 </div>
             )}
+
+            {/* "Provided by" line in members' own workspaces (shared ones carry the business card) */}
+            {workspace.kind !== 'shared' && !activeNoteId && <ProvidedBy />}
 
             {/* QUICK ADD */}
             {canEdit && !activeNoteId && (

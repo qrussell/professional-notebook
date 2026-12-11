@@ -23,6 +23,7 @@ Copy-Item -Path ".\readme.md" -Destination $PluginFolder -ErrorAction SilentlyCo
 Copy-Item -Path ".\build" -Destination $PluginFolder -Recurse
 Copy-Item -Path ".\assets" -Destination $PluginFolder -Recurse -ErrorAction SilentlyContinue
 Copy-Item -Path ".\includes" -Destination $PluginFolder -Recurse
+Copy-Item -Path ".\templates" -Destination $PluginFolder -Recurse
 Copy-Item -Path ".\languages" -Destination $PluginFolder -Recurse -ErrorAction SilentlyContinue
 
 Write-Host "Manually compiling Linux-friendly ZIP headers..." -ForegroundColor Cyan

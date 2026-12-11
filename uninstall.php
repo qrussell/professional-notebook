@@ -16,7 +16,7 @@ global $wpdb;
  * Direct SQL instead of wp_delete_post(): a family notebook can hold thousands
  * of notes, and deleting them one by one could time out.
  */
-$pronb_post_types = array( 'pronb_note_page', 'pronb_template' );
+$pronb_post_types = array( 'pronb_note_page', 'pronb_template', 'pronb_announcement' );
 
 foreach ( $pronb_post_types as $pronb_post_type ) {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
@@ -49,10 +49,18 @@ foreach ( array( 'pronb_workspaces', 'pronb_workspace_members', 'pronb_invites' 
 /**
  * 3. DELETE PLUGIN OPTIONS
  */
-foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup' ) as $pronb_option ) {
+foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer' ) as $pronb_option ) {
 	delete_option( 'pronb_' . $pronb_option );
 }
 delete_option( 'pronb_data_version' );
+
+/**
+ * 3b. DELETE THE PLUGIN'S USER META
+ * Last seen, announcement dismissals, footer choice and marketing consent (with its history).
+ */
+foreach ( array( 'pronb_last_seen', 'pronb_dismissed', 'pronb_hide_footer', 'pronb_marketing_consent', 'pronb_marketing_consent_history' ) as $pronb_meta_key ) {
+	delete_metadata( 'user', 0, $pronb_meta_key, '', true );
+}
 
 /**
  * 4. REMOVE THE PLUGIN'S ROLES

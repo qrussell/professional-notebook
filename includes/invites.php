@@ -538,6 +538,8 @@ function pronb_render_invite_card() {
 	echo '<p><label style="' . esc_attr( $label ) . '">' . esc_html__( 'Email', 'professional-notebook' ) . '</label><input type="email" value="' . esc_attr( $invite->email ) . '" style="' . esc_attr( $input ) . ' background: #f8fafc;" readonly></p>';
 	echo '<p><label for="pronb-invite-name" style="' . esc_attr( $label ) . '">' . esc_html__( 'Your name', 'professional-notebook' ) . '</label><input type="text" name="name" id="pronb-invite-name" autocomplete="name" maxlength="100" style="' . esc_attr( $input ) . '" required></p>';
 	echo '<p><label for="pronb-invite-pass" style="' . esc_attr( $label ) . '">' . esc_html__( 'Choose a password', 'professional-notebook' ) . '</label><input type="password" name="password" id="pronb-invite-pass" autocomplete="new-password" minlength="8" style="' . esc_attr( $input ) . '" required></p>';
+	/** Extra sign-up fields (the marketing consent box, includes/consent.php). */
+	do_action( 'pronb_invite_signup_fields' );
 	echo '<p><input type="submit" value="' . esc_attr__( 'Create account and join', 'professional-notebook' ) . '" style="' . esc_attr( $button ) . '"></p>';
 	echo '</form>';
 	echo '<p style="text-align: center; font-size: 14px;"><a href="' . esc_url( wp_login_url( $here ) ) . '">' . esc_html__( 'I already have an account', 'professional-notebook' ) . '</a></p>';
@@ -603,6 +605,8 @@ function pronb_handle_invite_signup() {
 	if ( is_wp_error( $user_id ) ) {
 		$back( 'failed' );
 	}
+	/** The account exists: save extra sign-up fields (marketing consent). The form's nonce was checked above. */
+	do_action( 'pronb_invite_signup_created', $user_id );
 	$ws = pronb_accept_invite( $invite, $user_id );
 	wp_set_current_user( $user_id );
 	wp_set_auth_cookie( $user_id, true );
