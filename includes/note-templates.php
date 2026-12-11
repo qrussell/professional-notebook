@@ -84,6 +84,16 @@ function pronb_ntpl_chores( $id, $rows ) {
 	);
 }
 
+/** Empty Dates block with a title. */
+function pronb_ntpl_dates( $id, $title ) {
+	return array(
+		'id'    => 'blk_' . $id,
+		'type'  => 'dates',
+		'title' => $title,
+		'items' => array(),
+	);
+}
+
 /** One page (tab). */
 function pronb_ntpl_page( $id, $title, $blocks ) {
 	return array(
@@ -160,6 +170,13 @@ function pronb_note_template_packs() {
 					'icon'        => '✅',
 					'description' => __( 'The first steps with a new client, from paperwork to the first meeting.', 'professional-notebook' ),
 					'content'     => array( 'tabs' => array( pronb_ntpl_page( 'start', __( 'Getting started', 'professional-notebook' ), array( pronb_ntpl_checklist( 'start_list', array( array( __( 'Sign the agreement', 'professional-notebook' ), __( 'Paperwork', 'professional-notebook' ) ), array( __( 'Send ID and documents', 'professional-notebook' ), __( 'Paperwork', 'professional-notebook' ) ), array( __( 'Set up the client portal', 'professional-notebook' ), __( 'Accounts', 'professional-notebook' ) ), array( __( 'Book the first meeting', 'professional-notebook' ), __( 'Meetings', 'professional-notebook' ) ) ) ) ) ) ) ),
+				),
+				'key-dates' => array(
+					'kind'        => 'note',
+					'title'       => __( 'Key dates', 'professional-notebook' ),
+					'icon'        => '📅',
+					'description' => __( 'Deadlines, appointments and renewals for a client, shown in Upcoming before they come round.', 'professional-notebook' ),
+					'content'     => array( 'tabs' => array( pronb_ntpl_page( 'dates', __( 'Key dates', 'professional-notebook' ), array( pronb_ntpl_dates( 'client_dates', __( 'Deadlines and appointments', 'professional-notebook' ) ) ) ) ) ),
 				),
 				'meeting-page' => array(
 					'kind'        => 'page',
@@ -265,6 +282,18 @@ function pronb_note_template_packs() {
 						),
 					),
 				),
+				'family-dates'     => array(
+					'kind'        => 'note',
+					'title'       => __( 'Family dates', 'professional-notebook' ),
+					'icon'        => '🎂',
+					'description' => __( 'Birthdays, anniversaries and renewals, shown in Upcoming before they come round.', 'professional-notebook' ),
+					'content'     => array(
+						'tabs' => array(
+							pronb_ntpl_page( 'birthdays', __( 'Birthdays', 'professional-notebook' ), array( pronb_ntpl_dates( 'birthdays_dates', __( 'Birthdays and anniversaries', 'professional-notebook' ) ) ) ),
+							pronb_ntpl_page( 'renewals', __( 'Renewals', 'professional-notebook' ), array( pronb_ntpl_dates( 'renewal_dates', __( 'Renewals and bills', 'professional-notebook' ) ) ) ),
+						),
+					),
+				),
 				'chores'           => array(
 					'kind'        => 'note',
 					'title'       => __( 'Weekly chores', 'professional-notebook' ),
@@ -305,7 +334,7 @@ function pronb_note_template_packs() {
 					'content'     => array(
 						'tabs' => array(
 							pronb_ntpl_page( 'contacts', __( 'Contacts', 'professional-notebook' ), array( pronb_ntpl_contacts( 'class_people', __( 'Teachers and school office', 'professional-notebook' ) ) ) ),
-							pronb_ntpl_page( 'schedule', __( 'Schedule', 'professional-notebook' ), array( pronb_ntpl_text( 'schedule_days', pronb_ntpl_fields( array( __( 'Monday:', 'professional-notebook' ), __( 'Tuesday:', 'professional-notebook' ), __( 'Wednesday:', 'professional-notebook' ), __( 'Thursday:', 'professional-notebook' ), __( 'Friday:', 'professional-notebook' ) ) ) . pronb_ntpl_callout( 'info', __( 'Pick-up time:', 'professional-notebook' ) ) ) ) ),
+							pronb_ntpl_page( 'schedule', __( 'Schedule', 'professional-notebook' ), array( pronb_ntpl_dates( 'school_dates', __( 'School dates', 'professional-notebook' ) ), pronb_ntpl_text( 'schedule_days', pronb_ntpl_fields( array( __( 'Monday:', 'professional-notebook' ), __( 'Tuesday:', 'professional-notebook' ), __( 'Wednesday:', 'professional-notebook' ), __( 'Thursday:', 'professional-notebook' ), __( 'Friday:', 'professional-notebook' ) ) ) . pronb_ntpl_callout( 'info', __( 'Pick-up time:', 'professional-notebook' ) ) ) ) ),
 							pronb_ntpl_page( 'links', __( 'Links', 'professional-notebook' ), array( pronb_ntpl_links( 'school_portals', array( __( 'Portals', 'professional-notebook' ), __( 'Homework', 'professional-notebook' ), __( 'Activities', 'professional-notebook' ) ) ) ) ),
 							pronb_ntpl_page(
 								'supplies',

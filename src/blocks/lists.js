@@ -7,6 +7,7 @@ export const BLOCK_LISTS = {
     'chore-chart': 'rows',
     'links': 'items',
     'contacts': 'items',
+    'dates': 'items',
 };
 
 /** New id for a list item or block, unique enough across devices. */
