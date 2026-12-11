@@ -596,6 +596,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNote(note.id); } }}>
                             <span className="pn-row-icon" aria-hidden="true">📝</span>
                             <span className="pn-row-text"><span className="pn-row-title" style={{ display: 'block' }}>{note.title}</span></span>
+                            {note.comments > 0 && <span className="pn-row-comments" title={sprintf(_n('%d comment', '%d comments', note.comments, 'professional-notebook'), note.comments)}>💬 {note.comments}</span>}
                             {canEdit && <ActionMenu items={noteActions(note)} isMobile={isMobile} label={__('Note actions', 'professional-notebook')} title={note.title} />}
                             <span className="pn-row-chev">{Icon.chevron(22)}</span>
                         </div>
@@ -616,6 +617,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
             onClose={() => goBack()}
             canEdit={canEdit}
             canTick={canTick}
+            canManage={canManageUsers}
             onNoteCreated={(newNote) => {
                 setItems([...items, newNote]);
                 openNote(newNote.id);

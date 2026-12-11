@@ -302,6 +302,8 @@ function pronb_forbidden( $message = '' ) {
 require_once PRONB_PLUGIN_DIR . 'includes/blocks.php';
 require_once PRONB_PLUGIN_DIR . 'includes/note-templates.php';
 require_once PRONB_PLUGIN_DIR . 'includes/dates.php';
+require_once PRONB_PLUGIN_DIR . 'includes/comments.php';
+require_once PRONB_PLUGIN_DIR . 'includes/comment-settings.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -376,6 +378,8 @@ function pronb_register_api_endpoints() {
     ]);
     register_rest_route( 'professional-notebook/v1', '/export/(?P<id>\d+)', ['methods' => 'GET', 'callback' => 'pronb_api_export_template', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'professional-notebook/v1', '/import', ['methods' => 'POST', 'callback' => 'pronb_api_import_template', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'professional-notebook/v1', '/notes/(?P<id>\d+)/comments', [['methods' => 'GET', 'callback' => 'pronb_api_get_comments', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'pronb_api_add_comment', 'permission_callback' => 'is_user_logged_in']]);
+    register_rest_route( 'professional-notebook/v1', '/comments/(?P<id>\d+)', [['methods' => 'PUT', 'callback' => 'pronb_api_edit_comment', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'DELETE', 'callback' => 'pronb_api_delete_comment', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'professional-notebook/v1', '/upcoming', ['methods' => 'GET', 'callback' => 'pronb_api_upcoming', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'professional-notebook/v1', '/templates', [['methods' => 'GET', 'callback' => 'pronb_api_get_templates', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'pronb_api_save_template', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'professional-notebook/v1', '/search', ['methods' => 'GET', 'callback' => 'pronb_api_search', 'permission_callback' => 'is_user_logged_in']);
@@ -537,7 +541,7 @@ function pronb_api_get_notes($request) {
     if ( ! pronb_is_user_authorized_for_workspace( $ws ) ) return pronb_forbidden( __('Unauthorized', 'professional-notebook') );
     $query = new WP_Query(['post_type' => 'pronb_note_page', 'posts_per_page' => -1, 'post_status' => 'publish', 'meta_query' => [['key' => '_pronb_workspace_id', 'value' => $ws]]]);
     $items = [];
-    foreach($query->posts as $p) $items[] = ['id' => $p->ID, 'title' => $p->post_title, 'parent_id' => $p->post_parent];
+    foreach($query->posts as $p) $items[] = ['id' => $p->ID, 'title' => $p->post_title, 'parent_id' => $p->post_parent, 'comments' => (int) $p->comment_count];
     return rest_ensure_response($items);
 }
 

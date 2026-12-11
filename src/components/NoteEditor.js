@@ -9,6 +9,7 @@ import { setLeaveGuard, takePendingPage } from '../nav';
 import { isTextEditing } from './RichTextEditor';
 import PageTabs, { pageTabStyles, pageChipStyles } from './PageTabs';
 import { TemplateGallery, SaveTemplateSheet, pageFromTemplate } from './TemplateGallery';
+import Comments from './Comments';
 
 // What the server stored after cleaning the HTML; the base for later merges.
 const storedTabs = (res, sent) => {
@@ -16,7 +17,7 @@ const storedTabs = (res, sent) => {
     return stored.length ? stored : sent;
 };
 
-const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved, canEdit = true, canTick = canEdit }) => {
+const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved, canEdit = true, canTick = canEdit, canManage = false }) => {
     const [title, setTitle] = useState('');
     const [tabs, setTabs] = useState([]);
     
@@ -618,6 +619,10 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                     ))}
                 </div>
             </div>
+
+            {!isEditMode && !isLoading && (
+                <Comments noteId={noteId} workspaceId={workspaceId} tabs={tabs} activeTabId={activeTab ? activeTab.id : ''} onSelectTab={setActiveTabId} canManage={canManage} />
+            )}
 
             {isEditMode && canEdit && (
                 <div className="pn-hide-print" style={{ padding: '15px', backgroundColor: '#f1f5f9', borderRadius: '8px' }}>
