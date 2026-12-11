@@ -39,6 +39,14 @@ foreach ( $pronb_post_types as $pronb_post_type ) {
 }
 
 /**
+ * 1b. NOTE COMMENTS (comment type pronb_comment, stored on the notes deleted above)
+ */
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
+$wpdb->query( $wpdb->prepare( "DELETE cm FROM {$wpdb->commentmeta} cm INNER JOIN {$wpdb->comments} c ON cm.comment_id = c.comment_ID WHERE c.comment_type = %s", 'pronb_comment' ) );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->comments} WHERE comment_type = %s", 'pronb_comment' ) );
+
+/**
  * 2. DROP CUSTOM DATABASE TABLES (Workspaces and Roles)
  */
 foreach ( array( 'pronb_workspaces', 'pronb_workspace_members', 'pronb_invites' ) as $pronb_table ) {
@@ -49,7 +57,7 @@ foreach ( array( 'pronb_workspaces', 'pronb_workspace_members', 'pronb_invites' 
 /**
  * 3. DELETE PLUGIN OPTIONS
  */
-foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer' ) as $pronb_option ) {
+foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer', 'comments' ) as $pronb_option ) {
 	delete_option( 'pronb_' . $pronb_option );
 }
 delete_option( 'pronb_data_version' );

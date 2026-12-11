@@ -7,6 +7,30 @@ const kindLabel = (k) => ({ owner: __('Owner', 'professional-notebook'), staff: 
 const date = (iso) => iso ? new Date(iso).toLocaleDateString() : '';
 
 /** Clients and staff in the shared workspaces, their access, and pending invitations. */
+/** Who may comment in shared workspaces (owner only). */
+const CommentSetting = () => {
+    const [who, setWho] = useState(null);
+    const [state, setState] = useState('');
+    useEffect(() => { api('/portal/comments').then(r => setWho(r.who)).catch(() => setWho('contributors')); }, []);
+    if (who === null) return null;
+    const save = (value) => {
+        setWho(value); setState('saving');
+        api('/portal/comments', 'POST', { who: value }).then(() => setState('saved')).catch(err => setState(err.message));
+    };
+    return (
+        <div className="pn-field" style={{ marginBottom: '18px' }}>
+            <label className="pn-label" htmlFor="pn-comments-who">{__('Who can comment in shared workspaces', 'professional-notebook')}</label>
+            <select id="pn-comments-who" className="pn-input" value={who} onChange={(e) => save(e.target.value)} disabled={state === 'saving'}>
+                <option value="contributors">{__('Contributors and up (Viewers only read)', 'professional-notebook')}</option>
+                <option value="everyone">{__('Everyone, Viewers too', 'professional-notebook')}</option>
+            </select>
+            <span style={{ fontSize: '13px', color: '#64748b' }}>
+                {state === 'saved' ? __('Saved.', 'professional-notebook') : (state && state !== 'saving' ? state : __('In people\'s own workspaces, every member can comment.', 'professional-notebook'))}
+            </span>
+        </div>
+    );
+};
+
 const MembersPage = ({ me }) => {
     const [people, setPeople] = useState(null);
     const [invites, setInvites] = useState([]);
@@ -34,6 +58,7 @@ const MembersPage = ({ me }) => {
     return (
         <div>
             {msg && <p role="status" onClick={() => setMsg('')}>{msg}</p>}
+            {me && me.can && me.can.manage_notebook && <CommentSetting />}
             {open.length > 0 && <>
                 <h3>{__('Invitations', 'professional-notebook')}</h3>
                 <ul style={{ listStyle: 'none', padding: 0 }}>
