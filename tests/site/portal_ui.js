@@ -27,7 +27,15 @@ const mails = (to) => fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').trim()
   };
   const stamp = Date.now();
   const bossEmail = `boss${stamp}@example.test`;
-  php("delete_option('pronb_setup');");
+  // Start from a notebook that was never set up; put the test owner back however the run ends.
+  php("file_put_contents('/tmp/pronb-pt-saved.json', json_encode([get_option('pronb_brand'), get_option('pronb_business')]));");
+  php("delete_option('pronb_setup'); delete_option('pronb_brand'); delete_option('pronb_business');");
+  let restored = false;
+  const restore = () => {
+    if (restored) return; restored = true;
+    php(`wp_set_current_user(1); pronb_set_notebook_owner('Owner', 'owner@example.test'); $s = json_decode(file_get_contents('/tmp/pronb-pt-saved.json'), true); foreach (['pronb_brand', 'pronb_business'] as $i => $k) { if ($s[$i]) update_option($k, $s[$i]); else delete_option($k); } require_once ABSPATH.'wp-admin/includes/user.php'; foreach (['${bossEmail}', 'jones${stamp}@example.test'] as $e) { $u = get_user_by('email', $e); if ($u) wp_delete_user($u->ID); }`);
+  };
+  process.on('exit', restore);
 
   // 1. The site admin names the notebook owner in wp-admin.
   const a = await login('admin', 'admin-pass-123');
@@ -52,6 +60,7 @@ const mails = (to) => fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').trim()
   // 3. Setup wizard.
   await o.getByRole('button', { name: 'Continue' }).click(); await o.waitForTimeout(800);
   check('step 2 asks for the business', await o.locator('#pn-wiz-bname').count() === 1);
+  await o.fill('#pn-wiz-bname', '');
   await o.getByRole('button', { name: 'Save and continue' }).click(); await o.waitForTimeout(500);
   check('the business name is required', await o.locator('#pn-wiz-bname').evaluate(e => e.validity.valueMissing) && await o.locator('#pn-wiz-bname').count() === 1);
   await o.fill('#pn-wiz-bname', 'Harbor Realty');
@@ -149,8 +158,7 @@ const mails = (to) => fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').trim()
   await s.goto(U + '/pro/#/portal/branding'); await s.waitForTimeout(1500);
   check('staff opening the Branding address get the Home page instead', await s.locator('#pn-br-name').count() === 0);
 
-  // Put the test owner back.
-  php(`wp_set_current_user(1); pronb_set_notebook_owner('Owner', 'owner@example.test'); require_once ABSPATH.'wp-admin/includes/user.php'; foreach (['${bossEmail}', '${client}'] as $e) { $u = get_user_by('email', $e); if ($u) wp_delete_user($u->ID); }`);
+  restore();
   check('no page errors', errs.length === 0, errs);
   console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

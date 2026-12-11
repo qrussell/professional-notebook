@@ -62,8 +62,9 @@ r = anon.post(SITE + '/wp-admin/admin-post.php', data={'action': 'pronb_owner_se
 check('choosing a password signs the owner in and opens the app', r.status_code == 302 and r.headers.get('Location', '').rstrip('/').endswith('/pro'), r.headers.get('Location'))
 boss = login('boss@example.test', 'boss-pass-123')
 r = boss.get(SITE + '/wp-admin/', allow_redirects=False); check('the new owner is sent from wp-admin to the app', r.status_code == 302 and '/pro/' in r.headers.get('Location', ''), r.headers.get('Location'))
-nonce_rest = re.search(r'"nonce":"([^"]+)"', boss.get(SITE + '/pro/').text)
-me = boss.get(B + '/me', headers={'X-WP-Nonce': nonce_rest.group(1) if nonce_rest else ''}).json()
+# The REST nonce from WordPress itself (the first "nonce" in the page HTML is not always it).
+nonce_rest = boss.get(SITE + '/wp-admin/admin-ajax.php?action=rest-nonce').text.strip()
+me = boss.get(B + '/me', headers={'X-WP-Nonce': nonce_rest}).json()
 check('the new owner manages the notebook', me.get('is_notebook_owner') and me['can']['manage_notebook'], me)
 roles = {u['email']: u['role'] for u in api('owner').get(f"{B}/workspaces/{ws['id']}/users").json()}
 check('the new owner owns the existing shared workspace', roles.get('boss@example.test') == 'owner', roles)

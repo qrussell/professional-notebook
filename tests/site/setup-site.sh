@@ -10,6 +10,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../.." && pwd)"
 ROOT="${SITE_ROOT:-/tmp/pronb-site}"; WP_TAG="${WP_TAG:-6.8.3}"; SQLITE_TAG="${SQLITE_TAG:-v2.2.15}"
+pkill -f '^php -S localhost:8099 ' 2>/dev/null && sleep 0.5 || true   # stop the old site's server before deleting it
 rm -rf "$ROOT"; mkdir -p "$ROOT"; cd "$ROOT"
 git -c advice.detachedHead=false clone -q --depth 1 --branch "$WP_TAG" https://github.com/WordPress/WordPress.git site
 # sqlite-database-integration main is a monorepo now; the v2.2.15 tag is the plain plugin.

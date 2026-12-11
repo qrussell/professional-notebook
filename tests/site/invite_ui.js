@@ -36,7 +36,7 @@ const inviteLink = (to) => {
 
   // The host makes a workspace (skipping the first-run wizard) and invites four people.
   const h = await login('host' + t, 'host-pass-123');
-  await h.goto(U + '/pro/'); await h.locator('button:visible', { hasText: /Skip setup|New Workspace/ }).first().waitFor();
+  await h.goto(U + '/pro/'); await h.waitForLoadState('networkidle'); await h.waitForTimeout(1500);
   if (await h.getByRole('button', { name: 'Skip setup' }).count()) { await h.getByRole('button', { name: 'Skip setup' }).click(); await h.waitForTimeout(500); }
   await h.getByRole('button', { name: /New Workspace/ }).click();
   await h.fill('#pn-new-ws-name', ws); await h.getByRole('button', { name: 'Create Workspace' }).click(); await h.waitForTimeout(3000);
