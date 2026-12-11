@@ -10,6 +10,9 @@
  *   Ctrl+Shift+N clear formatting, Tab / Shift+Tab indent).
  * - Typing "- ", "* ", "1. ", "[] ", "# ", "## ", "### " or "> " at the start of a line
  *   turns it into a list, to-do, heading or quote.
+ * - Typing "/" at the start of a line (or the + button) opens the insert menu: headings,
+ *   lists, quote, divider, callouts, collapsible section, code, link to note, date
+ *   (see TextInserts.js). "``` " starts a code block and "--- " a divider.
  * - Paste keeps headings, lists, links and bold/italic/underline but drops fonts,
  *   colours, images and layout from other apps.
  *
@@ -20,6 +23,11 @@
 import { __ } from '@wordpress/i18n';
 import { useState, useEffect, useRef, useLayoutEffect } from '@wordpress/element';
 import { useIsMobile } from './ui';
+import { navigate } from '../nav';
+import {
+    slashItems, filterSlashItems, insertBlockAt, placeCaret, lineOf, makeCallout, makeCollapse, makeCode,
+    noteLinkHtml, dateChipHtml, decorateDates, stripDisplayAttrs, NotePicker, DatePicker, textInsertStyles,
+} from './TextInserts';
 
 // ---------------------------------------------------------------------------
 // Editing state shared with the note editor
@@ -85,6 +93,7 @@ const I = {
     chevron: svg(<polyline points="6 9 12 15 18 9" />, { width: 12, height: 12, strokeWidth: 2.5 }),
     open: svg(<><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></>, { width: 15, height: 15 }),
     done: svg(<polyline points="20 6 9 17 4 12" />),
+    plus: svg(<><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></>),
 };
 
 // ---------------------------------------------------------------------------
@@ -103,7 +112,7 @@ export const normalizeUrl = (raw) => {
 };
 const looksLikeUrl = (text) => /^(https?:\/\/|www\.)\S+$/i.test(String(text).trim());
 
-const KEEP = { P: 'p', BR: 'br', B: 'strong', STRONG: 'strong', I: 'em', EM: 'em', U: 'u', S: 's', STRIKE: 's', DEL: 's', H1: 'h1', H2: 'h2', H3: 'h3', H4: 'h3', H5: 'h3', H6: 'h3', UL: 'ul', OL: 'ol', LI: 'li', A: 'a', BLOCKQUOTE: 'blockquote', MARK: 'mark', PRE: 'p', CODE: 'code', SUB: 'sub', SUP: 'sup' };
+const KEEP = { P: 'p', BR: 'br', B: 'strong', STRONG: 'strong', I: 'em', EM: 'em', U: 'u', S: 's', STRIKE: 's', DEL: 's', H1: 'h1', H2: 'h2', H3: 'h3', H4: 'h3', H5: 'h3', H6: 'h3', UL: 'ul', OL: 'ol', LI: 'li', A: 'a', BLOCKQUOTE: 'blockquote', MARK: 'mark', PRE: 'pre', CODE: 'code', HR: 'hr', SUB: 'sub', SUP: 'sup' };
 const BLOCKISH = /^(DIV|SECTION|ARTICLE|HEADER|FOOTER|TR|DT|DD|FIGURE|FIGCAPTION|ASIDE|NAV|MAIN|ADDRESS)$/;
 const DROP = /^(SCRIPT|STYLE|META|LINK|TITLE|HEAD|IMG|SVG|VIDEO|AUDIO|IFRAME|OBJECT|EMBED|CANVAS|INPUT|BUTTON|SELECT|TEXTAREA|FORM|NOSCRIPT|TEMPLATE|O:P)$/;
 
@@ -117,10 +126,19 @@ export const cleanPastedHtml = (html) => {
 
     const walk = (node, parent) => {
         node.childNodes.forEach((child) => {
-            if (child.nodeType === 3) { parent.appendChild(document.createTextNode(child.nodeValue.replace(/\s+/g, ' '))); return; }
+            if (child.nodeType === 3) { parent.appendChild(document.createTextNode(parent.closest && parent.closest('pre') ? child.nodeValue : child.nodeValue.replace(/\s+/g, ' '))); return; }
             if (child.nodeType !== 1) return;
             const tag = child.tagName.toUpperCase();
             if (DROP.test(tag)) return;
+            if (tag === 'PRE') {
+                const pre = document.createElement('pre');
+                pre.className = 'pn-code';
+                const code = document.createElement('code');
+                code.textContent = child.textContent;
+                pre.appendChild(code);
+                parent.appendChild(pre);
+                return;
+            }
             let target = parent;
             if (KEEP[tag]) {
                 const el = document.createElement(KEEP[tag]);
@@ -241,7 +259,7 @@ const Sep = () => <span className="pn-rte-sep" aria-hidden="true" />;
 // ---------------------------------------------------------------------------
 // The block
 // ---------------------------------------------------------------------------
-export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }) => {
+export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true, workspaceId }) => {
     const editable = !!canEdit;
     const isMobile = useIsMobile();
     const wrapRef = useRef(null);
@@ -262,7 +280,10 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
     const [linkUrl, setLinkUrl] = useState('');
     const [bubble, setBubble] = useState(null);   // link under the caret: { href, top, left }
     const [kbTop, setKbTop] = useState(null);     // phone: where the toolbar sits above the keyboard
-    const [empty, setEmpty] = useState(!(block.content || '').replace(/<[^>]*>|&nbsp;|\s/g, ''));
+    const [empty, setEmpty] = useState(!(block.content || '').replace(/<(?!hr|time)[^>]*>|&nbsp;|\s/g, ''));
+    const [slash, setSlash] = useState(null);     // { query, index, top, left, typed } while the insert menu is open
+    const [picker, setPicker] = useState(null);   // 'note' | 'date'
+    const pickerRange = useRef(null);
 
     // --- Keep the DOM in step with saved content, without moving the caret while typing.
     useLayoutEffect(() => {
@@ -275,9 +296,10 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
             clearTimeout(timer.current);
             timer.current = null;
             el.innerHTML = incoming;
-            setEmpty(!el.textContent.trim() && !el.querySelector('li,img'));
+            setEmpty(!el.textContent.trim() && !el.querySelector('li,img,hr,time'));
         }
         lastEmitted.current = incoming;
+        decorateDates(el);
     }, [block.content]);
 
     const markBusy = (on) => { if (on) busyEditors.add(token.current); else busyEditors.delete(token.current); };
@@ -285,10 +307,10 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
     const readHtml = () => {
         const el = editorRef.current;
         if (!el) return '';
-        el.querySelectorAll('a[href]').forEach((a) => { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); });
+        el.querySelectorAll('a[href]:not(.pn-note-link)').forEach((a) => { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); });
         liftLists(el);
-        const hasText = el.textContent.trim() || el.querySelector('li');
-        return hasText ? rgbToHex(el.innerHTML) : '';
+        const hasText = el.textContent.replace(/\u200b/g, '').trim() || el.querySelector('li,hr,time,pre');
+        return hasText ? stripDisplayAttrs(rgbToHex(el.innerHTML)) : '';
     };
 
     const flush = () => {
@@ -306,7 +328,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
     const scheduleSave = () => {
         markBusy(true);
         const el = editorRef.current;
-        if (el) setEmpty(!el.textContent.trim() && !el.querySelector('li'));
+        if (el) setEmpty(!el.textContent.trim() && !el.querySelector('li,hr,time,pre'));
         clearTimeout(timer.current);
         timer.current = setTimeout(flush, SAVE_DELAY_MS);
     };
@@ -403,6 +425,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
             setFocused(false);
             setMenu(null);
             setBubble(null);
+            setSlash(null);
             document.body.classList.remove('pn-text-editing');
             flush();
             markBusy(false);
@@ -543,6 +566,235 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
         scheduleSave();
     };
 
+    // --- Insert menu (type "/" at the start of a line, or the + button)
+    const caretBox = () => {
+        const range = selectionIn(editorRef.current);
+        const wrap = wrapRef.current;
+        if (!range || !wrap) return { top: 40, left: 12 };
+        let rect = range.getBoundingClientRect();
+        if (!rect || (!rect.top && !rect.left)) {
+            const line = lineOf(range.startContainer, editorRef.current) || editorRef.current;
+            rect = line.getBoundingClientRect();
+        }
+        const w = wrap.getBoundingClientRect();
+        return { top: rect.bottom - w.top + 6, left: Math.max(4, Math.min(rect.left - w.left, w.width - 280)) };
+    };
+
+    /** Text typed on the caret's line before the caret. */
+    const textBeforeCaret = () => {
+        const el = editorRef.current;
+        const range = selectionIn(el);
+        if (!range || !range.collapsed) return null;
+        const line = lineOf(range.startContainer, el) || el;
+        const pre = document.createRange();
+        pre.setStart(line, 0);
+        pre.setEnd(range.startContainer, range.startOffset);
+        return { line, text: pre.toString() };
+    };
+
+    const updateSlash = () => {
+        const t = textBeforeCaret();
+        const m = t && t.line.tagName !== 'PRE' && /^\/([^\s/]{0,24})$/.exec(t.text.replace(/\u00a0/g, ' '));
+        if (!m) { if (slash && slash.typed) setSlash(null); return; }
+        const box = caretBox();
+        setSlash((cur) => ({ query: m[1], index: cur && cur.query === m[1] ? cur.index : 0, typed: true, ...box }));
+    };
+
+    const openInsertMenu = () => {
+        restore();
+        setMenu(null);
+        setSlash({ query: '', index: 0, typed: false, ...caretBox() });
+    };
+
+    /** Remove the "/query" the person typed to open the menu. */
+    const removeSlashText = () => {
+        const el = editorRef.current;
+        const t = textBeforeCaret();
+        if (!t || !t.text.startsWith('/')) return;
+        const range = selectionIn(el);
+        const walker = document.createTreeWalker(t.line, NodeFilter.SHOW_TEXT);
+        let left = t.text.length;
+        const cut = document.createRange();
+        let started = false;
+        let node;
+        while (left > 0 && (node = walker.nextNode())) {
+            const take = Math.min(left, node.nodeValue.length);
+            if (!started) { cut.setStart(node, 0); started = true; }
+            cut.setEnd(node, take);
+            left -= take;
+        }
+        if (started) {
+            cut.deleteContents();
+            if (!t.line.textContent && t.line !== el && !t.line.querySelector('br')) t.line.appendChild(document.createElement('br'));
+            const sel = window.getSelection();
+            const r = document.createRange();
+            r.setStart(t.line, 0);
+            r.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(r);
+        } else if (range) {
+            // nothing to cut
+        }
+    };
+
+    const insertNode = (node, caretTarget, selectAll = false) => {
+        const el = editorRef.current;
+        insertBlockAt(el, selectionIn(el) || savedRange.current, node);
+        if (selectAll) {
+            const r = document.createRange();
+            r.selectNodeContents(caretTarget);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(r);
+        } else {
+            placeCaret(caretTarget, true);
+        }
+    };
+
+    const applyInsert = (item) => {
+        const fromSlash = slash && slash.typed;
+        setSlash(null);
+        restore();
+        if (fromSlash) removeSlashText();
+        const el = editorRef.current;
+        switch (item.id) {
+            case 'h1': case 'h2': case 'h3': exec('formatBlock', `<${item.id}>`); break;
+            case 'quote': exec('formatBlock', '<blockquote>'); break;
+            case 'bullets': toggleBullets(); break;
+            case 'numbers': exec('insertOrderedList'); break;
+            case 'todo': toggleTodo(); break;
+            case 'divider': {
+                const hr = document.createElement('hr');
+                const after = document.createElement('p');
+                after.innerHTML = '<br>';
+                insertNode(hr, hr);
+                hr.after(after);
+                placeCaret(after);
+                break;
+            }
+            case 'callout-info': case 'callout-warn': case 'callout-tip': {
+                const box = makeCallout(item.id.replace('callout-', ''));
+                insertNode(box, box.firstChild);
+                break;
+            }
+            case 'collapse': {
+                const d = makeCollapse();
+                insertNode(d, d.querySelector('summary'), true);
+                break;
+            }
+            case 'code': {
+                const pre = makeCode();
+                insertNode(pre, pre.firstChild);
+                break;
+            }
+            case 'note-link': case 'date': {
+                const r = selectionIn(el);
+                pickerRange.current = r ? r.cloneRange() : savedRange.current;
+                setPicker(item.id === 'date' ? 'date' : 'note');
+                return;
+            }
+            default: break;
+        }
+        liftLists(el);
+        scheduleSave();
+        refreshState();
+    };
+
+    /** After a picker: put the caret back where it was and insert the HTML there. */
+    const insertFromPicker = (html) => {
+        const el = editorRef.current;
+        setPicker(null);
+        el.focus({ preventScroll: true });
+        const saved = pickerRange.current;
+        if (saved && el.contains(saved.commonAncestorContainer)) {
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(saved);
+        } else {
+            placeCaret(el, true);
+        }
+        // Insert the nodes ourselves: insertHTML copies the page's computed styles onto them.
+        const sel = window.getSelection();
+        const range = selectionIn(el);
+        if (range) {
+            const tpl = document.createElement('template');
+            tpl.innerHTML = html;
+            const nodes = Array.from(tpl.content.childNodes);
+            range.deleteContents();
+            const frag = document.createDocumentFragment();
+            nodes.forEach((n) => frag.appendChild(n));
+            range.insertNode(frag);
+            const last = nodes[nodes.length - 1];
+            if (last) {
+                const r = document.createRange();
+                r.setStartAfter(last);
+                r.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(r);
+            }
+        }
+        decorateDates(el);
+        scheduleSave();
+    };
+
+    /** Enter inside code, callouts and collapsible sections. Returns true if handled. */
+    const specialEnter = () => {
+        const el = editorRef.current;
+        const range = selectionIn(el);
+        if (!range || !range.collapsed) return false;
+        const pre = closestIn(range.startContainer, 'pre', el);
+        if (pre) {
+            // Browsers split <pre> on Enter; put a real newline in the code instead.
+            const code = pre.querySelector('code') || pre;
+            const before = document.createRange();
+            before.setStart(code, 0);
+            before.setEnd(range.startContainer, range.startOffset);
+            const full = code.textContent.replace(/\u200b/g, '');
+            const pos = before.toString().replace(/\u200b/g, '').length;
+            const rest = full.slice(pos);
+            if ((rest === '' || rest === '\n') && full.slice(0, pos).endsWith('\n')) {
+                // Enter on an empty last line leaves the code block.
+                code.textContent = full.slice(0, pos).replace(/\n+$/, '');
+                const after = document.createElement('p');
+                after.innerHTML = '<br>';
+                pre.after(after);
+                placeCaret(after);
+            } else {
+                // A newline at the very end only shows if another follows it.
+                const next = full.slice(0, pos) + '\n' + (rest === '' ? '\n' : rest);
+                code.textContent = next;
+                const r = document.createRange();
+                r.setStart(code.firstChild, pos + 1);
+                r.collapse(true);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(r);
+            }
+            return true;
+        }
+        const summary = closestIn(range.startContainer, 'summary', el);
+        if (summary) {
+            const details = summary.parentElement;
+            details.setAttribute('open', '');
+            let first = summary.nextElementSibling;
+            if (!first) { first = document.createElement('p'); first.innerHTML = '<br>'; details.appendChild(first); }
+            placeCaret(first);
+            return true;
+        }
+        const line = lineOf(range.startContainer, el);
+        const box = line && line.tagName === 'P' && line.parentElement && line.parentElement.matches('div.pn-callout, details') ? line.parentElement : null;
+        if (box && !line.textContent.trim() && line === box.lastElementChild && box.children.length > (box.tagName === 'DETAILS' ? 2 : 1)) {
+            // Enter on an empty last line leaves the callout or section.
+            line.remove();
+            const after = document.createElement('p');
+            after.innerHTML = '<br>';
+            box.after(after);
+            placeCaret(after);
+            return true;
+        }
+        return false;
+    };
+
     // --- Typing
     const autoFormat = () => {
         // Markdown-style starts: "- " "* " "1. " "[] " "# " "## " "### " "> "
@@ -562,6 +814,12 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
             '#': () => exec('formatBlock', '<h1>'), '##': () => exec('formatBlock', '<h2>'), '###': () => exec('formatBlock', '<h3>'),
             '>': () => exec('formatBlock', '<blockquote>'),
         };
+        if (typed === '```' || typed === '---') {
+            const line = closestIn(range.startContainer, 'p', el);
+            if (line) { line.textContent = ''; line.appendChild(document.createElement('br')); placeCaret(line); }
+            applyInsert({ id: typed === '```' ? 'code' : 'divider' });
+            return true;
+        }
         const act = actions[typed];
         if (!act) return false;
         // Apply the format first (so the line keeps its place), then remove the marker.
@@ -593,6 +851,21 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
     const onKeyDown = (e) => {
         const mod = isMac ? e.metaKey : e.ctrlKey;
         const k = e.key.toLowerCase();
+        if (slash) {
+            const list = filterSlashItems(slashItems(), slash.query);
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                const n = list.length || 1;
+                setSlash({ ...slash, index: (slash.index + (e.key === 'ArrowDown' ? 1 : n - 1)) % n });
+                return;
+            }
+            if ((e.key === 'Enter' || e.key === 'Tab') && list.length) {
+                e.preventDefault();
+                applyInsert(list[Math.min(slash.index, list.length - 1)]);
+                return;
+            }
+            if (e.key === 'Escape') { e.preventDefault(); setSlash(null); return; }
+        }
         let handled = true;
         if (e.key === 'Escape' && menu) { setMenu(null); }
         else if (e.key === ' ' && !mod && !e.altKey && autoFormat()) { /* turned into a list or heading */ }
@@ -615,6 +888,11 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
             liftLists(editorRef.current);
             scheduleSave();
             refreshState();
+            return;
+        }
+        if (e.key === 'Enter' && !e.shiftKey && !mod && specialEnter()) {
+            e.preventDefault();
+            scheduleSave();
             return;
         }
         if (e.key === 'Enter' && !e.shiftKey) {
@@ -650,6 +928,9 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
 
     // Ticking a to-do works while just reading the note, as long as you can edit it.
     const onPointerDownContent = (e) => {
+        // A link to another note opens on click; don't let the press focus the text first
+        // (the toolbar appearing would move the link away from under the pointer).
+        if (e.target.closest && e.target.closest('a.pn-note-link') && document.activeElement !== editorRef.current) { e.preventDefault(); return; }
         const li = e.target.closest && e.target.closest('ul.pn-todo > li');
         if (!li || !editorRef.current.contains(li)) return;
         const r = li.getBoundingClientRect();
@@ -662,6 +943,21 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
     };
 
     const onClickContent = (e) => {
+        const noteLink = e.target.closest && e.target.closest('a.pn-note-link');
+        if (noteLink) {
+            e.preventDefault();
+            if (timer.current) flush();
+            navigate({ ws: noteLink.getAttribute('data-ws'), folder: Number(noteLink.getAttribute('data-folder')), note: Number(noteLink.getAttribute('data-note')) });
+            return;
+        }
+        const summary = e.target.closest && e.target.closest('summary');
+        if (summary && editable && editorRef.current.contains(summary)) {
+            // Clicking the title edits it; the arrow at its left opens and closes the section.
+            const r = summary.getBoundingClientRect();
+            if (e.clientX > r.left + 22) e.preventDefault();
+            else setTimeout(scheduleSave, 0);
+            return;
+        }
         const a = e.target.closest && e.target.closest('a[href]');
         if (!a) return;
         // Read-only text or Ctrl/Cmd+click: open the link. Otherwise the caret goes there
@@ -707,6 +1003,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
                 <Btn icon={I.undo} label={__('Undo', 'professional-notebook')} keys={`${MOD}Z`} disabled={focused && !state.undo} onClick={run(() => exec('undo'))} />
                 <Btn icon={I.redo} label={__('Redo', 'professional-notebook')} keys={isMac ? `${MOD}${SHIFT}Z` : `${MOD}Y`} disabled={focused && !state.redo} onClick={run(() => exec('redo'))} />
                 <Sep />
+                <Btn icon={I.plus} label={__('Insert', 'professional-notebook')} keys="/" active={!!slash} onClick={(e) => { e.preventDefault(); if (slash) setSlash(null); else openInsertMenu(); }} />
                 {!phoneBar && <>{styleGroup}<Sep /></>}
                 <Btn icon={I.bold} label={__('Bold', 'professional-notebook')} keys={`${MOD}B`} active={state.bold} onClick={run(() => exec('bold'))} />
                 <Btn icon={I.italic} label={__('Italic', 'professional-notebook')} keys={`${MOD}I`} active={state.italic} onClick={run(() => exec('italic'))} />
@@ -779,7 +1076,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
 
     return (
         <div ref={wrapRef} className={`pn-rte${focused ? ' is-focused' : ''}${editable ? ' is-editable' : ''}`}>
-            <style>{rteStyles}</style>
+            <style>{rteStyles + textInsertStyles}</style>
             {toolbar}
             <div
                 ref={editorRef}
@@ -793,7 +1090,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
                 spellCheck={editable}
                 onFocus={editable ? onFocus : undefined}
                 onBlur={editable ? onBlur : undefined}
-                onInput={editable ? scheduleSave : undefined}
+                onInput={editable ? () => { scheduleSave(); updateSlash(); } : undefined}
                 onKeyDown={editable ? onKeyDown : undefined}
                 onPaste={editable ? onPaste : undefined}
                 onKeyUp={editable ? refreshState : undefined}
@@ -808,6 +1105,27 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true }
                     <button type="button" onClick={removeLink}>{__('Remove', 'professional-notebook')}</button>
                 </div>
             )}
+            {focused && slash && (() => {
+                const list = filterSlashItems(slashItems(), slash.query);
+                const style = phoneBar && kbTop !== null ? { top: Math.max(8, kbTop - 312) } : { top: slash.top, left: slash.left };
+                return (
+                    <div className={`pn-slash pn-hide-print${phoneBar ? ' is-phone' : ''}`} style={style} role="listbox" aria-label={__('Insert', 'professional-notebook')} onPointerDown={keep} onMouseDown={keep}>
+                        {list.length === 0 && <div className="pn-slash-empty">{__('Nothing matches. Keep typing, or press Esc.', 'professional-notebook')}</div>}
+                        {list.map((it, i) => (
+                            <button key={it.id} type="button" role="option" aria-selected={i === slash.index}
+                                className={`pn-slash-item${i === slash.index ? ' is-active' : ''}`}
+                                ref={(b) => { if (b && i === slash.index && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); }}
+                                onClick={() => applyInsert(it)}>
+                                <span className="pn-slash-icon" aria-hidden="true">{it.icon}</span>{it.label}
+                            </button>
+                        ))}
+                    </div>
+                );
+            })()}
+            {picker === 'note' && (
+                <NotePicker workspaceId={workspaceId} onClose={() => setPicker(null)} onPick={(n) => insertFromPicker(noteLinkHtml(String(workspaceId), n))} />
+            )}
+            {picker === 'date' && <DatePicker onClose={() => setPicker(null)} onPick={(iso) => insertFromPicker(dateChipHtml(iso))} />}
             {phoneBar && <div className="pn-rte-phone-spacer" aria-hidden="true" />}
         </div>
     );

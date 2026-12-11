@@ -111,6 +111,19 @@ function pronb_block_schemas() {
 	return apply_filters( 'pronb_block_schemas', $schemas );
 }
 
+/**
+ * HTML allowed in text blocks: what wp_kses_post allows, plus the <time> date chips the
+ * insert menu writes (wp_kses_post drops <time>, which lost dates saved by members).
+ */
+function pronb_kses_note_html( $html ) {
+	$allowed         = wp_kses_allowed_html( 'post' );
+	$allowed['time'] = array(
+		'class'    => true,
+		'datetime' => true,
+	);
+	return wp_kses( $html, $allowed );
+}
+
 /** Case-insensitive position of $needle in $haystack, multibyte-aware when mbstring is there. */
 function pronb_stripos( $haystack, $needle ) {
 	return function_exists( 'mb_stripos' ) ? mb_stripos( $haystack, $needle ) : stripos( $haystack, $needle );
@@ -157,7 +170,7 @@ function pronb_clean_field( $value, $rule ) {
 	}
 	switch ( $rule ) {
 		case 'html':
-			return is_string( $value ) ? wp_kses_post( $value ) : '';
+			return is_string( $value ) ? pronb_kses_note_html( $value ) : '';
 		case 'url':
 			$url = is_string( $value ) ? esc_url_raw( trim( $value ), array( 'http', 'https' ) ) : '';
 			return $url ? $url : '';
@@ -225,7 +238,7 @@ function pronb_clean_unknown( $key, $value, $strict, $depth = 0 ) {
 		return $value;
 	}
 	if ( in_array( $key, array( 'content', 'instructions' ), true ) ) {
-		return wp_kses_post( (string) $value );
+		return pronb_kses_note_html( (string) $value );
 	}
 	return pronb_clean_text( $strict ? wp_strip_all_tags( (string) $value ) : $value, 20000 );
 }
