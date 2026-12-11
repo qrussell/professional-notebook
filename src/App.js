@@ -4,6 +4,7 @@ import apiFetch from '@wordpress/api-fetch';
 import WorkspaceList from './components/WorkspaceList';
 import WorkspaceView from './components/WorkspaceView';
 import InviteCard, { inviteTokenFromUrl } from './components/InviteCard';
+import { JoinWithCode, joinCodeFromUrl, clearJoinCode } from './components/Invite';
 import Portal from './components/portal/Portal';
 import { textOn } from './components/portal/common';
 import { OfflineToggleButton, OfflinePrompt, OfflineDialog, OfflineStatusBar, offlineStyles } from './components/OfflineBar';
@@ -39,6 +40,9 @@ const App = () => {
     // Who is signed in and what they may do (site roles, brand), from /me.
     const [me, setMe] = useState(null);
     const [inviteToken] = useState(inviteTokenFromUrl);
+    // Join code from an invite link (?pronb_join=…): the Join card opens prefilled; nobody joins without a tap.
+    const [joinCode, setJoinCode] = useState(joinCodeFromUrl);
+    const afterJoin = (r) => loadWorkspaces().then(() => navigate({ ws: String(r.workspace_id) }));
     const nav = useNav();
     const activeWorkspace = nav.ws ? (workspaces.find(w => String(w.id) === nav.ws) || null) : null;
     const containerRef = useRef(null);
@@ -64,7 +68,7 @@ const App = () => {
         loadWorkspaces();
         loadMe().then((m) => {
             // The notebook owner's first visit: open the setup wizard (once per browser session).
-            if (m && m.is_notebook_owner && m.setup && !m.setup.finished && !nav.ws && !nav.portal && !inviteToken) {
+            if (m && m.is_notebook_owner && m.setup && !m.setup.finished && !nav.ws && !nav.portal && !inviteToken && !joinCode) {
                 try {
                     if (window.sessionStorage.getItem('pronb-setup-shown')) return;
                     window.sessionStorage.setItem('pronb-setup-shown', '1');
@@ -240,10 +244,15 @@ const App = () => {
                             workspaces={workspaces} 
                             onSelect={(workspace) => navigate({ ws: String(workspace.id) })} 
                             onCreateWorkspace={handleCreateWorkspace}
+                            onJoined={afterJoin}
                             me={me}
                         />
                     </div>
                 )
+            )}
+
+            {joinCode && !inviteToken && (
+                <JoinWithCode initialCode={joinCode} onClose={() => { clearJoinCode(); setJoinCode(''); }} onJoined={(r) => { clearJoinCode(); setJoinCode(''); afterJoin(r); }} />
             )}
 
             {inviteToken && (

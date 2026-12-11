@@ -9,5 +9,8 @@
   },
   "devDependencies": {
     "@wordpress/scripts": "^32.4.0"
+  },
+  "dependencies": {
+    "qrcode-generator": "^1.5.2"
   }
 }
