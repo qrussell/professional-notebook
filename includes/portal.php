@@ -742,6 +742,12 @@ function pronb_privacy_erase_memberships( $email, $page = 1 ) {
 			}
 			$wpdb->delete( $wpdb->prefix . 'pronb_workspaces', array( 'id' => $r->id ) );
 			$wpdb->delete( pronb_invites_table(), array( 'workspace_id' => $r->id ) );
+			if ( function_exists( 'pronb_delete_workspace_card' ) ) {
+				pronb_delete_workspace_card( $r->id );
+			}
+			if ( function_exists( 'pronb_forget_join_link' ) ) {
+				pronb_forget_join_link( $r->id );
+			}
 			$removed = true;
 		} elseif ( 'owner' === $r->app_role && pronb_count_workspace_owners( $r->id ) <= 1 && $others ) {
 			$kept = true;

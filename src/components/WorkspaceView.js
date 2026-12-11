@@ -10,6 +10,7 @@ import { ProvidedBy } from './StayInTouch';
 import { TemplateGallery, TemplateField } from './TemplateGallery';
 import EmailPrefs from './EmailPrefs';
 import { InviteLink } from './Invite';
+import { WorkspaceCard } from './WorkspaceCard';
 
 // Helper function to safely format ANY database color string into a valid HTML5 picker color
 const formatColorForPicker = (hexColor) => {
@@ -30,7 +31,7 @@ const getContrastTextColor = (hexColor) => {
     return luminance > 0.5 ? '#0f172a' : '#ffffff';
 };
 
-const WorkspaceView = ({ workspace, onBack }) => {
+const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     const [items, setItems] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     
@@ -94,6 +95,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
     // Upcoming dates; the badge counts dates inside their reminder window and refreshes on navigation.
     const [isUpcomingOpen, setIsUpcomingOpen] = useState(false);
     const [isEmailPrefsOpen, setIsEmailPrefsOpen] = useState(false);
+    const [cardEditRequest, setCardEditRequest] = useState(0);
     const soonCount = useSoonCount(workspace.id, `${activeNoteId}-${isUpcomingOpen}`);
     const activeNotes = selectedFolder ? items.filter(item => item.parent_id === selectedFolder.id) : [];
     const wsId = String(workspace.id);
@@ -464,6 +466,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
         { label: __('New Folder', 'professional-notebook'), icon: '📁', onClick: () => { setQuickAddType('folder'); setIsQuickAddOpen(true); }, hidden: !canEdit || !isMobile },
         { label: isImporting ? __('Importing...', 'professional-notebook') : __('Upload Template', 'professional-notebook'), icon: '⬆️', onClick: () => fileInputRef.current && fileInputRef.current.click(), hidden: !canEdit },
         { label: __('Email Alerts', 'professional-notebook'), icon: '✉️', onClick: () => setIsEmailPrefsOpen(true), hidden: !(window.pronbAppConfig && window.pronbAppConfig.emailAlerts) },
+        { label: __('Workspace Card', 'professional-notebook'), icon: '🪪', onClick: () => { if (nav.folder) toWorkspace(); setCardEditRequest(n => n + 1); }, hidden: !canManageUsers },
         { label: __('Edit Workspace', 'professional-notebook'), icon: '✏️', onClick: () => setIsEditingWorkspace(true), hidden: !isOwner },
         { label: __('Delete Workspace', 'professional-notebook'), icon: '🗑️', onClick: deleteWorkspace, danger: true, hidden: !isOwner },
     ];
@@ -632,7 +635,12 @@ const WorkspaceView = ({ workspace, onBack }) => {
         />
     );
 
-    const content = activeNoteId ? noteView : selectedFolder ? folderView : workspaceHome;
+    const workspaceCard = !isLoading && (
+        <WorkspaceCard workspace={workspace} canManage={canManageUsers} items={items} editRequest={cardEditRequest}
+            onOpenNote={(id, folderId) => openNote(id, folderId)}
+            onLogoChange={(logo) => onWorkspaceChange && onWorkspaceChange({ id: workspace.id, logo })} />
+    );
+    const content = activeNoteId ? noteView : selectedFolder ? folderView : <>{workspaceCard}{workspaceHome}</>;
 
     return (
         <div ref={rootRef} className={`pn-ws ${isMobile ? 'is-mobile' : ''}`} style={{ ...themeVars, position: 'relative', overflowX: 'clip', width: '100%' }}>

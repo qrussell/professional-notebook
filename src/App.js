@@ -236,6 +236,7 @@ const App = () => {
                         key={activeWorkspace.id}
                         workspace={activeWorkspace} 
                         onBack={() => navigate({})} 
+                        onWorkspaceChange={(patch) => setWorkspaces(list => list.map(w => String(w.id) === String(patch.id) ? { ...w, ...patch } : w))}
                     />
                 ) : (
                     <div className="pn-app-list-padding">
