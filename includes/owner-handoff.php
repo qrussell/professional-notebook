@@ -55,6 +55,13 @@ function pronb_set_notebook_owner( $name, $email ) {
 		}
 		$user = get_userdata( $id );
 	} else {
+		// The setup link can set this account's password, so only accounts the current
+		// administrator could edit anyway, and never another administrator or a network
+		// super admin (on multisite a site administrator can't edit those).
+		$self = get_current_user_id() === $user->ID;
+		if ( ! $self && ( ! current_user_can( 'edit_user', $user->ID ) || is_super_admin( $user->ID ) || user_can( $user, 'manage_options' ) ) ) {
+			return new WP_Error( 'not_allowed', __( 'That email belongs to an administrator account. Use a different email for the notebook owner.', 'professional-notebook' ) );
+		}
 		$user->add_role( 'pronb_owner' );
 		$user->remove_role( 'pronb_member' );
 		if ( $user->display_name !== $name && ! user_can( $user, 'manage_options' ) ) {
@@ -254,6 +261,9 @@ function pronb_handle_owner_link() {
 	$owner = pronb_notebook_owner_id() ? get_userdata( pronb_notebook_owner_id() ) : null;
 	if ( ! $owner ) {
 		pronb_owner_box_redirect( array( 'pronb_owner_error' => rawurlencode( __( 'Set a notebook owner first.', 'professional-notebook' ) ) ) );
+	}
+	if ( get_current_user_id() !== $owner->ID && ( ! current_user_can( 'edit_user', $owner->ID ) || is_super_admin( $owner->ID ) || user_can( $owner, 'manage_options' ) ) ) {
+		pronb_owner_box_redirect( array( 'pronb_owner_error' => rawurlencode( __( 'The owner is an administrator account: they sign in as usual, no setup link is needed.', 'professional-notebook' ) ) ) );
 	}
 	$link = pronb_new_setup_link( $owner->ID );
 	if ( isset( $_POST['do'] ) && 'copy' === $_POST['do'] ) {
