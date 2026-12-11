@@ -5,6 +5,7 @@ import WorkspaceList from './components/WorkspaceList';
 import WorkspaceView from './components/WorkspaceView';
 import InviteCard, { inviteTokenFromUrl } from './components/InviteCard';
 import { JoinWithCode, joinCodeFromUrl, clearJoinCode } from './components/Invite';
+import FirstRunWizard, { WIZARD_SKIP_KEY } from './components/FirstRunWizard';
 import Portal from './components/portal/Portal';
 import { textOn } from './components/portal/common';
 import { OfflineToggleButton, OfflinePrompt, OfflineDialog, OfflineStatusBar, offlineStyles } from './components/OfflineBar';
@@ -42,7 +43,10 @@ const App = () => {
     const [inviteToken] = useState(inviteTokenFromUrl);
     // Join code from an invite link (?pronb_join=…): the Join card opens prefilled; nobody joins without a tap.
     const [joinCode, setJoinCode] = useState(joinCodeFromUrl);
-    const afterJoin = (r) => loadWorkspaces().then(() => navigate({ ws: String(r.workspace_id) }));
+    const afterJoin = (r) => loadWorkspaces().then(() => { setShowWizard(false); navigate({ ws: String(r.workspace_id) }); });
+    // First-run wizard (from Family Notebook): someone with no workspaces who doesn't run shared
+    // workspaces (owner and staff have the portal) and has not skipped it on this device.
+    const [showWizard, setShowWizard] = useState(false);
     const nav = useNav();
     const activeWorkspace = nav.ws ? (workspaces.find(w => String(w.id) === nav.ws) || null) : null;
     const containerRef = useRef(null);
@@ -65,8 +69,12 @@ const App = () => {
             setNeedsIosInstallPrompt(true);
         }
 
-        loadWorkspaces();
-        loadMe().then((m) => {
+        Promise.all([loadWorkspaces(), loadMe()]).then(([list, m]) => {
+            let skipped = false;
+            try { skipped = window.localStorage.getItem(WIZARD_SKIP_KEY) === '1'; } catch (e) { /* private mode */ }
+            const runsShared = !!(m && m.can && (m.can.manage_workspaces || m.can.manage_notebook));
+            if (m && !runsShared && Array.isArray(list) && list.length === 0 && !skipped && !inviteToken && !joinCode) setShowWizard(true);
+
             // The notebook owner's first visit: open the setup wizard (once per browser session).
             if (m && m.is_notebook_owner && m.setup && !m.setup.finished && !nav.ws && !nav.portal && !inviteToken && !joinCode) {
                 try {
@@ -231,6 +239,16 @@ const App = () => {
             ) : (
                 nav.portal ? (
                     <Portal me={me} page={nav.portal} reloadMe={() => { loadMe(); loadWorkspaces(); }} />
+) : showWizard && !activeWorkspace ? (
+                    <div className="pn-app-list-padding">
+                        <FirstRunWizard
+                            appName={(me && me.brand && me.brand.app_name) || __('Professional Notebook', 'professional-notebook')}
+                            onCreated={(ws) => setWorkspaces(list => [...list, ws])}
+                            onFinish={(ws) => loadWorkspaces().then(() => { setShowWizard(false); navigate({ ws: String(ws.id) }); })}
+                            onSkip={() => { try { window.localStorage.setItem(WIZARD_SKIP_KEY, '1'); } catch (e) { /* private mode */ } setShowWizard(false); }}
+                            onJoined={afterJoin}
+                        />
+                    </div>
                 ) : activeWorkspace ? (
                     <WorkspaceView 
                         key={activeWorkspace.id}
@@ -246,6 +264,7 @@ const App = () => {
                             onSelect={(workspace) => navigate({ ws: String(workspace.id) })} 
                             onCreateWorkspace={handleCreateWorkspace}
                             onJoined={afterJoin}
+                            onStartWizard={me && me.can && (me.can.manage_workspaces || me.can.manage_notebook) ? null : () => setShowWizard(true)}
                             me={me}
                         />
                     </div>
