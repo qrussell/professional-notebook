@@ -16,7 +16,7 @@ global $wpdb;
  * Direct SQL instead of wp_delete_post(): a family notebook can hold thousands
  * of notes, and deleting them one by one could time out.
  */
-$pronb_post_types = array( 'pronb_note_page', 'pronb_template', 'pronb_announcement' );
+$pronb_post_types = array( 'pronb_note_page', 'pronb_template', 'pronb_announcement', 'pronb_media' );
 
 foreach ( $pronb_post_types as $pronb_post_type ) {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
@@ -57,7 +57,7 @@ foreach ( array( 'pronb_workspaces', 'pronb_workspace_members', 'pronb_invites' 
 /**
  * 3. DELETE PLUGIN OPTIONS
  */
-foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer', 'comments', 'email_alerts', 'join_links' ) as $pronb_option ) {
+foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer', 'comments', 'email_alerts', 'join_links', 'media_quota_mb', 'media_file_mb' ) as $pronb_option ) {
 	delete_option( 'pronb_' . $pronb_option );
 }
 delete_option( 'pronb_data_version' );
@@ -65,6 +65,7 @@ delete_option( 'pronb_data_version' );
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
 $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'pronb_ws_card_' ) . '%' ) );
 wp_clear_scheduled_hook( 'pronb_daily_emails' );
+wp_clear_scheduled_hook( 'pronb_media_cleanup' );
 
 /**
  * 3b. DELETE THE PLUGIN'S USER META
@@ -105,4 +106,14 @@ $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LI
 // The notebook owner's setup link and setup state (user meta).
 foreach ( array( 'pronb_setup_token', 'pronb_setup_done' ) as $pronb_meta ) {
 	delete_metadata( 'user', 0, $pronb_meta, '', true );
+}
+
+/**
+ * PRIVATE PHOTOS AND FILES (uploads/professional-notebook only; Family Notebook's folder is never touched)
+ */
+require_once ABSPATH . 'wp-admin/includes/file.php';
+if ( WP_Filesystem() ) {
+	global $wp_filesystem;
+	$pronb_uploads = wp_upload_dir( null, false );
+	$wp_filesystem->rmdir( trailingslashit( $pronb_uploads['basedir'] ) . 'professional-notebook', true );
 }

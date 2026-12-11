@@ -8,6 +8,8 @@ export const BLOCK_LISTS = {
     'links': 'items',
     'contacts': 'items',
     'dates': 'items',
+    'photos': 'items',
+    'files': 'items',
 };
 
 /** New id for a list item or block, unique enough across devices. */

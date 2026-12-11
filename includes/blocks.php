@@ -101,6 +101,34 @@ function pronb_block_schemas() {
 				),
 			),
 		),
+		'photos'      => array(
+			'title' => 'text',
+			'items' => array(
+				'list',
+				array(
+					'kind'    => array( 'choice', array( 'photo', 'album' ) ),
+					'mediaId' => 'int',
+					'caption' => 'text',
+					'w'       => 'int',
+					'h'       => 'int',
+					'url'     => 'url',
+					'name'    => 'text',
+				),
+			),
+		),
+		'files'       => array(
+			'title' => 'text',
+			'items' => array(
+				'list',
+				array(
+					'mediaId' => 'int',
+					'name'    => 'text',
+					'size'    => 'int',
+					'mime'    => 'text',
+					'note'    => 'text',
+				),
+			),
+		),
 		'contacts'    => array(
 			'title' => 'text',
 			'items' => array(
@@ -337,7 +365,7 @@ function pronb_sanitize_note_content( $content ) {
 function pronb_block_search_text( $block ) {
 	$parts = array();
 	$walk  = function ( $value, $key ) use ( &$walk, &$parts ) {
-		if ( in_array( $key, array( 'id', 'type', 'addedAt', 'addedBy', 'completed', 'pinned', 'days', 'time', 'repeat', 'remindDays' ), true ) ) {
+		if ( in_array( $key, array( 'id', 'type', 'addedAt', 'addedBy', 'completed', 'pinned', 'days', 'time', 'repeat', 'remindDays', 'mediaId', 'w', 'h', 'size', 'mime', 'kind' ), true ) ) {
 			return;
 		}
 		if ( is_array( $value ) ) {

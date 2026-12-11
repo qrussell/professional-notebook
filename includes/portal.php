@@ -745,6 +745,9 @@ function pronb_privacy_erase_memberships( $email, $page = 1 ) {
 			if ( function_exists( 'pronb_delete_workspace_card' ) ) {
 				pronb_delete_workspace_card( $r->id );
 			}
+			if ( function_exists( 'pronb_delete_workspace_media' ) ) {
+				pronb_delete_workspace_media( $r->id );
+			}
 			if ( function_exists( 'pronb_forget_join_link' ) ) {
 				pronb_forget_join_link( $r->id );
 			}
