@@ -8,6 +8,7 @@ import UpcomingSheet, { UpcomingButton, useSoonCount } from './UpcomingSheet';
 import { Sheet, ActionMenu, Icon, useIsMobile, roleLabel } from './ui';
 import { ProvidedBy } from './StayInTouch';
 import { TemplateGallery, TemplateField } from './TemplateGallery';
+import EmailPrefs from './EmailPrefs';
 
 // Helper function to safely format ANY database color string into a valid HTML5 picker color
 const formatColorForPicker = (hexColor) => {
@@ -91,6 +92,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const activeNoteId = selectedFolder && nav.note ? nav.note : null;
     // Upcoming dates; the badge counts dates inside their reminder window and refreshes on navigation.
     const [isUpcomingOpen, setIsUpcomingOpen] = useState(false);
+    const [isEmailPrefsOpen, setIsEmailPrefsOpen] = useState(false);
     const soonCount = useSoonCount(workspace.id, `${activeNoteId}-${isUpcomingOpen}`);
     const activeNotes = selectedFolder ? items.filter(item => item.parent_id === selectedFolder.id) : [];
     const wsId = String(workspace.id);
@@ -460,6 +462,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
         { label: __('Manage Access', 'professional-notebook'), icon: '👥', onClick: () => setIsManagingUsers(true), hidden: !canManageUsers || !isMobile },
         { label: __('New Folder', 'professional-notebook'), icon: '📁', onClick: () => { setQuickAddType('folder'); setIsQuickAddOpen(true); }, hidden: !canEdit || !isMobile },
         { label: isImporting ? __('Importing...', 'professional-notebook') : __('Upload Template', 'professional-notebook'), icon: '⬆️', onClick: () => fileInputRef.current && fileInputRef.current.click(), hidden: !canEdit },
+        { label: __('Email Alerts', 'professional-notebook'), icon: '✉️', onClick: () => setIsEmailPrefsOpen(true), hidden: !(window.pronbAppConfig && window.pronbAppConfig.emailAlerts) },
         { label: __('Edit Workspace', 'professional-notebook'), icon: '✏️', onClick: () => setIsEditingWorkspace(true), hidden: !isOwner },
         { label: __('Delete Workspace', 'professional-notebook'), icon: '🗑️', onClick: deleteWorkspace, danger: true, hidden: !isOwner },
     ];
@@ -646,6 +649,8 @@ const WorkspaceView = ({ workspace, onBack }) => {
                 .pn-inline-form { background: var(--pn-soft); border: 1px solid var(--pn-line); border-radius: var(--pn-radius); padding: 18px; margin-bottom: 18px; }
                 .pn-ws .pn-main .pn-print-zone h2 { letter-spacing: -.01em; }
             `}</style>
+
+            {isEmailPrefsOpen && <EmailPrefs onClose={() => setIsEmailPrefsOpen(false)} />}
 
             {isUpcomingOpen && (
                 <UpcomingSheet workspaceId={workspace.id} folders={folders} onClose={() => setIsUpcomingOpen(false)}

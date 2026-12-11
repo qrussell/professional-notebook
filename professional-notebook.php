@@ -304,6 +304,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/note-templates.php';
 require_once PRONB_PLUGIN_DIR . 'includes/dates.php';
 require_once PRONB_PLUGIN_DIR . 'includes/comments.php';
 require_once PRONB_PLUGIN_DIR . 'includes/comment-settings.php';
+require_once PRONB_PLUGIN_DIR . 'includes/email-alerts.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -352,6 +353,7 @@ function pronb_enqueue_react_app() {
                 'appName'   => pronb_app_name(),
                 'appIcon'   => pronb_app_icon_id() ? pronb_app_icon( 192 )[0] : '',
                 'currentUser' => [ 'id' => get_current_user_id(), 'name' => wp_get_current_user()->display_name ],
+                'emailAlerts' => pronb_email_alerts_enabled(),
                 'offline'   => [
                     'enabled' => pronb_offline_enabled(),
                     'notice'  => pronb_offline_notice(),
@@ -380,6 +382,7 @@ function pronb_register_api_endpoints() {
     register_rest_route( 'professional-notebook/v1', '/import', ['methods' => 'POST', 'callback' => 'pronb_api_import_template', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'professional-notebook/v1', '/notes/(?P<id>\d+)/comments', [['methods' => 'GET', 'callback' => 'pronb_api_get_comments', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'pronb_api_add_comment', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'professional-notebook/v1', '/comments/(?P<id>\d+)', [['methods' => 'PUT', 'callback' => 'pronb_api_edit_comment', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'DELETE', 'callback' => 'pronb_api_delete_comment', 'permission_callback' => 'is_user_logged_in']]);
+    register_rest_route( 'professional-notebook/v1', '/me/email-prefs', [['methods' => 'GET', 'callback' => 'pronb_api_get_email_prefs', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'PUT', 'callback' => 'pronb_api_save_email_prefs', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'professional-notebook/v1', '/upcoming', ['methods' => 'GET', 'callback' => 'pronb_api_upcoming', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'professional-notebook/v1', '/templates', [['methods' => 'GET', 'callback' => 'pronb_api_get_templates', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'pronb_api_save_template', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'professional-notebook/v1', '/search', ['methods' => 'GET', 'callback' => 'pronb_api_search', 'permission_callback' => 'is_user_logged_in']);
@@ -1043,6 +1046,7 @@ function pronb_register_plugin_settings() {
     register_setting( 'pronb_settings_group', 'pronb_app_login_url', [ 'type' => 'string', 'sanitize_callback' => 'esc_url_raw' ] );
     register_setting( 'pronb_settings_group', 'pronb_starter_workspace_id', [ 'type' => 'integer', 'sanitize_callback' => 'absint' ] );
     register_setting( 'pronb_settings_group', 'pronb_offline_mode', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '0' ] );
+    register_setting( 'pronb_settings_group', 'pronb_email_alerts', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '1' ] );
     register_setting( 'pronb_settings_group', 'pronb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
     register_setting( 'pronb_settings_group', 'pronb_brand', [ 'type' => 'array', 'sanitize_callback' => 'pronb_sanitize_brand', 'default' => [] ] );
     register_setting( 'pronb_settings_group', 'pronb_toolbar_roles', [ 'type' => 'array', 'sanitize_callback' => 'pronb_sanitize_toolbar_roles', 'default' => [] ] );
@@ -1118,6 +1122,17 @@ function pronb_render_admin_settings() {
                             <?php esc_html_e('Let people use the app without a connection', 'professional-notebook'); ?>
                         </label>
                         <p class="description"><?php esc_html_e('Each person can then turn on offline use per device. The app and their notebooks are stored on that device, so it opens quickly on a weak signal and keeps working with none. Edits made offline sync when the connection returns, combined with any changes made meanwhile. The local copy is deleted when they log out or turn it off. Turning this setting off removes the local copy from each device the next time the app opens.', 'professional-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('Email Alerts', 'professional-notebook'); ?></th>
+                    <td>
+                        <input type="hidden" name="pronb_email_alerts" value="0" />
+                        <label>
+                            <input type="checkbox" name="pronb_email_alerts" value="1" <?php checked( pronb_email_alerts_enabled() ); ?> />
+                            <?php esc_html_e('Send email alerts to members', 'professional-notebook'); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e('Mentions, comments on notes they take part in, date reminders and an optional weekly summary. Each person chooses which ones they get in the app (workspace menu, Email Alerts). The notebook owner can also turn this off in the owner portal (Email). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin.', 'professional-notebook'); ?></p>
                     </td>
                 </tr>
                 <tr valign="top">
@@ -1609,6 +1624,11 @@ function pronb_render_app_shortcode() {
 }
 
 register_activation_hook( __FILE__, 'pronb_plugin_activation' );
+register_deactivation_hook( __FILE__, 'pronb_plugin_deactivation' );
+/** Stop the daily email job; it is scheduled again on the next page load after reactivation. */
+function pronb_plugin_deactivation() {
+    wp_clear_scheduled_hook( 'pronb_daily_emails' );
+}
 function pronb_plugin_activation() {
     pronb_upgrade_data();
     pronb_install_bundled_starter_kit();

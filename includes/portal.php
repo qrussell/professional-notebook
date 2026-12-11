@@ -551,7 +551,8 @@ function pronb_get_email_settings() {
 }
 
 function pronb_api_portal_get_email() {
-	return rest_ensure_response( pronb_get_email_settings() + array( 'placeholders' => array( '{name}', '{workspace}', '{inviter}', '{app}', '{business}' ) ) );
+	$alerts = function_exists( 'pronb_email_alerts_enabled' ) ? pronb_email_alerts_enabled() : false;
+	return rest_ensure_response( pronb_get_email_settings() + array( 'alerts' => $alerts, 'placeholders' => array( '{name}', '{workspace}', '{inviter}', '{app}', '{business}' ) ) );
 }
 
 function pronb_api_portal_save_email( $request ) {
@@ -569,6 +570,9 @@ function pronb_api_portal_save_email( $request ) {
 			case 'invite_body':
 			case 'welcome_body':
 				$e[ $key ] = pronb_limit( sanitize_textarea_field( (string) $v ), 2000 );
+				break;
+			case 'alerts': // Email alerts on or off for everyone (also in Settings > Professional Notebook).
+				update_option( 'pronb_email_alerts', rest_sanitize_boolean( $v ) ? '1' : '0' );
 				break;
 		}
 	}

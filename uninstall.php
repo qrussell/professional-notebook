@@ -57,16 +57,18 @@ foreach ( array( 'pronb_workspaces', 'pronb_workspace_members', 'pronb_invites' 
 /**
  * 3. DELETE PLUGIN OPTIONS
  */
-foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer', 'comments' ) as $pronb_option ) {
+foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer', 'comments', 'email_alerts' ) as $pronb_option ) {
 	delete_option( 'pronb_' . $pronb_option );
 }
 delete_option( 'pronb_data_version' );
+wp_clear_scheduled_hook( 'pronb_daily_emails' );
 
 /**
  * 3b. DELETE THE PLUGIN'S USER META
- * Last seen, announcement dismissals, footer choice and marketing consent (with its history).
+ * Last seen, announcement dismissals, footer choice, marketing consent (with its history)
+ * and email alert choices.
  */
-foreach ( array( 'pronb_last_seen', 'pronb_dismissed', 'pronb_hide_footer', 'pronb_marketing_consent', 'pronb_marketing_consent_history' ) as $pronb_meta_key ) {
+foreach ( array( 'pronb_last_seen', 'pronb_dismissed', 'pronb_hide_footer', 'pronb_marketing_consent', 'pronb_marketing_consent_history', 'pronb_email_prefs', 'pronb_reminders_sent', 'pronb_digest_sent' ) as $pronb_meta_key ) {
 	delete_metadata( 'user', 0, $pronb_meta_key, '', true );
 }
 
