@@ -377,6 +377,7 @@ td.is-number .pn-cell-input { text-align: right; min-width: 70px; }
 @media (max-width: 600px) { .pn-wiz { padding: 18px 16px; border-radius: 14px; } .pn-wiz-steps { font-size: 12px; } }
 .pn-org-add-row { display: flex; gap: 8px; }
 .pn-org-add-row .pn-org-add { flex: 1; }
+.pn-bm-folders { max-height: 220px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 8px; margin-bottom: 8px; }
 .pn-org-add:disabled { opacity: .6; cursor: progress; }
 .pn-upload-progress { margin: 8px 0 0; font-size: 13px; color: #475569; }
 .pn-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 6px; }
