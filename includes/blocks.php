@@ -133,6 +133,19 @@ function pronb_block_schemas() {
 				),
 			),
 		),
+		'meal-plan'   => array(
+			'title' => 'text',
+			'meals' => 'texts',
+			'items' => array(
+				'list',
+				array(
+					'day'    => 'int',
+					'meal'   => array( 'choice', array( 'dinner', 'breakfast', 'lunch', 'snack' ) ),
+					'text'   => 'text',
+					'noteId' => 'int',
+				),
+			),
+		),
 		'photos'      => array(
 			'title' => 'text',
 			'items' => array(
@@ -397,7 +410,7 @@ function pronb_sanitize_note_content( $content ) {
 function pronb_block_search_text( $block ) {
 	$parts = array();
 	$walk  = function ( $value, $key ) use ( &$walk, &$parts ) {
-		if ( in_array( $key, array( 'id', 'type', 'addedAt', 'addedBy', 'completed', 'pinned', 'days', 'time', 'repeat', 'remindDays', 'mediaId', 'w', 'h', 'size', 'mime', 'kind', 'col', 'assignee', 'due' ), true ) ) {
+		if ( in_array( $key, array( 'id', 'type', 'addedAt', 'addedBy', 'completed', 'pinned', 'days', 'time', 'repeat', 'remindDays', 'mediaId', 'w', 'h', 'size', 'mime', 'kind', 'col', 'assignee', 'due', 'day', 'meal', 'meals', 'noteId' ), true ) ) {
 			return;
 		}
 		if ( is_array( $value ) ) {

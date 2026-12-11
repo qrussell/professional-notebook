@@ -12,6 +12,7 @@ export const BLOCK_LISTS = {
     'files': 'items',
     'table': 'rows',
     'board': 'items',
+    'meal-plan': 'items',
 };
 
 /** New id for a list item or block, unique enough across devices. */
