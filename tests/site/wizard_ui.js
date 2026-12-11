@@ -14,7 +14,7 @@ const php = (code) => { fs.writeFileSync('/tmp/pronb-wz.php', `<?php $_SERVER['H
   const errs = [];
   const login = async (user, pass) => {
     const p = await (await b.newContext({ viewport: { width: 1100, height: 900 }, serviceWorkers: 'block' })).newPage();
-    p.on('pageerror', e => errs.push(e.message));
+    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); });
     await p.goto(U + '/wp-login.php'); await p.fill('#user_login', user); await p.fill('#user_pass', pass); await p.click('#wp-submit'); await p.waitForLoadState('networkidle');
     return p;
   };

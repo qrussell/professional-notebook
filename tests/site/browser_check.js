@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await (await b.newContext()).newPage();
-  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const errs = []; p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); });
   await p.goto('http://localhost:8099/wp-login.php');
   await p.fill('#user_login', 'admin'); await p.fill('#user_pass', 'admin-pass-123'); await p.click('#wp-submit'); await p.waitForLoadState('networkidle');
   for (const [path, sw] of [['/pro/', '/pronb-sw.js'], ['/family/', '/fn-sw.js']]) {

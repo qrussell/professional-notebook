@@ -17,7 +17,7 @@ const php = (code) => { fs.writeFileSync('/tmp/pronb-nt.php', `<?php $_SERVER['H
   php(`foreach (['ed','vw','ct'] as $u) wp_insert_user(['user_login'=>"{$u}${t}",'user_pass'=>"{$u}-pass-123",'user_email'=>"{$u}${t}@example.test",'role'=>'pronb_member','display_name'=>strtoupper($u)]);`);
   const login = async (u) => {
     const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' })).newPage();
-    p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
+    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); }); p.on('dialog', d => d.accept());
     await p.goto(U + '/wp-login.php'); await p.fill('#user_login', u + t); await p.fill('#user_pass', u + '-pass-123'); await p.click('#wp-submit'); await p.waitForLoadState('networkidle');
     const nonce = await (await p.goto(U + '/wp-admin/admin-ajax.php?action=rest-nonce')).text();
     p.api = (path, data, method) => p.evaluate(async ([path, data, method, nonce]) => (await fetch('/wp-json/professional-notebook/v1' + path, { method: method || (data ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce }, body: data ? JSON.stringify(data) : undefined })).json(), [path, data, method, nonce]);

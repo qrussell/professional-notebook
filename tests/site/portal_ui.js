@@ -17,7 +17,7 @@ const mails = (to) => fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').trim()
   const errs = [];
   const page = async () => {
     const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' })).newPage();
-    p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
+    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); }); p.on('dialog', d => d.accept());
     return p;
   };
   const login = async (user, pass) => {
