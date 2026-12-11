@@ -4,6 +4,8 @@ import apiFetch from '@wordpress/api-fetch';
 import WorkspaceList from './components/WorkspaceList';
 import WorkspaceView from './components/WorkspaceView';
 import InviteCard, { inviteTokenFromUrl } from './components/InviteCard';
+import Portal from './components/portal/Portal';
+import { textOn } from './components/portal/common';
 import { OfflineToggleButton, OfflinePrompt, OfflineDialog, OfflineStatusBar, offlineStyles } from './components/OfflineBar';
 import * as offline from './offline';
 import { useNav, navigate } from './nav';
@@ -60,8 +62,19 @@ const App = () => {
         }
 
         loadWorkspaces();
-        apiFetch({ path: '/professional-notebook/v1/me' }).then(setMe).catch(() => {});
+        loadMe().then((m) => {
+            // The notebook owner's first visit: open the setup wizard (once per browser session).
+            if (m && m.is_notebook_owner && m.setup && !m.setup.finished && !nav.ws && !nav.portal && !inviteToken) {
+                try {
+                    if (window.sessionStorage.getItem('pronb-setup-shown')) return;
+                    window.sessionStorage.setItem('pronb-setup-shown', '1');
+                } catch (e) { /* private mode */ }
+                navigate({ portal: 'setup' }, { replace: true });
+            }
+        });
     }, []);
+
+    const loadMe = () => apiFetch({ path: '/professional-notebook/v1/me' }).then((m) => { setMe(m); return m; }).catch(() => null);
 
     const loadWorkspaces = () => apiFetch({ path: '/professional-notebook/v1/workspaces' })
         .then((data) => {
@@ -117,7 +130,7 @@ const App = () => {
     };
 
     return (
-        <div className="pn-app-container" ref={containerRef}>
+        <div className="pn-app-container" ref={containerRef} style={me && me.brand && me.brand.accent ? { '--pn-accent': me.brand.accent, '--pn-accent-text': textOn(me.brand.accent) } : undefined}>
             {/* RESPONSIVE CSS ENGINE: Maximize space up to 1080px */}
             <style>{`
                 .pn-app-container {
@@ -187,10 +200,13 @@ const App = () => {
                 <div className="pn-app-header-padding">
                     <div className="pn-dash-head">
                         <h1 className="pn-app-title">
-                            {appConfig.appIcon && <img className="pn-app-icon" src={appConfig.appIcon} alt="" />}
-                            <span>{appConfig.appName || __('Professional Notebook', 'professional-notebook')}</span>
+                            {((me && me.brand && me.brand.icon) || appConfig.appIcon) && <img className="pn-app-icon" src={(me && me.brand && me.brand.icon) || appConfig.appIcon} alt="" />}
+                            <span>{(me && me.brand && me.brand.app_name) || appConfig.appName || __('Professional Notebook', 'professional-notebook')}</span>
                         </h1>
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                            {me && me.can && me.can.manage_workspaces && !nav.portal && (
+                                <button type="button" className="pn-btn" onClick={() => navigate({ portal: 'home' })}>⚙️ {__('Portal', 'professional-notebook')}</button>
+                            )}
                             <OfflineToggleButton onClick={() => setShowOfflineDialog(true)} />
                             <button type="button" className="pn-icon-btn" onClick={() => setShowAccount(true)}
                                 title={__('Account', 'professional-notebook')} aria-label={__('Account', 'professional-notebook')}>{Icon.user(20)}</button>
@@ -209,7 +225,9 @@ const App = () => {
                     <div className="pn-ws-grid">{[0, 1].map(i => <div key={i} className="pn-skeleton" style={{ height: '128px' }} />)}</div>
                 </div>
             ) : (
-                activeWorkspace ? (
+                nav.portal ? (
+                    <Portal me={me} page={nav.portal} reloadMe={() => { loadMe(); loadWorkspaces(); }} />
+                ) : activeWorkspace ? (
                     <WorkspaceView 
                         key={activeWorkspace.id}
                         workspace={activeWorkspace} 

@@ -181,8 +181,14 @@ function pronb_api_get_me() {
 				'app_name'   => pronb_app_name(),
 				'short_name' => pronb_app_short_name(),
 				'icon'       => pronb_app_icon_id() ? pronb_app_icon( 192 )[0] : '',
+				'logo'       => pronb_image_url( $brand['logo_id'], 'medium' ),
 				'accent'     => (string) $brand['accent'],
 			),
+			// The business's contact card, shown to everyone in shared workspaces.
+			'owner_card'        => pronb_business_card(),
+			// Setup wizard progress, for those who run the notebook.
+			'setup'             => current_user_can( 'pronb_manage_notebook' ) ? pronb_get_setup() : null,
+			'setup_password'    => (bool) get_user_meta( $user->ID, 'pronb_setup_done', true ),
 		)
 	);
 }

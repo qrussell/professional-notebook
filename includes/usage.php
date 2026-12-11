@@ -57,13 +57,13 @@ add_filter( 'pronb_portal_summary', 'pronb_stay_in_touch_summary' );
 function pronb_stay_in_touch_summary( $items ) {
 	$items   = is_array( $items ) ? $items : array();
 	$items[] = array(
-		'id'    => 'active_30',
+		'key'   => 'active_30',
 		'label' => __( 'Active in the last 30 days', 'professional-notebook' ),
 		'value' => pronb_count_active_members( 30 ),
 	);
 	if ( current_user_can( 'pronb_manage_notebook' ) && function_exists( 'pronb_opted_in_people' ) ) {
 		$items[] = array(
-			'id'    => 'opted_in',
+			'key'   => 'opted_in',
 			'label' => __( 'Opted in to news', 'professional-notebook' ),
 			'value' => count( pronb_opted_in_people() ),
 		);

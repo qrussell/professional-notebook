@@ -155,6 +155,14 @@ function pronb_send_invite_email( $email, $workspace_name, $token, $inviter_id )
 		: sprintf( esc_html__( 'You are invited to %1$s in %2$s.', 'professional-notebook' ), '<strong>' . esc_html( $workspace_name ) . '</strong>', esc_html( $app_name ) );
 	$icon = pronb_app_icon_id() ? '<img src="' . esc_url( pronb_app_icon( 192 )[0] ) . '" alt="" width="48" height="48" style="border-radius:10px"><br>' : '';
 
+	// The owner's own wording (portal > Email), plain text with placeholders.
+	$custom   = function_exists( 'pronb_get_email_settings' ) ? pronb_get_email_settings() : array( 'invite_subject' => '', 'invite_body' => '' );
+	$business = function_exists( 'pronb_get_business' ) ? pronb_get_business()['business_name'] : '';
+	$vars     = array( 'name' => '', 'workspace' => $workspace_name, 'inviter' => $from, 'app' => $app_name, 'business' => $business );
+	if ( '' !== trim( $custom['invite_body'] ) ) {
+		$lead = nl2br( esc_html( pronb_fill_placeholders( $custom['invite_body'], $vars ) ) );
+	}
+
 	$message = '<html><body style="font-family: sans-serif; color: #334155;">'
 		. $icon
 		. '<h2>' . esc_html( $app_name ) . '</h2>'
@@ -164,9 +172,22 @@ function pronb_send_invite_email( $email, $workspace_name, $token, $inviter_id )
 		. '<p style="font-size:13px; color:#64748b;">' . sprintf( esc_html__( 'This link works once and expires on %s. If you weren\'t expecting it, you can ignore this email.', 'professional-notebook' ), esc_html( $expires ) ) . '</p>'
 		. '</body></html>';
 
-	add_filter( 'wp_mail_content_type', 'pronb_set_html_mail_content_type' );
 	/* translators: 1: workspace name, 2: app name */
-	$sent = wp_mail( $email, sprintf( __( 'Invitation: %1$s (%2$s)', 'professional-notebook' ), $workspace_name, $app_name ), $message );
+	$subject = '' !== trim( $custom['invite_subject'] ) ? pronb_fill_placeholders( $custom['invite_subject'], $vars ) : sprintf( __( 'Invitation: %1$s (%2$s)', 'professional-notebook' ), $workspace_name, $app_name );
+	return pronb_send_mail( $email, $subject, $message );
+}
+
+/** Sends one of the plugin's HTML emails with the owner's sender name and reply-to address. */
+function pronb_send_mail( $to, $subject, $html ) {
+	add_filter( 'wp_mail_content_type', 'pronb_set_html_mail_content_type' );
+	$has_from = function_exists( 'pronb_mail_from_name' );
+	if ( $has_from ) {
+		add_filter( 'wp_mail_from_name', 'pronb_mail_from_name' );
+	}
+	$sent = wp_mail( $to, $subject, $html, function_exists( 'pronb_mail_headers' ) ? pronb_mail_headers() : array() );
+	if ( $has_from ) {
+		remove_filter( 'wp_mail_from_name', 'pronb_mail_from_name' );
+	}
 	remove_filter( 'wp_mail_content_type', 'pronb_set_html_mail_content_type' );
 	return $sent;
 }
@@ -608,6 +629,7 @@ function pronb_handle_invite_signup() {
 	/** The account exists: save extra sign-up fields (marketing consent). The form's nonce was checked above. */
 	do_action( 'pronb_invite_signup_created', $user_id );
 	$ws = pronb_accept_invite( $invite, $user_id );
+	pronb_send_welcome_email( $user_id );
 	wp_set_current_user( $user_id );
 	wp_set_auth_cookie( $user_id, true );
 	$to = remove_query_arg( array( 'pronb_invite', 'pronb_invite_error' ), pronb_app_url() );
@@ -629,4 +651,21 @@ function pronb_invite_page_headers() {
 	}
 	nocache_headers();
 	header( 'Referrer-Policy: no-referrer' );
+}
+
+/** The owner's welcome email for someone who just created their account (only when the owner wrote one). */
+function pronb_send_welcome_email( $user_id ) {
+	if ( ! function_exists( 'pronb_get_email_settings' ) ) {
+		return;
+	}
+	$body = trim( pronb_get_email_settings()['welcome_body'] );
+	$user = get_userdata( $user_id );
+	if ( '' === $body || ! $user ) {
+		return;
+	}
+	$vars = array( 'name' => $user->display_name, 'workspace' => '', 'inviter' => '', 'app' => pronb_app_name(), 'business' => pronb_get_business()['business_name'] );
+	$html = '<html><body style="font-family: sans-serif; color: #334155;"><h2>' . esc_html( pronb_app_name() ) . '</h2><p>' . nl2br( esc_html( pronb_fill_placeholders( $body, $vars ) ) ) . '</p>'
+		. '<p><a href="' . esc_url( pronb_app_url() ) . '">' . esc_html__( 'Open your notebook', 'professional-notebook' ) . '</a></p></body></html>';
+	/* translators: %s: app name */
+	pronb_send_mail( $user->user_email, sprintf( __( 'Welcome to %s', 'professional-notebook' ), pronb_app_name() ), $html );
 }

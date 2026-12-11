@@ -109,7 +109,7 @@ php("update_user_meta(%d, 'pronb_last_seen', '2020-01-01');" % uid('client2'))
 cnt2 = int(php("echo pronb_count_active_members(30);"))
 check('active-in-30-days counts members seen recently, not old visits', cnt >= 1 and cnt2 == cnt - 1, (cnt, cnt2))
 summ = json.loads(php("wp_set_current_user(%d); echo wp_json_encode(apply_filters('pronb_portal_summary', []));" % uid('owner')))
-check('portal summary filter adds active and opted-in counts', [i['id'] for i in summ] == ['active_30', 'opted_in'], summ)
+check('portal summary filter adds active and opted-in counts', [i['key'] for i in summ] == ['active_30', 'opted_in'], summ)
 
 # --- Consent ---
 c = CL.get(B + '/me/consent').json(); check('consent is off until the member opts in', c['granted'] is False and c['text'], c)

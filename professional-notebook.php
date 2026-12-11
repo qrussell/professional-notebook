@@ -27,6 +27,8 @@ require_once PRONB_PLUGIN_DIR . 'includes/template-packs.php';
 require_once PRONB_PLUGIN_DIR . 'includes/announcements.php';
 require_once PRONB_PLUGIN_DIR . 'includes/consent.php';
 require_once PRONB_PLUGIN_DIR . 'includes/usage.php';
+require_once PRONB_PLUGIN_DIR . 'includes/owner-handoff.php';
+require_once PRONB_PLUGIN_DIR . 'includes/portal.php';
 
 /**
  * 1. The WordPress toolbar on the Professional Notebook page.
@@ -412,7 +414,7 @@ function pronb_api_get_workspaces() {
     global $wpdb;
     $user_id = get_current_user_id();
     // Shared workspaces (from the business) first, then the user's own.
-    $rows = $wpdb->get_results($wpdb->prepare("SELECT w.id, w.workspace_name as name, w.theme_color as color, w.kind, w.archived, m.app_role as role FROM {$wpdb->prefix}pronb_workspaces w INNER JOIN {$wpdb->prefix}pronb_workspace_members m ON w.id = m.workspace_id WHERE m.user_id = %d ORDER BY CASE WHEN w.kind = 'shared' THEN 0 ELSE 1 END, w.id", $user_id), ARRAY_A) ?: [];
+    $rows = $wpdb->get_results($wpdb->prepare("SELECT w.id, w.workspace_name as name, w.theme_color as color, w.kind, w.archived, m.app_role as role FROM {$wpdb->prefix}pronb_workspaces w INNER JOIN {$wpdb->prefix}pronb_workspace_members m ON w.id = m.workspace_id WHERE m.user_id = %d AND NOT (w.archived = 1 AND m.app_role IN ('viewer', 'contributor')) ORDER BY CASE WHEN w.kind = 'shared' THEN 0 ELSE 1 END, w.id", $user_id), ARRAY_A) ?: [];
     foreach ( $rows as &$row ) {
         $row['id'] = (int) $row['id'];
         $row['archived'] = (bool) $row['archived'];
@@ -1023,6 +1025,8 @@ function pronb_render_admin_settings() {
     <div class="wrap">
         <h1><?php esc_html_e('Professional Notebook Administration', 'professional-notebook'); ?></h1>
         <p><?php esc_html_e('Global settings management for the Professional Notebook application.', 'professional-notebook'); ?></p>
+
+        <?php pronb_render_owner_box(); ?>
         
         <form method="post" action="options.php">
             <?php 
@@ -1034,7 +1038,7 @@ function pronb_render_admin_settings() {
                     <th scope="row"><label for="pronb-app-name"><?php esc_html_e('App Name', 'professional-notebook'); ?></label></th>
                     <td>
                         <input type="text" id="pronb-app-name" name="pronb_brand[app_name]" maxlength="60" value="<?php echo esc_attr( pronb_get_brand()['app_name'] ); ?>" placeholder="<?php esc_attr_e('Professional Notebook', 'professional-notebook'); ?>" style="width: 100%; max-width: 400px;" />
-                        <p class="description"><?php esc_html_e('Shown at the top of the notebook, in the browser tab and under the icon when someone installs the app. Leave empty for "Professional Notebook". A short name fits best on a phone home screen.', 'professional-notebook'); ?></p>
+                        <p class="description"><?php esc_html_e('Shown at the top of the notebook, in the browser tab and under the icon when someone installs the app. Leave empty for "Professional Notebook". A short name fits best on a phone home screen.', 'professional-notebook'); ?><?php if ( pronb_notebook_owner_id() ) { echo ' ' . esc_html__('Set by the notebook owner in the portal; change it here only to help them.', 'professional-notebook'); } ?></p>
                     </td>
                 </tr>
                 <tr valign="top">
@@ -1518,6 +1522,9 @@ function pronb_render_app_shortcode() {
         // A visitor following an invitation link: create an account or sign in to accept.
         $invite_card = pronb_render_invite_card();
         if ( '' !== $invite_card ) return $invite_card;
+        // The notebook owner following the "Set up your notebook" link: choose a password.
+        $setup_card = pronb_render_setup_card();
+        if ( '' !== $setup_card ) return $setup_card;
         ob_start();
         ?>
         <div style="max-width: 400px; margin: 40px auto; padding: 30px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); font-family: sans-serif;">
