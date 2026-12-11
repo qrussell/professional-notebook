@@ -358,6 +358,7 @@ function pronb_enqueue_react_app() {
                 'currentUser' => [ 'id' => get_current_user_id(), 'name' => wp_get_current_user()->display_name ],
                 'emailAlerts' => pronb_email_alerts_enabled(),
                 'mediaUrl'  => home_url( '/' ),
+                'mediaEnabled' => pronb_media_enabled() ? '1' : '0',
                 'startOfWeek' => (int) get_option( 'start_of_week', 0 ),
                 'offline'   => [
                     'enabled' => pronb_offline_enabled(),
@@ -1062,6 +1063,7 @@ function pronb_register_plugin_settings() {
     register_setting( 'pronb_settings_group', 'pronb_starter_workspace_id', [ 'type' => 'integer', 'sanitize_callback' => 'absint' ] );
     register_setting( 'pronb_settings_group', 'pronb_offline_mode', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '0' ] );
     register_setting( 'pronb_settings_group', 'pronb_email_alerts', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '1' ] );
+    register_setting( 'pronb_settings_group', 'pronb_media_enabled', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '1' ] );
     register_setting( 'pronb_settings_group', 'pronb_media_quota_mb', [ 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => PRONB_MEDIA_QUOTA_MB ] );
     register_setting( 'pronb_settings_group', 'pronb_media_file_mb', [ 'type' => 'integer', 'sanitize_callback' => function ( $v ) { return max( 1, min( 200, absint( $v ) ) ); }, 'default' => 15 ] );
     register_setting( 'pronb_settings_group', 'pronb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
@@ -1155,6 +1157,10 @@ function pronb_render_admin_settings() {
                 <tr valign="top">
                     <th scope="row"><?php esc_html_e('Photos and Files', 'professional-notebook'); ?></th>
                     <td>
+                        <input type="hidden" name="pronb_media_enabled" value="0" />
+                        <p><label><input type="checkbox" name="pronb_media_enabled" value="1" <?php checked( pronb_media_enabled() ); ?> />
+                            <?php esc_html_e('Let people add photos and files (stored on this server)', 'professional-notebook'); ?></label></p>
+                        <p class="description" style="margin-bottom:8px"><?php esc_html_e('Turn this off if the server has no room for uploads. Photos and Files leave the Add Block menu and new uploads are refused; files already added stay viewable until their notes stop using them. Album links in Photos blocks still work.', 'professional-notebook'); ?></p>
                         <label><?php esc_html_e('Storage per workspace (MB):', 'professional-notebook'); ?>
                             <input type="number" min="0" step="1" name="pronb_media_quota_mb" value="<?php echo esc_attr( (int) get_option( 'pronb_media_quota_mb', PRONB_MEDIA_QUOTA_MB ) ); ?>" class="small-text" /></label>
                         &nbsp; <label><?php esc_html_e('Largest file (MB):', 'professional-notebook'); ?>

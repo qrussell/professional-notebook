@@ -45,6 +45,11 @@ function pronb_register_media_type() {
 	);
 }
 
+/** Whether people may upload photos and files (option pronb_media_enabled, Settings). Filter: pronb_media_enabled. */
+function pronb_media_enabled() {
+	return (bool) apply_filters( 'pronb_media_enabled', '0' !== (string) get_option( 'pronb_media_enabled', '1' ) );
+}
+
 /** Workspace storage limit in bytes (0 = no limit). Filter: pronb_media_quota. */
 function pronb_media_quota( $ws_id ) {
 	$mb = (int) get_option( 'pronb_media_quota_mb', PRONB_MEDIA_QUOTA_MB );
@@ -233,6 +238,9 @@ function pronb_api_upload_media( $request ) {
 	if ( ! $ws || ! pronb_user_can_edit_workspace( $ws ) ) {
 		return pronb_forbidden();
 	}
+	if ( ! pronb_media_enabled() ) {
+		return new WP_Error( 'pronb_media_off', __( 'Adding photos and files is turned off on this site.', 'professional-notebook' ), array( 'status' => 403 ) );
+	}
 	if ( $note && pronb_get_note_workspace_id( $note ) !== $ws ) {
 		$note = 0;
 	}
@@ -325,6 +333,7 @@ function pronb_api_media_usage( $request ) {
 			'used'    => pronb_media_used( $ws ),
 			'quota'   => pronb_media_quota( $ws ),
 			'fileMax' => pronb_media_file_max(),
+			'enabled' => pronb_media_enabled(),
 		)
 	);
 }

@@ -8,7 +8,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { useState, useRef, useEffect } from '@wordpress/element';
 import { Sheet } from '../components/ui';
 import { newId } from './lists';
-import { mediaUrl, shrinkPhoto, uploadMedia } from './media';
+import { mediaUrl, shrinkPhoto, uploadMedia, mediaEnabled } from './media';
 
 const isHttpUrl = (v) => /^https?:\/\/[^\s]+\.[^\s]+/i.test(v);
 const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
@@ -147,7 +147,7 @@ const PhotosBlock = ({ block, updateBlock, isEditMode, canEdit = true, workspace
             )}
 
             {items.length === 0 && (
-                <p className="pn-org-empty">{canEdit ? __('No photos yet. Add kids\' art, receipts or house projects. Photos are shrunk on this device and only members can see them.', 'professional-notebook') : __('No photos yet.', 'professional-notebook')}</p>
+                <p className="pn-org-empty">{canEdit ? (mediaEnabled() ? __('No photos yet. Add site photos, receipts or project progress. Photos are shrunk on this device and only members can see them.', 'professional-notebook') : __('No photos yet. Adding photos is turned off on this site; you can still link to an album.', 'professional-notebook')) : __('No photos yet.', 'professional-notebook')}</p>
             )}
 
             {photos.length > 0 && (
@@ -180,7 +180,7 @@ const PhotosBlock = ({ block, updateBlock, isEditMode, canEdit = true, workspace
 
             {canEdit && (
                 <div className="pn-org-add-row pn-hide-print">
-                    <button type="button" className="pn-org-add" onClick={() => inputRef.current && inputRef.current.click()} disabled={!!progress}>+ {__('Add Photos', 'professional-notebook')}</button>
+                    {mediaEnabled() && <button type="button" className="pn-org-add" onClick={() => inputRef.current && inputRef.current.click()} disabled={!!progress}>+ {__('Add Photos', 'professional-notebook')}</button>}
                     <button type="button" className="pn-org-add" onClick={() => setAddingAlbum(true)}>+ {__('Album Link', 'professional-notebook')}</button>
                     <input ref={inputRef} type="file" accept="image/*" multiple hidden onChange={(e) => { const f = e.target.files; addPhotos(f).then(() => { if (inputRef.current) inputRef.current.value = ''; }); }} />
                 </div>
