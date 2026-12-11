@@ -359,6 +359,7 @@ function pronb_enqueue_react_app() {
                 'emailAlerts' => pronb_email_alerts_enabled(),
                 'mediaUrl'  => home_url( '/' ),
                 'mediaEnabled' => pronb_media_enabled() ? '1' : '0',
+                'disabledBlocks' => pronb_disabled_blocks(),
                 'startOfWeek' => (int) get_option( 'start_of_week', 0 ),
                 'offline'   => [
                     'enabled' => pronb_offline_enabled(),
@@ -750,6 +751,11 @@ function pronb_api_get_templates($request) {
     foreach ( $builtins as $slug => $tpl ) {
         $list[] = [ 'id' => 'builtin-' . $slug, 'title' => $tpl['title'], 'kind' => $kind, 'builtin' => true, 'category' => $tpl['category'] ?? '', 'description' => $tpl['description'] ?? '', 'icon' => $tpl['icon'] ?? '', 'pack' => $tpl['pack'] ?? '', 'content' => $tpl['content'] ];
     }
+    // Templates that would add a block type the site admin turned off are left out.
+    if ( 'snippet' !== $kind ) {
+        $off  = pronb_disabled_blocks();
+        $list = array_values( array_filter( $list, fn( $t ) => ! pronb_template_uses_disabled_block( $t['content'], $off ) ) );
+    }
     return rest_ensure_response($list);
 }
 
@@ -1063,6 +1069,7 @@ function pronb_register_plugin_settings() {
     register_setting( 'pronb_settings_group', 'pronb_starter_workspace_id', [ 'type' => 'integer', 'sanitize_callback' => 'absint' ] );
     register_setting( 'pronb_settings_group', 'pronb_offline_mode', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '0' ] );
     register_setting( 'pronb_settings_group', 'pronb_email_alerts', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '1' ] );
+    register_setting( 'pronb_settings_group', 'pronb_disabled_blocks', [ 'type' => 'array', 'sanitize_callback' => 'pronb_sanitize_disabled_blocks', 'default' => [] ] );
     register_setting( 'pronb_settings_group', 'pronb_media_enabled', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '1' ] );
     register_setting( 'pronb_settings_group', 'pronb_media_quota_mb', [ 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => PRONB_MEDIA_QUOTA_MB ] );
     register_setting( 'pronb_settings_group', 'pronb_media_file_mb', [ 'type' => 'integer', 'sanitize_callback' => function ( $v ) { return max( 1, min( 200, absint( $v ) ) ); }, 'default' => 15 ] );
@@ -1152,6 +1159,30 @@ function pronb_render_admin_settings() {
                             <?php esc_html_e('Send email alerts to members', 'professional-notebook'); ?>
                         </label>
                         <p class="description"><?php esc_html_e('Mentions, comments on notes they take part in, date reminders and an optional weekly summary. Each person chooses which ones they get in the app (workspace menu, Email Alerts). The notebook owner can also turn this off in the owner portal (Email). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin.', 'professional-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('Blocks', 'professional-notebook'); ?></th>
+                    <td>
+                        <fieldset>
+                            <legend class="screen-reader-text"><?php esc_html_e('Blocks people can add to notes', 'professional-notebook'); ?></legend>
+                            <input type="hidden" name="pronb_disabled_blocks[form]" value="1" />
+                            <p style="margin-top:0"><label><input type="checkbox" checked disabled /> <?php esc_html_e('Text', 'professional-notebook'); ?></label> <span class="description"><?php esc_html_e('(always on)', 'professional-notebook'); ?></span></p>
+                            <?php
+                            $pronb_off   = pronb_disabled_blocks();
+                            $pronb_group = '';
+                            foreach ( pronb_block_types() as $pronb_type => $pronb_info ) :
+                                if ( $pronb_info['group'] !== $pronb_group ) :
+                                    if ( '' !== $pronb_group ) echo '</p>';
+                                    $pronb_group = $pronb_info['group'];
+                                    echo '<p><strong>' . esc_html( $pronb_group ) . ':</strong> ';
+                                endif;
+                                ?>
+                                <label style="display:inline-block;margin:0 22px 4px 0;white-space:nowrap"><input type="checkbox" name="pronb_disabled_blocks[on][]" value="<?php echo esc_attr( $pronb_type ); ?>" <?php checked( ! in_array( $pronb_type, $pronb_off, true ) ); ?> /> <?php echo esc_html( $pronb_info['label'] ); ?></label>
+                            <?php endforeach; ?>
+                            </p>
+                        </fieldset>
+                        <p class="description"><?php esc_html_e('Untick a block to take it out of the Add Block menu and the template gallery. Blocks of that type already in notes are kept and still work.', 'professional-notebook'); ?></p>
                     </td>
                 </tr>
                 <tr valign="top">
