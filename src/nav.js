@@ -108,3 +108,17 @@ export const useNav = () => {
     }, []);
     return s;
 };
+
+// A page (tab) to open first when a note opens, e.g. the page a search matched.
+let pendingPage = null;
+export const setPendingPage = (noteId, pageId) => {
+    pendingPage = pageId ? { noteId: Number(noteId), pageId } : null;
+    // The note may already be open: tell it to switch pages (it takes the page if so).
+    if (pendingPage) window.dispatchEvent(new CustomEvent('pronb-open-page', { detail: { noteId: Number(noteId) } }));
+};
+export const takePendingPage = (noteId) => {
+    if (!pendingPage || pendingPage.noteId !== Number(noteId)) return null;
+    const id = pendingPage.pageId;
+    pendingPage = null;
+    return id;
+};

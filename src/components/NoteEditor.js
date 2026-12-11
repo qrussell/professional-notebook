@@ -1,10 +1,11 @@
 import { __ } from '@wordpress/i18n';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
-import { RichTextBlock, ChecklistBlock, ChoreChartBlock, RecipePrepBlock } from './Blocks';
+import { getBlockType, createBlock, cloneBlock, categoriesIn, BLOCK_GROUPS, blocksInGroup, UnknownBlock } from '../blocks';
+import { Sheet } from './ui';
 import { mergeNoteTabs, toTabs } from '../offline/merge';
 import * as offline from '../offline';
-import { setLeaveGuard } from '../nav';
+import { setLeaveGuard, takePendingPage } from '../nav';
 import { isTextEditing } from './RichTextEditor';
 import PageTabs, { pageTabStyles, pageChipStyles } from './PageTabs';
 
@@ -29,6 +30,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     const [isSaving, setIsSaving] = useState(false);
     const [isEditMode, setIsEditMode] = useState(false); 
     const [syncNotice, setSyncNotice] = useState('');
+    const [isAddingBlock, setIsAddingBlock] = useState(false);
 
     // Refs so queued saves and the poller always see the latest server version.
     const lastModRef = useRef(null);
@@ -69,7 +71,9 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 setTabs(initialTabs);
                 setBase(initialTabs); // Save pristine state for merging
                 setLM(data.last_modified); // Save database timestamp
-                setActiveTabId(initialTabs[0].id);
+                // Opened from a search result: start on the page that matched.
+                const wantPage = takePendingPage(Number(noteId));
+                setActiveTabId(initialTabs.some(t => t.id === wantPage) ? wantPage : initialTabs[0].id);
 
                 if (canEdit && (!data.content || (Array.isArray(data.content) && data.content.length === 0) || (data.content.tabs && data.content.tabs.length === 0))) {
                     setIsEditMode(true);
@@ -106,6 +110,17 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
             window.removeEventListener('pronb-offline-conflict', onConflict);
         };
     }, [noteId, isEditMode, isMergeMode]);
+
+    // A search result for this note, while it is already open: switch to the page that matched.
+    useEffect(() => {
+        const onOpenPage = (e) => {
+            if (!e.detail || e.detail.noteId !== Number(noteId)) return;
+            const page = takePendingPage(Number(noteId));
+            if (page && tabsRef.current.some(t => t.id === page)) setActiveTabId(page);
+        };
+        window.addEventListener('pronb-open-page', onOpenPage);
+        return () => window.removeEventListener('pronb-open-page', onOpenPage);
+    }, [noteId]);
 
     // --- SMART POLLING SYNC ---
     // Other people's changes are shown quietly while this note is being viewed.
@@ -336,21 +351,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
         const tabToCopy = tabs.find(t => t.id === tabId);
         if (!tabToCopy) return;
 
-        const deepCloneBlock = (block) => {
-            const newBlock = JSON.parse(JSON.stringify(block));
-            const uniqueSuffix = Math.random().toString(36).substr(2, 6);
-            newBlock.id = `blk_${Date.now()}_${uniqueSuffix}`; 
-            
-            if (newBlock.type === 'checklist' && newBlock.items) {
-                newBlock.items = newBlock.items.map(item => ({ ...item, id: `item_${Date.now()}_${Math.random().toString(36).substr(2, 6)}` }));
-            }
-            if (newBlock.type === 'chore-chart' && newBlock.rows) {
-                newBlock.rows = newBlock.rows.map(row => ({ ...row, id: `row_${Date.now()}_${Math.random().toString(36).substr(2, 6)}` }));
-            }
-            return newBlock;
-        };
-
-        const clonedBlocks = (tabToCopy.blocks || []).map(block => deepCloneBlock(block));
+        const clonedBlocks = (tabToCopy.blocks || []).map(block => cloneBlock(block));
         
         const newTab = {
             id: `tab_${Date.now()}`,
@@ -407,7 +408,8 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     // --- BLOCK MANAGEMENT ---
     const addBlock = (type) => {
         if (!canEdit) return;
-        let newBlock = { id: `blk_${Date.now()}`, type: type };
+        const newBlock = createBlock(type);
+        setIsAddingBlock(false);
         const updatedTabs = tabs.map(t => t.id === activeTabId ? { ...t, blocks: [...(t.blocks || []), newBlock] } : t);
         setTabs(updatedTabs);
     };
@@ -450,13 +452,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     };
 
     const allBlocks = tabs.reduce((acc, tab) => acc.concat(tab.blocks || []), []);
-    const availableCategories = [...new Set(
-        allBlocks.reduce((acc, block) => {
-            if (block.type === 'checklist' && block.items) return acc.concat(block.items.map(i => i.category));
-            if (block.type === 'chore-chart' && block.rows) return acc.concat(block.rows.map(r => r.category));
-            return acc;
-        }, []).filter(cat => cat && cat.trim() !== '')
-    )].sort();
+    const availableCategories = categoriesIn(allBlocks);
 
     if (isLoading) return <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>{__('Loading note...', 'professional-notebook')}</div>;
 
@@ -590,10 +586,12 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '40px' }}>
                     {activeBlocks.map((block, index) => (
                         <div key={block.id} style={{ position: 'relative' }}>
-                            {block.type === 'rich-text' && <RichTextBlock block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} />}
-                            {block.type === 'checklist' && <ChecklistBlock block={block} updateBlock={updateBlock} isEditMode={isEditMode} availableCategories={availableCategories} />}
-                            {block.type === 'chore-chart' && <ChoreChartBlock block={block} updateBlock={updateBlock} isEditMode={isEditMode} availableCategories={availableCategories} />}
-                            {block.type === 'recipe-prep' && <RecipePrepBlock block={block} updateBlock={updateBlock} isEditMode={isEditMode} workspaceId={workspaceId} noteTitle={title} canEdit={canEdit} />}
+                            {(() => {
+                                const def = getBlockType(block.type);
+                                if (!def) return <UnknownBlock block={block} />;
+                                const BlockComponent = def.Component;
+                                return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} workspaceId={workspaceId} noteTitle={title} availableCategories={availableCategories} />;
+                            })()}
 
                             {isEditMode && canEdit && (
                                 <div 
@@ -622,13 +620,26 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
             </div>
 
             {isEditMode && canEdit && (
-                <div className="pn-hide-print" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', padding: '15px', backgroundColor: '#f1f5f9', borderRadius: '8px', justifyContent: 'center', alignItems: 'center' }}>
-                    <span style={{ color: '#64748b', fontWeight: 'bold', width: '100%', textAlign: 'center', marginBottom: '5px' }}>{__('Add Block:', 'professional-notebook')}</span>
-                    <button onClick={() => addBlock('rich-text')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>📝 {__('Text', 'professional-notebook')}</button>
-                    <button onClick={() => addBlock('checklist')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>✅ {__('Checklist', 'professional-notebook')}</button>
-                    <button onClick={() => addBlock('chore-chart')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>💰 {__('Chore Chart', 'professional-notebook')}</button>
-                    <button onClick={() => addBlock('recipe-prep')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>🍳 {__('Recipe', 'professional-notebook')}</button>
+                <div className="pn-hide-print" style={{ padding: '15px', backgroundColor: '#f1f5f9', borderRadius: '8px' }}>
+                    <button type="button" className="pn-add-block-open" onClick={() => setIsAddingBlock(true)}>+ {__('Add Block', 'professional-notebook')}</button>
                 </div>
+            )}
+
+            {isAddingBlock && (
+                <Sheet title={__('Add Block', 'professional-notebook')} onClose={() => setIsAddingBlock(false)} wide>
+                    {BLOCK_GROUPS.map(group => (
+                        <div key={group.id} className="pn-add-group">
+                            <h4>{group.label}</h4>
+                            <div className="pn-add-grid">
+                                {blocksInGroup(group.id).map(def => (
+                                    <button type="button" key={def.type} className="pn-add-tile" onClick={() => addBlock(def.type)}>
+                                        <span aria-hidden="true">{def.icon}</span><span>{def.label}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </Sheet>
             )}
         </div>
     );

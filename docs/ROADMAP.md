@@ -163,7 +163,7 @@ Carry Family Notebook features across as they ship there (plan: [Family Notebook
 
 | Family Notebook | Brings |
 | --- | --- |
-| 1.3.0 Organize | Block registry, unknown-block guard, per-type sanitizer, Links block + Bookmarks template, Contacts block (base for the **Recommended pros** directory), workspace search |
+| 1.3.0 Organize | Block registry, unknown-block guard, per-type sanitizer, Links block + Bookmarks template, Contacts block (base for the **Recommended pros** directory), workspace search (ported on branch `port/organize-1-3-0`, 2026-12-11; Bookmarks template pages and empty-block hints reworded for clients) |
 | 1.4.0 Text and templates | Slash menu, more text formats, text snippets, template gallery, Dates + reminders |
 | 1.5.0 Together | Comments and @mentions (unlocks Contributor commenting), email alerts, weekly digest, invite link + QR, workspace logo (already in 1.0.0 here) |
 | 1.6.0 Private media | Photos and Files blocks, browser-side resize, membership-checked file endpoint, storage limits |

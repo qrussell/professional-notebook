@@ -27,6 +27,7 @@ export const Icon = {
     plus: (s) => svg(<><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></>, s),
     users: (s) => svg(<><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>, s),
     user: (s) => svg(<><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></>, s),
+    search: (s) => svg(<><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></>, s),
     grid: (s) => svg(<><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>, s),
 };
 
@@ -153,6 +154,52 @@ export const ActionMenu = ({ items, label, isMobile, buttonClass = 'pn-icon-btn'
 
 // ---------- Stylesheet ----------
 export const uiStyles = `
+/* Organize blocks (Links, Contacts), Add block sheet, search, unknown blocks */
+.pn-org-block { border: 1px solid var(--pn-line, #e2e8f0); border-radius: 8px; padding: 14px 16px; background: #fff; text-align: left; }
+.pn-org-title { margin: 0 0 10px !important; color: #64748b !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: .05em; }
+.pn-org-title-input { width: 100%; margin: 0 0 10px; padding: 4px 0; border: none; border-bottom: 1px dashed #cbd5e1; background: transparent; outline: none; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #475569; }
+.pn-org-empty { margin: 4px 0 8px; color: #64748b; font-size: 14px; }
+.pn-org-group + .pn-org-group { margin-top: 10px; }
+.pn-org-group-head { font-size: 12px; font-weight: 700; color: #334155; background: #f1f5f9; padding: 5px 8px; border-radius: 4px; margin-bottom: 4px; }
+.pn-org-list { list-style: none; margin: 0 !important; padding: 0 !important; }
+.pn-org-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; margin: 0 !important; }
+.pn-org-row:last-child { border-bottom: none; }
+.pn-link-tile { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 17px; }
+.pn-org-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pn-org-name { font-size: 16px; font-weight: 600; color: #0f172a; text-decoration: none; overflow-wrap: anywhere; }
+a.pn-org-name { color: var(--pn-accent, #0284c7); }
+a.pn-org-name:hover { text-decoration: underline; }
+.pn-org-meta { font-size: 13px; color: #64748b; overflow-wrap: anywhere; }
+.pn-org-add { margin-top: 10px; width: 100%; background: transparent; border: 1px dashed #cbd5e1; color: #64748b; padding: 9px 10px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 14px; }
+.pn-org-add:hover { background: #f8fafc; }
+.pn-field-error { color: #b91c1c; font-size: 13px; }
+.pn-contact { padding: 10px 0; border-bottom: 1px solid #f1f5f9; margin: 0 !important; }
+.pn-contact:last-child { border-bottom: none; }
+.pn-contact-head { display: flex; align-items: center; gap: 10px; }
+.pn-contact-details { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; font-size: 14px; color: #334155; overflow-wrap: anywhere; }
+.pn-contact-note { color: #64748b; font-style: italic; }
+.pn-contact-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pn-chip-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 4px 12px; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; color: #334155 !important; font-size: 14px; font-weight: 600; text-decoration: none !important; }
+.pn-chip-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+.pn-unknown-block { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px dashed #f59e0b; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: 14px; }
+.pn-unknown-block code { font-size: 12px; color: #b45309; background: none; }
+.pn-add-block-open { width: 100%; min-height: 48px; border: 1px dashed #94a3b8; border-radius: 10px; background: #f8fafc; color: #334155; font-size: 15px; font-weight: 700; cursor: pointer; }
+.pn-add-block-open:hover { background: #f1f5f9; }
+.pn-add-group + .pn-add-group { margin-top: 16px; }
+.pn-add-group h4 { margin: 0 0 8px !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: .05em; color: #64748b !important; }
+.pn-add-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.pn-add-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #0f172a; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pn-add-tile:hover { border-color: var(--pn-accent, #0284c7); background: #f8fafc; }
+.pn-add-tile span:first-child { font-size: 22px; }
+.pn-search-form { display: flex; gap: 8px; margin-bottom: 12px; }
+.pn-search-results { list-style: none; margin: 0 !important; padding: 0 !important; display: flex; flex-direction: column; }
+.pn-search-hit { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 10px 6px; border: none; border-bottom: 1px solid #f1f5f9; background: none; text-align: left; cursor: pointer; color: #0f172a; font-size: 15px; }
+.pn-search-hit:hover { background: #f8fafc; }
+.pn-search-title { font-weight: 700; }
+.pn-search-where { font-size: 12px; color: #64748b; }
+.pn-search-snippet { font-size: 13px; color: #334155; overflow-wrap: anywhere; }
+.pn-search-snippet mark { background: #fef08a; color: inherit; padding: 0 1px; border-radius: 2px; }
+.pn-search-note { color: #64748b; font-size: 14px; margin: 6px 0; }
 .pn-portal { max-width: none !important; margin: 0 !important; }
 .pn-app-container { --pn-accent: #0284c7; --pn-accent-text: #fff; --pn-radius: 12px; --pn-ink: #0f172a; --pn-muted: #64748b; --pn-line: #e2e8f0; --pn-soft: #f8fafc;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--pn-ink); -webkit-font-smoothing: antialiased; }
