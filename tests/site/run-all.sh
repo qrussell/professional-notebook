@@ -66,6 +66,8 @@ if [ "$WHAT" = divi ]; then
   rm -rf "$ROOT/site/wp-content/themes/Divi" && unzip -q -o "$DIVI_ZIP" -d "$ROOT/site/wp-content/themes/" \
     || { echo "Could not unzip $DIVI_ZIP"; exit 1; }
   php -r '$_SERVER["HTTP_HOST"]="localhost:8099"; $_SERVER["REQUEST_URI"]="/"; require getenv("SITE_ROOT")."/site/wp-load.php"; switch_theme("Divi"); echo "Theme: ", wp_get_theme()->get("Name"), " ", wp_get_theme()->get("Version"), "\n";' 2>/dev/null
+  # Divi 4 sends the first request after activation to its onboarding page; take that redirect now.
+  curl -s -o /dev/null http://localhost:8099/ || true
   : > "$ROOT/site/wp-content/debug.log"
   run api_test python3 "$HERE/api_test.py"
   for s in browser_check divi_ui notes_ui invite_ui portal_ui stay_in_touch_ui; do
