@@ -172,6 +172,24 @@ a.pn-org-name:hover { text-decoration: underline; }
 .pn-org-meta { font-size: 13px; color: #64748b; overflow-wrap: anywhere; }
 .pn-org-add { margin-top: 10px; width: 100%; background: transparent; border: 1px dashed #cbd5e1; color: #64748b; padding: 9px 10px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 14px; }
 .pn-org-add:hover { background: #f8fafc; }
+.pn-table-filter { margin: 0 0 8px; min-height: 36px !important; font-size: 14px !important; }
+.pn-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
+.pn-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pn-table th, .pn-table td { border-bottom: 1px solid #e2e8f0; padding: 4px 6px; text-align: left; vertical-align: middle; }
+.pn-table th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #475569; white-space: nowrap; background: #f8fafc; }
+.pn-table td.is-number, .pn-table th.is-number { text-align: right; }
+.pn-table td.is-checkbox, .pn-table th.is-checkbox { text-align: center; width: 1%; }
+.pn-th { display: inline-flex; align-items: center; gap: 2px; }
+.pn-th-sort { background: none; border: 0; padding: 4px 2px; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; font-weight: 700; }
+.pn-th-menu { width: 26px !important; height: 26px !important; min-height: 0 !important; }
+.pn-th-add, .pn-td-del { width: 1%; text-align: center; }
+.pn-cell-input { width: 100%; min-width: 80px; border: 1px solid transparent; border-radius: 6px; padding: 6px; font: inherit; background: transparent; color: inherit; }
+.pn-cell-input:hover { border-color: #e2e8f0; }
+.pn-cell-input:focus { border-color: var(--pn-accent, #0284c7); outline: none; background: #fff; }
+td.is-number .pn-cell-input { text-align: right; min-width: 70px; }
+.pn-cell-check { width: 18px; height: 18px; }
+.pn-cell-text { display: block; padding: 6px 0; }
+.pn-table tfoot td { border-bottom: 0; color: #334155; padding-top: 8px; }
 .pn-field-error { color: #b91c1c; font-size: 13px; }
 .pn-contact { padding: 10px 0; border-bottom: 1px solid #f1f5f9; margin: 0 !important; }
 .pn-contact:last-child { border-bottom: none; }

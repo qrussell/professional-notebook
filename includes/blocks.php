@@ -101,6 +101,19 @@ function pronb_block_schemas() {
 				),
 			),
 		),
+		'table'       => array(
+			'title'   => 'text',
+			'columns' => array(
+				'list',
+				array(
+					'name'    => 'text',
+					'kind'    => array( 'choice', array( 'text', 'number', 'checkbox', 'date', 'choice' ) ),
+					'options' => 'texts',
+				),
+			),
+			// Each row's "cells" maps column ids to values; kept as plain text, numbers and booleans.
+			'rows'    => array( 'list', array() ),
+		),
 		'photos'      => array(
 			'title' => 'text',
 			'items' => array(
