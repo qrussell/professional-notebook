@@ -86,7 +86,7 @@ Goal: a business can run its notebook without WordPress admin, share a workspace
 - The existing settings page gets a **Notebook owner** box: name and email. Saving creates (or upgrades) the user with `pronb_owner`, stores `pronb_owner_user_id`, and emails a "Set up your notebook" link. Use `get_password_reset_key()` with a `password_reset_expiration` filter of 7 days for that user; the link opens the app page with a setup token. Buttons: Resend link, Copy link.
 - Technical settings stay here: app page URL (existing **App Login URL**), email sender address, storage limits (placeholder until media), offline mode, toolbar roles. Branding moves to the portal (the admin fields remain as a fallback, labelled "Set by the notebook owner in the portal").
 
-**1.0.0-c Owner setup wizard (in the app, first sign-in of the owner)**
+**1.0.0-c Owner setup wizard (in the app, first sign-in of the owner)**: built on branch `feature/owner-wizard` (2026-12-11). Opens by itself on the owner's first visit (once per browser session) and from portal Home until finished. Step 1 sets the password through `/wp/v2/users/me`. Step 4 offers Blank plus the 1.1.0 template packs once they exist (`GET /template-packs`). "Copy invite link" and QR code in step 5 wait for open invite links (1.5.0 in Family Notebook terms).
 Steps, each skippable except 1 and 2's business name, with a live phone-sized preview:
 1. Set password (WordPress reset form, or skip if already signed in).
 2. Your business: business name (required), app name (default "<Business> Notebook"), logo, app icon (cropped square from the logo if none; reuse `pronb_make_app_icon_sizes`), accent colour.

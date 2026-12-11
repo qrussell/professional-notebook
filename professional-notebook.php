@@ -24,6 +24,7 @@ define( 'PRONB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 require_once PRONB_PLUGIN_DIR . 'includes/roles.php';
 require_once PRONB_PLUGIN_DIR . 'includes/invites.php';
 require_once PRONB_PLUGIN_DIR . 'includes/owner-handoff.php';
+require_once PRONB_PLUGIN_DIR . 'includes/portal.php';
 
 /**
  * 1. The WordPress toolbar on the Professional Notebook page.
