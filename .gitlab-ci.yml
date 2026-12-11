@@ -7,7 +7,8 @@
 # with SQLite and runs tests/site/run-all.sh. The REST suites run on the oldest and
 # newest supported WordPress and PHP; the browser suites run on the newest WordPress.
 # Family Notebook (main) is installed next to it for the side-by-side checks: this
-# project must be on Family Notebook's CI/CD job token allowlist.
+# project must be on Family Notebook's CI/CD job token allowlist. test-divi runs the app under
+# Divi 4 and Divi 5 from lab/wp-test-fixtures (same allowlist need there).
 
 stages:
   - build
@@ -114,6 +115,30 @@ test-ui:
     - npm install -g --silent playwright@1.63.0
     - export NODE_PATH="$(npm root -g)"
     - tests/site/run-all.sh ui
+
+# The app under the Divi theme, Divi 4 and Divi 5. Divi is a paid theme: it comes from the private
+# lab/wp-test-fixtures project (this project must be on its CI/CD job token allowlist) and is never
+# stored here. Without access, or without the zip, the job skips with a warning instead of failing.
+test-divi:
+  extends: .tests
+  image: mcr.microsoft.com/playwright:v1.63.0-noble
+  variables:
+    WP_TAG: "7.2"
+    PACKAGES: git unzip zip curl procps php8.3-cli php8.3-sqlite3 php8.3-mbstring php8.3-xml php8.3-curl php8.3-gd python3 python3-requests
+  parallel:
+    matrix:
+      - DIVI: ["divi4", "divi5"]
+  script:
+    - |
+      if ! git clone -q --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/lab/wp-test-fixtures.git" /tmp/fixtures; then
+        echo "WARNING: could not clone lab/wp-test-fixtures (job token allowlist?); Divi checks skipped"; exit 0
+      fi
+      if [ ! -f "/tmp/fixtures/themes/${DIVI}/Divi.zip" ]; then
+        echo "WARNING: themes/${DIVI}/Divi.zip is missing from wp-test-fixtures; Divi checks skipped"; exit 0
+      fi
+    - npm install -g --silent playwright@1.63.0
+    - export NODE_PATH="$(npm root -g)"
+    - DIVI_ZIP="/tmp/fixtures/themes/${DIVI}/Divi.zip" tests/site/run-all.sh divi
 
 # Plugin Check on the WordPress.org build: 0 errors expected.
 plugin-check:

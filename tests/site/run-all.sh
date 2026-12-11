@@ -3,6 +3,10 @@
 #   tests/site/run-all.sh                 # everything: REST suites, browser suites, uninstall, upgrade
 #   tests/site/run-all.sh api             # REST suites, PHP error check, uninstall, upgrade (no browser)
 #   tests/site/run-all.sh ui              # browser suites only (on a fresh site)
+#   DIVI_ZIP=/path/Divi.zip tests/site/run-all.sh divi
+#                                         # under the Divi theme (Divi 4 or 5): Divi checks, core REST and
+#                                         # browser suites, PHP error check. Divi is never stored in this repo:
+#                                         # CI takes it from the private lab/wp-test-fixtures project.
 # Environment:
 #   FN_ZIP=/path/family-notebook.zip      also install Family Notebook: side-by-side and Organize checks
 #   WP_TAG=7.2                            WordPress version (default 6.8.3, see setup-site.sh)
@@ -56,6 +60,19 @@ UI_SUITES=(browser_check portal_ui stay_in_touch_ui invite_ui notes_ui organize_
   alerts_ui invite_link_ui card_ui wizard_ui media_ui media_off_ui table_ui board_ui mealplan_ui
   bookmarks_ui block_settings_ui)
 
+if [ "$WHAT" = divi ]; then
+  [ -f "${DIVI_ZIP:-}" ] || { echo "Set DIVI_ZIP to a Divi theme zip"; exit 1; }
+  setup
+  rm -rf "$ROOT/site/wp-content/themes/Divi" && unzip -q -o "$DIVI_ZIP" -d "$ROOT/site/wp-content/themes/" \
+    || { echo "Could not unzip $DIVI_ZIP"; exit 1; }
+  php -r '$_SERVER["HTTP_HOST"]="localhost:8099"; $_SERVER["REQUEST_URI"]="/"; require getenv("SITE_ROOT")."/site/wp-load.php"; switch_theme("Divi"); echo "Theme: ", wp_get_theme()->get("Name"), " ", wp_get_theme()->get("Version"), "\n";' 2>/dev/null
+  : > "$ROOT/site/wp-content/debug.log"
+  run api_test python3 "$HERE/api_test.py"
+  for s in browser_check divi_ui notes_ui invite_ui portal_ui stay_in_touch_ui; do
+    cp "$HERE/$s.js" "$LOG_DIR/ui/$s.js"
+    run "$s" node "$LOG_DIR/ui/$s.js"
+  done
+fi
 if [ "$WHAT" = all ] || [ "$WHAT" = api ]; then
   setup
   for s in "${API_SUITES[@]}"; do run "$s" python3 "$HERE/$s.py"; done
