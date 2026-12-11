@@ -4,7 +4,7 @@ Tags: client portal, notes, checklist, collaboration, workspace
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 1.0.0-beta.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,15 @@ A branded, private notebook a business hosts on its own website, where it shares
 
 Professional Notebook turns a business's WordPress site into a private notebook app for its clients. The business shares view-only workspaces with clients, and each client can create workspaces of their own. It runs inside a normal WordPress page, works on phones, tablets and computers, and can be installed on a home screen like a native app.
 
-Professional Notebook is in early development. Version 0.1.0 is a fork of Family Notebook 1.2.6 under its own names, so both plugins can run on the same site. The owner portal, business profile and client roles come in later versions.
+* **Owner portal inside the app.** The business owner runs the notebook without WordPress admin: a six-step setup wizard, branding (app name, icon, logo, colour, sign-in page), business profile and contact card, invitation email texts, shared workspaces and members.
+* **Shared and personal workspaces.** The owner and staff share workspaces with clients as Viewers or Contributors. Every client can also create workspaces of their own and invite anyone they like.
+* **Roles for the business and its clients.** Notebook Owner, Notebook Staff and Notebook Member site roles, and Workspace owner, Manager, Editor, Contributor and Viewer inside each workspace.
+* **Invitations by email or link.** Invitations are single use and expire after 14 days. New people sign up from the link, even with site registration closed.
+* **Stay in touch.** Announcements for all clients or chosen workspaces, marketing consent with its history and an opt-in export, workspace template packs (Real estate, Household) and a "Provided by" line.
+* **Notes that do a lot.** Pages, rich text, checklists, chore charts, recipes, links, contacts, dates with an Upcoming list, tables, boards, meal plans, private photos and files, comments with @mentions, email alerts, search and a template gallery.
+* **Works offline and installs like an app** on phones, tablets and computers.
+
+Professional Notebook started as a fork of Family Notebook and can run on the same site without sharing any data with it.
 
 = Privacy =
 
@@ -42,9 +50,19 @@ The app's JavaScript in the `build/` folder is compiled from the React source in
 1. In WordPress, go to **Plugins > Add New**, search for "Professional Notebook", then click **Install Now** and **Activate**.
 2. Create a page with the `[professional_notebook_app]` shortcode in its content and publish it.
 3. Go to **Professional Notebook** in the admin menu, paste the page's address into **App Login URL** and click **Save Changes**.
-4. To invite family members who don't have an account yet, allow registration (**Settings > General > Anyone can register**) or use a social login plugin, and make sure your site can send email.
+4. In the **Notebook owner** box at the top of the same page, enter the business owner's name and email and click **Save owner and send setup link**. They get a "Set up your notebook" email, choose a password and finish setting up in the app.
+5. Make sure your site can send email: invitations, alerts and the owner's setup link are sent by email. Invited people can sign up from their invitation even when site registration is closed.
 
 == Changelog ==
+
+= 1.0.0-beta.1 =
+* Beta of the first release, for testing before 1.0.0. Not on WordPress.org.
+* Feature: owner portal in the app with a setup wizard, branding, business profile, email texts, shared workspaces and members.
+* Feature: Notebook Owner, Staff and Member roles; Contributor and Viewer access in shared workspaces.
+* Feature: email invitations and invite links, with sign-up from the invitation.
+* Feature: announcements, marketing consent, workspace template packs and a "Provided by" line.
+* Feature: Links, Contacts, Dates, Table, Board, Meal Plan, Photos and Files blocks; search, comments, email alerts, text formats and templates, template gallery, workspace card, first-run wizard.
+* Privacy: personal data export and erase for profiles, memberships, consent and activity.
 
 = 0.1.0 =
 * First version: Family Notebook 1.2.6 under the Professional Notebook name, prefix and slug, so the two plugins can run on the same site.
