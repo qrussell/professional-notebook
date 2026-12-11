@@ -82,6 +82,11 @@ r = admin.post(SITE + '/wp-admin/admin-post.php', data={'action': 'pronb_owner_l
 check('Resend sends a new link', 'pronb_owner=resent' in r.headers.get('Location', '') and setup_token('boss@example.test') not in (tok, copied), r.headers.get('Location'))
 check('the copied link stops working after a resend', 'expired or was already used' in requests.get(f'{SITE}/pro/?pronb_setup={copied}').text, '')
 
+# Another administrator's account can't be made owner (its setup link could reset their password)
+php_admin2 = __import__('subprocess').run(['php', '-r', "$_SERVER['HTTP_HOST']='localhost:8099'; $_SERVER['REQUEST_URI']='/'; require '" + ROOT + "/site/wp-load.php'; if (!username_exists('admin2')) wp_insert_user(['user_login'=>'admin2','user_pass'=>'admin2-pass-123','user_email'=>'admin2@example.test','role'=>'administrator']);"], capture_output=True)
+r = save_owner(admin, 'Admin Two', 'admin2@example.test')
+check('another administrator cannot be made the owner', 'pronb_owner_error' in r.headers.get('Location', ''), r.headers.get('Location'))
+
 # Only administrators
 staff = login('staff', 'staff-pass-123')
 r = staff.post(SITE + '/wp-admin/admin-post.php', data={'action': 'pronb_save_owner', 'pronb_owner_nonce': ln, 'owner_name': 'x', 'owner_email': 'staff@example.test'}, allow_redirects=False)
