@@ -17,6 +17,7 @@ const U = 'http://localhost:8099';
   // An empty note opens in Edit Layout.
   await p.getByRole('button', { name: '+ Add Block' }).click();
   for (const g of ['Write', 'Lists', 'Organize']) check(`Add Block sheet has the ${g} group`, await p.locator('.pn-add-group h4', { hasText: g }).count());
+  check('Dates is offered in Add Block', await p.locator('.pn-add-tile', { hasText: 'Dates' }).count() === 1);
   await p.locator('.pn-add-tile', { hasText: 'Contacts' }).click();
   check('a Contacts block was added', await p.locator('.pn-org-block').count() === 1);
   await p.getByRole('button', { name: '+ Add Block' }).click(); await p.locator('.pn-add-tile', { hasText: 'Links' }).click();
@@ -40,9 +41,15 @@ const U = 'http://localhost:8099';
   check('the two new blocks and the template page were saved', note.content && note.content.tabs && note.content.tabs[0].blocks.map(x => x.type).join() === 'contacts,links' && note.content.tabs.length === 2 && note.content.tabs[1].title === 'Meeting');
   const tabs = note.content.tabs; tabs[0].blocks[0].items = [{ id: 'c1', name: 'Avery Quill', role: 'Account manager', phone: '555-0100', email: 'avery@example.test' }];
   tabs[0].blocks[1].items = [{ id: 'l1', url: 'https://example.com/', title: 'Client portal', category: 'Account' }];
-  tabs.push({ id: 'tab_two', title: 'Second page', blocks: [{ id: 'b2', type: 'rich-text', content: '<p>Zebracorn appointment</p>' }] });
+  const tmr = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  tabs.push({ id: 'tab_two', title: 'Second page', blocks: [{ id: 'b2', type: 'rich-text', content: `<p>Zebracorn appointment <time class="pn-date" datetime="${tmr}">x</time></p>` }] });
   await p.evaluate(async ([id, tabs, lm, nonce]) => fetch('/wp-json/professional-notebook/v1/notes/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce }, body: JSON.stringify({ title: 'Contacts note', content: { tabs }, last_modified: lm }) }), [n.id, tabs, note.last_modified, nonce]);
   await p.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}`); await p.waitForTimeout(2500);
+  // Upcoming (from Family Notebook !51): the date chip saved above shows, with a badge.
+  check('the Upcoming button has a badge', await p.locator('.pn-upcoming-btn .pn-badge').count() === 1);
+  await p.locator('.pn-upcoming-btn').click(); await p.waitForTimeout(1500);
+  check('Upcoming lists the walkthrough date', (await p.locator('.pn-upcoming-list').innerText()).includes('Contacts note'));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   await p.getByRole('button', { name: /Search/ }).first().click();
   await p.locator('.pn-search-form input').fill('zebracorn'); await p.waitForTimeout(1500);
   check('search shows one result', await p.locator('.pn-search-hit').count() === 1);
