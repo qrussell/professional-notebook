@@ -621,6 +621,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
             key={activeNoteId}
             noteId={activeNoteId}
             workspaceId={workspace.id}
+            workspaceName={workspace.name}
             folderId={selectedFolder.id}
             workspaceColor={displayColor}
             onClose={() => goBack()}

@@ -15,7 +15,7 @@ const storedTabs = (res, sent) => {
     return stored.length ? stored : sent;
 };
 
-const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved, canEdit = true, canTick = canEdit }) => {
+const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved, canEdit = true, canTick = canEdit }) => {
     const [title, setTitle] = useState('');
     const [tabs, setTabs] = useState([]);
     
@@ -590,7 +590,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                                 const def = getBlockType(block.type);
                                 if (!def) return <UnknownBlock block={block} />;
                                 const BlockComponent = def.Component;
-                                return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} workspaceId={workspaceId} noteTitle={title} availableCategories={availableCategories} />;
+                                return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} workspaceId={workspaceId} workspaceName={workspaceName} noteTitle={title} availableCategories={availableCategories} />;
                             })()}
 
                             {isEditMode && canEdit && (

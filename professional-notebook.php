@@ -347,7 +347,7 @@ function pronb_enqueue_react_app() {
                 'pluginUrl' => PRONB_PLUGIN_URL,
                 'appName'   => pronb_app_name(),
                 'appIcon'   => pronb_app_icon_id() ? pronb_app_icon( 192 )[0] : '',
-                'currentUser' => [ 'id' => get_current_user_id() ],
+                'currentUser' => [ 'id' => get_current_user_id(), 'name' => wp_get_current_user()->display_name ],
                 'offline'   => [
                     'enabled' => pronb_offline_enabled(),
                     'notice'  => pronb_offline_notice(),
@@ -551,7 +551,7 @@ function pronb_api_create_note($request) {
     } elseif (!empty($params['template_id'])) {
         $tpl = get_post(intval($params['template_id']));
         // Only templates that are global or belong to this workspace.
-        if ($tpl && 'pronb_template' === $tpl->post_type && in_array(intval(get_post_meta($tpl->ID, '_pronb_workspace_id', true)), [0, $ws], true)) {
+        if ($tpl && 'pronb_template' === $tpl->post_type && 'note' === pronb_template_kind( $tpl->ID ) && in_array(intval(get_post_meta($tpl->ID, '_pronb_workspace_id', true)), [0, $ws], true)) {
             $content = json_decode($tpl->post_content, true) ?: [];
         }
     }
@@ -719,10 +719,13 @@ function pronb_api_get_templates($request) {
         ];
     }
 
-    $posts = get_posts($args);
-    $list  = array_map(fn($p) => ['id' => $p->ID, 'title' => $p->post_title, 'content' => json_decode($p->post_content, true)], $posts);
-    foreach ( pronb_builtin_templates() as $slug => $tpl ) {
-        $list[] = [ 'id' => 'builtin-' . $slug, 'title' => $tpl['title'], 'builtin' => true, 'content' => $tpl['content'] ];
+    // Note templates by default; ?kind=snippet lists text templates instead.
+    $kind  = 'snippet' === $request->get_param('kind') ? 'snippet' : 'note';
+    $posts = array_filter( get_posts($args), fn($p) => pronb_template_kind( $p->ID ) === $kind );
+    $list  = array_values( array_map(fn($p) => ['id' => $p->ID, 'title' => $p->post_title, 'kind' => $kind, 'workspace_id' => intval( get_post_meta( $p->ID, '_pronb_workspace_id', true ) ), 'content' => json_decode($p->post_content, true)], $posts) );
+    $builtins = 'snippet' === $kind ? pronb_builtin_snippets() : pronb_builtin_templates();
+    foreach ( $builtins as $slug => $tpl ) {
+        $list[] = [ 'id' => 'builtin-' . $slug, 'title' => $tpl['title'], 'kind' => $kind, 'builtin' => true, 'content' => $tpl['content'] ];
     }
     return rest_ensure_response($list);
 }
@@ -733,6 +736,21 @@ function pronb_api_save_template( $request ) {
     $ws_id = isset($params['workspace_id']) ? intval($params['workspace_id']) : 0; 
     // Workspace templates need edit rights there; global templates are for site admins.
     if ( $ws_id > 0 ? ! pronb_user_can_edit_workspace( $ws_id ) : ! current_user_can( 'manage_options' ) ) return pronb_forbidden();
+    if ( 'snippet' === ( $params['kind'] ?? '' ) ) {
+        // A text template: a piece of formatted text, inserted from the text block's insert menu.
+        $html  = is_array( $clean_content ) && isset( $clean_content['html'] ) ? (string) $clean_content['html'] : '';
+        $title = sanitize_text_field( $params['title'] ?? '' );
+        if ( '' === trim( wp_strip_all_tags( $html ) ) || '' === $title ) return new WP_Error( 'invalid', __( 'A text template needs a name and some text.', 'professional-notebook' ), [ 'status' => 400 ] );
+        $id = wp_insert_post([
+            'post_title'   => $title,
+            'post_content' => pronb_encode_snippet( $html ),
+            'post_type'    => 'pronb_template',
+            'post_status'  => 'publish'
+        ]);
+        update_post_meta( $id, '_pronb_workspace_id', $ws_id );
+        update_post_meta( $id, '_pronb_template_kind', 'snippet' );
+        return rest_ensure_response([ 'id' => $id, 'kind' => 'snippet', 'title' => $title, 'workspace_id' => $ws_id, 'content' => json_decode( get_post_field( 'post_content', $id ), true ), 'message' => __('Template saved.', 'professional-notebook') ]);
+    }
     if ( ! is_array( $clean_content ) ) $clean_content = [];
 
     $clean_blocks = function(&$blocks) {
@@ -1621,13 +1639,7 @@ function pronb_install_bundled_starter_kit() {
     if (!empty($data['templates'])) {
         foreach ($data['templates'] as $t) {
             if ($t['workspace_id'] == $ws['id'] || $t['workspace_id'] == 0) {
-                $new_template_id = wp_insert_post([
-                    'post_title'   => sanitize_text_field($t['title']), 
-                    'post_content' => pronb_encode_note_content($t['content']), 
-                    'post_type'    => 'pronb_template', 
-                    'post_status'  => 'publish'
-                ]);
-                update_post_meta($new_template_id, '_pronb_workspace_id', $new_ws_id);
+                $new_template_id = pronb_import_template( $t, $new_ws_id );
             }
         }
     }
@@ -1804,7 +1816,7 @@ function pronb_export_app_data() {
     ]);
     
     foreach($templates as $t) {
-        $data['templates'][] = ['title' => $t->post_title, 'content' => $t->post_content, 'workspace_id' => get_post_meta($t->ID, '_pronb_workspace_id', true)];
+        $data['templates'][] = ['title' => $t->post_title, 'kind' => pronb_template_kind( $t->ID ), 'content' => $t->post_content, 'workspace_id' => get_post_meta($t->ID, '_pronb_workspace_id', true)];
     }
 
     header('Content-Type: application/json');
@@ -1866,9 +1878,8 @@ function pronb_import_app_data() {
 
     if (!empty($data['templates'])) {
         foreach ($data['templates'] as $t) {
-            $new_template_id = wp_insert_post(['post_title' => sanitize_text_field($t['title']), 'post_content' => pronb_encode_note_content($t['content']), 'post_type' => 'pronb_template', 'post_status' => 'publish']);
             $new_ws_id = isset($workspace_map[$t['workspace_id']]) ? $workspace_map[$t['workspace_id']] : 0;
-            update_post_meta($new_template_id, '_pronb_workspace_id', $new_ws_id);
+            pronb_import_template( $t, $new_ws_id );
         }
     }
 

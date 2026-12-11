@@ -28,6 +28,7 @@ import {
     slashItems, filterSlashItems, insertBlockAt, placeCaret, lineOf, makeCallout, makeCollapse, makeCode,
     noteLinkHtml, dateChipHtml, decorateDates, stripDisplayAttrs, NotePicker, DatePicker, textInsertStyles,
 } from './TextInserts';
+import { SnippetPicker, useSnippets, fillPlaceholders, snippetStyles } from './Snippets';
 
 // ---------------------------------------------------------------------------
 // Editing state shared with the note editor
@@ -259,7 +260,7 @@ const Sep = () => <span className="pn-rte-sep" aria-hidden="true" />;
 // ---------------------------------------------------------------------------
 // The block
 // ---------------------------------------------------------------------------
-export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true, workspaceId }) => {
+export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true, workspaceId, workspaceName = '', noteTitle = '' }) => {
     const editable = !!canEdit;
     const isMobile = useIsMobile();
     const wrapRef = useRef(null);
@@ -275,6 +276,12 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true, 
     const token = useRef({});
 
     const [focused, setFocused] = useState(false);
+    const snippets = useSnippets(workspaceId, editable && focused && !!workspaceId);
+    const menuItems = () => [
+        ...slashItems(),
+        { id: 'snippets', icon: '📋', label: __('Text template…', 'professional-notebook'), keywords: 'snippet template saved boilerplate' },
+        ...(snippets || []).map((sn) => ({ id: `snip:${sn.id}`, icon: '📋', label: sn.title, keywords: 'template snippet', snippet: sn })),
+    ];
     const [state, setState] = useState({});
     const [menu, setMenu] = useState(null);       // 'style' | 'highlight' | 'color' | 'align' | 'link'
     const [linkUrl, setLinkUrl] = useState('');
@@ -284,6 +291,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true, 
     const [slash, setSlash] = useState(null);     // { query, index, top, left, typed } while the insert menu is open
     const [picker, setPicker] = useState(null);   // 'note' | 'date'
     const pickerRange = useRef(null);
+    const [selectionHtml, setSelectionHtml] = useState('');
 
     // --- Keep the DOM in step with saved content, without moving the caret while typing.
     useLayoutEffect(() => {
@@ -687,15 +695,68 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true, 
                 insertNode(pre, pre.firstChild);
                 break;
             }
+            case 'snippets': {
+                const r = selectionIn(el);
+                pickerRange.current = r ? r.cloneRange() : savedRange.current;
+                let html = '';
+                if (r && !r.collapsed) { const box = document.createElement('div'); box.appendChild(r.cloneContents()); html = stripDisplayAttrs(box.innerHTML); }
+                setSelectionHtml(html);
+                setPicker('snippet');
+                return;
+            }
             case 'note-link': case 'date': {
                 const r = selectionIn(el);
                 pickerRange.current = r ? r.cloneRange() : savedRange.current;
                 setPicker(item.id === 'date' ? 'date' : 'note');
                 return;
             }
-            default: break;
+            default:
+                if (item.snippet) {
+                    insertHtml(fillPlaceholders(item.snippet.content && item.snippet.content.html, { note: noteTitle, workspace: workspaceName }));
+                    return;
+                }
+                break;
         }
         liftLists(el);
+        scheduleSave();
+        refreshState();
+    };
+
+    /** Insert HTML at the caret: inline pieces go into the line, blocks go after it. */
+    const insertHtml = (html) => {
+        const el = editorRef.current;
+        const range = selectionIn(el);
+        const tpl = document.createElement('template');
+        tpl.innerHTML = html;
+        const nodes = Array.from(tpl.content.childNodes).filter((n) => n.nodeType !== 3 || n.nodeValue.trim());
+        const isBlock = (n) => n.nodeType === 1 && /^(P|H1|H2|H3|UL|OL|DIV|DETAILS|PRE|BLOCKQUOTE|HR)$/.test(n.tagName);
+        if (!nodes.length) return;
+        if (nodes.some(isBlock)) {
+            let prev = null;
+            nodes.forEach((n) => {
+                const node = isBlock(n) ? n : Object.assign(document.createElement('p'), {}).appendChild(n).parentNode;
+                if (!prev) insertBlockAt(el, range, node);
+                else prev.after(node);
+                prev = node;
+            });
+            const after = document.createElement('p');
+            after.innerHTML = '<br>';
+            prev.after(after);
+            placeCaret(after);
+        } else if (range) {
+            range.deleteContents();
+            const frag = document.createDocumentFragment();
+            nodes.forEach((n) => frag.appendChild(n));
+            range.insertNode(frag);
+            const r = document.createRange();
+            r.setStartAfter(nodes[nodes.length - 1]);
+            r.collapse(true);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(r);
+        }
+        liftLists(el);
+        decorateDates(el);
         scheduleSave();
         refreshState();
     };
@@ -852,7 +913,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true, 
         const mod = isMac ? e.metaKey : e.ctrlKey;
         const k = e.key.toLowerCase();
         if (slash) {
-            const list = filterSlashItems(slashItems(), slash.query);
+            const list = filterSlashItems(menuItems(), slash.query);
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                 e.preventDefault();
                 const n = list.length || 1;
@@ -1076,7 +1137,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true, 
 
     return (
         <div ref={wrapRef} className={`pn-rte${focused ? ' is-focused' : ''}${editable ? ' is-editable' : ''}`}>
-            <style>{rteStyles + textInsertStyles}</style>
+            <style>{rteStyles + textInsertStyles + snippetStyles}</style>
             {toolbar}
             <div
                 ref={editorRef}
@@ -1106,7 +1167,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true, 
                 </div>
             )}
             {focused && slash && (() => {
-                const list = filterSlashItems(slashItems(), slash.query);
+                const list = filterSlashItems(menuItems(), slash.query);
                 const style = phoneBar && kbTop !== null ? { top: Math.max(8, kbTop - 312) } : { top: slash.top, left: slash.left };
                 return (
                     <div className={`pn-slash pn-hide-print${phoneBar ? ' is-phone' : ''}`} style={style} role="listbox" aria-label={__('Insert', 'professional-notebook')} onPointerDown={keep} onMouseDown={keep}>
@@ -1124,6 +1185,18 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true, 
             })()}
             {picker === 'note' && (
                 <NotePicker workspaceId={workspaceId} onClose={() => setPicker(null)} onPick={(n) => insertFromPicker(noteLinkHtml(String(workspaceId), n))} />
+            )}
+            {picker === 'snippet' && (
+                <SnippetPicker workspaceId={workspaceId} selectionHtml={selectionHtml} onClose={() => setPicker(null)}
+                    onPick={(sn) => {
+                        setPicker(null);
+                        const el = editorRef.current;
+                        el.focus({ preventScroll: true });
+                        const saved = pickerRange.current;
+                        const sel = window.getSelection();
+                        if (saved && el.contains(saved.commonAncestorContainer)) { sel.removeAllRanges(); sel.addRange(saved); if (!saved.collapsed) { const r = saved.cloneRange(); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); } } else placeCaret(el, true);
+                        insertHtml(fillPlaceholders(sn.content && sn.content.html, { note: noteTitle, workspace: workspaceName }));
+                    }} />
             )}
             {picker === 'date' && <DatePicker onClose={() => setPicker(null)} onPick={(iso) => insertFromPicker(dateChipHtml(iso))} />}
             {phoneBar && <div className="pn-rte-phone-spacer" aria-hidden="true" />}
