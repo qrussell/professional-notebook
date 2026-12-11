@@ -61,6 +61,9 @@ foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offli
 	delete_option( 'pronb_' . $pronb_option );
 }
 delete_option( 'pronb_data_version' );
+// Workspace cards: one option per workspace.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'pronb_ws_card_' ) . '%' ) );
 wp_clear_scheduled_hook( 'pronb_daily_emails' );
 
 /**

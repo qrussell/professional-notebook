@@ -3,6 +3,7 @@ import { useState } from '@wordpress/element';
 import { Sheet, Icon, roleLabel } from './ui';
 import { AnnouncementCards, ProvidedBy, TemplatePicker, templateParams } from './StayInTouch';
 import { JoinWithCode } from './Invite';
+import { WorkspaceLogo } from './WorkspaceCard';
 
 // Helper function to safely format ANY database color string
 const formatColorForPicker = (hexColor) => {
@@ -61,7 +62,10 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, me }
             <button type="button" key={workspace.id} className="pn-ws-tile"
                 style={{ backgroundColor: bg, color: getContrastTextColor(bg) }}
                 onClick={() => onSelect(workspace)}>
-                <span className="pn-ws-role">{roleLabel(workspace.role)}</span>
+                <span className="pn-ws-tile-top">
+                    <span className="pn-ws-role">{roleLabel(workspace.role)}</span>
+                    {workspace.logo && <WorkspaceLogo logo={workspace.logo} name={workspace.name} size={40} className="pn-ws-tile-logo" />}
+                </span>
                 <span className="pn-ws-name">{workspace.name}</span>
             </button>
         );

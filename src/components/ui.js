@@ -269,6 +269,35 @@ a.pn-org-name:hover { text-decoration: underline; }
 .pn-qr { border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
 .pn-link-btn { border: none; background: none; padding: 0; color: var(--pn-accent, #0284c7); font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: underline; }
 .pn-join-hint { margin: 14px 0 0; text-align: center; }
+.pn-logo { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 14px; overflow: hidden; line-height: 1; }
+.pn-logo-img { object-fit: cover; background: #fff; }
+.pn-logo-emoji { background: var(--pn-soft, #f8fafc); border: 1px solid var(--pn-line, #e2e8f0); }
+.pn-logo-letter { background: var(--pn-accent, #0284c7); color: var(--pn-accent-text, #fff); font-weight: 700; }
+.pn-ws-tile-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; position: relative; z-index: 1; }
+.pn-ws-tile-logo { box-shadow: 0 2px 6px rgba(15,23,42,.2); }
+.pn-ws-card { background: #fff; border: 1px solid var(--pn-line, #e2e8f0); border-radius: 16px; padding: 16px; margin-bottom: 18px; box-shadow: 0 4px 14px -10px rgba(15,23,42,.35); }
+.pn-ws-card-top { display: flex; gap: 14px; align-items: flex-start; }
+.pn-ws-card-text { flex: 1; min-width: 0; }
+.pn-ws-card-name { margin: 2px 0 2px; font-size: 19px; line-height: 1.25; color: var(--pn-ink, #0f172a); word-break: break-word; }
+.pn-ws-card-about { margin: 0 0 6px; color: #334155; font-size: 14px; white-space: pre-line; }
+.pn-ws-card-members { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pn-member-chip { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--pn-soft, #f1f5f9); border: 1px solid var(--pn-line, #e2e8f0); color: #475569; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-member-more { font-style: italic; }
+.pn-ws-card-edit { flex: none; min-height: 34px !important; font-size: 13px !important; }
+.pn-ws-card-pins { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--pn-line, #e2e8f0); }
+.pn-pin { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--pn-line, #e2e8f0); background: var(--pn-soft, #f8fafc); color: var(--pn-ink, #0f172a); font-size: 14px; font-weight: 600; cursor: pointer; max-width: 100%; }
+.pn-pin:hover { border-color: #94a3b8; }
+.pn-logo-edit { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.pn-logo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pn-emoji-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.pn-emoji-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--pn-line, #e2e8f0); background: #fff; font-size: 20px; cursor: pointer; }
+.pn-emoji-btn.is-on { border-color: var(--pn-accent, #0284c7); box-shadow: 0 0 0 2px var(--pn-accent, #0284c7); }
+.pn-pin-pick { max-height: 260px; overflow-y: auto; border: 1px solid var(--pn-line, #e2e8f0); border-radius: 10px; padding: 8px 10px; }
+.pn-pin-pick fieldset { border: 0; margin: 0 0 8px; padding: 0; }
+.pn-pin-pick legend { font-size: 13px; font-weight: 600; color: #475569; padding: 0; margin-bottom: 4px; }
+.pn-pin-opt { display: flex; gap: 8px; align-items: center; padding: 5px 2px; font-size: 14px; cursor: pointer; }
+@media (max-width: 600px) { .pn-ws-card { padding: 14px; } .pn-ws-card-name { font-size: 17px; } }
+.pn-ws-card-contact { margin-top: 12px; max-width: 420px; }
 .pn-row-comments { flex-shrink: 0; color: #64748b; font-size: 13px; font-weight: 600; margin-right: 4px; }
 .pn-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(1px,1px,1px,1px); white-space: nowrap; }
 .pn-add-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
