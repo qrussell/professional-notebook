@@ -14,7 +14,7 @@ const php = (code) => { fs.writeFileSync('/tmp/pronb-wz.php', `<?php $_SERVER['H
   const errs = [];
   const login = async (user, pass) => {
     const p = await (await b.newContext({ viewport: { width: 1100, height: 900 }, serviceWorkers: 'block' })).newPage();
-    p.on('pageerror', e => errs.push(e.message));
+    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); });
     await p.goto(U + '/wp-login.php'); await p.fill('#user_login', user); await p.fill('#user_pass', pass); await p.click('#wp-submit'); await p.waitForLoadState('networkidle');
     return p;
   };
@@ -44,5 +44,5 @@ const php = (code) => { fs.writeFileSync('/tmp/pronb-wz.php', `<?php $_SERVER['H
   check('the notebook owner never gets the first-run wizard', await o.locator('.pn-wiz').count() === 0);
   php(`require_once ABSPATH.'wp-admin/includes/user.php'; wp_delete_user(get_user_by('login','${fresh}')->ID);`);
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

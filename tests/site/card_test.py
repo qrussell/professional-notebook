@@ -70,3 +70,4 @@ r = CL2.put(f'{B}/workspaces/{SH}/card', json={'about': 'x'}); check('a Contribu
 M.delete(f'{B}/workspaces/{PE}')
 check('deleting a workspace deletes its card', php(f"echo get_option('pronb_ws_card_{PE}') === false ? 'gone' : 'kept';") == 'gone')
 print(f"\n{sum(results)}/{len(results)} passed")
+raise SystemExit(0 if all(results) else 1)

@@ -591,7 +591,7 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                                 const def = getBlockType(block.type);
                                 if (!def) return <UnknownBlock block={block} />;
                                 const BlockComponent = def.Component;
-                                return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} workspaceId={workspaceId} noteId={noteId} workspaceName={workspaceName} noteTitle={title} availableCategories={availableCategories} />;
+                                return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} canTick={canEdit || canTick} workspaceId={workspaceId} noteId={noteId} workspaceName={workspaceName} noteTitle={title} availableCategories={availableCategories} />;
                             })()}
 
                             {isEditMode && canEdit && (

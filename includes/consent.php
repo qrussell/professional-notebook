@@ -222,6 +222,9 @@ function pronb_serve_consent_csv( $served, $result, $request, $server ) {
 	if ( $served || '/professional-notebook/v1/portal/consent.csv' !== $request->get_route() || 200 !== $result->get_status() || ! is_string( $result->get_data() ) ) {
 		return $served;
 	}
+	// Some WordPress versions (6.2 security releases) still send headers after this filter,
+	// so the CSV is buffered: PHP sends it at the end of the request, after those headers.
+	ob_start();
 	echo $result->get_data(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV, cells quoted by pronb_csv_cell().
 	return true;
 }

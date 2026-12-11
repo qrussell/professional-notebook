@@ -45,3 +45,4 @@ r = M.get(B + '/search', params={'workspace_id': W, 'q': 'yearly'}).json(); chec
 tpl = [t for t in M.get(B + '/templates', params={'workspace_id': W}).json() if t['id'] == 'builtin-key-dates']
 check('Clients pack has Key dates with a Dates block', tpl and tpl[0]['content']['tabs'][0]['blocks'][0]['type'] == 'dates', tpl)
 print(f"\n{sum(results)}/{len(results)} passed")
+raise SystemExit(0 if all(results) else 1)

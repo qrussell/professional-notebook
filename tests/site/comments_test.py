@@ -61,3 +61,4 @@ check('note list shows a comment count', any(i.get('comments', 0) > 0 for i in O
 out = php("echo count(get_comments(['post_id'=>%d]));" % NS)
 check('notebook comments stay out of normal comment queries', out == '0', out)
 print(f"\n{sum(results)}/{len(results)} passed")
+raise SystemExit(0 if all(results) else 1)

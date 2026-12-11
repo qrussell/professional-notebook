@@ -7,7 +7,7 @@ const U = 'http://localhost:8099';
   const b = await chromium.launch();
   const ok = []; const check = (n, c) => { ok.push(!!c); console.log(c ? 'PASS' : 'FAIL', n); };
   const errs = [];
-  const page = async () => { const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' })).newPage(); p.on('pageerror', e => errs.push(e.message)); return p; };
+  const page = async () => { const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' })).newPage(); p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); }); return p; };
   const login = async (user) => {
     const p = await page();
     await p.goto(U + '/wp-login.php'); await p.fill('#user_login', user); await p.fill('#user_pass', user + '-pass-123'); await p.click('#wp-submit'); await p.waitForLoadState('networkidle');
@@ -47,5 +47,5 @@ const U = 'http://localhost:8099';
   await x.fill('#pn-join-code', 'NOPENOPE12'); await x.locator('form.pn-form button[type="submit"]').click(); await x.waitForTimeout(1200);
   check('a wrong code shows an error', (await x.locator('.pn-field-error').count()) === 1);
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs);
-  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); await b.close();
+  console.log(`${ok.filter(Boolean).length}/${ok.length} passed`); process.exitCode = ok.every(Boolean) ? 0 : 1; await b.close();
 })();

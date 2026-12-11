@@ -27,3 +27,4 @@ r = M.get(B + '/search', params={'workspace_id': W, 'q': 'lentil'}).json(); chec
 r = M.get(B + '/search', params={'workspace_id': W, 'q': 'dinner'}).json(); check('meal kinds are not search text', not any(x['id'] == n['id'] for x in r), r)
 r = V.put(f"{B}/notes/{n['id']}", json={'title': 'Week', 'content': content}); check('a Viewer cannot change the plan', r.status_code in (401, 403), r.status_code)
 print(f"\n{sum(results)}/{len(results)} passed")
+raise SystemExit(0 if all(results) else 1)

@@ -72,6 +72,15 @@ function mergeFields(base, local, server, skipKey) {
 }
 
 
+// Put merged items back in the order the person sees: their own order first, then
+// items only the other side has, in the other side's order. (Items whose conflict was
+// resolved are added after the clean ones, so without this pages and blocks could swap.)
+function inOrder(items, localArray, serverArray, baseArray) {
+    const ids = [];
+    [localArray, serverArray, baseArray].forEach(arr => (arr || []).forEach(item => { if (!ids.includes(item.id)) ids.push(item.id); }));
+    return [...items].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+}
+
 /**
  * Merge note tabs: tabs by id, then blocks inside a tab both sides changed, then
  * list items inside a block both sides changed. Returns { tabs, conflicts };
@@ -97,7 +106,7 @@ export function mergeNoteTabs(baseTabs, localTabs, serverTabs) {
                     const listMerge = mergeArrayById(baseBlock?.[key] || [], localBlock[key] || [], serverBlock[key] || []);
                     const fields = mergeFields(baseBlock, localBlock, serverBlock, key);
                     if (listMerge.conflicts.length === 0 && !fields.clash) {
-                        finalMergedBlocks.push({ ...fields.obj, [key]: listMerge.mergedArray });
+                        finalMergedBlocks.push({ ...fields.obj, [key]: inOrder(listMerge.mergedArray, localBlock[key], serverBlock[key], baseBlock?.[key]) });
                         return; // Conflict resolved!
                     }
                 }
@@ -107,7 +116,7 @@ export function mergeNoteTabs(baseTabs, localTabs, serverTabs) {
 
             const tabFields = mergeFields(baseTab, localTab, serverTab, 'blocks');
             if (finalConflicts.length === 0 && !tabFields.clash) {
-                finalMergedTabs.push({ ...tabFields.obj, blocks: finalMergedBlocks });
+                finalMergedTabs.push({ ...tabFields.obj, blocks: inOrder(finalMergedBlocks, localTab.blocks, serverTab.blocks, baseTab?.blocks) });
                 return; // Tab Conflict resolved!
             }
         }
@@ -115,7 +124,7 @@ export function mergeNoteTabs(baseTabs, localTabs, serverTabs) {
         finalConflicts.push({ type: 'tab', conflict: tabConflict });
     });
 
-    return { tabs: finalMergedTabs, conflicts: finalConflicts };
+    return { tabs: inOrder(finalMergedTabs, localTabs, serverTabs, baseTabs), conflicts: finalConflicts };
 }
 
 /** Note content as stored ({ tabs } or a legacy block array) to a tabs array. */

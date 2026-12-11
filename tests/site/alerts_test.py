@@ -94,3 +94,4 @@ check('an archived shared workspace sends no reminders', not any('Final walkthro
 OWN.patch(f'{B}/portal/workspaces/{SH}', json={'archived': False})
 check('the daily job is scheduled', php("echo wp_next_scheduled('pronb_daily_emails') ? 'yes' : 'no';") == 'yes')
 print(f"\n{sum(results)}/{len(results)} passed")
+raise SystemExit(0 if all(results) else 1)

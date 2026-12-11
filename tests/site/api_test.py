@@ -81,3 +81,4 @@ r=A.get(f"{B}/notes/{note['id']}"); check('note inside the deleted folder is gon
 
 r=O.delete(f'{B}/workspaces/{W}'); check('organizer cannot delete workspace', r.status_code==403, r.status_code)
 print(f"\n{sum(ok for _,ok in results)}/{len(results)} passed")
+raise SystemExit(0 if all(ok for _, ok in results) else 1)

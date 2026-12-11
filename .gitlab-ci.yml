@@ -1,10 +1,18 @@
-# Builds the plugin on every push to main and on merge requests.
+# Builds the plugin and runs the tests on every merge request and every push to main.
 # On a version tag (v1.1.5) it also uploads the zip to the project's package
 # registry and creates the GitLab release. GitHub builds its own release from
 # the mirrored tag (see .github/workflows/release.yml).
+#
+# Tests (tests/site, see CLAUDE.md "Testing"): each job builds a throwaway WordPress
+# with SQLite and runs tests/site/run-all.sh. The REST suites run on the oldest and
+# newest supported WordPress and PHP; the browser suites run on the newest WordPress.
+# Family Notebook (main) is installed next to it for the side-by-side checks: this
+# project must be on Family Notebook's CI/CD job token allowlist. test-divi runs the app under
+# Divi 4 and Divi 5 from lab/wp-test-fixtures (same allowlist need there).
 
 stages:
   - build
+  - test
   - release
 
 variables:
@@ -28,6 +36,10 @@ build:
     - npm config set cache .npm
   script:
     - RELEASE_TAG="${CI_COMMIT_TAG:-}" bin/build-zip.sh
+    - |
+      if ! git diff --quiet -- build/; then
+        echo "build/ is out of date: run npm ci && npm run build and commit build/."; git diff --stat -- build/; exit 1
+      fi
     - bin/build-zip.sh --no-npm --wporg   # dist/wporg/professional-notebook.zip, for WordPress.org (job artifact only)
     - |
       if [ -n "${CI_COMMIT_TAG:-}" ]; then
@@ -40,6 +52,112 @@ build:
     paths:
       - dist/
     expire_in: 30 days
+
+# ---- Tests -------------------------------------------------------------------
+
+.deps:
+  script:
+    # Debian 11 (the PHP 7.4 image) has moved to archive.debian.org.
+    - if grep -q bullseye /etc/os-release; then for f in /etc/apt/sources.list /etc/apt/sources.list.d/*; do if [ -f "$f" ]; then sed -i 's#deb.debian.org#archive.debian.org#g' "$f"; fi; done; fi
+    - apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $PACKAGES > /dev/null
+
+.tests:
+  stage: test
+  needs: []
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    GIT_DEPTH: 0            # the upgrade test builds 0.1.0 from the history
+    LOG_DIR: $CI_PROJECT_DIR/test-logs
+  before_script:
+    - !reference [.deps, script]
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+    - |
+      if git clone -q --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/lab/family-notebook.git" /tmp/fn; then
+        (cd /tmp/fn && bash bin/build-zip.sh --no-npm > /dev/null) && export FN_ZIP=/tmp/fn/dist/family-notebook.zip
+        echo "Family Notebook $(grep -m1 'Version:' /tmp/fn/family-notebook.php | tr -s ' ') installed alongside"
+      else
+        echo "WARNING: could not clone Family Notebook (job token allowlist?); side-by-side checks skipped"
+      fi
+  artifacts:
+    when: always
+    paths:
+      - test-logs/
+    expire_in: 14 days
+
+# REST suites, PHP error check, uninstall and the 0.1.0 upgrade, on official PHP images.
+test-api:
+  extends: .tests
+  variables:
+    PACKAGES: git unzip zip curl procps python3 python3-requests
+  image: php:${PHP}-cli
+  parallel:
+    matrix:
+      - PHP: "7.4"          # oldest supported: Requires PHP 7.4, Requires at least 6.2
+        WP_TAG: "6.2.16"
+        SQLITE_TAG: "v2.1.11"   # the last SQLite integration that runs on WordPress 6.2
+      - PHP: "8.1"
+        WP_TAG: "6.8.3"
+      - PHP: "8.4"          # newest
+        WP_TAG: "7.2"
+  script:
+    - tests/site/run-all.sh api
+
+# Browser suites (Playwright) on the newest WordPress.
+test-ui:
+  extends: .tests
+  image: mcr.microsoft.com/playwright:v1.63.0-noble
+  variables:
+    WP_TAG: "7.2"
+    PACKAGES: git unzip zip curl procps php8.3-cli php8.3-sqlite3 php8.3-mbstring php8.3-xml php8.3-curl php8.3-gd python3 python3-requests
+  script:
+    - npm install -g --silent playwright@1.63.0
+    - export NODE_PATH="$(npm root -g)"
+    - tests/site/run-all.sh ui
+
+# The app under the Divi theme, Divi 4 and Divi 5. Divi is a paid theme: it comes from the private
+# lab/wp-test-fixtures project (this project must be on its CI/CD job token allowlist) and is never
+# stored here. Without access, or without the zip, the job skips with a warning instead of failing.
+test-divi:
+  extends: .tests
+  image: mcr.microsoft.com/playwright:v1.63.0-noble
+  variables:
+    WP_TAG: "7.2"
+    PACKAGES: git unzip zip curl procps php8.3-cli php8.3-sqlite3 php8.3-mbstring php8.3-xml php8.3-curl php8.3-gd python3 python3-requests
+  parallel:
+    matrix:
+      - DIVI: ["divi4", "divi5"]
+  script:
+    - |
+      if ! git clone -q --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/lab/wp-test-fixtures.git" /tmp/fixtures; then
+        echo "WARNING: could not clone lab/wp-test-fixtures (job token allowlist?); Divi checks skipped"; exit 0
+      fi
+      if [ ! -f "/tmp/fixtures/themes/${DIVI}/Divi.zip" ]; then
+        echo "WARNING: themes/${DIVI}/Divi.zip is missing from wp-test-fixtures; Divi checks skipped"; exit 0
+      fi
+    - npm install -g --silent playwright@1.63.0
+    - export NODE_PATH="$(npm root -g)"
+    - DIVI_ZIP="/tmp/fixtures/themes/${DIVI}/Divi.zip" tests/site/run-all.sh divi
+
+# Plugin Check on the WordPress.org build: 0 errors expected.
+plugin-check:
+  stage: test
+  needs: []
+  image: php:8.3-cli
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    LOG_DIR: $CI_PROJECT_DIR/test-logs
+  script:
+    - apt-get update -qq && apt-get install -y -qq git unzip zip curl procps python3 > /dev/null
+    - tests/site/plugin-check.sh
+  artifacts:
+    when: always
+    paths:
+      - test-logs/
+    expire_in: 14 days
 
 release:
   stage: release

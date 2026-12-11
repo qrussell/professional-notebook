@@ -83,3 +83,4 @@ check('deleting the workspace deletes its files and folder', php(f"echo get_post
 check('Family Notebook\'s uploads folder is untouched', os.path.exists(UP + '/family-notebook/keep.txt'))
 check('the weekly cleanup is scheduled', php("echo wp_next_scheduled('pronb_media_cleanup') ? 'yes' : 'no';") == 'yes')
 print(f"\n{sum(results)}/{len(results)} passed")
+raise SystemExit(0 if all(results) else 1)

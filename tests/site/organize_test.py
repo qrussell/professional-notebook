@@ -107,3 +107,4 @@ if os.environ.get('FN'):
     check('a Family Notebook note with the same workspace id is never a result', r == [], r)
 
 print(f"\n{sum(ok for _, ok in results)}/{len(results)} passed")
+raise SystemExit(0 if all(ok for _, ok in results) else 1)

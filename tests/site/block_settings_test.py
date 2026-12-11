@@ -33,3 +33,4 @@ check('a note with an off block type still saves and keeps it', r.ok and M.get(f
 php("delete_option( 'pronb_disabled_blocks' );")
 check('everything is back when the option is cleared', len(M.get(B + '/templates', params={'workspace_id': W}).json()) == len(before))
 print(f"\n{sum(results)}/{len(results)} passed")
+raise SystemExit(0 if all(results) else 1)

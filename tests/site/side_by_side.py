@@ -27,3 +27,4 @@ for path, root, other in [('/pro/', 'professional-notebook-root', 'family-notebo
     html = urllib.request.urlopen(B + path).read().decode()
     chk(f'{path} has only its own app', other not in html)
 print('passed', res[0], 'failed', res[1])
+raise SystemExit(1 if res[1] else 0)
