@@ -114,6 +114,25 @@ function pronb_block_schemas() {
 			// Each row's "cells" maps column ids to values; kept as plain text, numbers and booleans.
 			'rows'    => array( 'list', array() ),
 		),
+		'board'       => array(
+			'title'   => 'text',
+			'columns' => array(
+				'list',
+				array(
+					'name' => 'text',
+				),
+			),
+			'items'   => array(
+				'list',
+				array(
+					'col'      => 'text',
+					'text'     => 'text',
+					'note'     => 'text',
+					'assignee' => 'int',
+					'due'      => 'day',
+				),
+			),
+		),
 		'photos'      => array(
 			'title' => 'text',
 			'items' => array(
@@ -378,7 +397,7 @@ function pronb_sanitize_note_content( $content ) {
 function pronb_block_search_text( $block ) {
 	$parts = array();
 	$walk  = function ( $value, $key ) use ( &$walk, &$parts ) {
-		if ( in_array( $key, array( 'id', 'type', 'addedAt', 'addedBy', 'completed', 'pinned', 'days', 'time', 'repeat', 'remindDays', 'mediaId', 'w', 'h', 'size', 'mime', 'kind' ), true ) ) {
+		if ( in_array( $key, array( 'id', 'type', 'addedAt', 'addedBy', 'completed', 'pinned', 'days', 'time', 'repeat', 'remindDays', 'mediaId', 'w', 'h', 'size', 'mime', 'kind', 'col', 'assignee', 'due' ), true ) ) {
 			return;
 		}
 		if ( is_array( $value ) ) {

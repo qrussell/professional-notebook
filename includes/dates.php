@@ -111,6 +111,26 @@ function pronb_note_dates( $content ) {
 						$page
 					);
 				}
+			} elseif ( 'board' === $type && ! empty( $block['items'] ) && is_array( $block['items'] ) ) {
+				// Board cards with a due date, unless they sit in the last column (done).
+				$cols = isset( $block['columns'] ) && is_array( $block['columns'] ) ? array_values( $block['columns'] ) : array();
+				$last = $cols ? ( end( $cols )['id'] ?? null ) : null;
+				foreach ( $block['items'] as $item ) {
+					if ( ! is_array( $item ) || empty( $item['due'] ) || ( null !== $last && ( $item['col'] ?? '' ) === $last ) ) {
+						continue;
+					}
+					$dates[] = array_merge(
+						array(
+							'title'      => (string) ( $item['text'] ?? '' ),
+							'date'       => (string) $item['due'],
+							'time'       => '',
+							'repeat'     => 'none',
+							'remindDays' => 1,
+							'source'     => 'board',
+						),
+						$page
+					);
+				}
 			} elseif ( 'rich-text' === $type && ! empty( $block['content'] ) && is_string( $block['content'] ) && false !== strpos( $block['content'], 'pn-date' ) ) {
 				// Each line (paragraph, list item, heading) with a date chip becomes one entry, titled by its text.
 				$lines = preg_split( '#</(?:p|li|h[1-6]|summary|div|pre)>#i', $block['content'] );
@@ -181,7 +201,7 @@ function pronb_workspace_upcoming( $ws_id, $today, $days ) {
 	);
 	$out = array();
 	foreach ( $notes as $note ) {
-		if ( $note->post_parent <= 0 || ( false === strpos( $note->post_content, '"dates"' ) && false === strpos( $note->post_content, 'pn-date' ) ) ) {
+		if ( $note->post_parent <= 0 || ( false === strpos( $note->post_content, '"dates"' ) && false === strpos( $note->post_content, '"board"' ) && false === strpos( $note->post_content, 'pn-date' ) ) ) {
 			continue;
 		}
 		foreach ( pronb_note_dates( json_decode( $note->post_content, true ) ) as $d ) {
