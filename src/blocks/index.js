@@ -55,8 +55,16 @@ export const BLOCK_GROUPS = [
     { id: 'media', label: __('Photos and Files', 'professional-notebook') },
 ];
 
-// Photos and Files leave the Add Block sheet when the site turns file storage off.
-export const blocksInGroup = (group) => BLOCKS.filter(b => b.group === group && (group !== 'media' || mediaEnabled())).map(b => byType[b.type]);
+/** Block types the site admin turned off (Settings, Blocks). Text is always on. */
+export const isBlockEnabled = (type) => {
+    if (type === 'rich-text') return true;
+    const off = (window.pronbAppConfig || {}).disabledBlocks;
+    return !(Array.isArray(off) && off.includes(type));
+};
+
+/** The block types people can add in one section of the Add Block sheet. Photos and Files
+ *  also leave it when the site turns file storage off. */
+export const blocksInGroup = (group) => BLOCKS.filter(b => b.group === group && isBlockEnabled(b.type) && (group !== 'media' || mediaEnabled())).map(b => byType[b.type]);
 
 /** A new, empty block of a registered type. */
 export const createBlock = (type) => {

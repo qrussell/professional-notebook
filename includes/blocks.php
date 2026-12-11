@@ -820,3 +820,85 @@ function pronb_import_template( $t, $ws_id ) {
 	}
 	return $id;
 }
+
+/* -------------------------------------------------------------------------
+ * Which block types people can add (Settings, Blocks)
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Block types a site admin can turn off, in the order of the Add Block sheet.
+ * Keep in step with the registry in src/blocks/index.js. Text is always on.
+ *
+ * @return array type => [ label, group ].
+ */
+function pronb_block_types() {
+	$types = array(
+		'checklist'   => array( __( 'Checklist', 'professional-notebook' ), __( 'Lists', 'professional-notebook' ) ),
+		'chore-chart' => array( __( 'Chore Chart', 'professional-notebook' ), __( 'Lists', 'professional-notebook' ) ),
+		'recipe-prep' => array( __( 'Recipe', 'professional-notebook' ), __( 'Lists', 'professional-notebook' ) ),
+		'table'       => array( __( 'Table', 'professional-notebook' ), __( 'Lists', 'professional-notebook' ) ),
+		'board'       => array( __( 'Board', 'professional-notebook' ), __( 'Lists', 'professional-notebook' ) ),
+		'meal-plan'   => array( __( 'Meal Plan', 'professional-notebook' ), __( 'Lists', 'professional-notebook' ) ),
+		'links'       => array( __( 'Links', 'professional-notebook' ), __( 'Organize', 'professional-notebook' ) ),
+		'contacts'    => array( __( 'Contacts', 'professional-notebook' ), __( 'Organize', 'professional-notebook' ) ),
+		'dates'       => array( __( 'Dates', 'professional-notebook' ), __( 'Organize', 'professional-notebook' ) ),
+		'photos'      => array( __( 'Photos', 'professional-notebook' ), __( 'Photos and Files', 'professional-notebook' ) ),
+		'files'       => array( __( 'Files', 'professional-notebook' ), __( 'Photos and Files', 'professional-notebook' ) ),
+	);
+	$out = array();
+	foreach ( $types as $type => $info ) {
+		$out[ $type ] = array(
+			'label' => $info[0],
+			'group' => $info[1],
+		);
+	}
+	return $out;
+}
+
+/**
+ * Settings value: the list of turned-off block types, known types only. The
+ * settings form sends the ticked (on) types instead, with a "form" marker.
+ */
+function pronb_sanitize_disabled_blocks( $value ) {
+	$value = is_array( $value ) ? $value : array();
+	if ( isset( $value['form'] ) ) {
+		$on = isset( $value['on'] ) && is_array( $value['on'] ) ? array_map( 'strval', $value['on'] ) : array();
+		return array_values( array_diff( array_keys( pronb_block_types() ), $on ) );
+	}
+	$value = array_map( 'strval', array_filter( $value, 'is_scalar' ) );
+	return array_values( array_intersect( array_keys( pronb_block_types() ), $value ) );
+}
+
+/**
+ * Block types people cannot add. Blocks of these types already in notes stay
+ * as they are and can still be used; they are only left out of the Add Block
+ * sheet and of template galleries.
+ *
+ * @return string[]
+ */
+function pronb_disabled_blocks() {
+	$off = pronb_sanitize_disabled_blocks( get_option( 'pronb_disabled_blocks', array() ) );
+	/**
+	 * Filters the block types people cannot add.
+	 *
+	 * @param string[] $off Block types, e.g. array( 'meal-plan', 'board' ).
+	 */
+	return array_values( array_filter( array_map( 'strval', (array) apply_filters( 'pronb_disabled_blocks', $off ) ) ) );
+}
+
+/** Whether note or page template content uses a block type that is turned off. */
+function pronb_template_uses_disabled_block( $content, $off = null ) {
+	$off = null === $off ? pronb_disabled_blocks() : $off;
+	if ( empty( $off ) || ! is_array( $content ) ) {
+		return false;
+	}
+	$tabs = isset( $content['tabs'] ) && is_array( $content['tabs'] ) ? $content['tabs'] : array( array( 'blocks' => $content ) );
+	foreach ( $tabs as $tab ) {
+		foreach ( (array) ( $tab['blocks'] ?? array() ) as $block ) {
+			if ( is_array( $block ) && in_array( (string) ( $block['type'] ?? '' ), $off, true ) ) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
