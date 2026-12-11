@@ -78,7 +78,8 @@ Plugin header conventions (Quentin's standard): `Author: Cielo Cloud Plugins` (t
 | `src/components/Blocks.js` | Checklist, Chore Chart, Recipe blocks (re-exports the text block). |
 | `src/blocks/` | Block registry (`index.js`: label, icon, Add Block group, component, list key), `LinksBlock.js`, `ContactsBlock.js`. A new block type = one registry entry + a schema in `includes/blocks.php`. |
 | `includes/blocks.php` | Per-type note sanitizer, search index and `GET /search`, built-in templates (`pronb_builtin_templates`). Shared with Family Notebook (ported from its 1.3.0). |
-| `src/components/RichTextEditor.js` | OneNote-style text block (contenteditable, toolbar, Markdown shortcuts, paste cleaning). |
+| `src/components/RichTextEditor.js` | OneNote-style text block (contenteditable, toolbar, Markdown shortcuts, paste cleaning, `/` insert menu). |
+| `src/components/TextInserts.js` | Insert menu items and helpers: divider, callouts, collapsible sections, code, links to notes, date chips (`<time>`, allowed by `pronb_kses_note_html()`). |
 | `src/components/PageTabs.js` | Note page tabs (tap opens, long press for options). |
 | `src/components/ui.js` | Shared styles (CSS variables `--pn-accent`), Sheet (bottom sheet on phones), ActionMenu, icons. CSS classes, CSS variables, keyframes and small JS helpers use the `pn-` / `pn*` prefix (Family Notebook's are `fn-` / `fn*`). |
 | `src/offline/` | Offline mode: apiFetch middleware, IndexedDB outbox/cache (`idb.js`), shared 3-way merge (`merge.js`). |
@@ -120,6 +121,7 @@ Plugin header conventions (Quentin's standard): `Author: Cielo Cloud Plugins` (t
 | `python3 tests/site/portal_test.py` | Portal routes: who may use them, cleaning of brand and business fields, setup state, shared workspaces, members, archive, email texts, privacy export and erase | 52/52 (2026-12-11) |
 | `FN=1 python3 tests/site/organize_test.py` | 31 checks for the Organize port: per-type sanitizer (links http/https only, unknown blocks kept), Links/Contacts by role, `/search` (members only, no cross-workspace or Family Notebook results), Bookmarks built-in template | 31/31 (2026-12-11) |
 | `node tests/site/organize_ui.js` (copy outside the repo first) | Add Block sheet, Contacts and Links blocks saved, Search opens the matching page (also in the note already open) | 13/13 (2026-12-11) |
+| `python3 tests/site/formats_test.py` / `node tests/site/formats_ui.js` | Text formats (from FN !48): divider, callouts, sections, code, note links and `<time>` date chips survive a member's save; `/` menu inserts | 10/10, 6/6 (2026-12-11) |
 | `node tests/site/browser_check.js` | Signs in, loads each app page, registers both service workers, reports page errors. Copy it outside the repo first (`cp … /tmp/x.js && node /tmp/x.js`) so Node uses the preinstalled Playwright, not the repo's | No errors; SW scopes `/pro/` and `/` |
 | `SITE=/tmp/pronb-site/site php tests/site/uninstall_check.php` | Uninstalls this plugin; Family Notebook data must remain (destructive: rebuild after) | pronb 0 posts/options; famnb intact |
 
