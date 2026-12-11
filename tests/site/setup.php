@@ -11,6 +11,12 @@ foreach (['organizer','member','viewer','outsider'] as $u) {
     $id = username_exists($u) ?: wp_insert_user(['user_login'=>$u,'user_pass'=>"$u-pass-123",'user_email'=>"$u@example.test",'display_name'=>ucfirst($u),'role'=>'subscriber']);
     $creds[$u] = ['id'=>$id];
 }
+// 1.0.0 site roles: the notebook owner, a staff member and two clients.
+foreach (['owner'=>'pronb_owner','staff'=>'pronb_staff','client'=>'pronb_member','client2'=>'pronb_member'] as $u=>$role) {
+    $id = username_exists($u) ?: wp_insert_user(['user_login'=>$u,'user_pass'=>"$u-pass-123",'user_email'=>"$u@example.test",'display_name'=>ucfirst($u),'role'=>$role]);
+    $creds[$u] = ['id'=>$id];
+}
+update_option('pronb_owner_user_id', $creds['owner']['id']);
 foreach ($creds as $u=>$c) { $pw = WP_Application_Passwords::create_new_application_password($c['id'], ['name'=>'test']); $creds[$u]['app'] = $pw[0]; }
 wp_insert_post(['post_title'=>'Pro','post_name'=>'pro','post_content'=>'[professional_notebook_app]','post_status'=>'publish','post_type'=>'page']);
 update_option('pronb_app_login_url', home_url('/pro/'));

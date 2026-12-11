@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import WorkspaceList from './components/WorkspaceList';
 import WorkspaceView from './components/WorkspaceView';
+import InviteCard, { inviteTokenFromUrl } from './components/InviteCard';
 import { OfflineToggleButton, OfflinePrompt, OfflineDialog, OfflineStatusBar, offlineStyles } from './components/OfflineBar';
 import * as offline from './offline';
 import { useNav, navigate } from './nav';
@@ -32,6 +33,9 @@ const isInStandaloneMode = () => ('standalone' in window.navigator) && (window.n
 const App = () => {
     const [workspaces, setWorkspaces] = useState([]);
     const [loading, setLoading] = useState(true);
+    // Who is signed in and what they may do (site roles, brand), from /me.
+    const [me, setMe] = useState(null);
+    const [inviteToken] = useState(inviteTokenFromUrl);
     const nav = useNav();
     const activeWorkspace = nav.ws ? (workspaces.find(w => String(w.id) === nav.ws) || null) : null;
     const containerRef = useRef(null);
@@ -53,16 +57,21 @@ const App = () => {
             setNeedsIosInstallPrompt(true);
         }
 
-        apiFetch({ path: '/professional-notebook/v1/workspaces' })
-            .then((data) => {
-                setWorkspaces(data);
-                setLoading(false);
-            })
-            .catch((error) => {
-                console.error("Error fetching workspaces:", error);
-                setLoading(false);
-            });
+        loadWorkspaces();
+        apiFetch({ path: '/professional-notebook/v1/me' }).then(setMe).catch(() => {});
     }, []);
+
+    const loadWorkspaces = () => apiFetch({ path: '/professional-notebook/v1/workspaces' })
+        .then((data) => {
+            setWorkspaces(data);
+            setLoading(false);
+            return data;
+        })
+        .catch((error) => {
+            console.error("Error fetching workspaces:", error);
+            setLoading(false);
+            return [];
+        });
 
     // A link to a workspace you can no longer open goes back to the list.
     useEffect(() => {
@@ -92,11 +101,11 @@ const App = () => {
         return () => window.removeEventListener('resize', update);
     }, []);
 
-    const handleCreateWorkspace = (name, color) => {
+    const handleCreateWorkspace = (name, color, kind = 'personal') => {
         return apiFetch({
             path: '/professional-notebook/v1/workspaces/create',
             method: 'POST',
-            data: { name: name, color: color }
+            data: { name: name, color: color, kind: kind }
         }).then((newWorkspace) => {
             setWorkspaces([...workspaces, newWorkspace]);
         }).catch((error) => {
@@ -207,9 +216,14 @@ const App = () => {
                             workspaces={workspaces} 
                             onSelect={(workspace) => navigate({ ws: String(workspace.id) })} 
                             onCreateWorkspace={handleCreateWorkspace}
+                            me={me}
                         />
                     </div>
                 )
+            )}
+
+            {inviteToken && (
+                <InviteCard token={inviteToken} onJoined={(wsId) => loadWorkspaces().then(() => navigate({ ws: String(wsId) }))} />
             )}
 
             {showOfflineDialog && <OfflineDialog onClose={() => setShowOfflineDialog(false)} />}

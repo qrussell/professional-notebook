@@ -41,7 +41,7 @@ foreach ( $pronb_post_types as $pronb_post_type ) {
 /**
  * 2. DROP CUSTOM DATABASE TABLES (Workspaces and Roles)
  */
-foreach ( array( 'pronb_workspaces', 'pronb_workspace_members' ) as $pronb_table ) {
+foreach ( array( 'pronb_workspaces', 'pronb_workspace_members', 'pronb_invites' ) as $pronb_table ) {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Removing the plugin's own tables on uninstall.
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . $pronb_table ) );
 }
@@ -49,7 +49,34 @@ foreach ( array( 'pronb_workspaces', 'pronb_workspace_members' ) as $pronb_table
 /**
  * 3. DELETE PLUGIN OPTIONS
  */
-foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id' ) as $pronb_option ) {
+foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup' ) as $pronb_option ) {
 	delete_option( 'pronb_' . $pronb_option );
 }
 delete_option( 'pronb_data_version' );
+
+/**
+ * 4. REMOVE THE PLUGIN'S ROLES
+ * Users keep their accounts: they lose the Notebook roles, and anyone left with no
+ * role becomes a Subscriber.
+ */
+$pronb_roles = array( 'pronb_owner', 'pronb_staff', 'pronb_member' );
+foreach ( get_users( array( 'role__in' => $pronb_roles ) ) as $pronb_user ) {
+	foreach ( $pronb_roles as $pronb_role ) {
+		$pronb_user->remove_role( $pronb_role );
+	}
+	if ( empty( $pronb_user->roles ) ) {
+		$pronb_user->set_role( 'subscriber' );
+	}
+}
+foreach ( $pronb_roles as $pronb_role ) {
+	remove_role( $pronb_role );
+}
+$pronb_admin = get_role( 'administrator' );
+if ( $pronb_admin ) {
+	$pronb_admin->remove_cap( 'pronb_manage_notebook' );
+	$pronb_admin->remove_cap( 'pronb_manage_workspaces' );
+}
+
+// Rate-limit counters for invitations (transients named pronb_rl_*).
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_pronb_rl_' ) . '%', $wpdb->esc_like( '_transient_timeout_pronb_rl_' ) . '%' ) );

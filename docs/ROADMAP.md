@@ -74,7 +74,7 @@ Decision for Quentin: release 0.1.0 as a tag, or go straight to 1.0.0 (or 1.0.0-
 
 Goal: a business can run its notebook without WordPress admin, share a workspace with a client and see the client create their own.
 
-**1.0.0-a Roles and data (do first)**
+**1.0.0-a Roles and data (do first)**: built on branch `feature/roles-invites` (2026-12-10). Included: the three roles, data version 2 with the workspace columns and `pronb_invites`, `pronb_brand` (with the 0.1.0 migration), Contributor, and the invitation routes from 1.0.0-f (`/me`, `/portal/invites*`, `/invites/<token>[/accept]`) plus `/workspaces/<id>/invites` for Manage Access, sign-up from an invitation link, the wp-admin redirect. Not yet: `pronb_business`, `pronb_email`, `pronb_setup` (they come with the portal), the per-field profile sanitizers (with the profile routes). Defaults chosen: clients invited from the portal join as Viewer (Contributor per invite); members can invite anyone to their own workspaces (no owner limit yet); shared workspaces start empty; staff who create a shared workspace are its Manager and the notebook owner its Workspace owner; join-code links are no longer sent (0.1.0 was never released, so no old links exist).
 - Create the WordPress roles in section 3 on activation (`add_role`): Notebook Owner, Notebook Staff and Notebook Member, so the business's own people (owner and staff) are kept apart from its clients from the first release. Remove them on uninstall (reassign users to `subscriber`). Extend `tests/site/api_test.py` with staff checks alongside owner and member.
 - Data version 2 (`PRONB_DATA_VERSION`), migrated in `pronb_create_custom_tables()` with `dbDelta`:
   - `pronb_workspaces`: add `kind varchar(20) NOT NULL DEFAULT 'personal'` (`shared` | `personal`), `logo_id bigint(20) NOT NULL DEFAULT 0`, `cover_id bigint(20) NOT NULL DEFAULT 0`, `contact longtext NULL` (JSON: name, title, photo_id, phone, email, website, address), `archived tinyint(1) NOT NULL DEFAULT 0`, `created_at datetime NULL`.
@@ -140,8 +140,8 @@ Rate-limit invite creation (for example 50 an hour per user) and the public invi
 **1.0.0 acceptance**
 - [ ] Owner never needs WordPress admin; owner and members are redirected away from it.
 - [ ] A member cannot see or reach another member's personal workspace, or any shared workspace they weren't added to (REST test like Family Notebook's 48-check `api_test.py`, extended).
-- [ ] The notebook owner cannot list or open members' personal workspaces through the app or REST.
-- [ ] Invite tokens are single-use, expire after 14 days and are stored hashed.
+- [x] The notebook owner cannot list or open members' personal workspaces through the app or REST (`roles_test.py`).
+- [x] Invite tokens are single-use, expire after 14 days and are stored hashed (`roles_test.py`).
 - [ ] Upgrading 0.1.0 → 1.0.0 keeps all workspaces (they become `personal` unless created by the owner, which become `shared`) and moves app name and icon into the brand settings.
 - [ ] Family Notebook on the same site is unaffected (re-run the side-by-side test).
 - [ ] Plugin Check on the `--wporg` build: 0 errors.

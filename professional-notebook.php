@@ -21,6 +21,9 @@ define( 'PRONB_PLUGIN_FILE', __FILE__ );
 define( 'PRONB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PRONB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
+require_once PRONB_PLUGIN_DIR . 'includes/roles.php';
+require_once PRONB_PLUGIN_DIR . 'includes/invites.php';
+
 /**
  * 1. The WordPress toolbar on the Professional Notebook page.
  *
@@ -173,10 +176,11 @@ function pronb_is_user_authorized_for_workspace( $workspace_id ) {
 }
 
 /**
- * Role helpers. Roles: owner > organizer > user > viewer.
+ * Role helpers. Roles: owner > organizer > user > contributor > viewer.
+ * The app shows them as Workspace owner, Manager, Editor, Contributor and Viewer.
  */
 function pronb_allowed_roles() {
-    return [ 'owner', 'organizer', 'user', 'viewer' ];
+    return [ 'owner', 'organizer', 'user', 'contributor', 'viewer' ];
 }
 
 function pronb_get_workspace_role( $workspace_id, $user_id = null ) {
@@ -194,6 +198,60 @@ function pronb_get_workspace_role( $workspace_id, $user_id = null ) {
 /** Owners, organizers and users can change notes. Viewers are read-only. */
 function pronb_user_can_edit_workspace( $workspace_id ) {
     return in_array( pronb_get_workspace_role( $workspace_id ), [ 'owner', 'organizer', 'user' ], true );
+}
+
+/** Contributors can tick checklists, chore charts and recipe ingredients, and change nothing else. */
+function pronb_user_can_tick_workspace( $workspace_id ) {
+    return in_array( pronb_get_workspace_role( $workspace_id ), [ 'owner', 'organizer', 'user', 'contributor' ], true );
+}
+
+/**
+ * Applies a contributor's save to the stored note: only the ticks (checklist and recipe
+ * "completed", chore chart "days") are copied from what they sent, matched by page,
+ * block and item id. Everything else stays as stored, whatever the request contained.
+ */
+function pronb_apply_ticks( $stored, $sent ) {
+    if ( ! is_array( $stored ) || ! is_array( $sent ) ) return $stored;
+    $sent_blocks = [];
+    foreach ( (array) ( $sent['tabs'] ?? [] ) as $tab ) {
+        if ( ! is_array( $tab ) ) continue;
+        foreach ( (array) ( $tab['blocks'] ?? [] ) as $block ) {
+            if ( is_array( $block ) && isset( $block['id'] ) && is_scalar( $block['id'] ) ) $sent_blocks[ (string) $block['id'] ] = $block;
+        }
+    }
+    $by_id = function ( $list ) {
+        $out = [];
+        foreach ( (array) $list as $row ) {
+            if ( is_array( $row ) && isset( $row['id'] ) && is_scalar( $row['id'] ) ) $out[ (string) $row['id'] ] = $row;
+        }
+        return $out;
+    };
+    if ( empty( $stored['tabs'] ) || ! is_array( $stored['tabs'] ) ) return $stored;
+    foreach ( $stored['tabs'] as $t => $tab ) {
+        if ( empty( $tab['blocks'] ) || ! is_array( $tab['blocks'] ) ) continue;
+        foreach ( $tab['blocks'] as $b => $block ) {
+            $id = isset( $block['id'] ) && is_scalar( $block['id'] ) ? (string) $block['id'] : null;
+            if ( null === $id || ! isset( $sent_blocks[ $id ] ) || ( $sent_blocks[ $id ]['type'] ?? '' ) !== ( $block['type'] ?? '' ) ) continue;
+            $in = $sent_blocks[ $id ];
+            $list = [ 'checklist' => 'items', 'recipe-prep' => 'ingredients', 'chore-chart' => 'rows' ][ $block['type'] ?? '' ] ?? null;
+            if ( ! $list || empty( $block[ $list ] ) || ! is_array( $block[ $list ] ) ) continue;
+            $sent_rows = $by_id( $in[ $list ] ?? [] );
+            foreach ( $block[ $list ] as $r => $row ) {
+                $rid = isset( $row['id'] ) && is_scalar( $row['id'] ) ? (string) $row['id'] : null;
+                if ( null === $rid || ! isset( $sent_rows[ $rid ] ) ) continue;
+                $new = $sent_rows[ $rid ];
+                if ( 'chore-chart' === $block['type'] ) {
+                    if ( ! isset( $new['days'] ) || ! is_array( $new['days'] ) || ! isset( $row['days'] ) || ! is_array( $row['days'] ) ) continue;
+                    foreach ( array_keys( $row['days'] ) as $d ) {
+                        if ( array_key_exists( $d, $new['days'] ) ) $stored['tabs'][ $t ]['blocks'][ $b ][ $list ][ $r ]['days'][ $d ] = (bool) $new['days'][ $d ];
+                    }
+                } elseif ( array_key_exists( 'completed', $new ) ) {
+                    $stored['tabs'][ $t ]['blocks'][ $b ][ $list ][ $r ]['completed'] = (bool) $new['completed'];
+                }
+            }
+        }
+    }
+    return $stored;
 }
 
 /** Owners and organizers can manage members. */
@@ -222,6 +280,10 @@ function pronb_is_valid_parent( $parent_id, $workspace_id ) {
     return 0 === $parent_id || pronb_get_note_workspace_id( $parent_id ) === intval( $workspace_id );
 }
 
+/**
+ * Stored in the join_code column (NOT NULL in 0.1.0). Join-code links are no longer
+ * sent: invitations use single-use tokens (includes/invites.php).
+ */
 function pronb_generate_join_code() {
     return strtoupper( wp_generate_password( 10, false, false ) );
 }
@@ -345,10 +407,11 @@ function pronb_register_api_endpoints() {
 function pronb_api_get_workspaces() {
     global $wpdb;
     $user_id = get_current_user_id();
-    $rows = $wpdb->get_results($wpdb->prepare("SELECT w.id, w.workspace_name as name, w.theme_color as color, w.join_code, m.app_role as role FROM {$wpdb->prefix}pronb_workspaces w INNER JOIN {$wpdb->prefix}pronb_workspace_members m ON w.id = m.workspace_id WHERE m.user_id = %d", $user_id), ARRAY_A) ?: [];
-    // The join code grants access, so only owners and organizers get it.
+    // Shared workspaces (from the business) first, then the user's own.
+    $rows = $wpdb->get_results($wpdb->prepare("SELECT w.id, w.workspace_name as name, w.theme_color as color, w.kind, w.archived, m.app_role as role FROM {$wpdb->prefix}pronb_workspaces w INNER JOIN {$wpdb->prefix}pronb_workspace_members m ON w.id = m.workspace_id WHERE m.user_id = %d ORDER BY CASE WHEN w.kind = 'shared' THEN 0 ELSE 1 END, w.id", $user_id), ARRAY_A) ?: [];
     foreach ( $rows as &$row ) {
-        if ( ! in_array( $row['role'], [ 'owner', 'organizer' ], true ) ) unset( $row['join_code'] );
+        $row['id'] = (int) $row['id'];
+        $row['archived'] = (bool) $row['archived'];
     }
     return rest_ensure_response( $rows );
 }
@@ -357,24 +420,40 @@ function pronb_api_create_workspace($request) {
     global $wpdb;
     $user_id = get_current_user_id();
     $params = $request->get_json_params();
-    
+    $name = sanitize_text_field( $params['name'] ?? '' );
+    $color = sanitize_hex_color( $params['color'] ?? '' ) ?: '#0284c7';
+    if ( '' === $name ) return new WP_Error( 'invalid', __( 'Please enter a workspace name.', 'professional-notebook' ), [ 'status' => 400 ] );
+
+    // Shared workspaces are the business's (owner and staff); everyone else creates their own.
+    $kind = ( 'shared' === ( $params['kind'] ?? '' ) ) ? 'shared' : 'personal';
+    if ( 'shared' === $kind && ! current_user_can( 'pronb_manage_workspaces' ) ) return pronb_forbidden( __( 'Only the notebook owner and staff can create shared workspaces.', 'professional-notebook' ) );
+
     $wpdb->insert($wpdb->prefix . 'pronb_workspaces', [
-        'workspace_name' => sanitize_text_field($params['name']), 
-        'theme_color'    => sanitize_hex_color($params['color']), 
+        'workspace_name' => $name,
+        'theme_color'    => $color,
         'join_code'      => pronb_generate_join_code(), 
-        'created_by'     => $user_id
+        'created_by'     => $user_id,
+        'kind'           => $kind,
+        'created_at'     => gmdate( 'Y-m-d H:i:s' ),
     ]);
     $workspace_id = $wpdb->insert_id;
-    
+
+    // In a shared workspace the notebook owner is the workspace owner and staff who create one manage it.
+    $owner_id = pronb_notebook_owner_id();
+    $role = ( 'shared' === $kind && $owner_id && $owner_id !== $user_id && get_userdata( $owner_id ) ) ? 'organizer' : 'owner';
+    if ( 'organizer' === $role ) {
+        $wpdb->insert($wpdb->prefix . 'pronb_workspace_members', [ 'workspace_id' => $workspace_id, 'user_id' => $owner_id, 'app_role' => 'owner' ]);
+    }
     $wpdb->insert($wpdb->prefix . 'pronb_workspace_members', [
         'workspace_id' => $workspace_id, 
         'user_id'      => $user_id, 
-        'app_role'     => 'owner'
+        'app_role'     => $role
     ]);
 
     $starter_id = intval(get_option('pronb_starter_workspace_id', 0));
     
-    if ($starter_id > 0 && $starter_id !== $workspace_id) {
+    // Shared workspaces start empty (template packs come with the owner portal); personal ones get the starter kit.
+    if ('personal' === $kind && $starter_id > 0 && $starter_id !== $workspace_id) {
         $folders = get_posts([
             'post_type'      => 'pronb_note_page',
             'post_parent'    => 0,
@@ -411,10 +490,12 @@ function pronb_api_create_workspace($request) {
     }
 
     return rest_ensure_response([
-        'id' => $workspace_id, 
-        'name' => $params['name'], 
-        'color' => $params['color'], 
-        'role' => 'owner'
+        'id' => (int) $workspace_id,
+        'name' => $name,
+        'color' => $color,
+        'kind' => $kind,
+        'archived' => false,
+        'role' => $role
     ]);
 }
 
@@ -502,7 +583,8 @@ function pronb_note_version( $post ) {
 function pronb_api_update_note($request) {
     $id = intval($request['id']);
     $ws = pronb_get_note_workspace_id($id);
-    if ( ! pronb_user_can_edit_workspace( $ws ) ) return pronb_forbidden();
+    $can_edit = pronb_user_can_edit_workspace( $ws );
+    if ( ! $can_edit && ! pronb_user_can_tick_workspace( $ws ) ) return pronb_forbidden();
     $p = $request->get_json_params();
 
     $current_post = get_post($id);
@@ -519,7 +601,15 @@ function pronb_api_update_note($request) {
     }
 
     $update_data = ['ID' => $id];
-    
+
+    if ( ! $can_edit ) {
+        // Contributor: only ticks are saved; title, folder and everything else are ignored.
+        if ( ! isset( $p['content'] ) ) return pronb_forbidden();
+        $stored = json_decode( $current_post->post_content, true );
+        $sent = is_string( $p['content'] ) ? json_decode( $p['content'], true ) : $p['content'];
+        $p = [ 'content' => pronb_apply_ticks( is_array( $stored ) ? $stored : [], is_array( $sent ) ? $sent : [] ) ];
+    }
+
     if ( isset($p['title']) ) $update_data['post_title'] = sanitize_text_field($p['title']);
     if ( isset($p['content']) ) $update_data['post_content'] = pronb_encode_note_content($p['content']);
     if ( isset($p['parent_id']) ) {
@@ -754,36 +844,25 @@ function pronb_api_add_workspace_user($request) {
     if ( ! is_email( $email ) ) return new WP_Error('invalid', __('Please enter a valid email address.', 'professional-notebook'), ['status' => 400]);
     $u = get_user_by('email', $email);
     
-    $workspace = $wpdb->get_row($wpdb->prepare("SELECT workspace_name, join_code FROM {$wpdb->prefix}pronb_workspaces WHERE id = %d", $ws));
+    $workspace = $wpdb->get_row($wpdb->prepare("SELECT workspace_name, kind FROM {$wpdb->prefix}pronb_workspaces WHERE id = %d", $ws));
     if (!$workspace) return new WP_Error('404', __('Workspace not found.', 'professional-notebook'));
     
     $workspace_name = $workspace->workspace_name;
-    $login_url = get_option('pronb_app_login_url', site_url());
+    $login_url = pronb_app_url();
 
-    add_filter( 'wp_mail_content_type', 'pronb_set_html_mail_content_type' );
+    // The notebook owner never joins members' personal workspaces.
+    if ( $u && 'shared' !== $workspace->kind && pronb_is_notebook_owner( $u->ID ) ) return pronb_forbidden( __('The notebook owner cannot be added to members\' own workspaces.', 'professional-notebook') );
 
     if (!$u) {
-        $invite_link = add_query_arg('pronb_join', $workspace->join_code, $login_url);
-        
-        /* translators: %s: workspace name */
-        $invited_line = sprintf(esc_html__("Someone has invited you to join the workspace %s.", 'professional-notebook'), "<strong>" . esc_html($workspace_name) . "</strong>");
-        $message = "
-            <html>
-            <body style='font-family: sans-serif; color: #334155;'>
-                <h2>" . esc_html__("You've been invited to Professional Notebook!", 'professional-notebook') . "</h2>
-                <p>" . $invited_line . "</p>
-                <p>" . esc_html__("To accept this invitation, please create a free account by clicking the link below:", 'professional-notebook') . "</p>
-                <p><br><a href='" . esc_url($invite_link) . "' style='background:#10b981; color:#fff; padding:10px 20px; text-decoration:none; border-radius:4px; display:inline-block;'>" . esc_html__("Create Account & Join", 'professional-notebook') . "</a><br><br></p>
-                <p>" . esc_html__("Best regards,", 'professional-notebook') . "<br>" . esc_html__("The Professional Notebook Team", 'professional-notebook') . "</p>
-            </body>
-            </html>
-        ";
-        /* translators: %s: workspace name */
-        wp_mail($email, sprintf(__("Invitation: Join %s", 'professional-notebook'), $workspace_name), $message);
-        remove_filter( 'wp_mail_content_type', 'pronb_set_html_mail_content_type' );
-        
-        return rest_ensure_response(['success' => true, 'status' => 'invite_sent_to_new_user']);
+        // No account yet: a single-use invitation link (owner access is never sent by email).
+        if ( 'owner' === $requested_role ) $requested_role = 'organizer';
+        if ( ! pronb_invite_rate_ok() ) return pronb_too_many( __( 'You have sent a lot of invitations. Please try again in an hour.', 'professional-notebook' ) );
+        $invite_id = pronb_invite_by_email( $ws, $email, $requested_role );
+        if ( is_wp_error( $invite_id ) ) return $invite_id;
+        return rest_ensure_response(['success' => true, 'status' => 'invite_sent_to_new_user', 'invite_id' => $invite_id]);
     }
+
+    add_filter( 'wp_mail_content_type', 'pronb_set_html_mail_content_type' );
 
     $table_members = $wpdb->prefix . 'pronb_workspace_members';
     $existing = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE workspace_id = %d AND user_id = %d", $table_members, $ws, $u->ID));
@@ -826,8 +905,7 @@ function pronb_api_update_workspace_user_role($request) {
     $params = $request->get_json_params();
     $new_role = sanitize_text_field($params['role']);
 
-    $allowed_roles = ['owner', 'organizer', 'user', 'viewer'];
-    if (!in_array($new_role, $allowed_roles)) return new WP_Error('invalid', __('Invalid role', 'professional-notebook'), ['status' => 400]);
+    if (!in_array($new_role, pronb_allowed_roles(), true)) return new WP_Error('invalid', __('Invalid role', 'professional-notebook'), ['status' => 400]);
 
     $table_members = $wpdb->prefix . 'pronb_workspace_members';
     $current_user_role = $wpdb->get_var($wpdb->prepare("SELECT app_role FROM %i WHERE workspace_id = %d AND user_id = %d", $table_members, $ws, $current_user_id));
@@ -884,6 +962,7 @@ function pronb_api_delete_workspace($request) {
 
     $wpdb->delete($wpdb->prefix . 'pronb_workspaces', ['id' => $ws]);
     $wpdb->delete($wpdb->prefix . 'pronb_workspace_members', ['workspace_id' => $ws]);
+    $wpdb->delete($wpdb->prefix . 'pronb_invites', ['workspace_id' => $ws]);
     
     $notes = get_posts(['post_type' => ['pronb_note_page', 'pronb_template'], 'post_status' => 'any', 'meta_key' => '_pronb_workspace_id', 'meta_value' => $ws, 'posts_per_page' => -1]);
     foreach($notes as $n) wp_delete_post($n->ID, true);
@@ -918,8 +997,7 @@ function pronb_register_plugin_settings() {
     register_setting( 'pronb_settings_group', 'pronb_starter_workspace_id', [ 'type' => 'integer', 'sanitize_callback' => 'absint' ] );
     register_setting( 'pronb_settings_group', 'pronb_offline_mode', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '0' ] );
     register_setting( 'pronb_settings_group', 'pronb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
-    register_setting( 'pronb_settings_group', 'pronb_app_name', [ 'type' => 'string', 'sanitize_callback' => 'pronb_sanitize_app_name', 'default' => '' ] );
-    register_setting( 'pronb_settings_group', 'pronb_app_icon_id', [ 'type' => 'integer', 'sanitize_callback' => 'pronb_sanitize_app_icon', 'default' => 0 ] );
+    register_setting( 'pronb_settings_group', 'pronb_brand', [ 'type' => 'array', 'sanitize_callback' => 'pronb_sanitize_brand', 'default' => [] ] );
     register_setting( 'pronb_settings_group', 'pronb_toolbar_roles', [ 'type' => 'array', 'sanitize_callback' => 'pronb_sanitize_toolbar_roles', 'default' => [] ] );
 }
 
@@ -943,7 +1021,7 @@ function pronb_render_admin_settings() {
                 <tr valign="top">
                     <th scope="row"><label for="pronb-app-name"><?php esc_html_e('App Name', 'professional-notebook'); ?></label></th>
                     <td>
-                        <input type="text" id="pronb-app-name" name="pronb_app_name" maxlength="60" value="<?php echo esc_attr( get_option( 'pronb_app_name', '' ) ); ?>" placeholder="<?php esc_attr_e('Professional Notebook', 'professional-notebook'); ?>" style="width: 100%; max-width: 400px;" />
+                        <input type="text" id="pronb-app-name" name="pronb_brand[app_name]" maxlength="60" value="<?php echo esc_attr( pronb_get_brand()['app_name'] ); ?>" placeholder="<?php esc_attr_e('Professional Notebook', 'professional-notebook'); ?>" style="width: 100%; max-width: 400px;" />
                         <p class="description"><?php esc_html_e('Shown at the top of the notebook, in the browser tab and under the icon when someone installs the app. Leave empty for "Professional Notebook". A short name fits best on a phone home screen.', 'professional-notebook'); ?></p>
                     </td>
                 </tr>
@@ -953,7 +1031,7 @@ function pronb_render_admin_settings() {
                         <?php $pronb_icon_id = pronb_app_icon_id(); ?>
                         <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                             <img id="pronb-app-icon-preview" src="<?php echo esc_url( pronb_app_icon( 192 )[0] ); ?>" alt="" width="64" height="64" style="width: 64px; height: 64px; object-fit: cover; border-radius: 14px; border: 1px solid #dcdcde; background: #fff;" />
-                            <input type="hidden" id="pronb-app-icon-id" name="pronb_app_icon_id" value="<?php echo esc_attr( $pronb_icon_id ); ?>" />
+                            <input type="hidden" id="pronb-app-icon-id" name="pronb_brand[icon_id]" value="<?php echo esc_attr( $pronb_icon_id ); ?>" />
                             <button type="button" class="button" id="pronb-app-icon-choose"><?php esc_html_e('Choose from Media Library', 'professional-notebook'); ?></button>
                             <button type="button" class="button-link" id="pronb-app-icon-reset"<?php echo $pronb_icon_id ? '' : ' hidden'; ?>><?php esc_html_e('Use the default icon', 'professional-notebook'); ?></button>
                         </div>
@@ -1114,44 +1192,6 @@ function pronb_render_admin_settings() {
     <?php
 }
 
-add_action('init', 'pronb_capture_join_code');
-function pronb_capture_join_code() {
-    // Invitation links carry the workspace's join code.
-    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- A join code from an emailed link; it is checked against the workspace on login.
-    $code = '';
-    if ( ! empty( $_GET['pronb_join'] ) ) {
-        $code = sanitize_text_field( wp_unslash( $_GET['pronb_join'] ) );
-    }
-    // phpcs:enable
-    if ( '' !== $code ) {
-        setcookie('pronb_pending_join_code', $code, time() + 3600, COOKIEPATH, COOKIE_DOMAIN);
-    }
-}
-
-add_action('wp_login', 'pronb_process_pending_join_code', 10, 2);
-function pronb_process_pending_join_code($user_login, $user) {
-    $cookie = isset( $_COOKIE['pronb_pending_join_code'] ) ? 'pronb_pending_join_code' : '';
-    if ( '' !== $cookie ) {
-        global $wpdb;
-        $join_code = sanitize_text_field( wp_unslash( $_COOKIE[ $cookie ] ) );
-        $workspace_id = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$wpdb->prefix}pronb_workspaces WHERE join_code = %s", $join_code));
-        
-        if ($workspace_id) {
-            $table_members = $wpdb->prefix . 'pronb_workspace_members';
-            $existing = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE workspace_id = %d AND user_id = %d", $table_members, $workspace_id, $user->ID));
-            
-            if ($existing == 0) {
-                $wpdb->insert($table_members, [
-                    'workspace_id' => $workspace_id,
-                    'user_id'      => $user->ID,
-                    'app_role'     => 'viewer'
-                ]);
-            }
-        }
-        setcookie( $cookie, '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN );
-    }
-}
-
 add_action('parse_request', 'pronb_serve_pwa_assets');
 function pronb_serve_pwa_assets() {
     $request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
@@ -1189,18 +1229,67 @@ function pronb_serve_pwa_assets() {
 }
 
 /**
- * App name and icon (admin settings pronb_app_name and pronb_app_icon_id).
+ * The app's brand, one option set by the notebook owner (the portal, from 1.0.0) or the
+ * administrator (settings page): app_name, short_name, icon_id, logo_id, accent,
+ * login_welcome, login_bg_id. 0.1.0's pronb_app_name and pronb_app_icon_id move into it.
+ */
+function pronb_brand_defaults() {
+    return [ 'app_name' => '', 'short_name' => '', 'icon_id' => 0, 'logo_id' => 0, 'accent' => '', 'login_welcome' => '', 'login_bg_id' => 0 ];
+}
+
+function pronb_get_brand() {
+    $brand = get_option( 'pronb_brand', [] );
+    return array_merge( pronb_brand_defaults(), is_array( $brand ) ? array_intersect_key( $brand, pronb_brand_defaults() ) : [] );
+}
+
+/** An attachment id if it is an image, else 0. */
+function pronb_sanitize_image_id( $value ) {
+    $id = absint( $value );
+    return ( $id && wp_attachment_is_image( $id ) ) ? $id : 0;
+}
+
+/** Cleans the fields given and keeps the stored values of the others, so a form can save just its own fields. */
+function pronb_sanitize_brand( $value ) {
+    $brand = pronb_get_brand();
+    if ( ! is_array( $value ) ) return $brand;
+    foreach ( $value as $key => $v ) {
+        switch ( $key ) {
+            case 'app_name':
+            case 'short_name':
+                $brand[ $key ] = pronb_sanitize_app_name( $v );
+                break;
+            case 'icon_id':
+                $brand[ $key ] = pronb_sanitize_app_icon( $v );
+                break;
+            case 'logo_id':
+            case 'login_bg_id':
+                $brand[ $key ] = pronb_sanitize_image_id( $v );
+                break;
+            case 'accent':
+                $brand[ $key ] = (string) sanitize_hex_color( (string) $v );
+                break;
+            case 'login_welcome':
+                $brand[ $key ] = sanitize_textarea_field( (string) $v );
+                break;
+        }
+    }
+    return $brand;
+}
+
+/**
+ * App name and icon (brand app_name and icon_id).
  * Used in the notebook header, the browser tab and the installed app.
  * Empty settings keep "Professional Notebook" and the bundled icon.
  */
 function pronb_app_name() {
-    $name = trim( (string) get_option( 'pronb_app_name', '' ) );
+    $name = trim( (string) pronb_get_brand()['app_name'] );
     return '' !== $name ? $name : __( 'Professional Notebook', 'professional-notebook' );
 }
 
-/** Name under the icon on a home screen: the custom name, or "Notebook". */
+/** Name under the icon on a home screen: the short name, the app name, or "Notebook". */
 function pronb_app_short_name() {
-    $name = trim( (string) get_option( 'pronb_app_name', '' ) );
+    $brand = pronb_get_brand();
+    $name = trim( (string) ( '' !== trim( (string) $brand['short_name'] ) ? $brand['short_name'] : $brand['app_name'] ) );
     return '' !== $name ? $name : __( 'Notebook', 'professional-notebook' );
 }
 
@@ -1256,7 +1345,7 @@ function pronb_make_app_icon_sizes( $id ) {
 
 /** The chosen icon's attachment id, or 0 for the bundled icon. */
 function pronb_app_icon_id() {
-    $id = absint( get_option( 'pronb_app_icon_id', 0 ) );
+    $id = absint( pronb_get_brand()['icon_id'] );
     return ( $id && wp_attachment_is_image( $id ) ) ? $id : 0;
 }
 
@@ -1283,7 +1372,7 @@ function pronb_app_icon( $size ) {
 // With a custom name, the notebook page's browser tab shows it instead of the page title.
 add_filter( 'document_title_parts', 'pronb_app_document_title' );
 function pronb_app_document_title( $parts ) {
-    if ( '' !== trim( (string) get_option( 'pronb_app_name', '' ) ) && pronb_is_app_page() ) {
+    if ( '' !== trim( (string) pronb_get_brand()['app_name'] ) && pronb_is_app_page() ) {
         $parts['title'] = pronb_app_name();
     }
     return $parts;
@@ -1414,6 +1503,9 @@ function pronb_render_app_shortcode() {
     
 
     if ( ! is_user_logged_in() ) {
+        // A visitor following an invitation link: create an account or sign in to accept.
+        $invite_card = pronb_render_invite_card();
+        if ( '' !== $invite_card ) return $invite_card;
         ob_start();
         ?>
         <div style="max-width: 400px; margin: 40px auto; padding: 30px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); font-family: sans-serif;">
@@ -1466,8 +1558,7 @@ function pronb_render_app_shortcode() {
 
 register_activation_hook( __FILE__, 'pronb_plugin_activation' );
 function pronb_plugin_activation() {
-    pronb_create_custom_tables();
-    update_option( 'pronb_data_version', PRONB_DATA_VERSION );
+    pronb_upgrade_data();
     pronb_install_bundled_starter_kit();
 }
 
@@ -1558,15 +1649,97 @@ function pronb_create_custom_tables() {
     
     $charset_collate = $wpdb->get_charset_collate();
 
-    dbDelta("CREATE TABLE {$wpdb->prefix}pronb_workspaces (id bigint(20) NOT NULL AUTO_INCREMENT, workspace_name varchar(255) NOT NULL, theme_color varchar(7) NOT NULL, join_code varchar(12) NOT NULL, created_by bigint(20) NOT NULL, PRIMARY KEY (id)) $charset_collate;");
-    dbDelta("CREATE TABLE {$wpdb->prefix}pronb_workspace_members (id bigint(20) NOT NULL AUTO_INCREMENT, workspace_id bigint(20) NOT NULL, user_id bigint(20) NOT NULL, app_role varchar(50) NOT NULL, PRIMARY KEY (id)) $charset_collate;");
+    // One column per line: dbDelta compares tables line by line, and adds the
+    // columns an older version lacks (data version 2 added kind to created_at).
+    dbDelta("CREATE TABLE {$wpdb->prefix}pronb_workspaces (
+  id bigint(20) NOT NULL AUTO_INCREMENT,
+  workspace_name varchar(255) NOT NULL,
+  theme_color varchar(7) NOT NULL,
+  join_code varchar(12) NOT NULL,
+  created_by bigint(20) NOT NULL,
+  kind varchar(20) NOT NULL DEFAULT 'personal',
+  logo_id bigint(20) NOT NULL DEFAULT 0,
+  cover_id bigint(20) NOT NULL DEFAULT 0,
+  contact longtext NULL,
+  archived tinyint(1) NOT NULL DEFAULT 0,
+  created_at datetime NULL,
+  PRIMARY KEY  (id)
+) $charset_collate;");
+    dbDelta("CREATE TABLE {$wpdb->prefix}pronb_workspace_members (
+  id bigint(20) NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) NOT NULL,
+  user_id bigint(20) NOT NULL,
+  app_role varchar(50) NOT NULL,
+  PRIMARY KEY  (id)
+) $charset_collate;");
+    dbDelta("CREATE TABLE {$wpdb->prefix}pronb_invites (
+  id bigint(20) NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) NOT NULL,
+  email varchar(190) NOT NULL,
+  token_hash char(64) NOT NULL,
+  app_role varchar(50) NOT NULL,
+  invited_by bigint(20) NOT NULL,
+  created_at datetime NOT NULL,
+  expires_at datetime NOT NULL,
+  accepted_at datetime NULL,
+  accepted_user_id bigint(20) NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY token_hash (token_hash),
+  KEY workspace_id (workspace_id),
+  KEY email (email)
+) $charset_collate;");
+}
+
+/**
+ * Brings stored data up to PRONB_DATA_VERSION. Runs on activation and, because updates
+ * don't re-run activation, on the first request after an update.
+ */
+function pronb_upgrade_data() {
+    $from = (int) get_option( 'pronb_data_version', 0 );
+    pronb_create_custom_tables();
+    pronb_add_roles();
+    if ( $from < 2 ) {
+        // 0.1.0 kept the app name and icon in their own options.
+        $old_name = get_option( 'pronb_app_name', null );
+        $old_icon = get_option( 'pronb_app_icon_id', null );
+        if ( null !== $old_name || null !== $old_icon ) {
+            $brand = pronb_get_brand();
+            if ( null !== $old_name && '' === $brand['app_name'] ) $brand['app_name'] = pronb_sanitize_app_name( $old_name );
+            if ( null !== $old_icon && ! $brand['icon_id'] ) $brand['icon_id'] = absint( $old_icon );
+            update_option( 'pronb_brand', $brand );
+            delete_option( 'pronb_app_name' );
+            delete_option( 'pronb_app_icon_id' );
+        }
+        // Existing workspaces become personal (the column default), except the notebook owner's.
+        pronb_mark_owner_workspaces_shared( pronb_notebook_owner_id() );
+    }
+    update_option( 'pronb_data_version', PRONB_DATA_VERSION );
+}
+
+add_action( 'plugins_loaded', 'pronb_maybe_upgrade_data' );
+function pronb_maybe_upgrade_data() {
+    if ( (int) get_option( 'pronb_data_version', 0 ) < PRONB_DATA_VERSION ) {
+        pronb_upgrade_data();
+    }
+}
+
+/** Workspaces the notebook owner created (and still owns) become shared workspaces. */
+function pronb_mark_owner_workspaces_shared( $owner_id ) {
+    global $wpdb;
+    $owner_id = absint( $owner_id );
+    if ( ! $owner_id ) return;
+    $wpdb->query( $wpdb->prepare(
+        "UPDATE {$wpdb->prefix}pronb_workspaces SET kind = 'shared' WHERE created_by = %d AND id IN (SELECT workspace_id FROM {$wpdb->prefix}pronb_workspace_members WHERE user_id = %d AND app_role = 'owner')",
+        $owner_id,
+        $owner_id
+    ) );
 }
 
 /**
  * Version of the stored data layout. Professional Notebook starts at 1; raise it
  * and add a migration when tables, post types or option names change.
  */
-define( 'PRONB_DATA_VERSION', 1 );
+define( 'PRONB_DATA_VERSION', 2 );
 
 add_action('admin_post_pronb_export_app_data', 'pronb_export_app_data');
 function pronb_export_app_data() {

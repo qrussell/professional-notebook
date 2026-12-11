@@ -10,6 +10,15 @@ import { useState, useEffect, useRef, createPortal } from '@wordpress/element';
 const svg = (d, size = 20, extra = {}) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...extra}>{d}</svg>
 );
+/** Workspace roles as the app names them (stored values stay Family Notebook's). */
+export const roleLabel = (role) => ({
+    owner: __('Workspace owner', 'professional-notebook'),
+    organizer: __('Manager', 'professional-notebook'),
+    user: __('Editor', 'professional-notebook'),
+    contributor: __('Contributor', 'professional-notebook'),
+    viewer: __('Viewer', 'professional-notebook'),
+})[role] || '';
+
 export const Icon = {
     back: (s) => svg(<polyline points="15 18 9 12 15 6" />, s),
     chevron: (s) => svg(<polyline points="9 18 15 12 9 6" />, s),
