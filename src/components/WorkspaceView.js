@@ -662,7 +662,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                 <SearchSheet workspaceId={workspace.id} folders={folders} onClose={() => setIsSearching(false)}
                     onOpen={(hit) => {
                         setIsSearching(false);
-                        setPendingPage(hit.id, Number(hit.id) === activeNoteId ? null : hit.page_id);
+                        setPendingPage(hit.id, hit.page_id);
                         openNote(hit.id, hit.parent_id);
                     }} />
             )}

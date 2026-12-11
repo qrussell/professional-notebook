@@ -50,6 +50,13 @@ check('contact email that is not an email is dropped', not contacts['items'][0].
 check('contact name and role kept', contacts['items'][0]['name'] == 'Avery Quill' and contacts['items'][0]['role'] == 'Account manager', contacts['items'][0])
 check('unknown block type is kept with its data, tags stripped', unknown['type'] == 'future-block' and unknown['data']['n'] == 3 and '<script' not in unknown['data']['label'] and 'Kept' in unknown['data']['label'], unknown)
 
+r = M.put(f'{B}/notes/{N}', json={'content': {'tabs': [{'id': 'z', 'title': 'Z', 'blocks': [{'id': 'r', 'type': 'recipe-prep', 'baseServings': '1e999', 'ingredients': []}]}]}})
+z = M.get(f'{B}/notes/{N}').json()['content']
+check('an out-of-range number is dropped, not the whole note', z.get('tabs') and z['tabs'][0]['blocks'][0]['type'] == 'recipe-prep' and 'baseServings' not in z['tabs'][0]['blocks'][0], z)
+u2 = {'tabs': [{'id': 'u', 'title': 'U', 'blocks': [{'id': 'f', 'type': 'future-block', 'url': 'https://x.example/a%20b', 'text': '  two  spaces '}]}]}
+M.put(f'{B}/notes/{N}', json={'content': u2}); fb = M.get(f'{B}/notes/{N}').json()['content']['tabs'][0]['blocks'][0]
+check('unknown block text keeps %20 and inner spaces', fb.get('url') == 'https://x.example/a%20b' and 'two  spaces' in fb.get('text', ''), fb)
+M.put(f'{B}/notes/{N}', json={'content': got})
 # Roles
 bad = json.loads(json.dumps(got)); bad['tabs'][0]['blocks'][0]['items'][0]['url'] = 'https://evil.example/'
 r = V.put(f'{B}/notes/{N}', json={'content': bad}); check('viewer cannot change links (403)', r.status_code == 403, r.status_code)

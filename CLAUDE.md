@@ -112,14 +112,14 @@ Plugin header conventions (Quentin's standard): `Author: Cielo Cloud Plugins` (t
 
 | Script | Checks | Result on 2026-12-09 |
 | --- | --- | --- |
-| `python3 tests/site/api_test.py` | 48 REST role and security checks (who can read, edit, invite, delete; importer refuses internal URLs) | 48/48 |
+| `python3 tests/site/api_test.py` | 51 REST role and security checks (who can read, edit, invite, delete, search; importer refuses internal URLs) | 51/51 (2026-12-11) |
 | `python3 tests/site/side_by_side.py` | Needs FN_ZIP. Neither plugin sees the other's workspaces or notes; each page has only its own app | 9/9 |
 | `python3 tests/site/roles_test.py` | 61 checks for 1.0.0-a: site roles, shared/personal workspaces, Contributor, invitations (hashed, single-use, 14 days, revoke, resend), sign-up from a link, wp-admin redirect. Reads invitation links from `wp-content/mail.log` (test mu-plugin `mail-log.php`) | 61/61 (2026-12-10) |
 | `python3 tests/site/stay_in_touch_test.py` | 53 checks for 1.1.0: template packs, announcements (audience, schedule, dismiss, owner-only), consent (history, CSV only opted-in and formula-safe, sign-up box unticked), footer switch, last seen, privacy export/erase. Run on a fresh site | 53/53 (2026-12-11) |
 | `python3 tests/site/owner_test.py` | 22 checks for 1.0.0-b: owner box, owner change (never another administrator), setup link (password, single use, Copy/Resend), admin-only. Run it last: it changes the owner and puts the test owner back | 22/22 (2026-12-11) |
 | `python3 tests/site/portal_test.py` | Portal routes: who may use them, cleaning of brand and business fields, setup state, shared workspaces, members, archive, email texts, privacy export and erase | 52/52 (2026-12-11) |
-| `FN=1 python3 tests/site/organize_test.py` | 29 checks for the Organize port: per-type sanitizer (links http/https only, unknown blocks kept), Links/Contacts by role, `/search` (members only, no cross-workspace or Family Notebook results), Bookmarks built-in template | 29/29 (2026-12-11) |
-| `node tests/site/organize_ui.js` (copy outside the repo first) | Add Block sheet, Contacts and Links blocks saved, Search opens the matching page | 12/12 (2026-12-11) |
+| `FN=1 python3 tests/site/organize_test.py` | 31 checks for the Organize port: per-type sanitizer (links http/https only, unknown blocks kept), Links/Contacts by role, `/search` (members only, no cross-workspace or Family Notebook results), Bookmarks built-in template | 31/31 (2026-12-11) |
+| `node tests/site/organize_ui.js` (copy outside the repo first) | Add Block sheet, Contacts and Links blocks saved, Search opens the matching page (also in the note already open) | 13/13 (2026-12-11) |
 | `node tests/site/browser_check.js` | Signs in, loads each app page, registers both service workers, reports page errors. Copy it outside the repo first (`cp … /tmp/x.js && node /tmp/x.js`) so Node uses the preinstalled Playwright, not the repo's | No errors; SW scopes `/pro/` and `/` |
 | `SITE=/tmp/pronb-site/site php tests/site/uninstall_check.php` | Uninstalls this plugin; Family Notebook data must remain (destructive: rebuild after) | pronb 0 posts/options; famnb intact |
 

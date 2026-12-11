@@ -24,6 +24,10 @@ folder=M.post(B+'/notes/create', json={'workspace_id':W,'title':'Groceries','par
 note=M.post(B+'/notes/create', json={'workspace_id':W,'title':'Weekly list','parent_id':folder['id']}).json(); check('member creates note in folder', 'id' in note, note)
 
 r=V.get(f"{B}/notes/{note['id']}"); check('viewer can read a note', r.ok, r.text)
+# /search (1.3.0 Organize port; more in organize_test.py)
+r=V.get(B+'/search', params={'workspace_id':W,'q':'Weekly'}); check('viewer can search the workspace', r.ok and any(h['id']==note['id'] for h in r.json()), r.text)
+r=X.get(B+'/search', params={'workspace_id':W,'q':'Weekly'}); check('outsider cannot search the workspace (403)', r.status_code==403, r.status_code)
+r=requests.get(B+'/search', params={'workspace_id':W,'q':'Weekly'}); check('signed-out search refused (401)', r.status_code==401, r.status_code)
 r=V.post(B+'/notes/create', json={'workspace_id':W,'title':'hack','parent_id':0}); check('viewer cannot create notes (403)', r.status_code==403, r.status_code)
 r=V.put(f"{B}/notes/{note['id']}", json={'title':'hacked'}); check('viewer cannot edit notes (403)', r.status_code==403, r.status_code)
 r=V.delete(f"{B}/notes/{note['id']}"); check('viewer cannot delete notes (403)', r.status_code==403, r.status_code)

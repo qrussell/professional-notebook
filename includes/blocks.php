@@ -168,7 +168,7 @@ function pronb_clean_field( $value, $rule ) {
 		case 'bools':
 			return is_array( $value ) ? array_map( 'rest_sanitize_boolean', array_slice( array_values( $value ), 0, 31 ) ) : array();
 		case 'number':
-			return is_numeric( $value ) ? $value + 0 : null;
+			return ( is_numeric( $value ) && is_finite( $value + 0 ) ) ? $value + 0 : null; // INF would make the whole note fail to encode
 		case 'int':
 			return absint( $value );
 		case 'date':
@@ -227,7 +227,7 @@ function pronb_clean_unknown( $key, $value, $strict, $depth = 0 ) {
 	if ( in_array( $key, array( 'content', 'instructions' ), true ) ) {
 		return wp_kses_post( (string) $value );
 	}
-	return $strict ? sanitize_textarea_field( (string) $value ) : pronb_clean_text( $value, 20000 );
+	return pronb_clean_text( $strict ? wp_strip_all_tags( (string) $value ) : $value, 20000 );
 }
 
 /** Clean one block by its type's schema. */

@@ -43,6 +43,11 @@ const U = 'http://localhost:8099';
   await p.locator('.pn-search-hit').first().click(); await p.waitForTimeout(2500);
   check('the note opens on the matching page', (await p.locator('body').innerText()).includes('Zebracorn appointment'));
   // Search left the note on its second page; reload to open it on the first.
+  // Search again for a word on page 1 while the note is open on page 2: it switches pages.
+  await p.getByRole('button', { name: /Search/ }).first().click();
+  await p.locator('.pn-search-form input').fill('Avery'); await p.waitForTimeout(1500);
+  await p.locator('.pn-search-hit').first().click(); await p.waitForTimeout(1000);
+  check('a hit in the open note switches to its page', (await p.locator('body').innerText()).includes('Avery Quill'));
   await p.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`); await p.reload(); await p.waitForTimeout(2500);
   const body = await p.locator('body').innerText();
   check('the contact shows with Call and Email buttons', body.includes('Avery Quill') && await p.locator('a.pn-chip-btn[href^="tel:"]').count() && await p.locator('a.pn-chip-btn[href^="mailto:"]').count());

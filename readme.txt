@@ -29,6 +29,8 @@ Professional Notebook connects to an outside website only when a workspace membe
 * **When:** only when a member clicks **Import**. Nothing is fetched otherwise.
 * **Terms and privacy:** the request goes to whichever recipe website the member chose, so that website's own terms of use and privacy policy apply.
 
+Contacts blocks have a **Map** button for a contact's address. It is an ordinary link to Google Maps: nothing is sent until a person taps it, and then their own browser opens https://www.google.com/maps with that address in the search. Google Terms of Service: https://policies.google.com/terms. Google Privacy Policy: https://policies.google.com/privacy.
+
 The plugin makes no other outside requests. (Copies installed from the GitHub release zip, rather than from WordPress.org, also check https://github.com/qrussell/professional-notebook for new versions and load this readme, its screenshots, banner and icon from raw.githubusercontent.com when an administrator opens View details. GitHub Terms of Service: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. GitHub Privacy Statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.)
 
 == Source code ==

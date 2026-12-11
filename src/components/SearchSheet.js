@@ -27,7 +27,7 @@ const SearchSheet = ({ workspaceId, folders, onOpen, onClose }) => {
 
     useEffect(() => {
         const q = query.trim();
-        if (q.length < 2) { setResults(null); setError(''); return undefined; }
+        if (q.length < 2) { seq.current += 1; setResults(null); setError(''); setBusy(false); return undefined; } // ++seq: ignore a reply still on its way
         const t = setTimeout(() => {
             const mine = ++seq.current;
             setBusy(true);

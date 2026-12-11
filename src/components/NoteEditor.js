@@ -111,6 +111,17 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
         };
     }, [noteId, isEditMode, isMergeMode]);
 
+    // A search result for this note, while it is already open: switch to the page that matched.
+    useEffect(() => {
+        const onOpenPage = (e) => {
+            if (!e.detail || e.detail.noteId !== Number(noteId)) return;
+            const page = takePendingPage(Number(noteId));
+            if (page && tabsRef.current.some(t => t.id === page)) setActiveTabId(page);
+        };
+        window.addEventListener('pronb-open-page', onOpenPage);
+        return () => window.removeEventListener('pronb-open-page', onOpenPage);
+    }, [noteId]);
+
     // --- SMART POLLING SYNC ---
     // Other people's changes are shown quietly while this note is being viewed.
     useEffect(() => {
