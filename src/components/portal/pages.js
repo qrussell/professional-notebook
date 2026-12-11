@@ -12,6 +12,8 @@ import BusinessPage from './BusinessPage';
 import WorkspacesPage from './WorkspacesPage';
 import MembersPage from './MembersPage';
 import EmailPage from './EmailPage';
+import AnnouncementsPage from './AnnouncementsPage';
+import StayInTouchPage from './StayInTouchPage';
 
 const pages = [
     { id: 'home', label: () => __('Home', 'professional-notebook'), icon: '🏠', cap: 'manage_workspaces', component: HomePage },
@@ -20,6 +22,8 @@ const pages = [
     { id: 'branding', label: () => __('Branding', 'professional-notebook'), icon: '🎨', cap: 'manage_notebook', component: BrandingPage },
     { id: 'business', label: () => __('Business profile', 'professional-notebook'), icon: '🪪', cap: 'manage_notebook', component: BusinessPage },
     { id: 'email', label: () => __('Email', 'professional-notebook'), icon: '✉️', cap: 'manage_notebook', component: EmailPage },
+    { id: 'announcements', label: () => __('Announcements', 'professional-notebook'), icon: '📣', cap: 'manage_notebook', component: AnnouncementsPage },
+    { id: 'stay-in-touch', label: () => __('Stay in touch', 'professional-notebook'), icon: '💌', cap: 'manage_notebook', component: StayInTouchPage },
     { id: 'setup', label: () => __('Setup', 'professional-notebook'), icon: '✨', cap: 'manage_notebook', component: SetupWizard, hidden: true },
 ];
 

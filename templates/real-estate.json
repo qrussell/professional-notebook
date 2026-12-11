@@ -1,0 +1,643 @@
+{
+ "id": "real-estate",
+ "title": "Real estate",
+ "templates": [
+  {
+   "id": "buying-a-home",
+   "title": "Buying a home",
+   "color": "#0f766e",
+   "description": "Home search, key dates, steps from offer to closing and the documents a buyer needs.",
+   "folders": [
+    {
+     "title": "Start here",
+     "notes": [
+      {
+       "title": "Welcome",
+       "tabs": [
+        {
+         "title": "Welcome",
+         "blocks": [
+          {
+           "text": "<h3>Welcome to your home search</h3><p>This workspace keeps everything about your purchase in one place: the homes we look at, key dates, the steps to closing and the documents you'll need.</p><p>It's updated as things move forward, so check back any time. If you have a question, use the contact details at the top of this workspace.</p>"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Key dates",
+       "tabs": [
+        {
+         "title": "Key dates",
+         "blocks": [
+          {
+           "text": "<p>Dates fill in as we go. Ticked means done.</p>"
+          },
+          {
+           "checklist": [
+            [
+             "Key dates",
+             "Mortgage pre-approval"
+            ],
+            [
+             "Key dates",
+             "Offer accepted"
+            ],
+            [
+             "Key dates",
+             "Inspection"
+            ],
+            [
+             "Key dates",
+             "Appraisal"
+            ],
+            [
+             "Key dates",
+             "Loan approval"
+            ],
+            [
+             "Key dates",
+             "Final walk-through"
+            ],
+            [
+             "Key dates",
+             "Closing day"
+            ],
+            [
+             "Key dates",
+             "Move-in"
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Home search",
+     "notes": [
+      {
+       "title": "What we're looking for",
+       "tabs": [
+        {
+         "title": "What we're looking for",
+         "blocks": [
+          {
+           "text": "<h3>Must-haves</h3><ul><li>Price range:</li><li>Areas or school districts:</li><li>Bedrooms and bathrooms:</li><li>Other must-haves:</li></ul><h3>Nice to have</h3><ul><li></li></ul><h3>Deal-breakers</h3><ul><li></li></ul>"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Homes to see",
+       "tabs": [
+        {
+         "title": "Homes to see",
+         "blocks": [
+          {
+           "text": "<p>Homes we plan to visit, with the listing link and our notes after each showing.</p>"
+          },
+          {
+           "checklist": [
+            [
+             "To visit",
+             "Add an address or listing link"
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Steps to closing",
+     "notes": [
+      {
+       "title": "Closing checklist",
+       "tabs": [
+        {
+         "title": "Before the offer",
+         "blocks": [
+          {
+           "checklist": [
+            [
+             "Money",
+             "Get mortgage pre-approval"
+            ],
+            [
+             "Money",
+             "Set your budget, including closing costs"
+            ],
+            [
+             "Money",
+             "Plan your down payment"
+            ],
+            [
+             "Search",
+             "Agree on must-haves"
+            ],
+            [
+             "Search",
+             "Tour homes"
+            ],
+            [
+             "Search",
+             "Choose a home and write the offer"
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "title": "Under contract",
+         "blocks": [
+          {
+           "checklist": [
+            [
+             "Deadlines",
+             "Deliver earnest money"
+            ],
+            [
+             "Deadlines",
+             "Schedule the home inspection"
+            ],
+            [
+             "Deadlines",
+             "Review the inspection report"
+            ],
+            [
+             "Deadlines",
+             "Negotiate repairs or credits"
+            ],
+            [
+             "Deadlines",
+             "Appraisal"
+            ],
+            [
+             "Deadlines",
+             "Final loan approval"
+            ],
+            [
+             "Getting ready",
+             "Choose homeowners insurance"
+            ],
+            [
+             "Getting ready",
+             "Book movers"
+            ],
+            [
+             "Getting ready",
+             "Set up utilities for move-in day"
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "title": "Closing day",
+         "blocks": [
+          {
+           "checklist": [
+            [
+             "Closing day",
+             "Final walk-through"
+            ],
+            [
+             "Closing day",
+             "Bring photo ID"
+            ],
+            [
+             "Closing day",
+             "Confirm the wire or certified funds with the title company by phone"
+            ],
+            [
+             "Closing day",
+             "Sign the closing documents"
+            ],
+            [
+             "Closing day",
+             "Get the keys"
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Documents",
+     "notes": [
+      {
+       "title": "Documents to gather",
+       "tabs": [
+        {
+         "title": "Documents to gather",
+         "blocks": [
+          {
+           "text": "<p>Your lender and the title company will ask for these. Never email bank or wire details; hand them over in person or through your lender's secure portal.</p>"
+          },
+          {
+           "checklist": [
+            [
+             "Income",
+             "Pay stubs (last 30 days)"
+            ],
+            [
+             "Income",
+             "W-2s or tax returns (last 2 years)"
+            ],
+            [
+             "Assets",
+             "Bank statements (last 2 months)"
+            ],
+            [
+             "Assets",
+             "Gift letter, if family is helping"
+            ],
+            [
+             "Identity",
+             "Photo ID"
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "selling-a-home",
+   "title": "Selling a home",
+   "color": "#b45309",
+   "description": "Getting the home ready, listing and showings, offers and the move.",
+   "folders": [
+    {
+     "title": "Start here",
+     "notes": [
+      {
+       "title": "Welcome",
+       "tabs": [
+        {
+         "title": "Welcome",
+         "blocks": [
+          {
+           "text": "<h3>Welcome</h3><p>This workspace follows the sale of your home: what to do before photos, how showings are going, the offers that come in and the steps to closing.</p>"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Key dates",
+       "tabs": [
+        {
+         "title": "Key dates",
+         "blocks": [
+          {
+           "checklist": [
+            [
+             "Key dates",
+             "Listing agreement signed"
+            ],
+            [
+             "Key dates",
+             "Photos and video"
+            ],
+            [
+             "Key dates",
+             "Listing goes live"
+            ],
+            [
+             "Key dates",
+             "Open house"
+            ],
+            [
+             "Key dates",
+             "Offer accepted"
+            ],
+            [
+             "Key dates",
+             "Buyer's inspection"
+            ],
+            [
+             "Key dates",
+             "Appraisal"
+            ],
+            [
+             "Key dates",
+             "Closing day"
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Get ready",
+     "notes": [
+      {
+       "title": "Prepare the home",
+       "tabs": [
+        {
+         "title": "Prepare the home",
+         "blocks": [
+          {
+           "checklist": [
+            [
+             "Declutter",
+             "Clear counters and surfaces"
+            ],
+            [
+             "Declutter",
+             "Pack away personal photos"
+            ],
+            [
+             "Declutter",
+             "Empty closets by a third"
+            ],
+            [
+             "Repairs",
+             "Fix leaks and dripping taps"
+            ],
+            [
+             "Repairs",
+             "Replace burnt-out bulbs"
+            ],
+            [
+             "Repairs",
+             "Touch up paint"
+            ],
+            [
+             "Curb appeal",
+             "Mow, edge and weed"
+            ],
+            [
+             "Curb appeal",
+             "Clean the front door and entry"
+            ],
+            [
+             "Curb appeal",
+             "Add a plant or two by the door"
+            ],
+            [
+             "Photo day",
+             "Open all blinds"
+            ],
+            [
+             "Photo day",
+             "Turn on every light"
+            ],
+            [
+             "Photo day",
+             "Put cars, bins and pets out of sight"
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Listing and showings",
+     "notes": [
+      {
+       "title": "Showing feedback",
+       "tabs": [
+        {
+         "title": "Showing feedback",
+         "blocks": [
+          {
+           "text": "<p>Feedback from each showing, added after the visit.</p><ul><li>Date:</li><li>What buyers liked:</li><li>Concerns:</li></ul>"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Offers",
+       "tabs": [
+        {
+         "title": "Offers",
+         "blocks": [
+          {
+           "text": "<p>A summary of each offer as it comes in: price, financing, contingencies and closing date.</p>"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Closing and moving",
+     "notes": [
+      {
+       "title": "Moving checklist",
+       "tabs": [
+        {
+         "title": "Moving checklist",
+         "blocks": [
+          {
+           "checklist": [
+            [
+             "Four weeks before",
+             "Book movers"
+            ],
+            [
+             "Four weeks before",
+             "Start packing rooms you use least"
+            ],
+            [
+             "One week before",
+             "Forward your mail"
+            ],
+            [
+             "One week before",
+             "Transfer or cancel utilities"
+            ],
+            [
+             "One week before",
+             "Confirm the closing time"
+            ],
+            [
+             "Moving day",
+             "Leave keys, remotes and manuals"
+            ],
+            [
+             "Moving day",
+             "Final meter readings"
+            ],
+            [
+             "Moving day",
+             "Last look in every cupboard"
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "recommended-pros",
+   "title": "Recommended pros",
+   "color": "#4338ca",
+   "description": "A directory of people the business trusts: inspectors, lenders, attorneys, movers, cleaners and trades.",
+   "folders": [
+    {
+     "title": "Recommended pros",
+     "notes": [
+      {
+       "title": "About this list",
+       "tabs": [
+        {
+         "title": "About this list",
+         "blocks": [
+          {
+           "text": "<p>These are people we have worked with and trust. We don't receive payment for recommending them. Mention our name when you call.</p>"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Home inspectors",
+       "tabs": [
+        {
+         "title": "Home inspectors",
+         "blocks": [
+          {
+           "text": "<p>Licensed inspectors who explain what they find.</p><h3>Name</h3><ul><li>Phone:</li><li>Website:</li><li>Why we recommend them:</li></ul>"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Mortgage lenders",
+       "tabs": [
+        {
+         "title": "Mortgage lenders",
+         "blocks": [
+          {
+           "text": "<p>Lenders who answer the phone and close on time.</p><h3>Name</h3><ul><li>Phone:</li><li>Website:</li><li>Why we recommend them:</li></ul>"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Attorneys",
+       "tabs": [
+        {
+         "title": "Attorneys",
+         "blocks": [
+          {
+           "text": "<p>Real estate attorneys for contracts and closings.</p><h3>Name</h3><ul><li>Phone:</li><li>Website:</li><li>Why we recommend them:</li></ul>"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Movers",
+       "tabs": [
+        {
+         "title": "Movers",
+         "blocks": [
+          {
+           "text": "<p>Local and long-distance movers.</p><h3>Name</h3><ul><li>Phone:</li><li>Website:</li><li>Why we recommend them:</li></ul>"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Cleaning",
+       "tabs": [
+        {
+         "title": "Cleaning",
+         "blocks": [
+          {
+           "text": "<p>Move-out and regular cleaning.</p><h3>Name</h3><ul><li>Phone:</li><li>Website:</li><li>Why we recommend them:</li></ul>"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Home improvement",
+       "tabs": [
+        {
+         "title": "Home improvement",
+         "blocks": [
+          {
+           "text": "<p>Painters, handymen, electricians, plumbers and roofers.</p><h3>Name</h3><ul><li>Phone:</li><li>Website:</li><li>Why we recommend them:</li></ul>"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "market-updates",
+   "title": "Market updates",
+   "color": "#be123c",
+   "description": "Monthly market snapshots and neighbourhood notes for clients who are watching the market.",
+   "folders": [
+    {
+     "title": "Market updates",
+     "notes": [
+      {
+       "title": "Monthly snapshot",
+       "tabs": [
+        {
+         "title": "Monthly snapshot",
+         "blocks": [
+          {
+           "text": "<h3>This month</h3><ul><li>Median sale price:</li><li>Homes sold:</li><li>Average days on market:</li><li>Homes for sale (inventory):</li></ul><h3>What it means for you</h3><p></p>"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Neighbourhood notes",
+       "tabs": [
+        {
+         "title": "Neighbourhood notes",
+         "blocks": [
+          {
+           "text": "<p>New listings, recent sales, schools, roadworks and anything else worth knowing about the area.</p>"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

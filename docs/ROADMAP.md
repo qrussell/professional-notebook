@@ -148,9 +148,9 @@ Rate-limit invite creation (for example 50 an hour per user) and the public invi
 
 ### 1.1.0: Stay in touch
 
-- **Announcements**: post type `pronb_announcement` (title, body, optional link to a page on the site), meta `_pronb_audience` (`all` or workspace ids), `_pronb_starts_at`, `_pronb_ends_at`. Shown as a card on members' home screens, newest first, dismissible (dismissals in user meta `pronb_dismissed`). Portal page to write, schedule and expire. Routes: `/portal/announcements` (CRUD), `/announcements` (GET for the member), `/announcements/<id>/dismiss` (POST).
+- **Announcements**: post type `pronb_announcement` (title, body, optional http(s) link, for example a page on the site or a listing), written by the notebook owner only, meta `_pronb_audience` (`all` or workspace ids), `_pronb_starts_at`, `_pronb_ends_at`. Shown as a card on members' home screens, newest first, dismissible (dismissals in user meta `pronb_dismissed`). Portal page to write, schedule and expire. Routes: `/portal/announcements` (CRUD), `/announcements` (GET for the member), `/announcements/<id>/dismiss` (POST).
 - **Marketing consent**: unticked box at sign-up and in account settings with owner-editable wording (`pronb_consent_text`). Stored in user meta `pronb_marketing_consent` as `{granted, at, text}`; withdrawals keep the history. Portal page lists opted-in people and exports CSV (`/portal/consent.csv`). `do_action( 'pronb_marketing_consent', $user_id, $granted )` for newsletter plugins. Every marketing email (if the owner sends any through the plugin later) carries an unsubscribe link.
-- **"Provided by" footer**: one line at the bottom of the workspace list and of members' personal workspaces with the owner's business name linking to the site. Whether members can hide it is an open question.
+- **"Provided by" footer**: one line at the bottom of the workspace list and of members' personal workspaces with the owner's business name linking to the site. Shown by default; the owner can let members hide it (portal switch, decided 2026-12-11). Not shown to the owner and staff.
 - **Template packs**: JSON packs in `templates/` (shipped, no download): Real estate (Buying a home, Selling a home, Recommended pros, Market updates) and Household (from the starter kit). Shown when creating a workspace in the portal or the member's create card.
 - **Usage counts**: user meta `pronb_last_seen` (date, updated at most once a day on app load); portal Home shows active members in the last 30 days. Counts only, never content.
 - Personal-data exporter and eraser (`wp_privacy_personal_data_exporters` / `_erasers`) for profile, consent and memberships.
@@ -201,10 +201,11 @@ See CLAUDE.md, "Carrying changes over from Family Notebook". In short: shared fe
 - **Teams use the one owner and the one brand** (Quentin, 2026-12-09). A business's team works under its notebook owner and the app branding the owner sets. Team members are added as Notebook Staff (`pronb_staff`): they create and manage shared workspaces and invite their own clients (`pronb_manage_workspaces`; the portal shows them Workspaces and Members only), but have no branding of their own; app and business branding stay the owner's.
 - **Staff role in 1.0.0** (Quentin, 2026-12-09). Notebook Staff ships with the first owner-portal release, in step 1.0.0-a with the Owner and Member roles (moved from 1.2.0+), to separate the business's employees and owner from its clients and users.
 
+- **"Provided by" footer** (Quentin, 2026-12-11): shown by default; the owner decides in the portal whether members may hide it.
+
 ### Open questions (ask Quentin before building the affected part)
 
 - Clients as Viewers or Contributors in shared workspaces by default? (Assumed Viewer, Contributor per invite.)
-- Can a member hide the "Provided by" footer?
 - Can members invite anyone into their own workspaces, or can the owner limit or turn that off?
 - Release 0.1.0 as a tag, or go straight to 1.0.0 / 1.0.0-beta.1?
 - Final name and WordPress.org slug (`professional-notebook` to be checked).

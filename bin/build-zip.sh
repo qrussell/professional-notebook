@@ -53,7 +53,7 @@ mkdir -p "$STAGE"
 
 # Everything WordPress needs at runtime, and nothing else (no src/, node_modules/).
 cp "$SLUG.php" uninstall.php readme.txt LICENSE starter-kit.json "$STAGE/"
-cp -R build assets includes "$STAGE/"
+cp -R build assets includes templates "$STAGE/"
 [ -d languages ] && cp -R languages "$STAGE/"
 if [ "$WPORG" = 1 ]; then
     # WordPress.org updates plugins itself: leave out the GitHub updater.

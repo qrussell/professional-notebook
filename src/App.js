@@ -9,7 +9,8 @@ import { textOn } from './components/portal/common';
 import { OfflineToggleButton, OfflinePrompt, OfflineDialog, OfflineStatusBar, offlineStyles } from './components/OfflineBar';
 import * as offline from './offline';
 import { useNav, navigate } from './nav';
-import { uiStyles, noteToolbarStyles } from './components/ui';
+import { uiStyles, noteToolbarStyles, Icon } from './components/ui';
+import { AccountSheet, stayInTouchStyles, portalStyles } from './components/StayInTouch';
 
 // Register the REST nonce once at module load (calling apiFetch.use inside the
 // component re-registered the middleware on every render).
@@ -46,6 +47,7 @@ const App = () => {
     const [showInstallModal, setShowInstallModal] = useState(false);
     const [needsIosInstallPrompt, setNeedsIosInstallPrompt] = useState(false);
     const [showOfflineDialog, setShowOfflineDialog] = useState(false);
+    const [showAccount, setShowAccount] = useState(false);
 
     // Fetch existing data on load
     useEffect(() => {
@@ -114,11 +116,11 @@ const App = () => {
         return () => window.removeEventListener('resize', update);
     }, []);
 
-    const handleCreateWorkspace = (name, color, kind = 'personal') => {
+    const handleCreateWorkspace = (name, color, kind = 'personal', extra = {}) => {
         return apiFetch({
             path: '/professional-notebook/v1/workspaces/create',
             method: 'POST',
-            data: { name: name, color: color, kind: kind }
+            data: { ...extra, name: name, color: color, kind: kind }
         }).then((newWorkspace) => {
             setWorkspaces([...workspaces, newWorkspace]);
         }).catch((error) => {
@@ -184,6 +186,8 @@ const App = () => {
                 ${offlineStyles}
                 ${uiStyles}
                 ${noteToolbarStyles}
+                ${stayInTouchStyles}
+                ${portalStyles}
                 @keyframes slideUp {
                     from { transform: translateY(100%); opacity: 0; }
                     to { transform: translateY(0); opacity: 1; }
@@ -204,6 +208,8 @@ const App = () => {
                                 <button type="button" className="pn-btn" onClick={() => navigate({ portal: 'home' })}>⚙️ {__('Portal', 'professional-notebook')}</button>
                             )}
                             <OfflineToggleButton onClick={() => setShowOfflineDialog(true)} />
+                            <button type="button" className="pn-icon-btn" onClick={() => setShowAccount(true)}
+                                title={__('Account', 'professional-notebook')} aria-label={__('Account', 'professional-notebook')}>{Icon.user(20)}</button>
                             {needsIosInstallPrompt && (
                                 <button className="pn-ios-install-btn" onClick={() => setShowInstallModal(true)}>
                                     📱 {__('Install App', 'professional-notebook')}
@@ -245,6 +251,7 @@ const App = () => {
             )}
 
             {showOfflineDialog && <OfflineDialog onClose={() => setShowOfflineDialog(false)} />}
+            {showAccount && <AccountSheet onClose={() => setShowAccount(false)} />}
 
             {/* NEW: iOS Install Modal Overlay */}
             {showInstallModal && (

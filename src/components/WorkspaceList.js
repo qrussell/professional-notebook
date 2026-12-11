@@ -1,6 +1,7 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { Sheet, Icon, roleLabel } from './ui';
+import { AnnouncementCards, ProvidedBy, TemplatePicker, templateParams } from './StayInTouch';
 
 // Helper function to safely format ANY database color string
 const formatColorForPicker = (hexColor) => {
@@ -29,18 +30,21 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, me }) => {
     // The notebook owner and staff can create workspaces shared with clients.
     const canShare = !!(me && me.can && me.can.manage_workspaces);
     const [newShared, setNewShared] = useState(false);
+    const [newTemplate, setNewTemplate] = useState('');
 
     const handleSubmit = (e) => {
         e.preventDefault();
         if (!newName.trim()) return;
         
         setIsSubmitting(true);
-        onCreateWorkspace(newName, newColor, canShare && newShared ? 'shared' : 'personal').then(() => {
+        const shared = canShare && newShared;
+        onCreateWorkspace(newName, newColor, shared ? 'shared' : 'personal', templateParams(shared && !newTemplate ? 'blank' : newTemplate)).then(() => {
             setIsSubmitting(false);
             setIsCreating(false);
             setNewName('');
             setNewColor('#0284c7');
             setNewShared(false);
+            setNewTemplate('');
         });
     };
 
@@ -63,6 +67,8 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, me }) => {
 
     return (
         <div>
+            <AnnouncementCards />
+
             {shared.length > 0 && (
                 <>
                     <p className="pn-dash-sub">{canShare
@@ -83,6 +89,8 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, me }) => {
                 </button>
             </div>
 
+            <ProvidedBy />
+
             {isCreating && (
                 <Sheet title={__('Create New Workspace', 'professional-notebook')} onClose={() => setIsCreating(false)}>
                     <form onSubmit={handleSubmit} className="pn-form">
@@ -98,13 +106,14 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, me }) => {
                         </div>
                         {canShare && (
                             <label className="pn-field" style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', cursor: 'pointer' }}>
-                                <input type="checkbox" checked={newShared} onChange={(e) => setNewShared(e.target.checked)} style={{ marginTop: '4px' }} />
+                                <input type="checkbox" checked={newShared} onChange={(e) => { setNewShared(e.target.checked); setNewTemplate(''); }} style={{ marginTop: '4px' }} />
                                 <span>
                                     <strong>{__('Share with clients', 'professional-notebook')}</strong><br />
                                     <span style={{ fontSize: '13px', color: '#64748b' }}>{__('A shared workspace belongs to the business. Clients you invite can view it; they cannot change it.', 'professional-notebook')}</span>
                                 </span>
                             </label>
                         )}
+                        <TemplatePicker value={newTemplate} onChange={setNewTemplate} shared={canShare && newShared} />
                         <div className="pn-form-actions">
                             <button type="button" className="pn-btn" onClick={() => setIsCreating(false)}>{__('Cancel', 'professional-notebook')}</button>
                             <button type="submit" className="pn-btn" disabled={isSubmitting}
