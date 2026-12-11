@@ -208,6 +208,44 @@ function pronb_invite_by_email( $workspace_id, $email, $role ) {
 }
 
 /**
+ * What "Invite by email" in a workspace's Access does when the email already has an account
+ * on the site: 'link' (default) emails a single-use accept link, exactly as for a new person,
+ * so the person agrees first and the inviter can't tell whether the email has an account;
+ * 'add' adds the account at once (Family Notebook's behaviour). The notebook owner chooses it
+ * in the portal, Members page. Filter: pronb_invite_existing.
+ */
+function pronb_invite_existing_setting() {
+	$mode = apply_filters( 'pronb_invite_existing', get_option( 'pronb_invite_existing', 'link' ) );
+	return 'add' === $mode ? 'add' : 'link';
+}
+
+/** Adds an existing account to a workspace at once and emails them. True if they were added. */
+function pronb_add_existing_member( $workspace_id, $user, $role ) {
+	global $wpdb;
+	$ws = pronb_get_workspace_row( $workspace_id );
+	if ( ! $ws || pronb_get_workspace_role( $workspace_id, $user->ID ) ) {
+		return false;
+	}
+	$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$wpdb->prefix . 'pronb_workspace_members',
+		array(
+			'workspace_id' => (int) $workspace_id,
+			'user_id'      => (int) $user->ID,
+			'app_role'     => $role,
+		)
+	);
+	pronb_make_member( $user->ID );
+	/* translators: %s: the person's display name */
+	$hi_line = sprintf( esc_html__( 'Hi %s,', 'professional-notebook' ), esc_html( $user->display_name ) );
+	/* translators: %s: workspace name */
+	$granted_line = sprintf( esc_html__( 'You have been granted access to the workspace %s.', 'professional-notebook' ), '<strong>' . esc_html( $ws->workspace_name ) . '</strong>' );
+	$message      = "<html><body style='font-family: sans-serif; color: #334155;'><h2>" . esc_html__( "You've been added to a new workspace!", 'professional-notebook' ) . '</h2><p>' . $hi_line . '</p><p>' . $granted_line . "</p><p><br><a href='" . esc_url( pronb_app_url() ) . "' style='background:#0284c7; color:#fff; padding:10px 20px; text-decoration:none; border-radius:4px; display:inline-block;'>" . esc_html__( 'Access Your Workspace', 'professional-notebook' ) . '</a><br><br></p></body></html>';
+	/* translators: %s: workspace name */
+	pronb_send_mail( $user->user_email, sprintf( __( 'Update: Access granted to %s', 'professional-notebook' ), $ws->workspace_name ), $message );
+	return true;
+}
+
+/**
  * Marks an invitation used by a user and adds them to its workspace. One UPDATE
  * with "accepted_at IS NULL" makes the token single-use even when two requests race.
  */
@@ -295,6 +333,28 @@ function pronb_parse_emails( $value ) {
 
 add_action( 'rest_api_init', 'pronb_register_invite_routes' );
 function pronb_register_invite_routes() {
+	register_rest_route(
+		'professional-notebook/v1',
+		'/portal/invite-existing',
+		array(
+			array(
+				'methods'             => 'GET',
+				'callback'            => function () {
+					return rest_ensure_response( array( 'mode' => pronb_invite_existing_setting() ) );
+				},
+				'permission_callback' => 'pronb_can_manage_notebook',
+			),
+			array(
+				'methods'             => 'POST',
+				'callback'            => function ( $request ) {
+					$mode = 'add' === $request->get_param( 'mode' ) ? 'add' : 'link';
+					update_option( 'pronb_invite_existing', $mode, false );
+					return rest_ensure_response( array( 'mode' => pronb_invite_existing_setting() ) );
+				},
+				'permission_callback' => 'pronb_can_manage_notebook',
+			),
+		)
+	);
 	$ns         = 'professional-notebook/v1';
 	$can_shared = function () {
 		return current_user_can( 'pronb_manage_workspaces' );
@@ -370,6 +430,11 @@ function pronb_api_portal_create_invites( $request ) {
 			$user = get_user_by( 'email', $email );
 			if ( $user && pronb_get_workspace_role( $ws, $user->ID ) ) {
 				$results[] = array( 'email' => $email, 'workspace_id' => $ws, 'status' => 'already_member' );
+				continue;
+			}
+			if ( $user && 'add' === pronb_invite_existing_setting() ) {
+				pronb_add_existing_member( $ws, $user, $role );
+				$results[] = array( 'email' => $email, 'workspace_id' => $ws, 'status' => 'added' );
 				continue;
 			}
 			$id        = pronb_invite_by_email( $ws, $email, $role );

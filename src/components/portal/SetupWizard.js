@@ -185,7 +185,7 @@ const SetupWizard = ({ me, onChanged }) => {
         body = inviteResult ? (
             <div>
                 <p>{__('Invitations sent:', 'professional-notebook')}</p>
-                <ul>{inviteResult.map((r, i) => <li key={i}>{r.email}: {r.status === 'invited' ? __('invited', 'professional-notebook') : r.status === 'already_member' ? __('already a member', 'professional-notebook') : (r.message || r.status)}</li>)}</ul>
+                <ul>{inviteResult.map((r, i) => <li key={i}>{r.email}: {r.status === 'invited' ? __('invited', 'professional-notebook') : r.status === 'added' ? __('added', 'professional-notebook') : r.status === 'already_member' ? __('already a member', 'professional-notebook') : (r.message || r.status)}</li>)}</ul>
                 <div className="pn-form-actions"><button type="button" className="pn-btn pn-btn-primary" onClick={next}>{__('Continue', 'professional-notebook')}</button></div>
             </div>
         ) : (

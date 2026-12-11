@@ -17,6 +17,8 @@ foreach (['owner'=>'pronb_owner','staff'=>'pronb_staff','client'=>'pronb_member'
     $creds[$u] = ['id'=>$id];
 }
 update_option('pronb_owner_user_id', $creds['owner']['id']);
+// The suites add test accounts to workspaces directly; roles_test.py and invite_ui.js check the default (accept link).
+update_option('pronb_invite_existing', 'add');
 foreach ($creds as $u=>$c) { $pw = WP_Application_Passwords::create_new_application_password($c['id'], ['name'=>'test']); $creds[$u]['app'] = $pw[0]; }
 wp_insert_post(['post_title'=>'Pro','post_name'=>'pro','post_content'=>'[professional_notebook_app]','post_status'=>'publish','post_type'=>'page']);
 update_option('pronb_app_login_url', home_url('/pro/'));

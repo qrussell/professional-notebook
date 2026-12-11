@@ -37,8 +37,12 @@ const WorkspacesPage = ({ me, reloadMe }) => {
         e.preventDefault();
         api('/portal/invites', 'POST', { emails: inviting.emails, workspace_ids: [inviting.id], role: inviting.role })
             .then(res => {
-                const ok = (res.results || []).filter(r => r.status === 'invited').length;
-                setMsg(sprintf(__('%d invitation(s) sent.', 'professional-notebook'), ok));
+                const rs = res.results || [];
+                const ok = rs.filter(r => r.status === 'invited').length, added = rs.filter(r => r.status === 'added').length;
+                setMsg(added
+                    /* translators: 1: invitations sent, 2: people added at once */
+                    ? sprintf(__('%1$d invitation(s) sent, %2$d added at once.', 'professional-notebook'), ok, added)
+                    : sprintf(__('%d invitation(s) sent.', 'professional-notebook'), ok));
                 setInviting(null); load();
             }).catch(err => setMsg(err.message));
     };
