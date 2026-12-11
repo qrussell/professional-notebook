@@ -83,13 +83,13 @@ r = M.get(B + '/search', params={'workspace_id': W, 'q': 'Avery'}).json(); check
 
 # Built-in template
 tpls = M.get(B + '/templates', params={'workspace_id': W}).json()
-bm = [t for t in tpls if t['id'] == 'builtin-bookmarks']
-check('Bookmarks is offered as a built-in template', len(bm) == 1 and bm[0].get('builtin'), [t['id'] for t in tpls])
-check('Bookmarks pages are for clients, not families', [t['title'] for t in bm[0]['content']['tabs']] == ['Your account', 'Resources', 'Booking', 'Support'], bm and bm[0]['content'])
-n2 = M.post(B + '/notes/create', json={'workspace_id': W, 'title': 'Bookmarks', 'parent_id': folder['id'], 'template_id': 'builtin-bookmarks'}).json()
+bm = [t for t in tpls if t['id'] == 'builtin-client-bookmarks']
+check('Client bookmarks is offered as a built-in template', len(bm) == 1 and bm[0].get('builtin'), [t['id'] for t in tpls])
+check('Client bookmarks pages are for clients', [t['title'] for t in bm[0]['content']['tabs']] == ['Your account', 'Resources', 'Booking', 'Support'], bm and bm[0]['content'])
+n2 = M.post(B + '/notes/create', json={'workspace_id': W, 'title': 'Bookmarks', 'parent_id': folder['id'], 'template_id': 'builtin-client-bookmarks'}).json()
 c2 = M.get(f"{B}/notes/{n2['id']}").json()['content']
-check('a note from Bookmarks has four Links pages', len(c2['tabs']) == 4 and all(t['blocks'][0]['type'] == 'links' for t in c2['tabs']), c2)
-r = V.post(B + '/notes/create', json={'workspace_id': W, 'title': 'x', 'parent_id': folder['id'], 'template_id': 'builtin-bookmarks'}); check('viewer cannot create from a built-in template (403)', r.status_code == 403, r.status_code)
+check('a note from Client bookmarks has four Links pages', len(c2['tabs']) == 4 and all(t['blocks'][0]['type'] == 'links' for t in c2['tabs']), c2)
+r = V.post(B + '/notes/create', json={'workspace_id': W, 'title': 'x', 'parent_id': folder['id'], 'template_id': 'builtin-client-bookmarks'}); check('viewer cannot create from a built-in template (403)', r.status_code == 403, r.status_code)
 
 # Saving a template resets ticks on checklists only
 tc = {'tabs': [{'id': 't', 'title': 'P', 'blocks': [

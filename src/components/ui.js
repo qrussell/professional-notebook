@@ -10,7 +10,7 @@ import { useState, useEffect, useRef, createPortal } from '@wordpress/element';
 const svg = (d, size = 20, extra = {}) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...extra}>{d}</svg>
 );
-/** Workspace roles as the app names them (stored values stay Family Notebook's). */
+/** Workspace roles as the app names them (stored values stay Professional Notebook's). */
 export const roleLabel = (role) => ({
     owner: __('Workspace owner', 'professional-notebook'),
     organizer: __('Manager', 'professional-notebook'),
@@ -187,6 +187,35 @@ a.pn-org-name:hover { text-decoration: underline; }
 .pn-add-block-open:hover { background: #f1f5f9; }
 .pn-add-group + .pn-add-group { margin-top: 16px; }
 .pn-add-group h4 { margin: 0 0 8px !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: .05em; color: #64748b !important; }
+.pn-tpl-gallery { display: flex; flex-direction: column; gap: 12px; }
+.pn-tpl-filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.pn-tpl-filters .pn-chip-btn { flex-shrink: 0; cursor: pointer; }
+.pn-tpl-filters .pn-chip-btn.is-on { background: var(--pn-accent, #2563eb); border-color: var(--pn-accent, #2563eb); color: var(--pn-accent-text, #fff) !important; }
+.pn-tpl-head { margin: 6px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; }
+.pn-tpl-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.pn-tpl-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; height: 100%; padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; text-align: left; cursor: pointer; color: #0f172a; font-size: 15px; }
+.pn-tpl-card:hover, .pn-tpl-card:focus-visible { border-color: #94a3b8; box-shadow: 0 2px 8px rgba(15,23,42,.08); }
+.pn-tpl-card.is-blank { border-style: dashed; }
+.pn-tpl-icon { font-size: 26px; line-height: 1.2; }
+.pn-tpl-title { font-weight: 700; }
+.pn-tpl-desc { color: #475569; font-size: 14px; line-height: 1.4; margin: 0; }
+.pn-tpl-meta { color: #64748b; font-size: 13px; margin: 0; }
+.pn-tpl-note { color: #64748b; font-size: 13px; margin: 4px 0; }
+.pn-tpl-error { color: #b91c1c; font-size: 14px; margin: 4px 0; }
+.pn-tpl-preview { display: flex; flex-direction: column; gap: 12px; }
+.pn-tpl-back { align-self: flex-start; }
+.pn-tpl-preview-head { display: flex; gap: 14px; align-items: flex-start; }
+.pn-tpl-preview-head .pn-tpl-icon { font-size: 40px; }
+.pn-tpl-preview-head h4 { margin: 0 0 4px; font-size: 20px; }
+.pn-tpl-pages { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.pn-tpl-pages ul { list-style: none; margin: 4px 0 0; padding: 0; color: #475569; font-size: 14px; }
+.pn-tpl-icons { display: flex; flex-wrap: wrap; gap: 6px; }
+.pn-tpl-icons button { width: 40px; height: 40px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; font-size: 20px; cursor: pointer; }
+.pn-tpl-icons button.is-on { border-color: var(--pn-accent, #2563eb); box-shadow: 0 0 0 2px var(--pn-accent, #2563eb); }
+.pn-tpl-field { display: flex; gap: 6px; align-items: center; }
+.pn-tpl-field-btn { display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; }
+.pn-tpl-field-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.pn-tpl-field-more { color: var(--pn-accent, #2563eb); font-size: 13px; font-weight: 600; flex-shrink: 0; }
 .pn-add-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
 .pn-add-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #0f172a; font-size: 14px; font-weight: 600; cursor: pointer; }
 .pn-add-tile:hover { border-color: var(--pn-accent, #0284c7); background: #f8fafc; }

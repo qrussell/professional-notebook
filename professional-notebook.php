@@ -300,6 +300,7 @@ function pronb_forbidden( $message = '' ) {
 
 // Note content cleaning, search and built-in templates.
 require_once PRONB_PLUGIN_DIR . 'includes/blocks.php';
+require_once PRONB_PLUGIN_DIR . 'includes/note-templates.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -719,13 +720,13 @@ function pronb_api_get_templates($request) {
         ];
     }
 
-    // Note templates by default; ?kind=snippet lists text templates instead.
-    $kind  = 'snippet' === $request->get_param('kind') ? 'snippet' : 'note';
+    // Note templates by default; ?kind=page lists page templates, ?kind=snippet text templates.
+    $kind  = pronb_request_template_kind( $request->get_param('kind') );
     $posts = array_filter( get_posts($args), fn($p) => pronb_template_kind( $p->ID ) === $kind );
-    $list  = array_values( array_map(fn($p) => ['id' => $p->ID, 'title' => $p->post_title, 'kind' => $kind, 'workspace_id' => intval( get_post_meta( $p->ID, '_pronb_workspace_id', true ) ), 'content' => json_decode($p->post_content, true)], $posts) );
-    $builtins = 'snippet' === $kind ? pronb_builtin_snippets() : pronb_builtin_templates();
+    $list  = array_values( array_map(fn($p) => array_merge( ['id' => $p->ID, 'title' => $p->post_title, 'kind' => $kind, 'workspace_id' => intval( get_post_meta( $p->ID, '_pronb_workspace_id', true ) ), 'content' => json_decode($p->post_content, true)], pronb_template_info( $p->ID ) ), $posts) );
+    $builtins = 'snippet' === $kind ? pronb_builtin_snippets() : pronb_builtin_templates( $kind );
     foreach ( $builtins as $slug => $tpl ) {
-        $list[] = [ 'id' => 'builtin-' . $slug, 'title' => $tpl['title'], 'kind' => $kind, 'builtin' => true, 'content' => $tpl['content'] ];
+        $list[] = [ 'id' => 'builtin-' . $slug, 'title' => $tpl['title'], 'kind' => $kind, 'builtin' => true, 'category' => $tpl['category'] ?? '', 'description' => $tpl['description'] ?? '', 'icon' => $tpl['icon'] ?? '', 'pack' => $tpl['pack'] ?? '', 'content' => $tpl['content'] ];
     }
     return rest_ensure_response($list);
 }
@@ -752,6 +753,13 @@ function pronb_api_save_template( $request ) {
         return rest_ensure_response([ 'id' => $id, 'kind' => 'snippet', 'title' => $title, 'workspace_id' => $ws_id, 'content' => json_decode( get_post_field( 'post_content', $id ), true ), 'message' => __('Template saved.', 'professional-notebook') ]);
     }
     if ( ! is_array( $clean_content ) ) $clean_content = [];
+    if ( '' === trim( sanitize_text_field( $params['title'] ?? '' ) ) ) return new WP_Error( 'invalid', __( 'A template needs a name.', 'professional-notebook' ), [ 'status' => 400 ] );
+    // A page template keeps only its first page.
+    if ( 'page' === ( $params['kind'] ?? '' ) ) {
+        $tabs = isset( $clean_content['tabs'] ) && is_array( $clean_content['tabs'] ) ? array_values( $clean_content['tabs'] ) : [];
+        if ( empty( $tabs ) || ! is_array( $tabs[0] ) ) return new WP_Error( 'invalid', __( 'A page template needs a page.', 'professional-notebook' ), [ 'status' => 400 ] );
+        $clean_content = [ 'tabs' => [ $tabs[0] ] ];
+    }
 
     $clean_blocks = function(&$blocks) {
         foreach ($blocks as &$block) {
@@ -780,7 +788,12 @@ function pronb_api_save_template( $request ) {
     ]);
     
     update_post_meta($id, '_pronb_workspace_id', $ws_id);
-    return rest_ensure_response([ 'id' => $id, 'message' => __('Template saved.', 'professional-notebook') ]);
+    // A page template holds one page; note templates are the default kind.
+    $kind = 'page' === ( $params['kind'] ?? '' ) ? 'page' : 'note';
+    if ( 'page' === $kind ) update_post_meta( $id, '_pronb_template_kind', 'page' );
+    $info = pronb_clean_template_info( $params );
+    update_post_meta( $id, '_pronb_template_info', $info );
+    return rest_ensure_response( array_merge( [ 'id' => $id, 'kind' => $kind, 'title' => get_the_title( $id ), 'workspace_id' => $ws_id, 'content' => json_decode( get_post_field( 'post_content', $id ), true ), 'message' => __('Template saved.', 'professional-notebook') ], $info ) );
 }
 
 function pronb_api_delete_template($request) {
@@ -1816,7 +1829,7 @@ function pronb_export_app_data() {
     ]);
     
     foreach($templates as $t) {
-        $data['templates'][] = ['title' => $t->post_title, 'kind' => pronb_template_kind( $t->ID ), 'content' => $t->post_content, 'workspace_id' => get_post_meta($t->ID, '_pronb_workspace_id', true)];
+        $data['templates'][] = ['title' => $t->post_title, 'kind' => pronb_template_kind( $t->ID ), 'info' => pronb_template_info( $t->ID ), 'content' => $t->post_content, 'workspace_id' => get_post_meta($t->ID, '_pronb_workspace_id', true)];
     }
 
     header('Content-Type: application/json');

@@ -21,6 +21,14 @@ const U = 'http://localhost:8099';
   check('a Contacts block was added', await p.locator('.pn-org-block').count() === 1);
   await p.getByRole('button', { name: '+ Add Block' }).click(); await p.locator('.pn-add-tile', { hasText: 'Links' }).click();
   check('a Links block was added', await p.locator('.pn-org-block').count() === 2);
+  // Template gallery (from Family Notebook !50): Add Block → Page from template → Clients → Meeting notes page.
+  await p.getByRole('button', { name: '+ Add Block' }).click(); await p.locator('.pn-add-tile', { hasText: 'Page from template' }).click(); await p.waitForTimeout(1500);
+  check('the page template gallery opens with a Clients filter', await p.locator('.pn-tpl-filters button', { hasText: 'Clients' }).count() === 1);
+  await p.locator('.pn-tpl-filters button', { hasText: 'Clients' }).click();
+  await p.locator('.pn-tpl-card', { hasText: 'Meeting notes page' }).click();
+  check('the preview lists the page', (await p.locator('.pn-tpl-pages').innerText()).includes('Meeting'));
+  await p.getByRole('button', { name: 'Use This Template' }).click(); await p.waitForTimeout(500);
+  check('a Meeting page was added to the note', (await p.locator('body').innerText()).includes('Meeting'));
   await p.screenshot({ path: '/tmp/pn-organize-edit.png' }); // not fullPage: its viewport change can make the next click see the old layout
   await p.waitForTimeout(300); // a click within a few ms of adding a block can still see the old layout; people are slower
   // Save and leave edit mode (service workers blocked so every request is seen here).
@@ -29,7 +37,7 @@ const U = 'http://localhost:8099';
   await p.waitForTimeout(500);
   // Fill contents over REST, then search for them in the UI.
   const note = await api(`/notes/${n.id}`);
-  check('the two new blocks were saved', note.content && note.content.tabs && note.content.tabs[0].blocks.map(x => x.type).join() === 'contacts,links');
+  check('the two new blocks and the template page were saved', note.content && note.content.tabs && note.content.tabs[0].blocks.map(x => x.type).join() === 'contacts,links' && note.content.tabs.length === 2 && note.content.tabs[1].title === 'Meeting');
   const tabs = note.content.tabs; tabs[0].blocks[0].items = [{ id: 'c1', name: 'Avery Quill', role: 'Account manager', phone: '555-0100', email: 'avery@example.test' }];
   tabs[0].blocks[1].items = [{ id: 'l1', url: 'https://example.com/', title: 'Client portal', category: 'Account' }];
   tabs.push({ id: 'tab_two', title: 'Second page', blocks: [{ id: 'b2', type: 'rich-text', content: '<p>Zebracorn appointment</p>' }] });
