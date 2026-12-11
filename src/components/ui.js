@@ -216,6 +216,21 @@ a.pn-org-name:hover { text-decoration: underline; }
 .pn-tpl-field-btn { display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; }
 .pn-tpl-field-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .pn-tpl-field-more { color: var(--pn-accent, #2563eb); font-size: 13px; font-weight: 600; flex-shrink: 0; }
+.pn-date-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+.pn-date-row.is-past { opacity: .65; }
+.pn-date-badge { flex-shrink: 0; width: 46px; border: 1px solid #e2e8f0; border-radius: 9px; overflow: hidden; text-align: center; background: #fff; line-height: 1.1; }
+.pn-date-badge-m { display: block; background: var(--pn-accent, #0284c7); color: var(--pn-accent-text, #fff); font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 2px 0; }
+.pn-date-badge-d { display: block; font-size: 19px; font-weight: 800; color: #0f172a; padding: 3px 0 4px; }
+.pn-soon-pill { flex-shrink: 0; background: #fef3c7; color: #92400e; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; }
+.pn-dates-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pn-dates-past-toggle { margin-top: 8px; background: none; border: none; color: #64748b; font-weight: 600; font-size: 14px; cursor: pointer; padding: 4px 0; }
+.pn-upcoming-head { margin: 10px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; }
+.pn-upcoming-list { list-style: none; margin: 0; padding: 0; }
+.pn-upcoming-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 4px; border: none; border-bottom: 1px solid #f1f5f9; background: none; text-align: left; cursor: pointer; color: #0f172a; font-size: 15px; }
+.pn-upcoming-row:hover { background: #f8fafc; }
+.pn-has-badge { position: relative; }
+.pn-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 800; margin-left: 4px; }
+.pn-icon-btn .pn-badge { position: absolute; top: 2px; right: 0; margin: 0; }
 .pn-add-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
 .pn-add-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #0f172a; font-size: 14px; font-weight: 600; cursor: pointer; }
 .pn-add-tile:hover { border-color: var(--pn-accent, #0284c7); background: #f8fafc; }

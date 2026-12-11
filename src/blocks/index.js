@@ -17,6 +17,7 @@ import { __ } from '@wordpress/i18n';
 import { RichTextBlock, ChecklistBlock, ChoreChartBlock, RecipePrepBlock } from '../components/Blocks';
 import LinksBlock from './LinksBlock';
 import ContactsBlock from './ContactsBlock';
+import DatesBlock from './DatesBlock';
 import { BLOCK_LISTS, newId } from './lists';
 
 const itemCategories = (key) => (block) => (block[key] || []).map(i => i.category);
@@ -28,6 +29,7 @@ const BLOCKS = [
     { type: 'recipe-prep', label: __('Recipe', 'professional-notebook'), icon: '🍳', group: 'lists', Component: RecipePrepBlock },
     { type: 'links', label: __('Links', 'professional-notebook'), icon: '🔗', group: 'organize', Component: LinksBlock, create: () => ({ title: '', items: [] }) },
     { type: 'contacts', label: __('Contacts', 'professional-notebook'), icon: '📇', group: 'organize', Component: ContactsBlock, create: () => ({ title: '', items: [] }) },
+    { type: 'dates', label: __('Dates', 'professional-notebook'), icon: '📅', group: 'organize', Component: DatesBlock, create: () => ({ title: '', items: [] }) },
 ];
 
 const byType = {};
