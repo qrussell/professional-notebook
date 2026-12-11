@@ -58,6 +58,60 @@ check('the owner lists every shared workspace', {'Portal made', 'Staff portal ma
 mine = CL.post(B + '/workspaces/create', json={'name': 'Client private', 'color': '#123456'}).json()
 check('personal workspaces never show in the portal list', 'Client private' not in names and 'Client private' not in [w['name'] for w in A.get(B + '/portal/workspaces').json()], names)
 
+
+# --- Step d: workspace settings, members, email, privacy ---
+import re, subprocess
+def php(code):
+    src = "<?php $_SERVER['HTTP_HOST']='localhost:8099'; $_SERVER['REQUEST_URI']='/'; require '" + ROOT + "/site/wp-load.php'; global $wpdb; " + code
+    open('/tmp/pronb-php-check.php', 'w').write(src)
+    return subprocess.run(['php', '/tmp/pronb-php-check.php'], capture_output=True, text=True).stdout.strip()
+CL2 = s('client2')
+r = STF.patch(f"{B}/portal/workspaces/{ws['id']}", json={'name': 'Hacked'}); check("staff cannot edit the owner's shared workspace (404)", r.status_code == 404, r.status_code)
+r = CL.patch(f"{B}/portal/workspaces/{mine['id']}", json={'name': 'x'}); check('client cannot use portal workspace edits (403)', r.status_code == 403, r.status_code)
+r = A.patch(f"{B}/portal/workspaces/{mine['id']}", json={'name': 'x'}); check("even the administrator cannot edit a personal workspace through the portal (404)", r.status_code == 404, r.status_code)
+r = OWN.patch(f"{B}/portal/workspaces/{ws['id']}", json={'name': 'Renamed <i>ws</i>', 'color': '#abcdef'}); check('owner renames a shared workspace', r.ok and any(w['name'] == 'Renamed ws' for w in OWN.get(B + '/portal/workspaces').json()), r.text)
+
+# Members
+OWN.patch(f"{B}/portal/members/{C['client']['id']}", json={'workspaces': [{'id': ws['id'], 'role': 'viewer'}]})
+people = {p['email']: p for p in OWN.get(B + '/portal/members').json()}
+check('the owner sees the client and their shared-workspace access', any(w['id'] == ws['id'] and w['role'] == 'viewer' for w in people['client@example.test']['workspaces']), people.get('client@example.test'))
+check('personal workspaces never appear in the members list', all(w['id'] != mine['id'] for p in people.values() for w in p['workspaces']), '')
+r = CL.get(B + '/portal/members'); check('client cannot list members (403)', r.status_code == 403, r.status_code)
+staff_people = [p['email'] for p in STF.get(B + '/portal/members').json()]
+check('staff only see people in workspaces they manage', 'client@example.test' not in staff_people, staff_people)
+r = OWN.patch(f"{B}/portal/members/{C['client']['id']}", json={'workspaces': [{'id': ws['id'], 'role': 'contributor'}]}); check('owner makes the client a Contributor', r.ok and any(w['role'] == 'contributor' for w in {p['email']: p for p in OWN.get(B + '/portal/members').json()}['client@example.test']['workspaces']), r.text)
+r = OWN.patch(f"{B}/portal/members/{C['client']['id']}", json={'workspaces': [{'id': ws['id'], 'role': 'organizer'}]}); check('the portal only gives Viewer or Contributor (400)', r.status_code == 400, r.status_code)
+r = OWN.patch(f"{B}/portal/members/{C['owner']['id']}", json={'workspaces': [{'id': ws['id'], 'role': 'viewer'}]}); check('the workspace owner cannot be demoted here (403)', r.status_code == 403, r.status_code)
+r = STF.patch(f"{B}/portal/members/{C['client']['id']}", json={'workspaces': [{'id': ws['id'], 'role': None}]}); check("staff cannot change access to the owner's workspace (403)", r.status_code == 403, r.status_code)
+r = STF.delete(f"{B}/portal/members/{C['client2']['id']}"); check('staff cannot remove people from the notebook (403)', r.status_code == 403, r.status_code)
+r = OWN.delete(f"{B}/portal/members/{C['staff']['id']}"); check('staff cannot be removed as if they were clients (404)', r.status_code == 404, r.status_code)
+
+# Archive hides a shared workspace from clients
+OWN.patch(f"{B}/portal/workspaces/{ws['id']}", json={'archived': True})
+check('an archived shared workspace disappears from the client\'s list', ws['id'] not in [w['id'] for w in CL.get(B + '/workspaces').json()], '')
+check('but stays in the owner\'s list', ws['id'] in [w['id'] for w in OWN.get(B + '/workspaces').json()], '')
+OWN.patch(f"{B}/portal/workspaces/{ws['id']}", json={'archived': False})
+
+# Email texts
+r = STF.get(B + '/portal/email'); check('staff cannot open email settings (403)', r.status_code == 403, r.status_code)
+r = OWN.post(B + '/portal/email', json={'sender_name': 'Sam <b>Smith</b>', 'reply_to': 'sam@example.test', 'invite_subject': '{inviter} shared {workspace}', 'invite_body': 'Hello!\n<script>x</script>See {workspace}.'})
+e = r.json(); check('owner saves email texts, cleaned', r.ok and e['sender_name'] == 'Sam Smith' and '<script' not in e['invite_body'], e)
+OWN.post(B + '/portal/invites', json={'emails': ['custom@example.test'], 'workspace_ids': [ws['id']], 'role': 'viewer'})
+last = [json.loads(l) for l in open(ROOT + '/site/wp-content/mail.log').read().splitlines() if 'custom@example.test' in l][-1]
+check('invitations use the owner\'s subject and message', last['subject'] == 'Owner shared Renamed ws' and 'See Renamed ws.' in last['message'] and 'pronb_invite=' in last['message'], last['subject'])
+r = OWN.post(B + '/portal/email/test'); check('test email goes to the owner', r.ok and r.json()['to'] == 'owner@example.test', r.text)
+
+# Privacy export and erase (WordPress Tools > Export / Erase Personal Data)
+exp = json.loads(php("$e = apply_filters('wp_privacy_personal_data_exporters', array()); echo wp_json_encode(call_user_func($e['professional-notebook-memberships']['callback'], 'client@example.test', 1));"))
+check('the export lists the client\'s workspaces and roles', any(any(d['value'] == 'Client private' for d in i['data']) for i in exp['data']), exp)
+expi = json.loads(php("$e = apply_filters('wp_privacy_personal_data_exporters', array()); echo wp_json_encode(call_user_func($e['professional-notebook-profile']['callback'], 'custom@example.test', 1));"))
+check('the export lists invitations sent to an email', any(i['group_id'] == 'pronb-invites' for i in expi['data']), expi)
+er = json.loads(php("$e = apply_filters('wp_privacy_personal_data_erasers', array()); echo wp_json_encode(call_user_func($e['professional-notebook-memberships']['callback'], 'client@example.test', 1));"))
+check('erasing removes the client from workspaces', er['items_removed'], er)
+left = php("echo $wpdb->get_var(\"SELECT COUNT(*) FROM {$wpdb->prefix}pronb_workspace_members WHERE user_id = %d\") . '/' . $wpdb->get_var(\"SELECT COUNT(*) FROM {$wpdb->prefix}pronb_workspaces WHERE id = %d\");" % (C['client']['id'], mine['id']))
+check('memberships gone except ones kept with a message (sole owner of a workspace others use); their own unshared workspace deleted', left == '%d/0' % len(er['messages']), (left, er['messages']))
+check('the shared workspace is kept', ws['id'] in [w['id'] for w in OWN.get(B + '/portal/workspaces').json()], '')
+
 passed = sum(1 for _, ok in results if ok)
 print(f'\n{passed}/{len(results)} passed')
 sys.exit(0 if passed == len(results) else 1)

@@ -7,9 +7,19 @@
 import { __ } from '@wordpress/i18n';
 import HomePage from './HomePage';
 import SetupWizard from './SetupWizard';
+import BrandingPage from './BrandingPage';
+import BusinessPage from './BusinessPage';
+import WorkspacesPage from './WorkspacesPage';
+import MembersPage from './MembersPage';
+import EmailPage from './EmailPage';
 
 const pages = [
     { id: 'home', label: () => __('Home', 'professional-notebook'), icon: '🏠', cap: 'manage_workspaces', component: HomePage },
+    { id: 'workspaces', label: () => __('Shared workspaces', 'professional-notebook'), icon: '📂', cap: 'manage_workspaces', component: WorkspacesPage },
+    { id: 'members', label: () => __('Members', 'professional-notebook'), icon: '👥', cap: 'manage_workspaces', component: MembersPage },
+    { id: 'branding', label: () => __('Branding', 'professional-notebook'), icon: '🎨', cap: 'manage_notebook', component: BrandingPage },
+    { id: 'business', label: () => __('Business profile', 'professional-notebook'), icon: '🪪', cap: 'manage_notebook', component: BusinessPage },
+    { id: 'email', label: () => __('Email', 'professional-notebook'), icon: '✉️', cap: 'manage_notebook', component: EmailPage },
     { id: 'setup', label: () => __('Setup', 'professional-notebook'), icon: '✨', cap: 'manage_notebook', component: SetupWizard, hidden: true },
 ];
 

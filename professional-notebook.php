@@ -410,7 +410,7 @@ function pronb_api_get_workspaces() {
     global $wpdb;
     $user_id = get_current_user_id();
     // Shared workspaces (from the business) first, then the user's own.
-    $rows = $wpdb->get_results($wpdb->prepare("SELECT w.id, w.workspace_name as name, w.theme_color as color, w.kind, w.archived, m.app_role as role FROM {$wpdb->prefix}pronb_workspaces w INNER JOIN {$wpdb->prefix}pronb_workspace_members m ON w.id = m.workspace_id WHERE m.user_id = %d ORDER BY CASE WHEN w.kind = 'shared' THEN 0 ELSE 1 END, w.id", $user_id), ARRAY_A) ?: [];
+    $rows = $wpdb->get_results($wpdb->prepare("SELECT w.id, w.workspace_name as name, w.theme_color as color, w.kind, w.archived, m.app_role as role FROM {$wpdb->prefix}pronb_workspaces w INNER JOIN {$wpdb->prefix}pronb_workspace_members m ON w.id = m.workspace_id WHERE m.user_id = %d AND NOT (w.archived = 1 AND m.app_role IN ('viewer', 'contributor')) ORDER BY CASE WHEN w.kind = 'shared' THEN 0 ELSE 1 END, w.id", $user_id), ARRAY_A) ?: [];
     foreach ( $rows as &$row ) {
         $row['id'] = (int) $row['id'];
         $row['archived'] = (bool) $row['archived'];

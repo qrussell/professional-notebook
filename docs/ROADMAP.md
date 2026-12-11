@@ -96,7 +96,7 @@ Steps, each skippable except 1 and 2's business name, with a live phone-sized pr
 6. Land on portal Home with a checklist of skipped steps.
 Acceptance: from the developer's email to a client invite sent, in under 15 minutes, without opening WordPress admin.
 
-**1.0.0-d Owner portal** (hash route `#/portal/...`, visible to `pronb_manage_notebook`; `pronb_manage_workspaces` sees Workspaces and Members only)
+**1.0.0-d Owner portal** (built on branch `feature/owner-portal`, 2026-12-11; members' "last seen" shows once 1.1.0 records `pronb_last_seen`; workspace logo, cover and contact-card editing have routes but no screens yet) (hash route `#/portal/...`, visible to `pronb_manage_notebook`; `pronb_manage_workspaces` sees Workspaces and Members only)
 
 | Page | Contents |
 | --- | --- |
