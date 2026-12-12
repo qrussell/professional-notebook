@@ -28,6 +28,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/announcements.php';
 require_once PRONB_PLUGIN_DIR . 'includes/consent.php';
 require_once PRONB_PLUGIN_DIR . 'includes/usage.php';
 require_once PRONB_PLUGIN_DIR . 'includes/owner-handoff.php';
+require_once PRONB_PLUGIN_DIR . 'includes/app-page.php';
 require_once PRONB_PLUGIN_DIR . 'includes/portal.php';
 
 /**
@@ -1059,6 +1060,7 @@ function pronb_render_admin_settings() {
         <h1><?php esc_html_e('Professional Notebook Administration', 'professional-notebook'); ?></h1>
         <p><?php esc_html_e('Global settings management for the Professional Notebook application.', 'professional-notebook'); ?></p>
 
+        <?php pronb_render_app_page_box(); ?>
         <?php pronb_render_owner_box(); ?>
         
         <form method="post" action="options.php">
@@ -1093,7 +1095,7 @@ function pronb_render_admin_settings() {
                         <input type="url" name="pronb_app_login_url" value="<?php echo esc_attr( get_option('pronb_app_login_url', site_url()) ); ?>" style="width: 100%; max-width: 400px;" />
                         <p class="description"><?php
                         /* translators: %s: the [professional_notebook_app] shortcode */
-                        echo sprintf(esc_html__('The URL where your %s shortcode is located.', 'professional-notebook'), '<code>[professional_notebook_app]</code>'); ?></p>
+                        echo sprintf(esc_html__('The address of the page with the %s shortcode. Sign-in links, invitations and emails point here. The Notebook page box above fills it in for you.', 'professional-notebook'), '<code>[professional_notebook_app]</code>'); ?></p>
                     </td>
                 </tr>
                 <tr valign="top">
