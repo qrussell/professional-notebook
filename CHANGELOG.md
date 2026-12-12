@@ -4,6 +4,46 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
+## 1.0.0-beta.1 (2026-12-11)
+
+The first beta of Professional Notebook 1.0.0: a branded client notebook that a business runs from its own website, with an owner portal inside the app. This beta is for testing on a staging or trial site before 1.0.0. It is published on GitLab and GitHub only, not on WordPress.org, and sites on it are not offered later betas automatically: install each beta's zip by hand. Sites on the beta are offered 1.0.0 when it comes out.
+
+### New
+
+- **Notebook owner, set up from WordPress admin.** The developer enters the business owner's name and email in the new **Notebook owner** box at the top of the settings page. The owner gets a "Set up your notebook" email with a link that works once and expires in 7 days, chooses a password and lands in the app. Resend or copy the link from the same box. Administrator accounts can't be made the owner.
+- **Owner portal inside the app.** The owner (and administrators) run the notebook from the app, never from WordPress admin: a six-step setup wizard, **Branding** (app name, icon, logo, accent colour, sign-in page welcome and background), **Business profile** (the contact card clients see), **Email** (invitation texts with a phone preview and a test send), **Shared workspaces** (create from a template pack, rename, logo, colour, cover, contact, archive) and **Members** (invitations, Viewer or Contributor per workspace, remove from the notebook).
+- **Roles for the business and its clients.** Three site roles: Notebook Owner, Notebook Staff (employees who create and run their own shared workspaces under the owner's branding) and Notebook Member (clients). Inside a workspace: Workspace owner, Manager, Editor, the new Contributor (ticks checklists and chore charts, comments, no other edits) and Viewer. Notebook-only users are sent from wp-admin to the app.
+- **Shared and personal workspaces.** Workspaces the owner or staff share with clients are view-only for clients by default. Every client can still create workspaces of their own and invite anyone, as in Family Notebook.
+- **Email invitations.** Invitations are single use, expire after 14 days and can be resent or cancelled. People without an account sign up from the invitation, even when site registration is closed. The owner chooses whether existing accounts get an accept link (the default) or are added at once.
+- **Invite links with a QR code.** A workspace can have an invite link (off by default) that joins people as Viewer, Contributor or Editor. Turning it on or resetting it makes a new code, and nobody joins without tapping Join.
+- **Announcements.** The owner posts announcements to all clients or chosen shared workspaces, with optional start and end dates and a link. Clients can dismiss them.
+- **Marketing consent.** An unticked "news by email" box on the sign-up form and in each person's Account sheet. The owner sets the wording, sees who opted in and downloads the opt-in list as CSV. Every change is kept with its date and wording.
+- **Template packs.** New shared workspaces can start from a Real estate or Household template, or blank. The template gallery has a Clients pack of note and page templates first.
+- **"Provided by" line.** A line with the business name at the foot of the app. The owner can let members hide it.
+- **More blocks.** Links (with browser bookmark import), Contacts, Dates (with an Upcoming list), Table, Board, Meal Plan, and private Photos and Files stored in a protected uploads folder with storage limits. Administrators can turn block types and file storage off in Settings.
+- **Collaboration.** Comments with @mentions on notes (the owner decides whether Viewers in shared workspaces may comment), and email alerts for mentions, comments, reminders and a weekly summary, each chosen by the person.
+- **Writing and finding.** Search across a workspace, text formats (callouts, collapsible sections, code, dividers, links to notes, date chips), text templates from the `/` menu, a template gallery with page templates, a workspace card with a logo, about text and pinned notes, and a first-run wizard for new members.
+
+### Fixes
+
+- **Two editors at once.** Merging two people's changes to the same note no longer reorders its pages and blocks.
+- **Viewers and checkboxes.** Viewers can no longer tick boxes that were never saved.
+- **Opt-in CSV on WordPress 6.2.** The download no longer fails with "headers already sent".
+- **Uninstall on SQLite.** Uninstalling now removes all of the plugin's post meta on sites that use the SQLite database integration.
+
+### Security
+
+- **Private by default.** Every new route checks the person's site and workspace role. Clients in a shared workspace see only the business side of its members, never other clients. Uploaded images must be the person's own, and uploaded files are checked by content (PHP, fake images and SVG are refused) and served only to workspace members.
+
+### Privacy
+
+- **Personal data export and erase.** WordPress's Export Personal Data and Erase Personal Data tools now cover profiles, workspace memberships, marketing consent, last seen and "Provided by" choices.
+
+### Under the hood
+
+- **Data version 2.** New workspace columns (kind, logo, cover, contact, archived, created date) and an invitations table, added on activation or on the first request after an update. The app name and icon move into the new branding option.
+- **Tested** on WordPress 6.2 to 7.2 and PHP 7.4 to 8.4, beside Family Notebook, and under the Divi 4 and Divi 5 themes.
+
 ## 0.1.0 (unreleased)
 
 The starting point: Family Notebook 1.2.6 under its own name.
