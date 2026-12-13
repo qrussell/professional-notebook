@@ -54,7 +54,10 @@ const inviteLink = (to) => {
   const invite = async (email, role) => {
     await h.fill('input[type="email"][placeholder="Email address"]', email);
     await h.getByLabel('Role', { exact: true }).selectOption(role);
-    await h.getByRole('button', { name: 'Invite', exact: true }).click(); await h.waitForTimeout(1500);
+    await h.getByRole('button', { name: 'Invite', exact: true }).click();
+    // Done once the sheet lists the address (as a member or a waiting invitation).
+    await h.waitForFunction((e) => document.body.innerText.includes(e), email, { timeout: 30000 }).catch(() => {});
+    await h.waitForTimeout(300);
   };
   await invite(`known${t}@example.test`, 'contributor');
   await invite(`new${t}@example.test`, 'viewer');

@@ -45,7 +45,10 @@ const php = (code) => { fs.writeFileSync('/tmp/pronb-st.php', `<?php $_SERVER['H
     if (opts.link) await o.fill('#pn-ann-link', opts.link);
     if (opts.ws) await o.getByLabel('Members of ' + opts.ws).check();
     if (opts.draft) await o.getByLabel('Save as draft (not shown to anyone)').check();
-    await o.locator('form.pn-form button[type="submit"]').click(); await o.waitForTimeout(1500);
+    await o.locator('form.pn-form button[type="submit"]').click();
+    // Saved once the list shows it (input values are not part of innerText).
+    await o.waitForFunction((t) => (document.querySelector('.pn-portal-page')?.innerText || '').includes(t), title, { timeout: 30000 }).catch(() => {});
+    await o.waitForTimeout(300);
   };
   await post('Office closed Friday ' + t, { ws: 'Sit shared ' + t, link: 'https://harbor.example/news' });
   await post('Other clients only ' + t, { ws: 'Other shared ' + t });
