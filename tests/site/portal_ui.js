@@ -58,7 +58,7 @@ const mails = (to) => fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').trim()
   check('the password step is already done', (await o.locator('h2').allInnerTexts()).some(t => t.includes('Your password')));
 
   // 3. Setup wizard.
-  await o.getByRole('button', { name: 'Continue' }).click(); await o.waitForTimeout(800);
+  await o.getByRole('button', { name: 'Continue' }).click(); await o.locator('#pn-wiz-bname').first().waitFor({ timeout: 30000 }).catch(() => {});
   check('step 2 asks for the business', await o.locator('#pn-wiz-bname').count() === 1);
   await o.fill('#pn-wiz-bname', '');
   await o.getByRole('button', { name: 'Save and continue' }).click(); await o.waitForTimeout(500);
@@ -66,18 +66,18 @@ const mails = (to) => fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').trim()
   await o.fill('#pn-wiz-bname', 'Harbor Realty');
   check('the app name follows the business name', await o.inputValue('#pn-wiz-app') === 'Harbor Realty Notebook');
   check('the phone preview shows the app name', (await o.locator('.pn-wizard-preview').innerText()).includes('Harbor Realty Notebook'));
-  await o.getByRole('button', { name: 'Save and continue' }).click(); await o.waitForTimeout(1500);
+  await o.getByRole('button', { name: 'Save and continue' }).click(); await o.locator('#pn-wiz-title').first().waitFor({ timeout: 30000 }).catch(() => {}); await o.waitForTimeout(300);
   check('step 3 is the contact card, name filled in', await o.inputValue('#pn-wiz-name') === 'Bea Boss');
   await o.fill('#pn-wiz-title', 'Broker'); await o.fill('#pn-wiz-phone', '555-0100');
-  await o.getByRole('button', { name: 'Save and continue' }).click(); await o.waitForTimeout(1500);
+  await o.getByRole('button', { name: 'Save and continue' }).click(); await o.locator('input[name="pn-wiz-tpl"]').first().waitFor({ timeout: 30000 }).catch(() => {}); await o.waitForTimeout(300);
   check('step 4 offers a blank workspace and the template packs', await o.locator('input[name="pn-wiz-tpl"]').count() > 1);
   await o.locator('label', { hasText: /Real estate|Buyer|Home/i }).first().locator('input').check();
   await o.fill('#pn-wiz-ws', 'Jones home search');
-  await o.getByRole('button', { name: 'Create workspace' }).click(); await o.waitForTimeout(2500);
+  await o.getByRole('button', { name: 'Create workspace' }).click(); await o.locator('#pn-wiz-emails').first().waitFor({ timeout: 30000 }).catch(() => {}); await o.waitForTimeout(500);
   check('step 5 picks the new workspace for invitations', (await o.locator('#pn-wiz-inv-ws option:checked').innerText()) === 'Jones home search');
   const client = `jones${stamp}@example.test`;
   await o.fill('#pn-wiz-emails', client + '\nnot-an-email');
-  await o.getByRole('button', { name: 'Send invitations' }).click(); await o.waitForTimeout(2500);
+  await o.getByRole('button', { name: 'Send invitations' }).click(); await o.waitForFunction((c) => (document.querySelector('.pn-wizard')?.innerText || '').includes(c + ':'), client, { timeout: 30000 }).catch(() => {});
   const res = await o.locator('.pn-wizard').innerText();
   check('the invitation result lists the client as invited', res.includes(client + ': invited'), res);
   check('the client got an invitation email', mails(client).length === 1);
