@@ -22,7 +22,7 @@ const U = 'http://localhost:8099';
   const ws = await api('/workspaces/create', { name: 'UI blocks', color: '#0f766e' });
   const f = await api('/notes/create', { workspace_id: ws.id, title: 'Work', parent_id: 0 });
   const n = await api('/notes/create', { workspace_id: ws.id, title: 'Plan', parent_id: f.id });
-  const tiles = async () => { await p.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`); await p.reload(); await p.waitForTimeout(2500); await p.getByRole('button', { name: '+ Add Block' }).click(); await p.waitForTimeout(300); return p.locator('.pn-add-tile').allInnerTexts(); };
+  const tiles = async () => { await p.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`); await p.reload(); await p.waitForTimeout(2500); await p.getByRole('button', { name: '+ Add Block' }).click({ timeout: 30000 }); await p.locator('.pn-add-tile').first().waitFor({ timeout: 30000 }); return p.locator('.pn-add-tile').allInnerTexts(); };
   let t = await tiles();
   check('Meal Plan and Board are not offered', !t.some(x => x.includes('Meal Plan')) && !t.some(x => x.includes('Board')));
   check('other blocks still are', t.some(x => x.includes('Table')) && t.some(x => x.includes('Text')));

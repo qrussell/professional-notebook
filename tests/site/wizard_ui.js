@@ -29,13 +29,17 @@ const php = (code) => { fs.writeFileSync('/tmp/pronb-wz.php', `<?php $_SERVER['H
   check('Skip is remembered on reload', await p.locator('.pn-wiz').count() === 0);
   await p.getByRole('button', { name: 'Use guided setup' }).click(); await p.waitForTimeout(300);
   await p.getByRole('button', { name: 'Start a workspace' }).click();
-  await p.fill('#pn-wiz-name', 'Our house'); await p.locator('form.pn-form button[type="submit"]').click(); await p.waitForTimeout(2500);
+  await p.fill('#pn-wiz-name', 'Our house'); await p.locator('form.pn-form button[type="submit"]').click();
+  // Wait for step 2 to load its templates (a slow CI runner can take several seconds).
+  await p.locator('.pn-wiz-tpl.is-on').nth(2).waitFor({ timeout: 30000 }).catch(() => {});
   const tpls = await p.locator('.pn-wiz-tpl').allInnerTexts();
   check('step 2 offers ready-made notes without the business Clients templates', tpls.length > 3 && !tpls.some(t => t.includes('Client bookmarks') || t.includes('Onboarding checklist')));
   check('three notes are ticked to start', await p.locator('.pn-wiz-tpl.is-on').count() === 3);
-  await p.getByRole('button', { name: /Add 3 notes/ }).click(); await p.waitForTimeout(4000);
+  await p.getByRole('button', { name: /Add 3 notes/ }).click();
+  await p.getByRole('button', { name: 'Turn on invite link' }).waitFor({ timeout: 30000 }).catch(() => {});
   check('step 3 shows the invite link panel', await p.getByRole('button', { name: 'Turn on invite link' }).count() === 1);
-  await p.getByRole('button', { name: 'Open my workspace' }).click(); await p.waitForTimeout(2500);
+  await p.getByRole('button', { name: 'Open my workspace' }).click();
+  await p.locator('.pn-pin').nth(2).waitFor({ timeout: 30000 }).catch(() => {});
   check('the new workspace opens', /#\/w\/\d+/.test(p.url()));
   check('its card has the emoji logo and three pinned notes', (await p.locator('.pn-ws-card .pn-logo-emoji').count()) === 1 && (await p.locator('.pn-pin').count()) === 3);
 

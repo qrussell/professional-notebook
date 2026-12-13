@@ -11,7 +11,8 @@ const fs = require('fs');
 const U = 'http://localhost:8099';
 const ROOT = process.env.SITE_ROOT || '/tmp/pronb-site';
 const MAIL = ROOT + '/site/wp-content/mail.log';
-const php = (code) => { fs.writeFileSync('/tmp/pronb-iv.php', `<?php $_SERVER['HTTP_HOST']='localhost:8099'; $_SERVER['REQUEST_URI']='/'; require '${ROOT}/site/wp-load.php'; ${code}`); return execFileSync('php', ['/tmp/pronb-iv.php']).toString().trim(); };
+const php = (code) => { fs.writeFileSync('/tmp/pronb-iv.php', `<?php $_SERVER['HTTP_HOST']='localhost:8099'; $_SERVER['REQUEST_URI']='/'; require '${ROOT}/site/wp-load.php'; ${code}`); // A busy runner can find the SQLite database locked by the web server; try again.
+  for (let i = 0; ; i++) { try { return execFileSync('php', ['/tmp/pronb-iv.php'], { stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim(); } catch (e) { if (i >= 4) throw e; execFileSync('sleep', ['2']); } } };
 const inviteLink = (to) => {
   const m = (fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').trim().split('\n') : []).filter(Boolean).map(l => JSON.parse(l)).filter(x => [].concat(x.to).includes(to)).pop();
   const l = m && (m.message.match(/https?:\/\/[^\s"'<>]*pronb_invite=[0-9a-f]{64}/) || [])[0];
@@ -54,7 +55,10 @@ const inviteLink = (to) => {
   const invite = async (email, role) => {
     await h.fill('input[type="email"][placeholder="Email address"]', email);
     await h.getByLabel('Role', { exact: true }).selectOption(role);
-    await h.getByRole('button', { name: 'Invite', exact: true }).click(); await h.waitForTimeout(1500);
+    await h.getByRole('button', { name: 'Invite', exact: true }).click();
+    // Done once the sheet lists the address (as a member or a waiting invitation).
+    await h.waitForFunction((e) => document.body.innerText.includes(e), email, { timeout: 30000 }).catch(() => {});
+    await h.waitForTimeout(300);
   };
   await invite(`known${t}@example.test`, 'contributor');
   await invite(`new${t}@example.test`, 'viewer');
