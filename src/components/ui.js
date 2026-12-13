@@ -162,6 +162,12 @@ export const uiStyles = `
 .pn-org-group + .pn-org-group { margin-top: 10px; }
 .pn-org-group-head { font-size: 12px; font-weight: 700; color: #334155; background: #f1f5f9; padding: 5px 8px; border-radius: 4px; margin-bottom: 4px; }
 .pn-org-list { list-style: none; margin: 0 !important; padding: 0 !important; }
+/* Theme guard: themes style every ul/ol/li in page content (Divi adds bullets and
+   "padding: 0 0 23px 1em"). The app's own lists are bare, whatever the theme says. */
+:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-comment-list, .pn-pref-list, .pn-wiz-steps, .pn-pages-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu) { list-style: none !important; }
+:is(.pn-board-cards, .pn-album-list, .pn-file-list, .pn-wiz-steps, .pn-pages-list, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav) { padding: 0 !important; }
+:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-comment-list, .pn-pref-list, .pn-wiz-steps, .pn-pages-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu) > li { list-style: none !important; margin-left: 0 !important; padding-left: 0 !important; }
+:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-comment-list, .pn-pref-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu) > li::before { content: none !important; }
 .pn-org-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; margin: 0 !important; }
 .pn-org-row:last-child { border-bottom: none; }
 .pn-link-tile { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 17px; }
@@ -450,7 +456,12 @@ td.is-number .pn-cell-input { text-align: right; min-width: 70px; }
 .pn-appbar-btn:hover { background: rgba(255,255,255,.28); }
 .pn-appbar.is-light .pn-appbar-btn { background: rgba(0,0,0,.07); }
 .pn-appbar.is-light .pn-appbar-btn:hover { background: rgba(0,0,0,.12); }
-.pn-crumbs { display: flex; align-items: center; flex-wrap: nowrap; gap: 2px; min-width: 0; font-size: 13px; opacity: .95; margin-left: -4px; }
+.pn-appbar-title { container-type: inline-size; }
+.pn-crumbs { display: flex; align-items: center; flex-wrap: nowrap; gap: 2px; min-width: 0; overflow: hidden; font-size: 13px; opacity: .95; margin-left: -4px; }
+.pn-crumbs .pn-crumb { min-width: 0; flex-shrink: 1; }
+.pn-crumbs .pn-crumb-sep { flex-shrink: 0; }
+/* In a narrow theme column the trail has no room: show only the title. */
+@container (max-width: 240px) { .pn-crumbs { display: none; } }
 .pn-crumb { background: none; border: none; color: inherit; padding: 2px 6px; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); text-underline-offset: 3px; border-radius: 6px; cursor: pointer; font-size: 13px; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .pn-crumb:hover { background: rgba(255,255,255,.18); text-decoration: underline; }
 .pn-crumb-sep { opacity: .6; display: inline-flex; }

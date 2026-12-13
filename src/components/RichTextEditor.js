@@ -1218,11 +1218,19 @@ export const rteStyles = `
 .pn-rte-content h2 { font-size: 1.4em; line-height: 1.3; margin: .6em 0 .35em; color: #0f172a; }
 .pn-rte-content h3 { font-size: 1.15em; line-height: 1.35; margin: .6em 0 .3em; color: #0f172a; }
 .pn-rte-content blockquote { margin: .6em 0; padding: 2px 0 2px 14px; border-left: 3px solid color-mix(in srgb, var(--pn-accent, #0284c7) 55%, #cbd5e1); color: #475569; font-style: italic; }
-.pn-rte-content ul, .pn-rte-content ol { margin: 0 0 .6em; padding-left: 1.6em; }
-.pn-rte-content li { margin: .15em 0; }
-.pn-rte-content li > ul, .pn-rte-content li > ol { margin: .15em 0; }
+/* Lists: set every property themes like to change, so bullets line up the same in any theme. */
+.pn-rte-content ul, .pn-rte-content ol { margin: 0 0 .6em !important; padding: 0 0 0 1.4em !important; line-height: inherit !important; list-style-position: outside !important; }
+.pn-rte-content ul { list-style-type: disc !important; }
+.pn-rte-content ol { list-style-type: decimal !important; }
+.pn-rte-content li > ul { list-style-type: circle !important; }
+.pn-rte-content li { margin: .15em 0 !important; padding: 0 !important; list-style: inherit !important; line-height: inherit !important; }
+.pn-rte-content ul:not(.pn-todo) > li::before, .pn-rte-content ol > li::before { content: none !important; }
+.pn-rte-content li > ul, .pn-rte-content li > ol { margin: .15em 0 !important; }
+/* Empty bullets are places to fill in: editors see them, readers don't. */
+.pn-rte:not(.is-editable) .pn-rte-content li:is(:empty, :has(> br:only-child)) { display: none; }
 .pn-rte-content a { color: var(--pn-accent, #0284c7); text-decoration: underline; text-underline-offset: 2px; }
-.pn-rte-content ul.pn-todo { list-style: none; padding-left: 1.9em; }
+.pn-rte-content ul.pn-todo { list-style: none !important; padding-left: 1.9em !important; }
+.pn-rte-content ul.pn-todo > li { list-style: none !important; }
 .pn-rte-content ul.pn-todo > li { position: relative; }
 .pn-rte-content ul.pn-todo > li::before { content: ''; position: absolute; left: -1.75em; top: .22em; width: 1.1em; height: 1.1em; border: 2px solid #94a3b8; border-radius: 4px; background: #fff; box-sizing: border-box; cursor: pointer; }
 .pn-rte-content ul.pn-todo > li[data-checked="true"]::before { background: var(--pn-accent, #0284c7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / 80% no-repeat; border-color: var(--pn-accent, #0284c7); }

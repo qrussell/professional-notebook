@@ -85,7 +85,7 @@
          "title": "What we're looking for",
          "blocks": [
           {
-           "text": "<h3>Must-haves</h3><ul><li>Price range:</li><li>Areas or school districts:</li><li>Bedrooms and bathrooms:</li><li>Other must-haves:</li></ul><h3>Nice to have</h3><ul><li></li></ul><h3>Deal-breakers</h3><ul><li></li></ul>"
+           "text": "<h3>Must-haves</h3><ul><li>Price range:</li><li>Areas or school districts:</li><li>Bedrooms and bathrooms:</li><li>Other must-haves:</li></ul><h3>Nice to have</h3><ul><li>Outdoor space:</li><li>Parking or garage:</li></ul><h3>Deal-breakers</h3><ul><li>Longest commute:</li><li>Other:</li></ul>"
           }
          ]
         }

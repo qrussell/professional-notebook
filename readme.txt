@@ -48,10 +48,9 @@ The app's JavaScript in the `build/` folder is compiled from the React source in
 == Installation ==
 
 1. In WordPress, go to **Plugins > Add New**, search for "Professional Notebook", then click **Install Now** and **Activate**.
-2. Create a page with the `[professional_notebook_app]` shortcode in its content and publish it.
-3. Go to **Professional Notebook** in the admin menu, paste the page's address into **App Login URL** and click **Save Changes**.
-4. In the **Notebook owner** box at the top of the same page, enter the business owner's name and email and click **Save owner and send setup link**. They get a "Set up your notebook" email, choose a password and finish setting up in the app.
-5. Make sure your site can send email: invitations, alerts and the owner's setup link are sent by email. Invited people can sign up from their invitation even when site registration is closed.
+2. Go to **Professional Notebook** in the admin menu and click **Create the notebook page**. This publishes a page with the `[professional_notebook_app]` shortcode and saves its address as **App Login URL**. (To use a page of your own instead, add the shortcode to it, publish it and paste its address into **App Login URL**.)
+3. In the **Notebook owner** box on the same page, enter the business owner's name and email and click **Save owner and send setup link**. They get a "Set up your notebook" email, choose a password and finish setting up in the app.
+4. Make sure your site can send email: invitations, alerts and the owner's setup link are sent by email. Invited people can sign up from their invitation even when site registration is closed.
 
 == Changelog ==
 
