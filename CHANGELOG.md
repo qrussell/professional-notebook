@@ -4,6 +4,20 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
+## 1.0.0-beta.2 (2026-12-13)
+
+The second beta of 1.0.0: easier to put on a page, and tidier lists under any theme. Like beta.1, it is published on GitLab and GitHub only. Install it from the zip: sites on a beta are not offered later betas automatically.
+
+### New
+
+- **Create the notebook page in one click.** A new **Notebook page** box at the top of the Professional Notebook settings page shows which page shows the notebook. When there is none, **Create the notebook page** publishes one with the `[professional_notebook_app]` shortcode and saves its address as App Login URL. If App Login URL points somewhere else, **Use this page as App Login URL** fixes it. The Plugins screen reminds administrators until a page shows the notebook.
+
+### Fixes
+
+- **Lists look the same in every theme.** Themes such as Divi style every list on a page, which put stray bullets on the folder list and gave lists in Text blocks a different indent and extra space. The app's own lists now ignore theme list styles, and lists in Text blocks set their own indent, bullets and spacing.
+- **No more lone bullets.** Empty bullet points are hidden from people who can only read a note, and the Real estate template's Nice to have and Deal-breakers lists start with suggested items instead of empty bullets.
+- **App bar in narrow page layouts.** When a theme's content column is narrow, the breadcrumb in the app bar now hides instead of squeezing into overlapping letters.
+
 ## 1.0.0-beta.1 (2026-12-11)
 
 The first beta of Professional Notebook 1.0.0: a branded client notebook that a business runs from its own website, with an owner portal inside the app. This beta is for testing on a staging or trial site before 1.0.0. It is published on GitLab and GitHub only, not on WordPress.org, and sites on it are not offered later betas automatically: install each beta's zip by hand. Sites on the beta are offered 1.0.0 when it comes out.

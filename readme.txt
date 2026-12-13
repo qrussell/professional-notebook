@@ -4,7 +4,7 @@ Tags: client portal, notes, checklist, collaboration, workspace
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0-beta.1
+Stable tag: 1.0.0-beta.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,6 +53,13 @@ The app's JavaScript in the `build/` folder is compiled from the React source in
 4. Make sure your site can send email: invitations, alerts and the owner's setup link are sent by email. Invited people can sign up from their invitation even when site registration is closed.
 
 == Changelog ==
+
+= 1.0.0-beta.2 =
+* Second beta of 1.0.0. Not on WordPress.org.
+* Feature: Create the notebook page button on the settings page, and a reminder on the Plugins screen until a page shows the notebook.
+* Fix: theme list styles (such as Divi's) no longer add bullets or change indents in the app.
+* Fix: empty bullets are hidden from readers; the Real estate template starts with suggested items.
+* Fix: the app bar breadcrumb hides in narrow page layouts instead of overlapping.
 
 = 1.0.0-beta.1 =
 * Beta of the first release, for testing before 1.0.0. Not on WordPress.org.
