@@ -1,6 +1,6 @@
 # Professional Notebook: working notes for agents
 
-Read this first, then [docs/ROADMAP.md](docs/ROADMAP.md) (what to build, in what order, with acceptance criteria). This file is how to work here. It was written on 2026-12-09 when development moved from the Family Notebook project to its own project.
+Read this first, then [docs/ROADMAP.md](docs/ROADMAP.md) (what to build, in what order, with acceptance criteria; the work is tracked as GitLab milestones and issues, priority order = issue order in each milestone). This file is how to work here. It was written on 2026-12-09 when development moved from the Family Notebook project to its own project.
 
 ## What this is
 
@@ -170,7 +170,7 @@ Plugin Check: clone `WordPress/plugin-check`, `composer install --no-dev --prefe
 
 ## Carrying changes over from Family Notebook
 
-Features that suit both plugins are built in Family Notebook first (its roadmap: block registry, Links and Contacts blocks, search, text formats, templates, comments, email alerts, private media). To bring one across:
+Features that suit both plugins start in whichever plugin needs them first and are ported to the other afterwards (Quentin, 2026-12-17; until then Family Notebook went first: block registry, Links and Contacts blocks, search, text formats, templates, comments, email alerts, private media). To bring one across:
 
 ```bash
 git remote add family https://gitlab.cielocloud.dev/lab/family-notebook.git   # once
@@ -189,5 +189,5 @@ Check the result never reads or writes `famnb_` data. Security fixes go to both 
 
 - Merges, tags and releases need Quentin's explicit go. Anything else on a branch is fine to do and report.
 - Release notes come only from `CHANGELOG.md` and are identical on GitLab and GitHub.
-- No tracking, analytics or outside services; every outside request is listed in readme.txt **External services**.
+- No tracking, analytics or outside services; every outside request is listed in readme.txt **External services** The one planned exception is opt-in web push for phone notifications (docs/ROADMAP.md, D7).
 - Professional-only features (owner portal, business profile, roles, announcements, marketing consent) never go into Family Notebook.

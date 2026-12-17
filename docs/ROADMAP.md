@@ -174,7 +174,7 @@ Professional-only additions in this phase: **Collections / property cards** (add
 
 The 1.1.0 Stay in touch features and the Family Notebook catch-up above (through Family Notebook 1.6.0 and block settings) were merged before 1.0.0-beta.1 and ship in 1.0.0. Still open from the sections above: Collections / property cards and a read-only Recommended pros directory.
 
-The work below comes from the [performance, mobile and features review](https://claude.ai/artifact/195CxRLpHS1QMXiYb9ysfq) and the [UI review](https://claude.ai/artifact/2dRmCA7ro1ftUgmQ3d6ydv). Each item is a GitLab issue in a milestone of the same name; within a milestone, the order below is the priority. Items marked *needs decision* wait for an answer in section 8.
+The work below comes from the [performance, mobile and features review](https://claude.ai/artifact/195CxRLpHS1QMXiYb9ysfq) and the [UI review](https://claude.ai/artifact/2dRmCA7ro1ftUgmQ3d6ydv). Each item is a GitLab issue in a milestone of the same name; within a milestone, the order below is the priority.
 
 **1.0.0-beta.3, quick fixes.** Small, low-risk fixes and decisions.
 
@@ -182,12 +182,12 @@ The work below comes from the [performance, mobile and features review](https://
 1. [#2](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/2) UI7: Checklist and Chore Chart keep categories in their own order
 1. [#3](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/3) UI6: Setup checklist ticks itself from real data
 1. [#4](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/4) PF2: Indexes on workspace members, role cached per request
-1. [#5](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/5) D3: Clients join shared workspaces as Contributors by default *(needs decision)*
+1. [#5](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/5) D3: Clients join shared workspaces as Contributors by default
 1. [#6](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/6) D4: Block types and photo storage switches in the portal
 1. [#7](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/7) D5: Beta update channel and a clear update error
 1. [#8](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/8) D1: Readme: separate brands need separate sites or Multisite
 
-**1.0.0, phone first.** The phone experience right before 1.0.0 is final.
+**1.0.0, phone first.** The phone experience right before 1.0.0 is final; 1.0.0 waits for this milestone, with another beta first (Quentin, 2026-12-17).
 
 1. [#9](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/9) M1: Own app screen and one compact header on phones
 1. [#10](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/10) UI3: Workspace home instead of a second folder list
@@ -203,7 +203,7 @@ The work below comes from the [performance, mobile and features review](https://
 
 **1.1.0, two-way.** Clients hand things back; staff get their own card.
 
-1. [#20](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/20) D2: Staff contact cards on the workspaces they manage *(needs decision)*
+1. [#20](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/20) D2: Staff contact cards on the workspaces they manage
 1. [#21](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/21) F3: Requested documents block
 1. [#22](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/22) F4: Client to-dos with due dates
 1. [#23](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/23) F7: Duplicate a workspace for the next client; invite from a list
@@ -219,16 +219,16 @@ The work below comes from the [performance, mobile and features review](https://
 1. [#30](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/30) F1: Save a workspace as a template
 1. [#31](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/31) F5: Sign in with an email link
 1. [#32](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/32) F6: Calendar subscription for Upcoming
-1. [#33](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/33) F8: Owner sees when each client last opened a workspace *(needs decision)*
+1. [#33](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/33) F8: Owner sees when each client last opened a workspace
 1. [#34](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/34) F9: Print or save a note as PDF
 
 **Later.**
 
 1. [#35](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/35) M3: Edit notes directly, without Edit Layout mode
-1. [#36](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/36) D7: Opt-in phone notifications (web push) *(needs decision)*
+1. [#36](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/36) D7: Opt-in phone notifications (web push)
 1. [#37](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/37) PF6: Own indexed table for note lookups and search
 
-Not an issue: features may start in either plugin once D6 in section 8 is answered.
+Not an issue: features may start in either plugin (D6, section 7).
 
 ## 5. Branding layers
 
@@ -244,14 +244,14 @@ Not an issue: features may start in either plugin once D6 in section 8 is answer
 
 - Privacy: the owner sees only workspaces they belong to; the portal shows counts, never content. The privacy text says a site administrator can technically read the database.
 - Marketing only via in-app announcements and to people who opted in.
-- No analytics, tracking or outside services; email via `wp_mail`. Any new outside request goes in readme.txt **External services**.
+- No analytics, tracking or outside services; email via `wp_mail`. Any new outside request goes in readme.txt **External services**. Exception (Quentin, 2026-12-17): phone notifications by web push, opt-in and off by default, listed there.
 - Everything works without payment; a paid tier would be a separate add-on plugin (WordPress.org rule).
 - Never read, move or delete Family Notebook data (`famnb_`, `family-notebook`), including on uninstall.
 - WordPress.org readiness: prefix `pronb_` on everything global, escape output, nonces/permission callbacks on every route, Plugin Check 0 errors.
 
 ## 7. Keeping up with Family Notebook
 
-See CLAUDE.md, "Carrying changes over from Family Notebook". In short: shared features land in Family Notebook first; cherry-pick and rename here; security fixes go to both on the same day.
+See CLAUDE.md, "Carrying changes over from Family Notebook". In short: a shared feature may start in whichever plugin needs it first and is ported to the other afterwards (Quentin, 2026-12-17; previously Family Notebook first); cherry-pick and rename; security fixes go to both on the same day.
 
 ## 8. Decisions and open questions
 
@@ -261,17 +261,12 @@ See CLAUDE.md, "Carrying changes over from Family Notebook". In short: shared fe
 - **Teams use the one owner and the one brand** (Quentin, 2026-12-09). A business's team works under its notebook owner and the app branding the owner sets. Team members are added as Notebook Staff (`pronb_staff`): they create and manage shared workspaces and invite their own clients (`pronb_manage_workspaces`; the portal shows them Workspaces and Members only), but have no branding of their own; app and business branding stay the owner's.
 - **Staff role in 1.0.0** (Quentin, 2026-12-09). Notebook Staff ships with the first owner-portal release, in step 1.0.0-a with the Owner and Member roles (moved from 1.2.0+), to separate the business's employees and owner from its clients and users.
 
-- **Priorities** (Quentin, 2026-12-17): follow the review's recommended order (section 4, Plan from 1.0.0-beta.3); questions below wait for his answer, everything else goes ahead as recommended. One notebook owner per site stays (D1).
+- **Priorities** (Quentin, 2026-12-17): follow the review's recommended order (section 4, Plan from 1.0.0-beta.3); everything goes ahead as recommended. One notebook owner per site stays (D1).
+- **Review answers** (Quentin, 2026-12-17, yes to all six): clients join shared workspaces as Contributors by default, Viewer per invitation (D3, #5); each staff member has a personal contact card on the shared workspaces they manage, app branding stays the owner's (D2, #20); opt-in web push allowed as a listed outside service (D7, #36); features may start in either plugin (D6); 1.0.0 waits for the phone-first milestone; the portal may show when each client last opened a shared workspace, recorded once a day and covered by the privacy text and export (F8, #33).
 - **"Provided by" footer** (Quentin, 2026-12-11): shown by default; the owner decides in the portal whether members may hide it.
 
 ### Open questions (ask Quentin before building the affected part)
 
-- **D3** Should clients join shared workspaces as Contributors (tick checklists and comment) instead of Viewers? Recommended: yes; the owner can still pick Viewer per invitation, and existing members keep their role.
-- **D2** Staff have no branding of their own (decided 2026-12-09). May each staff member have a personal contact card (photo, phone, email) on the shared workspaces they manage, with app branding staying the owner's? Recommended: yes.
-- **D7** Rule 6 allows no outside services. May phone notifications use web push (Apple's and Google's push servers), opt-in, off by default and listed under External services? Recommended: yes, after 1.2.0.
-- **D6** Section 7 says shared features land in Family Notebook first. May a feature start in Professional Notebook and be ported back later? Recommended: yes.
-- Should 1.0.0 wait for the phone-first milestone (one more beta), or ship after 1.0.0-beta.3 with phone first as 1.1.0? Recommended: wait.
-- **F8** May the portal show when each client last opened each shared workspace (recorded once a day, in the privacy export and text)? Recommended: yes.
 - Can members invite anyone into their own workspaces, or can the owner limit or turn that off?
 - Release 0.1.0 as a tag, or go straight to 1.0.0 / 1.0.0-beta.1?
 - Final name and WordPress.org slug (`professional-notebook` to be checked).
