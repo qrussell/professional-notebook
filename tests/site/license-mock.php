@@ -62,6 +62,10 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 				break;
 			case 'verify':
 				$out = array( 'status' => $expired ? 'expired' : ( $here ? 'valid' : 'site_inactive' ), 'expires' => $lic['expires'] );
+				if ( ! empty( $state['notice'] ) && $here && ! $expired ) {
+					$out['updates_end'] = '2029-01-31';
+					$out['notice']      = $state['notice'];
+				}
 				break;
 			case 'update':
 				$ok  = $here && ! $expired;

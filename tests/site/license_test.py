@@ -52,7 +52,7 @@ page = admin.get(SETTINGS).text
 check('the settings page has the License box', 'id="pronb-license"' in page and 'License key' in page, '')
 check('it links to the key page and to GitHub issues', 'cielocloud.org/professional-notebook/license/' in page and 'github.com/qrussell/professional-notebook/issues' in page, '')
 check('it says which site address is sent', 'localhost:8099' in page, '')
-check('it shows the license terms (sole discretion)', 'sole discretion' in page, '')
+check('it shows the license terms (sole discretion, a year\'s notice)', 'sole discretion' in page and 'one year' in page.replace('&#039;', "'"), '')
 check('the Plugins row offers "Add license for updates"', 'Add license for updates' in admin.get(SITE + '/wp-admin/plugins.php').text, '')
 check('nothing is sent to the license server while no license is saved', mock()['log'] == [], mock()['log'])
 
@@ -91,6 +91,14 @@ check('a copied site on another domain gets no download', 'nolicense' in loc and
 check('and sends nothing for it', len(mock()['log']) == n, mock()['log'][n:])
 check('its box says to activate here', 'Not active on this site' in admin.get(SETTINGS).text, '')
 php("$l = get_option('pronb_license'); $l['site'] = 'localhost:8099'; update_option('pronb_license', $l, false);")
+
+# An announced end of support (at least a year ahead) is shown in the License box.
+m = mock(); m['notice'] = 'Cielo Cloud will stop support and updates for Professional Notebook after January 31, 2029.'; set_mock(m)
+license_post(admin, 'check')
+check('an announced end of support is shown in the License box', 'will stop support and updates' in admin.get(SETTINGS).text, '')
+m = mock(); m.pop('notice'); set_mock(m)
+license_post(admin, 'check')
+check('and goes away when the server no longer announces it', 'will stop support and updates' not in admin.get(SETTINGS).text, '')
 
 # Server down: keep the last answer, say so.
 m = mock(); m['down'] = True; set_mock(m)

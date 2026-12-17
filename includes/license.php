@@ -40,7 +40,8 @@ define( 'PRONB_LICENSE_CHECK_TTL', 12 * HOUR_IN_SECONDS );
 /**
  * The saved license: email, key, status, expires ('' / 'lifetime' / 'Y-m-d H:i:s'),
  * site (the address it was activated for), checked (time of the last answer),
- * message (the server's last explanation, if any).
+ * message (the server's last explanation, if any), notice (an announced end of
+ * support and updates from cielocloud.org, given at least a year ahead).
  */
 function pronb_license_get() {
 	$saved = get_option( 'pronb_license', array() );
@@ -54,6 +55,7 @@ function pronb_license_get() {
 			'site'    => '',
 			'checked' => 0,
 			'message' => '',
+			'notice'  => '',
 		)
 	);
 }
@@ -199,6 +201,7 @@ function pronb_license_refresh( $force = false ) {
 	$license['expires'] = isset( $data['expires'] ) ? sanitize_text_field( (string) $data['expires'] ) : $license['expires'];
 	$license['checked'] = time();
 	$license['message'] = '';
+	$license['notice']  = isset( $data['notice'] ) ? sanitize_text_field( (string) $data['notice'] ) : '';
 	pronb_license_save( $license );
 	return pronb_license_is_active();
 }
@@ -244,6 +247,7 @@ function pronb_license_activate( $email, $key ) {
 	}
 	$license['status']  = 'valid';
 	$license['expires'] = isset( $data['expires'] ) ? sanitize_text_field( (string) $data['expires'] ) : '';
+	$license['notice']  = isset( $data['notice'] ) ? sanitize_text_field( (string) $data['notice'] ) : '';
 	$license['checked'] = time();
 	pronb_license_save( $license );
 	pronb_license_clear_update_cache();
@@ -296,7 +300,7 @@ function pronb_render_license_box() {
 	<div class="card" id="pronb-license" style="max-width: 760px; margin: 20px 0;">
 		<h2 class="title"><?php esc_html_e( 'License', 'professional-notebook' ); ?></h2>
 		<p><?php esc_html_e( 'A license brings new versions of Professional Notebook to this site. The plugin keeps working without one. One license works on one site at a time.', 'professional-notebook' ); ?></p>
-		<p class="description"><?php esc_html_e( '"Lifetime updates" means updates for as long as Cielo Cloud offers them. Cielo Cloud may stop support or updates for Professional Notebook at any time, at its sole discretion. The plugin keeps working on your site either way.', 'professional-notebook' ); ?></p>
+		<p class="description"><?php esc_html_e( '"Lifetime updates" means updates for as long as Cielo Cloud offers them. Cielo Cloud may stop support or updates for Professional Notebook at its sole discretion, after giving license holders at least one year\'s notice. The plugin keeps working on your site either way.', 'professional-notebook' ); ?></p>
 		<?php if ( 'activated' === $notice ) : ?>
 			<div class="notice notice-success inline"><p><?php esc_html_e( 'License activated. This site now gets updates.', 'professional-notebook' ); ?></p></div>
 		<?php elseif ( 'deactivated' === $notice ) : ?>
@@ -305,6 +309,9 @@ function pronb_render_license_box() {
 			<div class="notice notice-info inline"><p><?php esc_html_e( 'License checked.', 'professional-notebook' ); ?></p></div>
 		<?php elseif ( '' !== $error ) : ?>
 			<div class="notice notice-error inline"><p><?php echo esc_html( $error ); ?></p></div>
+		<?php endif; ?>
+		<?php if ( '' !== $license['notice'] ) : ?>
+			<div class="notice notice-warning inline"><p><?php echo esc_html( $license['notice'] ); ?></p></div>
 		<?php endif; ?>
 
 		<?php if ( '' !== $license['key'] ) : ?>
