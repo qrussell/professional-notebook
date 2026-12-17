@@ -99,6 +99,7 @@ Plugin header conventions (Quentin's standard): `Author: Cielo Cloud Plugins` (t
 | `starter-kit.json` | Folders, notes and templates cloned into new workspaces (still Family Notebook's family content). |
 | `bin/build-zip.sh`, `build-zip.ps1` | Release zip (Linux / Windows). `bin/release-notes.sh` prints a CHANGELOG section. |
 | `tests/site/` | Throwaway WordPress and tests (below). Not shipped. |
+| `docs/index.html` | Showcase site on GitHub Pages (`main` /docs, domain in `docs/CNAME`: professional-notebook.cielocloud.org), built to the github-pages-showcase skill: one self-contained page, class prefix `pns-`, theme key `pns-theme`. The version is `<html data-version>`; `bin/check-docs-version.sh` (CI job `docs-version`) fails when it names an untagged version and warns when a newer tag exists. Update it in its own MR after each tag. Everything in `docs/` is public once Pages is on. |
 
 ### Data (data version 2)
 
