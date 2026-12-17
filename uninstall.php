@@ -66,16 +66,18 @@ delete_option( 'pronb_data_version' );
 $pronb_license = get_option( 'pronb_license' );
 if ( is_array( $pronb_license ) && ! empty( $pronb_license['key'] ) && ! empty( $pronb_license['site'] ) && 'valid' === ( $pronb_license['status'] ?? '' ) && file_exists( __DIR__ . '/includes/license.php' ) ) {
 	wp_remote_post(
-		defined( 'PRONB_LICENSE_SERVER' ) ? PRONB_LICENSE_SERVER : 'https://cielocloud.org/',
+		'https://cielocloud.org/wp-json/cielo-licenses/v1/deactivate',
 		array(
 			'timeout'  => 5,
 			'blocking' => false,
-			'body'     => array(
-				'edd_action' => 'deactivate_license',
-				'item_name'  => 'Professional Notebook',
-				'license'    => (string) $pronb_license['key'],
-				'email'      => (string) ( $pronb_license['email'] ?? '' ),
-				'url'        => (string) $pronb_license['site'],
+			'headers'  => array( 'Content-Type' => 'application/json' ),
+			'body'     => wp_json_encode(
+				array(
+					'license_key' => (string) $pronb_license['key'],
+					'email'       => (string) ( $pronb_license['email'] ?? '' ),
+					'domain'      => (string) $pronb_license['site'],
+					'plugin'      => 'professional-notebook',
+				)
 			),
 		)
 	);

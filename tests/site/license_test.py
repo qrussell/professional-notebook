@@ -1,6 +1,6 @@
 """License for updates (GitHub build): the License box, activation by email + key, one site at a
 time, moving to another domain, update downloads only with an active license, what is sent.
-Uses the pretend license server in license-mock.php (wp-content/license-mock.json)."""
+Uses the pretend Cielo License Server in license-mock.php (wp-content/license-mock.json)."""
 import html, json, os, re, subprocess, sys, requests
 
 SITE = 'http://localhost:8099'
@@ -42,9 +42,9 @@ def package():
 
 KEY = 'PN-FREE-1234-ABCD'
 set_mock({'github_version': '99.0.0', 'log': [], 'licenses': {
-    KEY: {'email': 'Pat@Example.test', 'site': '', 'expires': '2027-12-31 23:59:59'},
+    KEY: {'email': 'Pat@Example.test', 'site': '', 'expires': '2027-12-31'},
     'PN-PAID-5678-EFGH': {'email': 'pat@example.test', 'site': 'other.example', 'expires': 'lifetime'},
-    'PN-OLD-0000-ZZZZ': {'email': 'pat@example.test', 'site': '', 'expires': '2020-01-01 00:00:00'}}})
+    'PN-OLD-0000-ZZZZ': {'email': 'pat@example.test', 'site': '', 'expires': '2020-01-01'}}})
 php("delete_option('pronb_license'); delete_site_transient('update_plugins');")
 
 admin = login('admin', 'admin-pass-123')
@@ -71,16 +71,16 @@ check('an invalid email is refused before asking the server', 'pronb_license_err
 r, loc = license_post(admin, 'activate', license_email='pat@example.test', license_key=KEY)
 check('the right email and key activate (email in any case)', 'pronb_license=activated' in loc, loc)
 sent = mock()['log'][-1]
-check('only action, product, key, email, site and version are sent', set(sent) == {'edd_action', 'item_name', 'license', 'email', 'url', 'version'}, sent)
-check('the site is sent as its domain', sent['url'] == 'localhost:8099', sent['url'])
+check('only key, email, domain, product and version are sent, as JSON', set(sent) - {'_action', '_type'} == {'license_key', 'email', 'domain', 'plugin', 'version'} and sent['_type'] == 'application/json' and sent['_action'] == 'activate', sent)
+check('the site is sent as its domain', sent['domain'] == 'localhost:8099', sent['domain'])
 check('the server locks the license to this site', mock()['licenses'][KEY]['site'] == 'localhost:8099', '')
 page = admin.get(SETTINGS).text
 check('the box shows Active and the end date, key masked', 'Active on this site' in page and 'Updates until' in page and KEY not in page, '')
 check('the Plugins row no longer asks for a license', 'Add license for updates' not in admin.get(SITE + '/wp-admin/plugins.php').text, '')
 
 loc = check_updates(admin)
-check('with a license the update can be installed', 'pronb_update_check=update' in loc and package() == 'UPD:https://cielocloud.org/download/test.zip', (loc, package()))
-check('the download link comes from the license server', mock()['log'][-1]['edd_action'] == 'get_version', mock()['log'][-1])
+check('with a license the update can be installed', 'pronb_update_check=update' in loc and package() == 'UPD:https://cielocloud.org/wp-json/cielo-licenses/v1/download?t=test', (loc, package()))
+check('the download link comes from the license server', mock()['log'][-1]['_action'] == 'update', mock()['log'][-1])
 
 # A copy of the database on another domain (staging, a move) is not licensed there.
 php("$l = get_option('pronb_license'); $l['site'] = 'old.example'; update_option('pronb_license', $l, false);")
@@ -123,7 +123,7 @@ license_post(admin, 'activate', license_email='pat@example.test', license_key=KE
 license_post(admin, 'activate', license_email='pat@example.test', license_key='PN-PAID-5678-EFGH')
 check('activating another key frees the first', mock()['licenses'][KEY]['site'] == '' and mock()['licenses']['PN-PAID-5678-EFGH']['site'] == 'localhost:8099', mock()['licenses'])
 # An expiry noticed by the daily check stops downloads.
-m = mock(); m['licenses']['PN-PAID-5678-EFGH']['expires'] = '2020-01-01 00:00:00'; set_mock(m)
+m = mock(); m['licenses']['PN-PAID-5678-EFGH']['expires'] = '2020-01-01'; set_mock(m)
 r, loc = license_post(admin, 'check')
 check('a license that expired since is shown as expired', 'has expired' in admin.get(SETTINGS).text, '')
 loc = check_updates(admin)

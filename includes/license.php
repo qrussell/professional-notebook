@@ -13,10 +13,10 @@
  * WordPress checks for updates (about twice a day). Moving to a new domain:
  * deactivate on the old site, then activate on the new one.
  *
- * The server speaks the Easy Digital Downloads Software Licensing protocol
- * (POST edd_action=activate_license|deactivate_license|check_license|get_version
- * with license, item_name, url), plus an `email` field the server checks
- * against the license's owner.
+ * The server is the Cielo License Server plugin on cielocloud.org (GitLab
+ * lab/cielo-license-server): POST JSON to /wp-json/cielo-licenses/v1/activate,
+ * /deactivate, /verify and /update with license_key, email, domain, plugin and
+ * version. Every answer has a `status`.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -24,11 +24,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'PRONB_LICENSE_SERVER' ) ) {
-	define( 'PRONB_LICENSE_SERVER', 'https://cielocloud.org/' );
+	define( 'PRONB_LICENSE_SERVER', 'https://cielocloud.org/wp-json/cielo-licenses/v1/' );
 }
-if ( ! defined( 'PRONB_LICENSE_ITEM' ) ) {
-	define( 'PRONB_LICENSE_ITEM', 'Professional Notebook' );
-}
+/** This plugin's product slug on the license server. */
+define( 'PRONB_LICENSE_PRODUCT', 'professional-notebook' );
 /** Where people get a key. */
 if ( ! defined( 'PRONB_LICENSE_GET_URL' ) ) {
 	define( 'PRONB_LICENSE_GET_URL', 'https://cielocloud.org/professional-notebook/license/' );
@@ -64,10 +63,10 @@ function pronb_license_save( $license ) {
 }
 
 /**
- * This site's address as the license server sees it: host and path of the home
- * URL, lower case, no scheme, no "www.", no trailing slash (example.com or
- * example.com/notebook). A copy of the site on another domain, such as a
- * staging copy, is a different site and is not licensed until activated there.
+ * This site's domain as the license server sees it: the home URL's host, lower
+ * case, without "www." (and with the port, if any). A copy of the site on
+ * another domain, such as a staging copy, is a different site and is not
+ * licensed until activated there.
  */
 function pronb_license_site() {
 	$home = wp_parse_url( home_url() );
@@ -78,29 +77,34 @@ function pronb_license_site() {
 	if ( ! empty( $home['port'] ) ) {
 		$host .= ':' . (int) $home['port'];
 	}
-	$path = isset( $home['path'] ) ? strtolower( rtrim( $home['path'], '/' ) ) : '';
-	return $host . $path;
+	return $host;
 }
 
 /**
- * Asks the license server. Returns the decoded answer (array) or WP_Error.
+ * Asks the license server ($action: activate, deactivate, verify or update).
+ * Returns the decoded answer (array with `status`) or WP_Error.
  *
- * Sends only: the action, the product name, the license key, the license email,
- * this site's address and the installed version.
+ * Sends only: the license key, the license email, this site's domain, the
+ * product slug and the installed version.
  */
 function pronb_license_request( $action, $license ) {
 	$header   = get_file_data( PRONB_PLUGIN_FILE, array( 'Version' => 'Version' ) );
 	$response = wp_remote_post(
-		PRONB_LICENSE_SERVER,
+		trailingslashit( PRONB_LICENSE_SERVER ) . $action,
 		array(
 			'timeout' => 15,
-			'body'    => array(
-				'edd_action' => $action,
-				'item_name'  => PRONB_LICENSE_ITEM,
-				'license'    => $license['key'],
-				'email'      => $license['email'],
-				'url'        => pronb_license_site(),
-				'version'    => $header['Version'],
+			'headers' => array(
+				'Content-Type' => 'application/json',
+				'Accept'       => 'application/json',
+			),
+			'body'    => wp_json_encode(
+				array(
+					'license_key' => $license['key'],
+					'email'       => $license['email'],
+					'domain'      => pronb_license_site(),
+					'plugin'      => PRONB_LICENSE_PRODUCT,
+					'version'     => $header['Version'],
+				)
 			),
 		)
 	);
@@ -109,7 +113,7 @@ function pronb_license_request( $action, $license ) {
 	}
 	$code = (int) wp_remote_retrieve_response_code( $response );
 	$data = json_decode( (string) wp_remote_retrieve_body( $response ), true );
-	if ( 200 !== $code || ! is_array( $data ) ) {
+	if ( 200 !== $code || ! is_array( $data ) || empty( $data['status'] ) ) {
 		return new WP_Error( 'pronb_license_server', __( 'The license server did not answer. Please try again later.', 'professional-notebook' ) );
 	}
 	return $data;
@@ -123,20 +127,18 @@ function pronb_license_status_text( $status, $data = array() ) {
 		case 'expired':
 			return __( 'This license has expired. The plugin keeps working, but updates need a new license.', 'professional-notebook' );
 		case 'invalid':
-		case 'missing':
-		case 'item_name_mismatch':
+		case 'wrong_plugin':
 			return __( 'This key was not found. Check the key in your license email.', 'professional-notebook' );
 		case 'email_mismatch':
 			return __( 'This key belongs to a different email address. Use the email the key was sent to.', 'professional-notebook' );
-		case 'disabled':
 		case 'revoked':
 			return __( 'This license has been turned off. Please contact Cielo Cloud.', 'professional-notebook' );
-		case 'no_activations_left':
-			$site = isset( $data['site'] ) ? sanitize_text_field( (string) $data['site'] ) : '';
+		case 'domain_limit':
+			$site = isset( $data['domain'] ) ? sanitize_text_field( (string) $data['domain'] ) : '';
 			return $site
 				/* translators: %s: the site the license is active on, such as example.com */
-				? sprintf( __( 'This license is already active on %s. Deactivate it there first, or free it from the link in your license email if that site is gone.', 'professional-notebook' ), $site )
-				: __( 'This license is already active on another site. Deactivate it there first, or free it from the link in your license email if that site is gone.', 'professional-notebook' );
+				? sprintf( __( 'This license is already active on %s. Deactivate it there first, or free it under My licenses on cielocloud.org if that site is gone.', 'professional-notebook' ), $site )
+				: __( 'This license is already active on another site. Deactivate it there first, or free it under My licenses on cielocloud.org if that site is gone.', 'professional-notebook' );
 		case 'site_inactive':
 		case 'inactive':
 			return __( 'Not active on this site. Click Activate.', 'professional-notebook' );
@@ -145,12 +147,15 @@ function pronb_license_status_text( $status, $data = array() ) {
 	}
 }
 
-/** True while expires is "lifetime", empty, or later than now. */
+/** True while expires is "lifetime", empty, or not yet past (a date alone counts through that day, UTC). */
 function pronb_license_not_expired( $expires ) {
 	if ( '' === (string) $expires || 'lifetime' === $expires ) {
 		return true;
 	}
 	$time = strtotime( (string) $expires . ' UTC' );
+	if ( false !== $time && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $expires ) ) {
+		$time += DAY_IN_SECONDS; // A date alone means "through that day".
+	}
 	return false === $time || $time > time();
 }
 
@@ -185,12 +190,12 @@ function pronb_license_refresh( $force = false ) {
 	if ( ! $force && time() - (int) $license['checked'] < PRONB_LICENSE_CHECK_TTL ) {
 		return pronb_license_is_active();
 	}
-	$data = pronb_license_request( 'check_license', $license );
+	$data = pronb_license_request( 'verify', $license );
 	if ( is_wp_error( $data ) ) {
 		$GLOBALS['pronb_license_check_failed'] = true;
 		return pronb_license_is_active();
 	}
-	$license['status']  = isset( $data['license'] ) ? sanitize_key( (string) $data['license'] ) : 'invalid';
+	$license['status']  = sanitize_key( (string) $data['status'] );
 	$license['expires'] = isset( $data['expires'] ) ? sanitize_text_field( (string) $data['expires'] ) : $license['expires'];
 	$license['checked'] = time();
 	$license['message'] = '';
@@ -215,7 +220,7 @@ function pronb_license_activate( $email, $key ) {
 	$old = pronb_license_get();
 	if ( '' !== $old['key'] && ( $old['key'] !== $key || strtolower( $old['email'] ) !== strtolower( $email ) ) && 'valid' === $old['status'] && pronb_license_site() === $old['site'] ) {
 		// Switching to a different license: free the old one first.
-		pronb_license_request( 'deactivate_license', $old );
+		pronb_license_request( 'deactivate', $old );
 	}
 	$license = array(
 		'email'   => $email,
@@ -226,18 +231,12 @@ function pronb_license_activate( $email, $key ) {
 		'checked' => 0,
 		'message' => '',
 	);
-	$data = pronb_license_request( 'activate_license', $license );
+	$data = pronb_license_request( 'activate', $license );
 	if ( is_wp_error( $data ) ) {
 		return $data;
 	}
-	$status = isset( $data['license'] ) ? sanitize_key( (string) $data['license'] ) : 'invalid';
-	if ( empty( $data['success'] ) || 'valid' !== $status ) {
-		// Easy Digital Downloads answers license "invalid" with the reason in "error".
-		if ( ! empty( $data['error'] ) && in_array( $status, array( 'invalid', 'valid', '' ), true ) ) {
-			$status = sanitize_key( (string) $data['error'] );
-		} elseif ( 'valid' === $status ) {
-			$status = 'invalid';
-		}
+	$status = sanitize_key( (string) $data['status'] );
+	if ( 'valid' !== $status ) {
 		$license['status']  = $status;
 		$license['message'] = pronb_license_status_text( $status, $data );
 		pronb_license_save( $license );
@@ -265,12 +264,12 @@ function pronb_license_deactivate() {
 	}
 	$data = null;
 	if ( pronb_license_site() === $license['site'] ) {
-		$data = pronb_license_request( 'deactivate_license', $license );
+		$data = pronb_license_request( 'deactivate', $license );
 	}
 	delete_option( 'pronb_license' );
 	pronb_license_clear_update_cache();
 	if ( is_wp_error( $data ) ) {
-		return new WP_Error( 'pronb_license_server', __( 'The key was removed from this site, but the license server could not be reached to free it. Use the link in your license email to free it before activating on another site.', 'professional-notebook' ) );
+		return new WP_Error( 'pronb_license_server', __( 'The key was removed from this site, but the license server could not be reached to free it. Free it under My licenses on cielocloud.org before activating on another site.', 'professional-notebook' ) );
 	}
 	return true;
 }
@@ -433,17 +432,11 @@ function pronb_license_package( $version ) {
 	if ( ! pronb_license_refresh() ) {
 		return '';
 	}
-	$data = pronb_license_request( 'get_version', pronb_license_get() );
+	$data = pronb_license_request( 'update', pronb_license_get() );
 	if ( is_wp_error( $data ) ) {
 		$GLOBALS['pronb_license_check_failed'] = true;
 		return '';
 	}
-	$package = '';
-	foreach ( array( 'package', 'download_link' ) as $field ) {
-		if ( '' === $package && ! empty( $data[ $field ] ) ) {
-			$package = (string) $data[ $field ];
-		}
-	}
-	$package = esc_url_raw( $package, array( 'https' ) );
+	$package = ( 'valid' === $data['status'] && ! empty( $data['package'] ) ) ? esc_url_raw( (string) $data['package'], array( 'https' ) ) : '';
 	return 0 === strpos( $package, 'https://' ) ? $package : '';
 }

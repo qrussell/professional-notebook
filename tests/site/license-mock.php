@@ -1,5 +1,5 @@
 <?php
-// Test site only (mu-plugin): a pretend license server at cielocloud.org and a pretend
+// Test site only (mu-plugin): a pretend Cielo License Server at cielocloud.org and a pretend
 // GitHub release, used by license_test.py. Does nothing unless wp-content/license-mock.json
 // exists. The JSON holds the GitHub version, the licenses and a log of what was sent.
 add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
@@ -14,55 +14,60 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 	if ( false !== strpos( $url, 'api.github.com/repos/qrussell/professional-notebook/releases/latest' ) ) {
 		return $reply( array( 'tag_name' => 'v' . $state['github_version'], 'html_url' => 'https://github.com/qrussell/professional-notebook/releases', 'body' => '## New', 'published_at' => '2027-02-01T00:00:00Z', 'assets' => array( array( 'browser_download_url' => 'https://github.com/qrussell/professional-notebook/releases/download/x/professional-notebook.zip' ) ) ) );
 	}
-	if ( 0 !== strpos( $url, 'https://cielocloud.org/' ) ) {
+	$base = 'https://cielocloud.org/wp-json/cielo-licenses/v1/';
+	if ( 0 !== strpos( $url, $base ) ) {
 		return $pre;
 	}
-	$body            = (array) $args['body'];
+	$action          = substr( $url, strlen( $base ) );
+	$body            = json_decode( (string) $args['body'], true );
+	$body['_action'] = $action;
+	$body['_type']   = isset( $args['headers']['Content-Type'] ) ? $args['headers']['Content-Type'] : '';
 	$state['log'][]  = $body;
 	$save            = function () use ( &$state, $file ) { file_put_contents( $file, wp_json_encode( $state ) ); };
 	if ( ! empty( $state['down'] ) ) {
 		$save();
 		return new WP_Error( 'http_request_failed', 'down' );
 	}
-	$key = (string) $body['license'];
+	$key = (string) $body['license_key'];
 	$lic = isset( $state['licenses'][ $key ] ) ? $state['licenses'][ $key ] : null;
 	$out = null;
-	if ( ! $lic || 'Professional Notebook' !== $body['item_name'] ) {
-		$out = array( 'success' => false, 'license' => 'invalid', 'error' => 'missing' );
+	if ( ! $lic ) {
+		$out = array( 'status' => 'invalid' );
+	} elseif ( 'professional-notebook' !== $body['plugin'] ) {
+		$out = array( 'status' => 'wrong_plugin' );
 	} elseif ( strtolower( $lic['email'] ) !== strtolower( (string) $body['email'] ) ) {
-		$out = array( 'success' => false, 'license' => 'invalid', 'error' => 'email_mismatch' );
-	} elseif ( ! empty( $lic['disabled'] ) ) {
-		$out = array( 'success' => false, 'license' => 'disabled' );
+		$out = array( 'status' => 'email_mismatch' );
+	} elseif ( ! empty( $lic['revoked'] ) ) {
+		$out = array( 'status' => 'revoked' );
 	}
-	$expired = $lic && 'lifetime' !== $lic['expires'] && strtotime( $lic['expires'] . ' UTC' ) < time();
-	$here    = $lic && $lic['site'] === $body['url'];
+	$expired = $lic && 'lifetime' !== $lic['expires'] && strtotime( $lic['expires'] . ' UTC' ) + DAY_IN_SECONDS < time();
+	$here    = $lic && $lic['site'] === $body['domain'];
 	if ( ! $out ) {
-		switch ( $body['edd_action'] ) {
-			case 'activate_license':
+		switch ( $action ) {
+			case 'activate':
 				if ( $expired ) {
-					$out = array( 'success' => false, 'license' => 'invalid', 'error' => 'expired', 'expires' => $lic['expires'] );
+					$out = array( 'status' => 'expired', 'expires' => $lic['expires'] );
 				} elseif ( '' !== $lic['site'] && ! $here ) {
-					$out = array( 'success' => false, 'license' => 'invalid', 'error' => 'no_activations_left', 'site' => $lic['site'] );
+					$out = array( 'status' => 'domain_limit', 'domain' => $lic['site'] );
 				} else {
-					$state['licenses'][ $key ]['site'] = $body['url'];
-					$out = array( 'success' => true, 'license' => 'valid', 'expires' => $lic['expires'] );
+					$state['licenses'][ $key ]['site'] = $body['domain'];
+					$out = array( 'status' => 'valid', 'expires' => $lic['expires'] );
 				}
 				break;
-			case 'deactivate_license':
+			case 'deactivate':
 				if ( $here ) {
 					$state['licenses'][ $key ]['site'] = '';
 				}
-				$out = array( 'success' => $here, 'license' => $here ? 'deactivated' : 'failed' );
+				$out = array( 'status' => $here ? 'deactivated' : 'not_active' );
 				break;
-			case 'check_license':
-				$out = array( 'success' => true, 'license' => $expired ? 'expired' : ( $here ? 'valid' : 'site_inactive' ), 'expires' => $lic['expires'] );
+			case 'verify':
+				$out = array( 'status' => $expired ? 'expired' : ( $here ? 'valid' : 'site_inactive' ), 'expires' => $lic['expires'] );
 				break;
-			case 'get_version':
-				$out = array( 'new_version' => $state['github_version'], 'package' => ( $here && ! $expired ) ? 'https://cielocloud.org/download/test.zip' : '' );
+			case 'update':
+				$ok  = $here && ! $expired;
+				$out = array( 'status' => $ok ? 'valid' : ( $expired ? 'expired' : 'site_inactive' ), 'new_version' => $state['github_version'], 'package' => $ok ? 'https://cielocloud.org/wp-json/cielo-licenses/v1/download?t=test' : '' );
 				break;
 		}
-	} elseif ( 'get_version' === $body['edd_action'] ) {
-		$out = array( 'new_version' => $state['github_version'], 'package' => '' );
 	}
 	$save();
 	return $reply( $out );
