@@ -28,9 +28,9 @@ if ( ! defined( 'PRONB_LICENSE_SERVER' ) ) {
 }
 /** This plugin's product slug on the license server. */
 define( 'PRONB_LICENSE_PRODUCT', 'professional-notebook' );
-/** Where people get a key. */
+/** Where people get a key: the License key section of the plugin's site, which links on to cielocloud.org. */
 if ( ! defined( 'PRONB_LICENSE_GET_URL' ) ) {
-	define( 'PRONB_LICENSE_GET_URL', 'https://cielocloud.org/professional-notebook/license/' );
+	define( 'PRONB_LICENSE_GET_URL', 'https://professional-notebook.cielocloud.org/#license' );
 }
 define( 'PRONB_ISSUES_URL', 'https://github.com/qrussell/professional-notebook/issues' );
 
