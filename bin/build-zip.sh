@@ -57,7 +57,7 @@ cp -R build assets includes templates "$STAGE/"
 [ -d languages ] && cp -R languages "$STAGE/"
 if [ "$WPORG" = 1 ]; then
     # WordPress.org updates plugins itself: leave out the GitHub updater.
-    rm -f "$STAGE/includes/github-updater.php" "$STAGE/includes/class-pronb-update-details.php"
+    rm -f "$STAGE/includes/github-updater.php" "$STAGE/includes/class-pronb-update-details.php" "$STAGE/includes/license.php"
     [ -n "$(ls -A "$STAGE/includes")" ] || rmdir "$STAGE/includes"
 else
     [ -f readme.md ] && cp readme.md "$STAGE/"

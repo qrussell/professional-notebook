@@ -60,6 +60,27 @@ foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offli
 	delete_option( 'pronb_' . $pronb_option );
 }
 delete_option( 'pronb_data_version' );
+
+// License (GitHub builds): free it on the license server so it can be used on another
+// site, then forget it. Fire and forget: uninstalling never waits for the server.
+$pronb_license = get_option( 'pronb_license' );
+if ( is_array( $pronb_license ) && ! empty( $pronb_license['key'] ) && ! empty( $pronb_license['site'] ) && 'valid' === ( $pronb_license['status'] ?? '' ) && file_exists( __DIR__ . '/includes/license.php' ) ) {
+	wp_remote_post(
+		defined( 'PRONB_LICENSE_SERVER' ) ? PRONB_LICENSE_SERVER : 'https://cielocloud.org/',
+		array(
+			'timeout'  => 5,
+			'blocking' => false,
+			'body'     => array(
+				'edd_action' => 'deactivate_license',
+				'item_name'  => 'Professional Notebook',
+				'license'    => (string) $pronb_license['key'],
+				'email'      => (string) ( $pronb_license['email'] ?? '' ),
+				'url'        => (string) $pronb_license['site'],
+			),
+		)
+	);
+}
+delete_option( 'pronb_license' );
 // Workspace cards: one option per workspace.
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
 $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'pronb_ws_card_' ) . '%' ) );

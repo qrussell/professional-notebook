@@ -3,7 +3,8 @@
  * GitHub updater for Professional Notebook.
  *
  * Shipped only in the zips published as GitHub and GitLab releases, so sites
- * that installed Professional Notebook from there keep getting updates. The
+ * that installed Professional Notebook from there keep getting updates. New
+ * versions are found on GitHub; downloading one needs a license (license.php). The
  * WordPress.org build (bin/build-zip.sh --wporg) leaves this file out.
  */
 
@@ -23,6 +24,9 @@ define( 'PRONB_GITHUB_REPO', 'qrussell/professional-notebook' );
 // Fills Plugins → View details (tabs, screenshots, banner, icon) from readme.txt and .wordpress-org/.
 require_once __DIR__ . '/class-pronb-update-details.php';
 PRONB_Update_Details::init();
+
+// New versions are announced from GitHub; the download needs a license (includes/license.php).
+require_once __DIR__ . '/license.php';
 
 /**
  * 1. Check GitHub for new releases
@@ -78,13 +82,10 @@ function pronb_check_for_github_updates( $transient ) {
             $plugin_info->url = $release_data->html_url;
             $plugin_info->icons = PRONB_Update_Details::icons();
 
-            // CRITICAL: Look for an attached .zip file in the release assets
-            if ( ! empty( $release_data->assets ) && isset( $release_data->assets[0]->browser_download_url ) ) {
-                $plugin_info->package = $release_data->assets[0]->browser_download_url;
-            } else {
-                // Fallback to the raw source code zip (Not recommended if you use React/build folders)
-                $plugin_info->package = $release_data->zipball_url;
-            }
+            // The download link comes from the license server, and only for a site
+            // with an active license. Without one WordPress lists the update with
+            // no "update now" link, and pronb_license_update_message() says why.
+            $plugin_info->package = pronb_license_package( $latest_version );
 
             $transient->response[$plugin_slug] = $plugin_info;
             unset( $transient->no_update[ $plugin_slug ] );
@@ -202,7 +203,10 @@ function pronb_github_plugin_info( $res, $action, $args ) {
     if ( $released > 0 ) {
         $res->last_updated = gmdate( 'Y-m-d g:ia \\G\\M\\T', $released );
     }
-    $res->download_link  = ( ! empty( $release_data->assets ) && isset( $release_data->assets[0]->browser_download_url ) ) ? $release_data->assets[0]->browser_download_url : '';
+    // Only the update check asks the license server; reuse its answer here.
+    $updates             = get_site_transient( 'update_plugins' );
+    $basename            = plugin_basename( PRONB_PLUGIN_FILE );
+    $res->download_link  = ( is_object( $updates ) && isset( $updates->response[ $basename ]->package ) ) ? (string) $updates->response[ $basename ]->package : '';
     $res->icons          = array( '1x' => PRONB_PLUGIN_URL . 'assets/icon-192.png', '2x' => PRONB_PLUGIN_URL . 'assets/icon-512.png' );
     $res->sections       = array(
         'description' => '<p>' . esc_html__( 'A branded, private notebook a business hosts on its own website for its clients: workspaces, folders, notes, checklists, chore charts and recipes in an app your family can install on their phones.', 'professional-notebook' ) . '</p>'
@@ -278,6 +282,7 @@ function pronb_handle_check_for_updates() {
     check_admin_referer( 'pronb_check_for_updates' );
 
     $GLOBALS['pronb_github_update_check_failed'] = false;
+    $GLOBALS['pronb_license_check_failed']       = false;
     delete_site_transient( 'update_plugins' );
     wp_update_plugins();
 
@@ -286,7 +291,7 @@ function pronb_handle_check_for_updates() {
     if ( ! empty( $GLOBALS['pronb_github_update_check_failed'] ) ) {
         $result = 'error';
     } elseif ( is_object( $updates ) && isset( $updates->response[ $basename ] ) ) {
-        $result = 'update';
+        $result = empty( $updates->response[ $basename ]->package ) ? ( empty( $GLOBALS['pronb_license_check_failed'] ) ? 'nolicense' : 'licenseerror' ) : 'update';
     } else {
         $result = 'none';
     }
@@ -309,6 +314,16 @@ function pronb_check_for_updates_notice() {
         /* translators: %s: new version number */
         $message = sprintf( __( 'Professional Notebook %s is available. Use "update now" below.', 'professional-notebook' ), $version );
         $class = 'notice-warning';
+    } elseif ( 'nolicense' === $result ) {
+        $updates = get_site_transient( 'update_plugins' );
+        $basename = plugin_basename( PRONB_PLUGIN_FILE );
+        $version = isset( $updates->response[ $basename ]->new_version ) ? $updates->response[ $basename ]->new_version : '';
+        /* translators: %s: new version number */
+        $message = sprintf( __( 'Professional Notebook %s is available. Add your license on the Professional Notebook settings page to get it.', 'professional-notebook' ), $version );
+        $class = 'notice-warning';
+    } elseif ( 'licenseerror' === $result ) {
+        $message = __( 'A new version of Professional Notebook is available, but the license server could not be reached. Please try again later.', 'professional-notebook' );
+        $class = 'notice-error';
     } elseif ( 'none' === $result ) {
         $data = get_file_data( PRONB_PLUGIN_FILE, array( 'Version' => 'Version' ) );
         /* translators: %s: installed version number */

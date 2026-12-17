@@ -1062,6 +1062,7 @@ function pronb_render_admin_settings() {
 
         <?php pronb_render_app_page_box(); ?>
         <?php pronb_render_owner_box(); ?>
+        <?php if ( function_exists( 'pronb_render_license_box' ) ) { pronb_render_license_box(); } ?>
         
         <form method="post" action="options.php">
             <?php 
