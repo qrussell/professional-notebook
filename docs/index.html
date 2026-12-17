@@ -290,6 +290,17 @@ main code.pns-inline{font:600 .88em ui-monospace,SFMono-Regular,Menlo,Consolas,m
 .pns-note{border-left:3px solid var(--pns-acc);padding:10px 14px;background:var(--pns-acc-soft);border-radius:0 10px 10px 0;font-size:.92rem;margin-top:16px}
 @media (max-width:900px){.pns-install{grid-template-columns:minmax(0,1fr)}}
 
+/* License */
+.pns-lic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pns-lic-hi{border-color:var(--pns-acc);box-shadow:inset 0 0 0 1px var(--pns-acc),var(--pns-shadow)}
+.pns-lic-tag{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pns-acc)}
+main p.pns-price{font-family:var(--pns-serif);font-size:3rem;line-height:1;margin:12px 0 12px;color:var(--pns-ink)}
+.pns-price small{display:block;font-family:var(--pns-sans);font-size:.85rem;color:var(--pns-muted);margin-top:6px}
+.pns-lic-list{margin:10px 0 0;padding-left:18px;font-size:.93rem}
+main .pns-lic-list li{color:var(--pns-muted);margin-bottom:4px}
+main p.pns-fine{font-size:.85rem;color:var(--pns-muted);margin:0}
+@media (max-width:900px){.pns-lic{grid-template-columns:minmax(0,1fr)}}
+
 /* FAQ */
 .pns-faq{display:grid;gap:10px;max-width:860px}
 .pns-faq details{background:var(--pns-card);border:1px solid var(--pns-line);border-radius:14px;padding:0 20px}
@@ -329,7 +340,6 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
     <span class="pns-brand-name">Professional Notebook</span>
   </a>
   <nav id="site-nav" aria-label="Sections">
-    <a href="#how">How it works</a>
     <a href="#preview">Preview</a>
     <a href="#features">Features</a>
     <a href="#roles">Roles</a>
@@ -337,6 +347,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
     <a href="#privacy">Privacy</a>
     <a href="#developers">Developers</a>
     <a href="#install">Install</a>
+    <a href="#license">License</a>
   </nav>
   <div class="pns-actions">
     <a class="pns-cta" href="https://github.com/qrussell/professional-notebook/releases" target="_top">Download</a>
@@ -368,7 +379,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
         </div>
         <ul class="pns-facts">
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>WordPress 6.2+ · PHP 7.4+</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>No tracking, no outside services</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>No tracking or analytics</li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Installs like an app, works offline</li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>GPLv2 or later</li>
         </ul>
@@ -563,7 +574,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
         <p>Workspaces, notes, photos and files are stored in your WordPress database and uploads folder. Every request needs a signed-in member of that workspace.</p>
       </div>
       <div class="pns-privacy">
-        <article class="pns-card pns-rv"><h3>No tracking</h3><p>No analytics, no ads, nothing sent to the plugin author. The only outside request is a recipe import, when a member types a web address and clicks Import.</p></article>
+        <article class="pns-card pns-rv"><h3>No tracking</h3><p>No analytics, no ads, nothing about your clients sent anywhere. Outside requests: a recipe import, when a member asks for one, and update checks with cielocloud.org, which send only the license key, email and site address.</p></article>
         <article class="pns-card pns-rv"><h3>Private media</h3><p>Photos and files get random names in a protected folder and are served only after a membership check. The owner can turn uploads off or set storage limits.</p></article>
         <article class="pns-card pns-rv"><h3>Export, erase, uninstall</h3><p>WordPress's personal data export and erase tools cover each person's notebook profile, memberships and news consent. Uninstalling removes the plugin's tables, posts, options and files, and leaves other plugins' data alone.</p></article>
       </div>
@@ -630,7 +641,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
         </ol>
         <div class="pns-get">
           <h3>Professional Notebook <span class="js-version">1.0.0-beta.2</span></h3>
-          <p>GPLv2 or later. Copies installed from the GitHub zip check GitHub for new releases and update like any plugin.</p>
+          <p>GPLv2 or later. Add a <a href="#license">license key</a> to get updates from your WordPress dashboard.</p>
           <div class="pns-btns" style="margin-bottom:0">
             <a class="pns-btn pns-btn-main" href="https://github.com/qrussell/professional-notebook/releases" target="_top">Download from GitHub</a>
             <a class="pns-btn pns-btn-ghost" href="https://github.com/qrussell/professional-notebook/blob/main/CHANGELOG.md" target="_top">Changelog</a>
@@ -641,9 +652,44 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
     </div>
   </section>
 
-  <section id="faq" class="pns-sec pns-band" aria-labelledby="h-faq">
+  <section id="license" class="pns-sec pns-band" aria-labelledby="h-license">
     <div class="pns-wrap">
-      <span class="pns-tab"><b>09</b> Questions</span>
+      <span class="pns-tab"><b>09</b> License key</span>
+      <div class="pns-sec-head">
+        <h2 id="h-license">Free to use. A key keeps it up to date.</h2>
+        <p>Professional Notebook works fully without a key. A license key from cielocloud.org turns on one-click updates from your WordPress dashboard.</p>
+      </div>
+      <div class="pns-lic">
+        <article class="pns-card pns-lic-hi pns-rv">
+          <span class="pns-lic-tag">Early adopters · 2027</span>
+          <p class="pns-price">$0<small>lifetime updates</small></p>
+          <p>Sign up with your email any time in 2027 and get a key with updates for life.</p>
+        </article>
+        <article class="pns-card pns-rv">
+          <span class="pns-lic-tag">From 2028</span>
+          <p class="pns-price">$59<small>once, lifetime updates</small></p>
+          <p>One payment, no subscription. Each key covers one site at a time.</p>
+        </article>
+        <article class="pns-card pns-rv">
+          <h3>How keys work</h3>
+          <ul class="pns-lic-list">
+            <li>Enter your email and key in the plugin's License box.</li>
+            <li>Move a key by deactivating it on the old site.</li>
+            <li>Manage your keys under My licenses on cielocloud.org.</li>
+            <li>Without a key the plugin keeps working. Only updates stop.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="pns-btns" style="margin:26px 0 10px">
+        <a class="pns-btn pns-btn-main" href="https://cielocloud.org/professional-notebook/license/" target="_top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 12l8-8M16 7l3 3M14 9l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Get a license key</a>
+      </div>
+      <p class="pns-fine">Keys are issued by cielocloud.org. Support may end at cielocloud.org's discretion, with at least one year's notice.</p>
+    </div>
+  </section>
+
+  <section id="faq" class="pns-sec" aria-labelledby="h-faq">
+    <div class="pns-wrap">
+      <span class="pns-tab"><b>10</b> Questions</span>
       <div class="pns-sec-head"><h2 id="h-faq">Questions site owners ask</h2><p>Something missing? Open an issue on GitHub.</p></div>
       <div class="pns-faq">
         <details><summary>Is it only for real estate?</summary><p>No. Real estate is the first template pack, not built-in behaviour. An insurance agent, adviser, contractor, property manager, coach, school or church uses the same plugin with different templates.</p></details>
@@ -651,7 +697,8 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
         <details><summary>Do clients get a WordPress account?</summary><p>Yes, with the Notebook Member role. It only opens the notebook: notebook-only users who try WordPress admin are sent to the app page.</p></details>
         <details><summary>Can clients see each other?</summary><p>No. In a shared workspace, Viewers and Contributors see only the business's side of the member list, and the person picker on boards shows no other clients.</p></details>
         <details><summary>Does it work with Family Notebook on the same site?</summary><p>Yes. The two plugins keep separate tables, settings and offline storage. Put each app on its own page.</p></details>
-        <details><summary>What does it cost?</summary><p>Nothing. It is free and open source under the GPL.</p></details>
+        <details><summary>What does it cost?</summary><p>The plugin is free and open source under the GPL, and it keeps working without a key. One-click updates need a license key: free for life if you sign up during 2027, then $59 once from 2028.</p></details>
+        <details><summary>Can I move my license to another site?</summary><p>Yes. A key works on one site at a time. Click Deactivate in the plugin on the old site, then activate it on the new one. If the old site is gone, free it from My licenses on cielocloud.org.</p></details>
       </div>
     </div>
   </section>
@@ -670,6 +717,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
           <li><a href="https://github.com/qrussell/professional-notebook" target="_top">Source on GitHub</a></li>
           <li><a href="https://github.com/qrussell/professional-notebook/releases" target="_top">Releases</a></li>
           <li><a href="https://github.com/qrussell/professional-notebook/issues" target="_top">Report an issue</a></li>
+          <li><a href="https://cielocloud.org/professional-notebook/license/" target="_top">Get a license key</a></li>
         </ul>
       </div>
       <div>
