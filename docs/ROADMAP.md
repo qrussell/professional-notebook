@@ -219,7 +219,7 @@ The work below comes from the [performance, mobile and features review](https://
 1. [#30](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/30) F1: Save a workspace as a template
 1. [#31](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/31) F5: Sign in with an email link
 1. [#32](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/32) F6: Calendar subscription for Upcoming
-1. [#33](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/33) F8: Owner sees when each client last opened a workspace
+1. [#33](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/33) F8: Owner sees when each client last opened a workspace *(needs decision)*
 1. [#34](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/34) F9: Print or save a note as PDF
 
 **Later.**
