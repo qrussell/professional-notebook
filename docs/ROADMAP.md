@@ -1,6 +1,6 @@
 # Professional Notebook roadmap
 
-Last updated 2026-12-09. This is the working specification for Professional Notebook. Read it with [CLAUDE.md](../CLAUDE.md), which covers how to work in this repository (workflow, release, testing, code map, gotchas). The original design discussion is in [Professional Notebook: product scope and design plan](https://claude.ai/artifact/EKvE8htpZvPLNmpvDvtaZi); where the two differ, this file wins.
+Last updated 2026-12-17. This is the working specification for Professional Notebook. Read it with [CLAUDE.md](../CLAUDE.md), which covers how to work in this repository (workflow, release, testing, code map, gotchas). The original design discussion is in [Professional Notebook: product scope and design plan](https://claude.ai/artifact/EKvE8htpZvPLNmpvDvtaZi); where the two differ, this file wins.
 
 ## 1. Product
 
@@ -170,6 +170,66 @@ Carry Family Notebook features across as they ship there (plan: [Family Notebook
 
 Professional-only additions in this phase: **Collections / property cards** (address, listing link, price, beds and baths, photos, status Interested / Tour booked / Offer made / Passed, client rating, comments), **Recommended pros** shown read-only in every shared workspace and editable once in the portal.
 
+### Plan from 1.0.0-beta.3 (2026-12-17)
+
+The 1.1.0 Stay in touch features and the Family Notebook catch-up above (through Family Notebook 1.6.0 and block settings) were merged before 1.0.0-beta.1 and ship in 1.0.0. Still open from the sections above: Collections / property cards and a read-only Recommended pros directory.
+
+The work below comes from the [performance, mobile and features review](https://claude.ai/artifact/195CxRLpHS1QMXiYb9ysfq) and the [UI review](https://claude.ai/artifact/2dRmCA7ro1ftUgmQ3d6ydv). Each item is a GitLab issue in a milestone of the same name; within a milestone, the order below is the priority. Items marked *needs decision* wait for an answer in section 8.
+
+**1.0.0-beta.3, quick fixes.** Small, low-risk fixes and decisions.
+
+1. [#1](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/1) M2: Fields 16 px on phones so iPhones stop zooming in
+1. [#2](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/2) UI7: Checklist and Chore Chart keep categories in their own order
+1. [#3](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/3) UI6: Setup checklist ticks itself from real data
+1. [#4](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/4) PF2: Indexes on workspace members, role cached per request
+1. [#5](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/5) D3: Clients join shared workspaces as Contributors by default *(needs decision)*
+1. [#6](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/6) D4: Block types and photo storage switches in the portal
+1. [#7](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/7) D5: Beta update channel and a clear update error
+1. [#8](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/8) D1: Readme: separate brands need separate sites or Multisite
+
+**1.0.0, phone first.** The phone experience right before 1.0.0 is final.
+
+1. [#9](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/9) M1: Own app screen and one compact header on phones
+1. [#10](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/10) UI3: Workspace home instead of a second folder list
+1. [#11](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/11) UI9: Workspace card as a header with Call and Email
+1. [#12](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/12) UI5: Sign-in card in the owner's brand
+1. [#13](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/13) UI4: Portal menu in groups, Portal in the account menu
+1. [#14](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/14) UI8: Workspace tiles say who it's from, not role names
+1. [#15](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/15) UI14: Keep the + button inside the app
+1. [#16](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/16) M4: Bottom tab bar on phones
+1. [#17](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/17) M5: Install button out of the way after the first visit
+1. [#18](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/18) PF1: Split the app bundle
+1. [#19](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/19) PF5: Signed-in person and workspace list in the page
+
+**1.1.0, two-way.** Clients hand things back; staff get their own card.
+
+1. [#20](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/20) D2: Staff contact cards on the workspaces they manage *(needs decision)*
+1. [#21](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/21) F3: Requested documents block
+1. [#22](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/22) F4: Client to-dos with due dates
+1. [#23](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/23) F7: Duplicate a workspace for the next client; invite from a list
+1. [#24](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/24) PF3: Offline prefetch that scales for the owner
+1. [#25](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/25) UI11: Shared workspaces: one row opens a workspace page
+1. [#26](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/26) UI12: Clients page that scales past ten people
+1. [#27](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/27) UI13: WordPress settings in tabs, with a health check
+
+**1.2.0, come back.** Reasons for clients to return.
+
+1. [#28](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/28) PF4: Light change check instead of polling whole notes
+1. [#29](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/29) F2: What's new for clients
+1. [#30](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/30) F1: Save a workspace as a template
+1. [#31](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/31) F5: Sign in with an email link
+1. [#32](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/32) F6: Calendar subscription for Upcoming
+1. [#33](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/33) F8: Owner sees when each client last opened a workspace
+1. [#34](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/34) F9: Print or save a note as PDF
+
+**Later.**
+
+1. [#35](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/35) M3: Edit notes directly, without Edit Layout mode
+1. [#36](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/36) D7: Opt-in phone notifications (web push) *(needs decision)*
+1. [#37](https://gitlab.cielocloud.dev/lab/professional-notebook/-/issues/37) PF6: Own indexed table for note lookups and search
+
+Not an issue: features may start in either plugin once D6 in section 8 is answered.
+
 ## 5. Branding layers
 
 | Element | Set by | Shows |
@@ -201,11 +261,17 @@ See CLAUDE.md, "Carrying changes over from Family Notebook". In short: shared fe
 - **Teams use the one owner and the one brand** (Quentin, 2026-12-09). A business's team works under its notebook owner and the app branding the owner sets. Team members are added as Notebook Staff (`pronb_staff`): they create and manage shared workspaces and invite their own clients (`pronb_manage_workspaces`; the portal shows them Workspaces and Members only), but have no branding of their own; app and business branding stay the owner's.
 - **Staff role in 1.0.0** (Quentin, 2026-12-09). Notebook Staff ships with the first owner-portal release, in step 1.0.0-a with the Owner and Member roles (moved from 1.2.0+), to separate the business's employees and owner from its clients and users.
 
+- **Priorities** (Quentin, 2026-12-17): follow the review's recommended order (section 4, Plan from 1.0.0-beta.3); questions below wait for his answer, everything else goes ahead as recommended. One notebook owner per site stays (D1).
 - **"Provided by" footer** (Quentin, 2026-12-11): shown by default; the owner decides in the portal whether members may hide it.
 
 ### Open questions (ask Quentin before building the affected part)
 
-- Clients as Viewers or Contributors in shared workspaces by default? (Assumed Viewer, Contributor per invite.)
+- **D3** Should clients join shared workspaces as Contributors (tick checklists and comment) instead of Viewers? Recommended: yes; the owner can still pick Viewer per invitation, and existing members keep their role.
+- **D2** Staff have no branding of their own (decided 2026-12-09). May each staff member have a personal contact card (photo, phone, email) on the shared workspaces they manage, with app branding staying the owner's? Recommended: yes.
+- **D7** Rule 6 allows no outside services. May phone notifications use web push (Apple's and Google's push servers), opt-in, off by default and listed under External services? Recommended: yes, after 1.2.0.
+- **D6** Section 7 says shared features land in Family Notebook first. May a feature start in Professional Notebook and be ported back later? Recommended: yes.
+- Should 1.0.0 wait for the phone-first milestone (one more beta), or ship after 1.0.0-beta.3 with phone first as 1.1.0? Recommended: wait.
+- **F8** May the portal show when each client last opened each shared workspace (recorded once a day, in the privacy export and text)? Recommended: yes.
 - Can members invite anyone into their own workspaces, or can the owner limit or turn that off?
 - Release 0.1.0 as a tag, or go straight to 1.0.0 / 1.0.0-beta.1?
 - Final name and WordPress.org slug (`professional-notebook` to be checked).
