@@ -52,6 +52,7 @@ page = admin.get(SETTINGS).text
 check('the settings page has the License box', 'id="pronb-license"' in page and 'License key' in page, '')
 check('it links to the key page and to GitHub issues', 'cielocloud.org/professional-notebook/license/' in page and 'github.com/qrussell/professional-notebook/issues' in page, '')
 check('it says which site address is sent', 'localhost:8099' in page, '')
+check('it shows the license terms (sole discretion)', 'sole discretion' in page, '')
 check('the Plugins row offers "Add license for updates"', 'Add license for updates' in admin.get(SITE + '/wp-admin/plugins.php').text, '')
 check('nothing is sent to the license server while no license is saved', mock()['log'] == [], mock()['log'])
 

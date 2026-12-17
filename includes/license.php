@@ -296,6 +296,7 @@ function pronb_render_license_box() {
 	<div class="card" id="pronb-license" style="max-width: 760px; margin: 20px 0;">
 		<h2 class="title"><?php esc_html_e( 'License', 'professional-notebook' ); ?></h2>
 		<p><?php esc_html_e( 'A license brings new versions of Professional Notebook to this site. The plugin keeps working without one. One license works on one site at a time.', 'professional-notebook' ); ?></p>
+		<p class="description"><?php esc_html_e( '"Lifetime updates" means updates for as long as Cielo Cloud offers them. Cielo Cloud may stop support or updates for Professional Notebook at any time, at its sole discretion. The plugin keeps working on your site either way.', 'professional-notebook' ); ?></p>
 		<?php if ( 'activated' === $notice ) : ?>
 			<div class="notice notice-success inline"><p><?php esc_html_e( 'License activated. This site now gets updates.', 'professional-notebook' ); ?></p></div>
 		<?php elseif ( 'deactivated' === $notice ) : ?>
