@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-version="1.0.0-beta.2">
+<html lang="en" data-version="1.0.0-beta.2" data-license-url="https://cielocloud.org/professional-notebook/license/">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -681,7 +681,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
         </article>
       </div>
       <div class="pns-btns" style="margin:26px 0 10px">
-        <a class="pns-btn pns-btn-main" href="https://cielocloud.org/professional-notebook/license/" target="_top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 12l8-8M16 7l3 3M14 9l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Get a license key</a>
+        <a class="pns-btn pns-btn-main js-license-link" href="https://cielocloud.org/professional-notebook/license/" target="_top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 12l8-8M16 7l3 3M14 9l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Get a license key</a>
       </div>
       <p class="pns-fine">Keys are issued by cielocloud.org. Support may end at cielocloud.org's discretion, with at least one year's notice.</p>
     </div>
@@ -717,7 +717,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
           <li><a href="https://github.com/qrussell/professional-notebook" target="_top">Source on GitHub</a></li>
           <li><a href="https://github.com/qrussell/professional-notebook/releases" target="_top">Releases</a></li>
           <li><a href="https://github.com/qrussell/professional-notebook/issues" target="_top">Report an issue</a></li>
-          <li><a href="https://cielocloud.org/professional-notebook/license/" target="_top">Get a license key</a></li>
+          <li><a class="js-license-link" href="https://cielocloud.org/professional-notebook/license/" target="_top">Get a license key</a></li>
         </ul>
       </div>
       <div>
@@ -749,6 +749,10 @@ Object.keys(links).forEach(function(id){var s=document.getElementById(id);if(s)i
   var VERSION = d.getAttribute('data-version');
   function setVersion(v) { document.querySelectorAll('.js-version').forEach(function (el) { el.textContent = v; }); }
   setVersion(VERSION);
+
+  // License page: one place, <html data-license-url>. The links also carry it as plain href for no-JS embeds.
+  var LIC = d.getAttribute('data-license-url');
+  if (LIC) document.querySelectorAll('.js-license-link').forEach(function (a) { a.href = LIC; });
   if (window.fetch) {
     fetch('https://api.github.com/repos/qrussell/professional-notebook/releases?per_page=1')
       .then(function (r) { return r.ok ? r.json() : null; })
