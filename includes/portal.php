@@ -121,7 +121,8 @@ function pronb_setup_steps() {
 	return array( 'password', 'business', 'contact', 'workspace', 'invite' );
 }
 
-function pronb_get_setup() {
+/** The wizard's own record: each step done, skipped or not yet, and whether it was finished. */
+function pronb_get_saved_setup() {
 	$saved = get_option( 'pronb_setup', array() );
 	$steps = array();
 	foreach ( pronb_setup_steps() as $step ) {
@@ -132,6 +133,43 @@ function pronb_get_setup() {
 		'steps'    => $steps,
 		'finished' => ! empty( $saved['finished'] ),
 	);
+}
+
+/**
+ * Setup steps that are done because their data exists, whether set in the wizard or elsewhere
+ * (portal pages, the REST API): password chosen (no setup link waiting), business name, contact
+ * name, a shared workspace, an invitation or a client in a shared workspace.
+ */
+function pronb_setup_done_from_data() {
+	global $wpdb;
+	$owner    = pronb_notebook_owner_id();
+	$business = pronb_get_business();
+	$ws       = $wpdb->prefix . 'pronb_workspaces';
+	$members  = $wpdb->prefix . 'pronb_workspace_members';
+	$shared   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$ws} WHERE kind = 'shared'" );
+	$invited  = $shared > 0 && ( (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . pronb_invites_table() ) > 0
+		|| (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$members} m JOIN {$ws} w ON w.id = m.workspace_id WHERE w.kind = 'shared' AND m.app_role IN ('user','contributor','viewer')" ) > 0 );
+	return array(
+		'password'  => $owner > 0 && '' === (string) get_user_meta( $owner, 'pronb_setup_token', true ),
+		'business'  => '' !== trim( (string) ( $business['business_name'] ?? '' ) ),
+		'contact'   => '' !== trim( (string) ( $business['person_name'] ?? '' ) ),
+		'workspace' => $shared > 0,
+		'invite'    => $invited,
+	);
+}
+
+/** Setup state for the app: the wizard's record, with every step whose data exists ticked. */
+function pronb_get_setup() {
+	$setup = pronb_get_saved_setup();
+	foreach ( pronb_setup_done_from_data() as $step => $done ) {
+		if ( $done ) {
+			$setup['steps'][ $step ] = 'done';
+		}
+	}
+	if ( ! in_array( '', $setup['steps'], true ) && ! in_array( 'skipped', $setup['steps'], true ) ) {
+		$setup['finished'] = true;
+	}
+	return $setup;
 }
 
 /* ---------- Brand for the app ---------- */
@@ -243,7 +281,7 @@ function pronb_api_portal_save_business( $request ) {
 
 function pronb_api_portal_setup( $request ) {
 	$p     = (array) $request->get_json_params();
-	$setup = pronb_get_setup();
+	$setup = pronb_get_saved_setup();
 	$step  = sanitize_key( $p['step'] ?? '' );
 	$state = sanitize_key( $p['state'] ?? '' );
 	if ( '' !== $step ) {
@@ -256,7 +294,7 @@ function pronb_api_portal_setup( $request ) {
 		$setup['finished'] = (bool) $p['finished'];
 	}
 	update_option( 'pronb_setup', $setup, false );
-	return rest_ensure_response( $setup );
+	return rest_ensure_response( pronb_get_setup() );
 }
 
 /** Shared workspaces the current user may manage in the portal. */

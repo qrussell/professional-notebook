@@ -58,7 +58,7 @@ API_SUITES=(stay_in_touch_test api_test roles_test portal_test organize_test for
   board_test mealplan_test block_settings_test)
 UI_SUITES=(browser_check portal_ui stay_in_touch_ui invite_ui notes_ui organize_ui formats_ui comments_ui
   alerts_ui invite_link_ui card_ui wizard_ui media_ui media_off_ui table_ui board_ui mealplan_ui
-  bookmarks_ui block_settings_ui app_page_ui)
+  bookmarks_ui block_settings_ui app_page_ui checklist_order_ui)
 
 if [ "$WHAT" = divi ]; then
   [ -f "${DIVI_ZIP:-}" ] || { echo "Set DIVI_ZIP to a Divi theme zip"; exit 1; }
