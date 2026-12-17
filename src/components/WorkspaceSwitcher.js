@@ -75,7 +75,7 @@ export const switcherStyles = `
 .pn-home-hint { color: #64748b; margin: 8px 0 20px; }
 .pn-account-portal { width: 100%; justify-content: center; margin-bottom: 12px; }
 .pn-switch { position: relative; flex-shrink: 1; min-width: 0; }
-.pn-switch-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; max-width: 280px; padding: 4px 12px 4px 4px; border: none; border-radius: 999px; background: rgba(255,255,255,.2); color: inherit; font-weight: 700; font-size: 16px; cursor: pointer; min-width: 0; }
+.pn-switch-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; max-width: 300px; padding: 6px 16px 6px 8px; border: none; border-radius: 999px; background: rgba(255,255,255,.2); color: inherit; font-weight: 700; font-size: 16px; cursor: pointer; min-width: 0; }
 .pn-appbar.is-light .pn-switch-btn { background: rgba(0,0,0,.07); }
 @media (hover: hover) { .pn-switch-btn:hover { background: rgba(255,255,255,.3); } .pn-appbar.is-light .pn-switch-btn:hover { background: rgba(0,0,0,.12); } }
 .pn-switch-btn:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
