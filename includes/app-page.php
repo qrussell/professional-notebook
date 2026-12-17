@@ -65,6 +65,8 @@ function pronb_render_app_page_box() {
 		<h2 class="title"><?php esc_html_e( 'Notebook page', 'professional-notebook' ); ?></h2>
 		<?php if ( 'created' === $notice && $page ) : ?>
 			<div class="notice notice-success inline"><p><?php esc_html_e( 'Notebook page created and App Login URL saved.', 'professional-notebook' ); ?></p></div>
+		<?php elseif ( 'layout' === $notice ) : ?>
+			<div class="notice notice-success inline"><p><?php esc_html_e( 'Page layout saved.', 'professional-notebook' ); ?></p></div>
 		<?php elseif ( 'used' === $notice ) : ?>
 			<div class="notice notice-success inline"><p><?php esc_html_e( 'App Login URL saved.', 'professional-notebook' ); ?></p></div>
 		<?php endif; ?>
@@ -101,6 +103,8 @@ function pronb_render_app_page_box() {
 				<?php submit_button( __( 'Create the notebook page', 'professional-notebook' ), 'primary', 'submit', false ); ?>
 			</form>
 		<?php endif; ?>
+		<hr />
+		<?php pronb_render_page_layout_form(); ?>
 	</div>
 	<?php
 }
@@ -115,6 +119,15 @@ function pronb_handle_app_page() {
 	$do   = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
 	$page = pronb_find_app_page();
 	$back = admin_url( 'admin.php?page=professional-notebook' );
+
+	if ( 'layout' === $do ) {
+		$layout = isset( $_POST['pronb_page_layout'] ) ? sanitize_key( wp_unslash( $_POST['pronb_page_layout'] ) ) : '';
+		if ( in_array( $layout, array( 'app', 'theme' ), true ) ) {
+			update_option( 'pronb_page_layout', $layout );
+		}
+		wp_safe_redirect( add_query_arg( 'pronb_page', 'layout', $back ) . '#pronb-app-page-box' );
+		exit;
+	}
 
 	if ( 'create' === $do && ! $page ) {
 		$brand = function_exists( 'pronb_get_brand' ) ? pronb_get_brand() : array();
@@ -159,4 +172,68 @@ function pronb_app_page_notice() {
 		esc_url( admin_url( 'admin.php?page=professional-notebook#pronb-app-page-box' ) ),
 		esc_html__( 'Create the notebook page', 'professional-notebook' )
 	);
+}
+
+/**
+ * How the notebook page is laid out: 'app' shows only the notebook, full width, with a small
+ * link back to the site (no theme header, page title or footer); 'theme' keeps the theme's
+ * page around it. New sites start with 'app'; sites that already had a notebook page when
+ * this setting arrived keep 'theme' until someone switches.
+ *
+ * @return string 'app' or 'theme'.
+ */
+function pronb_page_layout() {
+	$layout = get_option( 'pronb_page_layout', '' );
+	if ( 'app' !== $layout && 'theme' !== $layout ) {
+		$layout = '' !== (string) get_option( 'pronb_app_login_url', '' ) && pronb_find_app_page() ? 'theme' : 'app';
+		update_option( 'pronb_page_layout', $layout );
+	}
+	/**
+	 * Filters the notebook page layout.
+	 *
+	 * @param string $layout 'app' or 'theme'.
+	 */
+	$layout = apply_filters( 'pronb_page_layout', $layout );
+	return 'theme' === $layout ? 'theme' : 'app';
+}
+
+add_filter( 'template_include', 'pronb_app_screen_template', 99 );
+/** Serves the notebook page with the plugin's own screen when the layout is 'app'. */
+function pronb_app_screen_template( $template ) {
+	if ( function_exists( 'pronb_is_app_page' ) && pronb_is_app_page() && 'app' === pronb_page_layout() ) {
+		return PRONB_PLUGIN_DIR . 'includes/app-screen.php';
+	}
+	return $template;
+}
+
+add_filter( 'body_class', 'pronb_app_screen_body_class' );
+function pronb_app_screen_body_class( $classes ) {
+	if ( function_exists( 'pronb_is_app_page' ) && pronb_is_app_page() && 'app' === pronb_page_layout() ) {
+		$classes[] = 'pronb-app-screen';
+	}
+	return $classes;
+}
+
+/** The layout choice in the Notebook page box. */
+function pronb_render_page_layout_form() {
+	$layout = pronb_page_layout();
+	?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="pronb-page-layout">
+		<input type="hidden" name="action" value="pronb_app_page" />
+		<input type="hidden" name="do" value="layout" />
+		<?php wp_nonce_field( 'pronb_app_page', 'pronb_page_nonce' ); ?>
+		<fieldset>
+			<legend style="font-weight: 600; margin-bottom: 6px;"><?php esc_html_e( 'Page layout', 'professional-notebook' ); ?></legend>
+			<label style="display: block; margin-bottom: 6px;">
+				<input type="radio" name="pronb_page_layout" value="app" <?php checked( 'app', $layout ); ?> />
+				<?php esc_html_e( 'App screen (recommended): only the notebook, full width, with a small link back to your site', 'professional-notebook' ); ?>
+			</label>
+			<label style="display: block; margin-bottom: 6px;">
+				<input type="radio" name="pronb_page_layout" value="theme" <?php checked( 'theme', $layout ); ?> />
+				<?php esc_html_e( 'Inside my theme: your site\'s menu, page title and footer around the notebook', 'professional-notebook' ); ?>
+			</label>
+		</fieldset>
+		<?php submit_button( __( 'Save layout', 'professional-notebook' ), 'secondary', 'submit', false ); ?>
+	</form>
+	<?php
 }

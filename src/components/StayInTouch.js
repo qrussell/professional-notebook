@@ -85,7 +85,7 @@ export const ProvidedBy = () => {
 };
 
 /** Account settings: news by email (marketing consent) and, if allowed, hiding the footer. */
-export const AccountSheet = ({ onClose }) => {
+export const AccountSheet = ({ onClose, onPortal = null }) => {
     const home = useHome();
     const [consent, setConsent] = useState(null);
     const [saving, setSaving] = useState(false);
@@ -114,6 +114,9 @@ export const AccountSheet = ({ onClose }) => {
         <Sheet title={__('Account', 'professional-notebook')} onClose={onClose}>
             <div className="pn-form">
                 {error && <p role="alert" className="pn-alert">{error}</p>}
+                {onPortal && (
+                    <button type="button" className="pn-btn pn-account-portal" onClick={onPortal}>⚙️ {__('Open the portal', 'professional-notebook')}</button>
+                )}
                 {!consent ? (
                     <div className="pn-skeleton" style={{ height: '60px' }} />
                 ) : (

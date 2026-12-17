@@ -4,13 +4,15 @@ import apiFetch from '@wordpress/api-fetch';
 import NoteEditor from './NoteEditor';
 import { useNav, navigate, goBack, getDirection, level as navLevel, setPendingPage } from '../nav';
 import SearchSheet, { SearchButton } from './SearchSheet';
-import UpcomingSheet, { UpcomingButton, useSoonCount } from './UpcomingSheet';
+import UpcomingSheet, { UpcomingButton, useSoonCount, fetchUpcoming } from './UpcomingSheet';
+import { relativeDay } from './TextInserts';
 import { Sheet, ActionMenu, Icon, useIsMobile, roleLabel } from './ui';
 import { ProvidedBy } from './StayInTouch';
 import { TemplateGallery, TemplateField } from './TemplateGallery';
 import EmailPrefs from './EmailPrefs';
 import { InviteLink } from './Invite';
 import { WorkspaceCard } from './WorkspaceCard';
+import WorkspaceSwitcher from './WorkspaceSwitcher';
 import { StorageUsage } from '../blocks/media';
 
 // Helper function to safely format ANY database color string into a valid HTML5 picker color
@@ -32,7 +34,16 @@ const getContrastTextColor = (hexColor) => {
     return luminance > 0.5 ? '#0f172a' : '#ffffff';
 };
 
-const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
+// "changed today", "changed 3 days ago" from an ISO time.
+const changedAgo = (iso) => {
+    const d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    /* translators: %s: when a note was last changed, e.g. "today" or "3 days ago" */
+    return sprintf(__('changed %s', 'professional-notebook'), relativeDay(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`));
+};
+
+const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWorkspaceChange, extraActions = [] }) => {
     const [items, setItems] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     
@@ -98,6 +109,15 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     const [isEmailPrefsOpen, setIsEmailPrefsOpen] = useState(false);
     const [cardEditRequest, setCardEditRequest] = useState(0);
     const soonCount = useSoonCount(workspace.id, `${activeNoteId}-${isUpcomingOpen}`);
+    // The next dates for the workspace home (refreshed when you come back to it).
+    const [upcoming, setUpcoming] = useState(null);
+    useEffect(() => {
+        if (activeNoteId || nav.folder) return undefined;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return undefined;
+        let live = true;
+        fetchUpcoming(workspace.id).then(list => { if (live) setUpcoming(Array.isArray(list) ? list : []); }).catch(() => {});
+        return () => { live = false; };
+    }, [workspace.id, activeNoteId, nav.folder]);
     const activeNotes = selectedFolder ? items.filter(item => item.parent_id === selectedFolder.id) : [];
     const wsId = String(workspace.id);
     const openFolder = (folder, opts) => navigate({ ws: wsId, folder: Number(folder.id) }, opts);
@@ -472,6 +492,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
         { label: __('Workspace Card', 'professional-notebook'), icon: '🪪', onClick: () => { if (nav.folder) toWorkspace(); setCardEditRequest(n => n + 1); }, hidden: !canManageUsers },
         { label: __('Edit Workspace', 'professional-notebook'), icon: '✏️', onClick: () => setIsEditingWorkspace(true), hidden: !isOwner },
         { label: __('Delete Workspace', 'professional-notebook'), icon: '🗑️', onClick: deleteWorkspace, danger: true, hidden: !isOwner },
+        ...extraActions,
     ];
 
     const folderActions = selectedFolder ? [
@@ -527,34 +548,66 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
         </div>
     );
 
+    // Workspace home: what changed lately and what's coming, then (on phones) the folders.
+    // On wider screens the folders are only in the side column.
+    const folderTitle = (id) => { const f = folders.find(x => Number(x.id) === Number(id)); return f ? f.title : ''; };
+    const recentNotes = items.filter(i => Number(i.parent_id) !== 0 && i.modified)
+        .sort((a, b) => (a.modified < b.modified ? 1 : -1)).slice(0, 5);
+    const comingUp = (upcoming || []).slice(0, 3);
+    const homeSections = (
+        <>
+            {comingUp.length > 0 && (
+                <section className="pn-home-section" aria-labelledby="pn-home-coming">
+                    <div className="pn-section-head"><h3 id="pn-home-coming">{__('Coming up', 'professional-notebook')}</h3>
+                        <button type="button" className="pn-link-btn" onClick={() => setIsUpcomingOpen(true)}>{__('See all', 'professional-notebook')}</button></div>
+                    <div className="pn-list">
+                        {comingUp.map((d, i) => (
+                            <button type="button" key={`${d.note_id}-${d.date}-${i}`} className="pn-row pn-home-date" onClick={() => { setPendingPage(d.note_id, d.page_id); openNote(d.note_id, d.parent_id); }}>
+                                <span className="pn-row-icon" aria-hidden="true">📅</span>
+                                <span className="pn-row-text">
+                                    <span className="pn-row-title" style={{ display: 'block' }}>{d.title || d.note_title}</span>
+                                    <span className="pn-row-meta" style={{ display: 'block' }}>{[relativeDay(d.date), d.note_title].filter(Boolean).join(' · ')}</span>
+                                </span>
+                                <span className="pn-row-chev">{Icon.chevron(22)}</span>
+                            </button>
+                        ))}
+                    </div>
+                </section>
+            )}
+            {recentNotes.length > 0 && (
+                <section className="pn-home-section" aria-labelledby="pn-home-recent">
+                    <div className="pn-section-head"><h3 id="pn-home-recent">{__('Recently changed', 'professional-notebook')}</h3></div>
+                    <div className="pn-list">
+                        {recentNotes.map(note => (
+                            <button type="button" key={note.id} className="pn-row pn-home-recent" onClick={() => openNote(note.id, note.parent_id)}>
+                                <span className="pn-row-icon" aria-hidden="true">📝</span>
+                                <span className="pn-row-text">
+                                    <span className="pn-row-title" style={{ display: 'block' }}>{note.title}</span>
+                                    <span className="pn-row-meta" style={{ display: 'block' }}>{[folderTitle(note.parent_id), changedAgo(note.modified)].filter(Boolean).join(' · ')}</span>
+                                </span>
+                                <span className="pn-row-chev">{Icon.chevron(22)}</span>
+                            </button>
+                        ))}
+                    </div>
+                </section>
+            )}
+        </>
+    );
+
     const workspaceHome = isLoading ? (
         <div className="pn-list">{[0, 1, 2].map(i => <div key={i} className="pn-skeleton" style={{ height: '68px' }} />)}</div>
-    ) : folders.length === 0 ? emptyWorkspace : isMobile ? (
+    ) : folders.length === 0 ? emptyWorkspace : (
         <>
-            <div className="pn-section-head">
-                <div>
-                    <h3>{__('Folders', 'professional-notebook')}</h3>
-                </div>
-            </div>
-            {folderRows}
-        </>
-    ) : (
-        <>
-            <div className="pn-section-head">
-                <div>
-                    <h3>{__('Select a Folder', 'professional-notebook')}</h3>
-                    <div className="pn-sub">{sprintf(_n('%d folder in this workspace', '%d folders in this workspace', folders.length, 'professional-notebook'), folders.length)}</div>
-                </div>
-            </div>
-            <div className="pn-card-grid">
-                {folders.map(folder => (
-                    <button type="button" key={folder.id} className="pn-card" onClick={() => openFolder(folder)}>
-                        <span className="pn-row-icon" aria-hidden="true">📁</span>
-                        <span className="pn-card-title">{folder.title}</span>
-                        <span className="pn-row-meta">{countLabel(noteCount(folder.id))}</span>
-                    </button>
-                ))}
-            </div>
+            {homeSections}
+            {isMobile && (
+                <section className="pn-home-section" aria-labelledby="pn-home-folders">
+                    <div className="pn-section-head"><h3 id="pn-home-folders">{__('Folders', 'professional-notebook')}</h3></div>
+                    {folderRows}
+                </section>
+            )}
+            {!isMobile && recentNotes.length === 0 && comingUp.length === 0 && (
+                <p className="pn-home-hint">{__('Pick a folder on the left to see its notes.', 'professional-notebook')}</p>
+            )}
         </>
     );
 
@@ -684,33 +737,39 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
 
             <input type="file" accept=".json" ref={fileInputRef} style={{ display: 'none' }} onChange={handleFileChange} />
 
-            {/* APP BAR: back, where you are, workspace actions */}
+            {/* APP BAR: the workspace menu (or Back on phones inside a folder), where you are, actions */}
             <header className={`pn-appbar pn-hide-print ${isLightHeader ? 'is-light' : ''}`}>
-                <button type="button" className="pn-back-pill" onClick={goBack} aria-label={sprintf(__('Back to %s', 'professional-notebook'), backLabel)} title={sprintf(__('Back to %s', 'professional-notebook'), backLabel)}>
-                    {Icon.back(20)}<span className="pn-back-label">{backLabel}</span>
-                </button>
+                {isMobile && selectedFolder ? (
+                    <button type="button" className="pn-icon-btn pn-back-icon" onClick={goBack} aria-label={sprintf(__('Back to %s', 'professional-notebook'), backLabel)} title={sprintf(__('Back to %s', 'professional-notebook'), backLabel)}>
+                        {Icon.back(24)}
+                    </button>
+                ) : (
+                    <WorkspaceSwitcher workspace={workspace} workspaces={workspaces} isMobile={isMobile} appName={appName} />
+                )}
                 <div className="pn-appbar-title">
-                    {isMobile ? (
+                    {!selectedFolder ? (
+                        <h2 className="pn-sr">{workspace.name}</h2>
+                    ) : isMobile ? (
                         <h2>{barTitle}</h2>
                     ) : (
-                        <>
-                            <nav className="pn-crumbs" aria-label={__('Breadcrumb', 'professional-notebook')}>
-                                <button type="button" className="pn-crumb" onClick={() => navigate({})}>{__('Workspaces', 'professional-notebook')}</button>
-                                {(selectedFolder || activeNote) && <><span className="pn-crumb-sep">{Icon.chevron(14)}</span><button type="button" className="pn-crumb" onClick={() => toWorkspace()}>{workspace.name}</button></>}
-                                {activeNote && selectedFolder && <><span className="pn-crumb-sep">{Icon.chevron(14)}</span><button type="button" className="pn-crumb" onClick={() => openFolder(selectedFolder)}>{selectedFolder.title}</button></>}
-                            </nav>
-                            <h2>{barTitle}</h2>
-                        </>
+                        <nav className="pn-crumbs pn-crumbs-inline" aria-label={__('Breadcrumb', 'professional-notebook')}>
+                            {activeNote ? (
+                                <>
+                                    <button type="button" className="pn-crumb" onClick={() => openFolder(selectedFolder)}>{selectedFolder.title}</button>
+                                    <span className="pn-crumb-sep" aria-hidden="true">{Icon.chevron(16)}</span>
+                                    <h2 aria-current="page">{activeNote.title}</h2>
+                                </>
+                            ) : (
+                                <h2 aria-current="page">{selectedFolder.title}</h2>
+                            )}
+                        </nav>
                     )}
                 </div>
                 <div className="pn-appbar-actions">
                     <UpcomingButton isMobile={isMobile} count={soonCount} onClick={() => setIsUpcomingOpen(true)} />
-                    <SearchButton isMobile={isMobile} onClick={() => setIsSearching(true)} />
+                    <SearchButton isMobile onClick={() => setIsSearching(true)} />
                     {!isMobile && canManageUsers && (
-                        <button type="button" className="pn-appbar-btn" onClick={() => setIsManagingUsers(true)}>{Icon.users(18)} {__('Manage Access', 'professional-notebook')}</button>
-                    )}
-                    {!isMobile && (
-                        <button type="button" className="pn-appbar-btn" onClick={() => navigate({})} title={__('Switch Workspace', 'professional-notebook')}>{Icon.grid(18)} {__('Switch Workspace', 'professional-notebook')}</button>
+                        <button type="button" className="pn-icon-btn" onClick={() => setIsManagingUsers(true)} aria-label={__('Manage Access', 'professional-notebook')} title={__('Manage Access', 'professional-notebook')}>{Icon.users(20)}</button>
                     )}
                     {isMobile && selectedFolder && !activeNote && <ActionMenu items={folderActions} isMobile label={__('Folder actions', 'professional-notebook')} title={selectedFolder.title} />}
                     {!(isMobile && selectedFolder) && <ActionMenu items={workspaceActions} isMobile={isMobile} label={__('Workspace actions', 'professional-notebook')} title={workspace.name} />}
@@ -719,19 +778,6 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
 
             {isMobile ? (
                 <div key={viewKey} className={`pn-body-mobile ${viewAnim}`}>
-                    {selectedFolder && (
-                        <nav className="pn-trail pn-hide-print" ref={(el) => { if (el) el.scrollLeft = el.scrollWidth; }} aria-label={__('Breadcrumb', 'professional-notebook')}>
-                            <button type="button" onClick={() => navigate({})} aria-label={__('Workspaces', 'professional-notebook')} title={__('Workspaces', 'professional-notebook')}>{Icon.grid(16)}</button>
-                            <span className="pn-trail-sep" aria-hidden="true">{Icon.chevron(14)}</span>
-                            <button type="button" onClick={() => toWorkspace()}>{workspace.name}</button>
-                            <span className="pn-trail-sep" aria-hidden="true">{Icon.chevron(14)}</span>
-                            {activeNote ? (
-                                <button type="button" onClick={() => openFolder(selectedFolder)}>📁 {selectedFolder.title}</button>
-                            ) : (
-                                <span className="pn-trail-here" aria-current="page">📁 {selectedFolder.title}</span>
-                            )}
-                        </nav>
-                    )}
                     {content}
                 </div>
             ) : (

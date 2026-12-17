@@ -11,7 +11,7 @@ import { DateBadge, formatTime, repeatLabel, isoDay } from '../blocks/DatesBlock
 
 const DAYS = 60;
 
-const fetchUpcoming = (workspaceId) => apiFetch({ path: `/professional-notebook/v1/upcoming?workspace_id=${workspaceId}&days=${DAYS}&today=${isoDay(new Date())}` });
+export const fetchUpcoming = (workspaceId) => apiFetch({ path: `/professional-notebook/v1/upcoming?workspace_id=${workspaceId}&days=${DAYS}&today=${isoDay(new Date())}` });
 
 /** How many dates are inside their reminder window, for the badge. */
 export const useSoonCount = (workspaceId, refreshKey) => {

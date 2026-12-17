@@ -559,7 +559,7 @@ function pronb_api_get_notes($request) {
     if ( ! pronb_is_user_authorized_for_workspace( $ws ) ) return pronb_forbidden( __('Unauthorized', 'professional-notebook') );
     $query = new WP_Query(['post_type' => 'pronb_note_page', 'posts_per_page' => -1, 'post_status' => 'publish', 'meta_query' => [['key' => '_pronb_workspace_id', 'value' => $ws]]]);
     $items = [];
-    foreach($query->posts as $p) $items[] = ['id' => $p->ID, 'title' => $p->post_title, 'parent_id' => $p->post_parent, 'comments' => (int) $p->comment_count];
+    foreach($query->posts as $p) $items[] = ['id' => $p->ID, 'title' => $p->post_title, 'parent_id' => $p->post_parent, 'comments' => (int) $p->comment_count, 'modified' => mysql_to_rfc3339( $p->post_modified_gmt )];
     return rest_ensure_response($items);
 }
 
@@ -1342,6 +1342,16 @@ function pronb_get_brand() {
     return array_merge( pronb_brand_defaults(), is_array( $brand ) ? array_intersect_key( $brand, pronb_brand_defaults() ) : [] );
 }
 
+/** Black or white text, whichever reads better on a hex colour (same rule as textOn() in the app). */
+function pronb_text_on( $hex ) {
+    $h = ltrim( (string) $hex, '#' );
+    if ( 6 !== strlen( $h ) || ! ctype_xdigit( $h ) ) {
+        return '#ffffff';
+    }
+    $l = ( 0.299 * hexdec( substr( $h, 0, 2 ) ) + 0.587 * hexdec( substr( $h, 2, 2 ) ) + 0.114 * hexdec( substr( $h, 4, 2 ) ) ) / 255;
+    return $l > 0.6 ? '#0f172a' : '#ffffff';
+}
+
 /** An attachment id if it is an image, else 0. */
 function pronb_sanitize_image_id( $value ) {
     $id = absint( $value );
@@ -1609,11 +1619,48 @@ function pronb_render_app_shortcode() {
         // The notebook owner following the "Set up your notebook" link: choose a password.
         $setup_card = pronb_render_setup_card();
         if ( '' !== $setup_card ) return $setup_card;
+        $brand    = pronb_get_brand();
+        $accent   = ! empty( $brand['accent'] ) ? sanitize_hex_color( $brand['accent'] ) : '';
+        $accent   = $accent ? $accent : '#0f766e';
+        $logo     = ! empty( $brand['logo_id'] ) ? wp_get_attachment_image_url( (int) $brand['logo_id'], 'medium' ) : '';
+        $logo     = $logo ? $logo : ( pronb_app_icon_id() ? pronb_app_icon( 192 )[0] : '' );
+        $bg       = ! empty( $brand['login_bg_id'] ) ? wp_get_attachment_image_url( (int) $brand['login_bg_id'], 'large' ) : '';
+        $welcome  = trim( (string) $brand['login_welcome'] );
+        $business = function_exists( 'pronb_get_business' ) ? pronb_get_business() : array();
+        $biz_name = trim( (string) ( $business['business_name'] ?? '' ) );
+        $biz_bits = array_filter( array( trim( (string) ( $business['phone'] ?? '' ) ), trim( (string) ( $business['email'] ?? '' ) ) ) );
+        $on_text  = pronb_text_on( $accent );
         ob_start();
         ?>
-        <div style="max-width: 400px; margin: 40px auto; padding: 30px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); font-family: sans-serif;">
-            <h2 style="text-align: center; color: #1e293b; margin-top: 0; margin-bottom: 25px;"><?php echo esc_html( pronb_app_name() ); ?></h2>
-            
+        <div class="pn-login<?php echo $bg ? ' has-bg' : ''; ?>" style="--pn-login-accent: <?php echo esc_attr( $accent ); ?>; --pn-login-on: <?php echo esc_attr( $on_text ); ?>;<?php echo $bg ? ' --pn-login-bg: url(' . esc_url( $bg ) . ');' : ''; ?>">
+            <style>
+                .pn-login { box-sizing: border-box; padding: 40px 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: linear-gradient(var(--pn-login-accent) 0 170px, transparent 170px); border-radius: 12px; }
+                .pn-login.has-bg { background: linear-gradient(rgba(15, 23, 42, .35), rgba(15, 23, 42, .35)), var(--pn-login-bg) center / cover no-repeat; }
+                .pn-login *, .pn-login *::before, .pn-login *::after { box-sizing: border-box; }
+                .pn-login-head { text-align: center; color: var(--pn-login-on); margin: 0 auto 18px; max-width: 400px; }
+                .pn-login.has-bg .pn-login-head { color: #fff; }
+                .pn-login-logo { display: block; max-width: 72px; max-height: 72px; margin: 0 auto 10px; border-radius: 14px; background: #fff; object-fit: contain; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+                .pn-login-head h2 { margin: 0; font-size: 24px; line-height: 1.2; color: inherit; font-family: inherit; }
+                .pn-login-head p { margin: 6px 0 0; font-size: 15px; line-height: 1.4; opacity: .95; }
+                .pn-login-box { max-width: 400px; margin: 0 auto; padding: 26px; background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, .12); }
+                .pn-login-box label { display: block; font-size: 14px; color: #334155; margin-bottom: 5px; font-weight: 600; }
+                .pn-login-box input[type=text], .pn-login-box input[type=password] { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; color: #0f172a; background: #fff; }
+                .pn-login-box input[type=text]:focus, .pn-login-box input[type=password]:focus { outline: 2px solid var(--pn-login-accent); outline-offset: 1px; border-color: transparent; }
+                .pn-login-box p { margin: 0 0 16px; }
+                .pn-login-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+                .pn-login-row label { display: inline; font-weight: 400; margin: 0; color: #475569; cursor: pointer; }
+                .pn-login-row a { color: var(--pn-login-accent); text-decoration: none; font-weight: 600; }
+                .pn-login-box #wp-submit { width: 100%; background: var(--pn-login-accent); color: var(--pn-login-on); border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 16px; }
+                .pn-login-box #wp-submit:focus-visible { outline: 3px solid #0f172a; outline-offset: 2px; }
+                .pn-login-by { text-align: center; font-size: 13px; color: #64748b; margin: 16px auto 0; max-width: 400px; }
+                .pn-login.has-bg .pn-login-by { color: #fff; }
+            </style>
+            <div class="pn-login-head">
+                <?php if ( $logo ) : ?><img class="pn-login-logo" src="<?php echo esc_url( $logo ); ?>" alt="" /><?php endif; ?>
+                <h2><?php echo esc_html( pronb_app_name() ); ?></h2>
+                <?php if ( '' !== $welcome ) : ?><p class="pn-login-welcome"><?php echo esc_html( $welcome ); ?></p><?php endif; ?>
+            </div>
+            <div class="pn-login-box">
             <?php 
             if ( shortcode_exists( 'nextend_social_login' ) ) {
                 echo '<div style="display: flex; justify-content: center; margin-bottom: 25px;">' . do_shortcode( '[nextend_social_login provider="google"]' ) . '</div>';
@@ -1626,26 +1673,41 @@ function pronb_render_app_shortcode() {
             ?>
 
             <form name="loginform" id="loginform" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>" method="post">
-                <p style="margin-bottom: 15px;">
-                    <label for="user_login" style="display: block; font-size: 14px; color: #475569; margin-bottom: 5px; font-weight: bold;"><?php esc_html_e('Email or Username', 'professional-notebook'); ?></label>
-                    <input type="text" name="log" id="user_login" value="" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 16px;" required />
+                <p>
+                    <label for="user_login"><?php esc_html_e( 'Email', 'professional-notebook' ); ?></label>
+                    <input type="text" name="log" id="user_login" value="" autocomplete="username" autocapitalize="none" required />
                 </p>
-                <p style="margin-bottom: 20px;">
-                    <label for="user_pass" style="display: block; font-size: 14px; color: #475569; margin-bottom: 5px; font-weight: bold;"><?php esc_html_e('Password', 'professional-notebook'); ?></label>
-                    <input type="password" name="pwd" id="user_pass" value="" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 16px;" required />
+                <p>
+                    <label for="user_pass"><?php esc_html_e( 'Password', 'professional-notebook' ); ?></label>
+                    <input type="password" name="pwd" id="user_pass" value="" autocomplete="current-password" required />
                 </p>
-                <p style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <label style="font-size: 14px; color: #475569; cursor: pointer;">
-                        <input name="rememberme" type="checkbox" id="rememberme" value="forever" style="margin-right: 5px;" /> <?php esc_html_e('Remember Me', 'professional-notebook'); ?>
-                    </label>
-                    <a href="<?php echo esc_url( wp_lostpassword_url() ); ?>" style="font-size: 14px; color: #0284c7; text-decoration: none;"><?php esc_html_e('Forgot Password?', 'professional-notebook'); ?></a>
+                <p class="pn-login-row">
+                    <label><input name="rememberme" type="checkbox" id="rememberme" value="forever" /> <?php esc_html_e( 'Remember me', 'professional-notebook' ); ?></label>
+                    <a href="<?php echo esc_url( wp_lostpassword_url() ); ?>"><?php esc_html_e( 'Forgot password?', 'professional-notebook' ); ?></a>
                 </p>
                 <p style="margin: 0;">
-                    <input type="submit" name="wp-submit" id="wp-submit" value="<?php esc_attr_e('Log In', 'professional-notebook'); ?>" style="width: 100%; background-color: #0f172a; color: white; border: none; padding: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 16px;" />
+                    <input type="submit" name="wp-submit" id="wp-submit" value="<?php esc_attr_e( 'Sign in', 'professional-notebook' ); ?>" />
                     <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a join code from an invite link, kept so the Join card shows after signing in. ?>
                     <input type="hidden" name="redirect_to" value="<?php echo esc_url( empty( $_GET['pronb_join'] ) ? get_permalink() : add_query_arg( 'pronb_join', pronb_clean_join_code( sanitize_text_field( wp_unslash( $_GET['pronb_join'] ) ) ), get_permalink() ) ); ?>" />
                 </p>
             </form>
+            </div>
+            <?php if ( '' !== $biz_name ) : ?>
+                <p class="pn-login-by">
+                    <?php
+                    echo esc_html(
+                        sprintf(
+                            /* translators: %s: the business that runs this notebook */
+                            __( 'Provided by %s', 'professional-notebook' ),
+                            $biz_name
+                        )
+                    );
+                    if ( $biz_bits ) {
+                        echo ' &middot; ' . esc_html( implode( ' · ', $biz_bits ) );
+                    }
+                    ?>
+                </p>
+            <?php endif; ?>
         </div>
         <?php
         return ob_get_clean();

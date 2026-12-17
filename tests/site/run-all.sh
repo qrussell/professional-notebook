@@ -58,14 +58,14 @@ API_SUITES=(stay_in_touch_test api_test roles_test portal_test organize_test for
   board_test mealplan_test block_settings_test)
 UI_SUITES=(browser_check portal_ui stay_in_touch_ui invite_ui notes_ui organize_ui formats_ui comments_ui
   alerts_ui invite_link_ui card_ui wizard_ui media_ui media_off_ui table_ui board_ui mealplan_ui
-  bookmarks_ui block_settings_ui app_page_ui)
+  bookmarks_ui block_settings_ui app_page_ui navigation_ui)
 
 if [ "$WHAT" = divi ]; then
   [ -f "${DIVI_ZIP:-}" ] || { echo "Set DIVI_ZIP to a Divi theme zip"; exit 1; }
   setup
   rm -rf "$ROOT/site/wp-content/themes/Divi" && unzip -q -o "$DIVI_ZIP" -d "$ROOT/site/wp-content/themes/" \
     || { echo "Could not unzip $DIVI_ZIP"; exit 1; }
-  php -r '$_SERVER["HTTP_HOST"]="localhost:8099"; $_SERVER["REQUEST_URI"]="/"; require getenv("SITE_ROOT")."/site/wp-load.php"; switch_theme("Divi"); echo "Theme: ", wp_get_theme()->get("Name"), " ", wp_get_theme()->get("Version"), "\n";' 2>/dev/null
+  php -r '$_SERVER["HTTP_HOST"]="localhost:8099"; $_SERVER["REQUEST_URI"]="/"; require getenv("SITE_ROOT")."/site/wp-load.php"; switch_theme("Divi"); update_option("pronb_page_layout", "theme"); echo "Theme: ", wp_get_theme()->get("Name"), " ", wp_get_theme()->get("Version"), "\n";' 2>/dev/null
   # Divi 4 sends the first request after activation to its onboarding page; take that redirect now.
   curl -s -o /dev/null http://localhost:8099/ || true
   : > "$ROOT/site/wp-content/debug.log"

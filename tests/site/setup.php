@@ -22,6 +22,7 @@ update_option('pronb_invite_existing', 'add');
 foreach ($creds as $u=>$c) { $pw = WP_Application_Passwords::create_new_application_password($c['id'], ['name'=>'test']); $creds[$u]['app'] = $pw[0]; }
 wp_insert_post(['post_title'=>'Pro','post_name'=>'pro','post_content'=>'[professional_notebook_app]','post_status'=>'publish','post_type'=>'page']);
 update_option('pronb_app_login_url', home_url('/pro/'));
+update_option('pronb_page_layout', 'app'); // Divi runs switch to 'theme' (run-all.sh divi).
 if ($fn) {
     wp_insert_post(['post_title'=>'Family','post_name'=>'family','post_content'=>'[family_notebook_app]','post_status'=>'publish','post_type'=>'page']);
     update_option('famnb_app_login_url', home_url('/family/'));

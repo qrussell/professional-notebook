@@ -461,7 +461,7 @@ td.is-number .pn-cell-input { text-align: right; min-width: 70px; }
 .pn-crumbs .pn-crumb { min-width: 0; flex-shrink: 1; }
 .pn-crumbs .pn-crumb-sep { flex-shrink: 0; }
 /* In a narrow theme column the trail has no room: show only the title. */
-@container (max-width: 240px) { .pn-crumbs { display: none; } }
+@container (max-width: 240px) { .pn-crumbs:not(.pn-crumbs-inline) { display: none; } .pn-crumbs-inline .pn-crumb, .pn-crumbs-inline .pn-crumb-sep { display: none; } }
 .pn-crumb { background: none; border: none; color: inherit; padding: 2px 6px; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); text-underline-offset: 3px; border-radius: 6px; cursor: pointer; font-size: 13px; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .pn-crumb:hover { background: rgba(255,255,255,.18); text-decoration: underline; }
 .pn-crumb-sep { opacity: .6; display: inline-flex; }
