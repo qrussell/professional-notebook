@@ -1603,6 +1603,14 @@ function pronb_inject_pwa_meta_tags() {
 }
 
 /**
+ * License for updates (Cielo License Server). Only in the builds published on
+ * GitHub and GitLab; the WordPress.org build leaves it out.
+ */
+if ( file_exists( PRONB_PLUGIN_DIR . 'includes/license.php' ) ) {
+    require_once PRONB_PLUGIN_DIR . 'includes/license.php';
+}
+
+/**
  * GitHub updater. Only in the builds published on GitHub and GitLab; the
  * WordPress.org build leaves this file out and is updated by WordPress.org.
  */
