@@ -3,7 +3,8 @@
 // nothing unless wp-content/license-mock.json exists. The JSON holds the latest version, the
 // licenses, a log of what was sent and switches:
 //   down          every address fails (network error)
-//   down_primary  licenses.cielocloud.org answers 503, the cielocloud.org fallback works
+//   fallback      the plugin is given a first address, licenses.cielocloud.org, before cielocloud.org
+//   down_primary  that first address answers 503, so cielocloud.org is asked next
 //   bad_sig       answers are signed with a key the plugin does not know
 //   tamper        the answer is changed after signing
 //   sha           package_sha256 to announce (default: the real hash of the pretend zip)
@@ -34,6 +35,14 @@ add_filter( 'pronb_license_public_keys', function ( $keys ) {
 		$keys[ $state['kid'] ] = $state['pk'];
 	}
 	return $keys;
+} );
+
+add_filter( 'pronb_license_servers', function ( $servers ) {
+	$state = pronb_mock_state();
+	if ( $state && ! empty( $state['fallback'] ) ) {
+		array_unshift( $servers, 'https://licenses.cielocloud.org/wp-json/cielo-licenses/v1/' );
+	}
+	return $servers;
 } );
 
 function pronb_mock_sign( $state, $action, $domain, $out ) {

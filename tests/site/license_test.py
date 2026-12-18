@@ -83,10 +83,10 @@ r, loc = license_post(admin, 'activate', license_email='not-an-email', license_k
 check('an invalid email is refused before asking the server', 'Enter the email' in loc and mock()['log'][-1]['email'] == 'someone@else.test', loc)
 
 # Signatures: an answer signed with another key, or changed after signing, is not trusted.
-switch(bad_sig=True)
+switch(bad_sig=True, fallback=True)
 r, loc = license_post(admin, 'activate', license_email='pat@example.test', license_key=KEY)
 check('an answer signed with an unknown key is refused', 'did not answer' in loc and php("echo pronb_license_is_active() ? 'yes' : 'no';") == 'no', loc)
-check('and the fallback address was tried too', [e['_host'] for e in mock()['log'][-2:]] == ['licenses.cielocloud.org', 'cielocloud.org'], mock()['log'][-2:])
+check('and a second address, when there is one, was tried too', [e['_host'] for e in mock()['log'][-2:]] == ['licenses.cielocloud.org', 'cielocloud.org'], mock()['log'][-2:])
 switch(bad_sig=None, tamper=True)
 r, loc = license_post(admin, 'activate', license_email='pat@example.test', license_key=KEY)
 check('an answer changed after signing is refused', 'did not answer' in loc and php("echo pronb_license_is_active() ? 'yes' : 'no';") == 'no', loc)
@@ -95,10 +95,11 @@ m = mock(); m['licenses'][KEY]['site'] = ''; set_mock(m)
 
 switch(down_primary=True)
 r, loc = license_post(admin, 'activate', license_email='pat@example.test', license_key=KEY)
-check('when licenses.cielocloud.org is down the cielocloud.org fallback answers', 'License activated' in loc and mock()['log'][-1]['_host'] == 'cielocloud.org', (loc, mock()['log'][-1]))
-switch(down_primary=None)
+check('when the first address is down the next one answers', 'License activated' in loc and mock()['log'][-1]['_host'] == 'cielocloud.org', (loc, mock()['log'][-1]))
+switch(down_primary=None, fallback=None)
 sent = mock()['log'][-1]
 check('only key, email, domain, product and version are sent, as JSON', set(sent) - {'_action', '_type', '_host'} == {'license_key', 'email', 'domain', 'plugin', 'version'} and sent['_type'] == 'application/json' and sent['_action'] == 'activate', sent)
+check('without extra addresses only cielocloud.org is asked', php("echo implode(',', (array) apply_filters('pronb_license_servers', array(PRONB_LICENSE_SERVER)));") == 'https://cielocloud.org/wp-json/cielo-licenses/v1/', '')
 check('the site is sent as its domain', sent['domain'] == 'localhost:8099', sent['domain'])
 check('the server locks the license to this site', mock()['licenses'][KEY]['site'] == 'localhost:8099', '')
 page = admin.get(SETTINGS).text

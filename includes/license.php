@@ -26,11 +26,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/class-pronb-license-client.php';
 
-/** The license server's License API address. The fallback on cielocloud.org is tried when it can't be reached. */
+/** The license server's License API address (Quentin, 2026-12-18). Fallback addresses can be added to the list in pronb_license_client(). */
 if ( ! defined( 'PRONB_LICENSE_SERVER' ) ) {
-	define( 'PRONB_LICENSE_SERVER', 'https://licenses.cielocloud.org/wp-json/cielo-licenses/v1/' );
+	define( 'PRONB_LICENSE_SERVER', 'https://cielocloud.org/wp-json/cielo-licenses/v1/' );
 }
-define( 'PRONB_LICENSE_FALLBACK', 'https://cielocloud.org/wp-json/cielo-licenses/v1/' );
 /** This plugin's product slug on the license server. */
 define( 'PRONB_LICENSE_PRODUCT', 'professional-notebook' );
 /** Where people get a key: the License key section of the plugin's site, which links on to cielocloud.org. */
@@ -65,7 +64,7 @@ function pronb_license_client() {
 	if ( null === $client ) {
 		$client = new PRONB_License_Client(
 			array(
-				'servers'     => array( PRONB_LICENSE_SERVER, PRONB_LICENSE_FALLBACK ),
+				'servers'     => array( PRONB_LICENSE_SERVER ),
 				'public_keys' => pronb_license_public_keys(),
 				'product'     => PRONB_LICENSE_PRODUCT,
 				'file'        => PRONB_PLUGIN_FILE,
