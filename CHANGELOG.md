@@ -4,6 +4,32 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
+## 1.0.0-beta.3 (2026-12-18)
+
+The third beta of 1.0.0: the notebook gets its own app screen, a simpler workspace bar and home, and updates now come with a license from Cielo Cloud. Like the earlier betas, it is published on GitLab and GitHub only. Install it from the zip: sites on a beta are not offered later betas automatically.
+
+### New
+
+- **Its own app screen.** The notebook page can now show as a full-width app screen with a small link back to the site, so the theme and page-builder content no longer get in the way. Choose **App screen** (recommended) or **Inside my theme** under Settings > Notebook page. Sites that already have a notebook page stay inside their theme until you switch.
+- **One workspace bar and a workspace home.** A workspace switcher replaces the Switch Workspace and Workspaces buttons. Search, Coming up and Manage Access are icons in the bar. Each workspace opens on a home that shows the next dates and the recently changed notes.
+- **Owner portal menu by topic.** On a laptop the portal has a side menu grouped into Clients, Your brand and Settings, and on a phone a menu button. The portal is one tap away from the workspace menu and the Account sheet.
+- **Branded sign-in card.** The sign-in card shows the business logo, app name, welcome text, accent colour and background image, with a "Provided by" line giving the business name, phone and email.
+- **The setup checklist ticks itself.** Portal Home ticks every setup step that is already done, wherever it was done, shows how many are left, and hides once all are done. The setup wizard now starts at step 2 right after the owner chooses a password.
+- **License for updates.** A new **License** box on the Professional Notebook settings page. **Get license** sends the email you enter and this site's address to Cielo Cloud's license server at https://cielocloud.org/. Once you click the link in the email, the license turns on by itself, with no key to copy. You can also type a key you already have. One license works on one site at a time: to move it, deactivate it on the old site first. The plugin works the same without a license; only updates need one. Free licenses claimed during 2027 include lifetime updates, meaning for as long as Cielo Cloud offers them. Cielo Cloud may stop support or updates at its sole discretion, after giving at least one year's notice. Found a problem? Anyone can report it at https://github.com/qrussell/professional-notebook/issues.
+
+### Fixes
+
+- **Checklist categories keep their order.** Checklists and chore charts show categories in the order they were written, instead of A to Z. Edit Layout has a **Category order** list to move them.
+
+### Under the hood
+
+- **Updates come from Cielo Cloud's license server, not GitHub.** The plugin accepts only answers signed with Cielo Cloud's key, and installs an update only when the zip matches the checksum the server gives. Nothing is sent while no license is saved. GitHub still provides the release notes in View details. All of this is listed in readme.txt under External services.
+
+### Upgrading
+
+- Install this beta from its zip, as before. From this version on, new versions arrive through the license server, and only for full releases (not betas).
+- Free licenses can be claimed from January 1, 2027.
+
 ## 1.0.0-beta.2 (2026-12-13)
 
 The second beta of 1.0.0: easier to put on a page, and tidier lists under any theme. Like beta.1, it is published on GitLab and GitHub only. Install it from the zip: sites on a beta are not offered later betas automatically.
