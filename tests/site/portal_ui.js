@@ -152,7 +152,7 @@ const mails = (to) => fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').trim()
   // 9. Staff see only the pages they may use.
   const s = await login('staff', 'staff-pass-123');
   await s.goto(U + '/pro/#/portal/home'); await s.waitForTimeout(2500);
-  const nav = await s.locator('.pn-portal-nav').innerText();
+  const nav = await s.locator('.pn-portal-side').innerText();
   check('staff see Home, Shared workspaces and Members only', nav.includes('Shared workspaces') && nav.includes('Members') && !nav.includes('Branding') && !nav.includes('Email') && !nav.includes('Announcements'), nav);
   await s.goto(U + '/pro/#/portal/branding'); await s.waitForTimeout(1500);
   check('staff opening the Branding address get the Home page instead', await s.locator('#pn-br-name').count() === 0);

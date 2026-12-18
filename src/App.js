@@ -7,6 +7,7 @@ import InviteCard, { inviteTokenFromUrl } from './components/InviteCard';
 import { JoinWithCode, joinCodeFromUrl, clearJoinCode } from './components/Invite';
 import FirstRunWizard, { WIZARD_SKIP_KEY } from './components/FirstRunWizard';
 import Portal from './components/portal/Portal';
+import { switcherStyles } from './components/WorkspaceSwitcher';
 import { textOn } from './components/portal/common';
 import { OfflineToggleButton, OfflinePrompt, OfflineDialog, OfflineStatusBar, offlineStyles } from './components/OfflineBar';
 import * as offline from './offline';
@@ -197,6 +198,7 @@ const App = () => {
                 }
                 ${offlineStyles}
                 ${uiStyles}
+                ${switcherStyles}
                 ${noteToolbarStyles}
                 ${stayInTouchStyles}
                 ${portalStyles}
@@ -253,8 +255,14 @@ const App = () => {
                     <WorkspaceView 
                         key={activeWorkspace.id}
                         workspace={activeWorkspace} 
+                        workspaces={workspaces}
+                        appName={(me && me.brand && me.brand.app_name) || ''}
                         onBack={() => navigate({})} 
                         onWorkspaceChange={(patch) => setWorkspaces(list => list.map(w => String(w.id) === String(patch.id) ? { ...w, ...patch } : w))}
+                        extraActions={[
+                            { label: __('Portal', 'professional-notebook'), icon: '⚙️', onClick: () => navigate({ portal: 'home' }), hidden: !(me && me.can && me.can.manage_workspaces) },
+                            { label: __('Account', 'professional-notebook'), icon: '👤', onClick: () => setShowAccount(true) },
+                        ]}
                     />
                 ) : (
                     <div className="pn-app-list-padding">
@@ -280,7 +288,7 @@ const App = () => {
             )}
 
             {showOfflineDialog && <OfflineDialog onClose={() => setShowOfflineDialog(false)} />}
-            {showAccount && <AccountSheet onClose={() => setShowAccount(false)} />}
+            {showAccount && <AccountSheet onClose={() => setShowAccount(false)} onPortal={me && me.can && me.can.manage_workspaces ? () => { setShowAccount(false); navigate({ portal: 'home' }); } : null} />}
 
             {/* NEW: iOS Install Modal Overlay */}
             {showInstallModal && (
