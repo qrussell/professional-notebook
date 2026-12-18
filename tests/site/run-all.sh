@@ -55,7 +55,7 @@ php_errors() {
 
 API_SUITES=(stay_in_touch_test api_test roles_test portal_test organize_test formats_test snippets_test
   templates_test dates_test comments_test alerts_test invite_link_test card_test media_test table_test
-  board_test mealplan_test block_settings_test)
+  board_test mealplan_test block_settings_test license_test)
 UI_SUITES=(browser_check portal_ui stay_in_touch_ui invite_ui notes_ui organize_ui formats_ui comments_ui
   alerts_ui invite_link_ui card_ui wizard_ui media_ui media_off_ui table_ui board_ui mealplan_ui
   bookmarks_ui block_settings_ui app_page_ui checklist_order_ui navigation_ui)

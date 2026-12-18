@@ -60,6 +60,17 @@ foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offli
 	delete_option( 'pronb_' . $pronb_option );
 }
 delete_option( 'pronb_data_version' );
+
+// License (GitHub builds): free it on the license server so it can be used on another
+// site, then forget it (the client deletes the option, and so does the line below).
+if ( file_exists( __DIR__ . '/includes/license.php' ) ) {
+	if ( ! defined( 'PRONB_PLUGIN_FILE' ) ) {
+		define( 'PRONB_PLUGIN_FILE', __DIR__ . '/professional-notebook.php' );
+	}
+	require_once __DIR__ . '/includes/license.php';
+	pronb_license_client()->deactivate();
+}
+delete_option( 'pronb_license' );
 // Workspace cards: one option per workspace.
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
 $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'pronb_ws_card_' ) . '%' ) );

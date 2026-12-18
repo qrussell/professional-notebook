@@ -11,6 +11,7 @@
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       professional-notebook
+ * Update URI:        https://professional-notebook.cielocloud.org/
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -1062,6 +1063,7 @@ function pronb_render_admin_settings() {
 
         <?php pronb_render_app_page_box(); ?>
         <?php pronb_render_owner_box(); ?>
+        <?php if ( function_exists( 'pronb_render_license_box' ) ) { pronb_render_license_box(); } ?>
         
         <form method="post" action="options.php">
             <?php 

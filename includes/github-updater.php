@@ -3,8 +3,10 @@
  * GitHub updater for Professional Notebook.
  *
  * Shipped only in the zips published as GitHub and GitLab releases, so sites
- * that installed Professional Notebook from there keep getting updates. The
- * WordPress.org build (bin/build-zip.sh --wporg) leaves this file out.
+ * that installed Professional Notebook from there keep getting updates. New
+ * versions and their downloads come from the Cielo License Server and need a
+ * license (license.php); GitHub's release notes fill the "View details" popup.
+ * The WordPress.org build (bin/build-zip.sh --wporg) leaves this file out.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -24,80 +26,14 @@ define( 'PRONB_GITHUB_REPO', 'qrussell/professional-notebook' );
 require_once __DIR__ . '/class-pronb-update-details.php';
 PRONB_Update_Details::init();
 
+// New versions and downloads come from the license server (includes/license.php).
+require_once __DIR__ . '/license.php';
+
 /**
- * 1. Check GitHub for new releases
+ * 1. New versions come from the license server (includes/license.php), not from
+ * GitHub: PRONB_License_Client adds the update, with a download link only for a
+ * site with an active license. GitHub is still read for the "View details" popup.
  */
-add_filter( 'pre_set_site_transient_update_plugins', 'pronb_check_for_github_updates' );
-function pronb_check_for_github_updates( $transient ) {
-    if ( ! is_object( $transient ) ) {
-        return $transient;
-    }
-
-    $plugin_slug = plugin_basename( PRONB_PLUGIN_FILE );
-    // WordPress only fills "checked" after wordpress.org answers. If that
-    // request fails (firewall, outage), still check GitHub using our own header.
-    if ( ! empty( $transient->checked[ $plugin_slug ] ) ) {
-        $current_version = $transient->checked[ $plugin_slug ];
-    } else {
-        $header = get_file_data( PRONB_PLUGIN_FILE, array( 'Version' => 'Version' ) );
-        $current_version = $header['Version'];
-    }
-
-    // Query the GitHub API for the latest release
-    $github_api_url = 'https://api.github.com/repos/' . PRONB_GITHUB_REPO . '/releases/latest';
-    $response = wp_remote_get( $github_api_url, array(
-        'headers' => array(
-            'Accept' => 'application/vnd.github.v3+json',
-            'User-Agent' => 'WordPress/' . get_bloginfo( 'version' ) . '; ' . home_url()
-        )
-    ) );
-
-    if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) !== 200 ) {
-        $GLOBALS['pronb_github_update_check_failed'] = true;
-        // Keep the "View details" link even when GitHub can't be reached
-        // (rate limits on shared hosting are common).
-        return pronb_add_no_update_entry( $transient );
-    }
-
-    $release_data = json_decode( wp_remote_retrieve_body( $response ) );
-
-    if ( empty( $release_data ) || empty( $release_data->tag_name ) ) {
-        return pronb_add_no_update_entry( $transient );
-    }
-
-    if ( ! empty( $release_data ) && ! empty( $release_data->tag_name ) ) {
-        // Remove the 'v' from the tag name if present (e.g., 'v1.1.2' becomes '1.1.2')
-        $latest_version = ltrim( $release_data->tag_name, 'v' );
-
-        // If the GitHub version is higher than our current installed version...
-        if ( version_compare( $current_version, $latest_version, '<' ) ) {
-            $plugin_info = new stdClass();
-            $plugin_info->slug = current( explode( '/', $plugin_slug ) );
-            $plugin_info->plugin = $plugin_slug;
-            $plugin_info->new_version = $latest_version;
-            $plugin_info->url = $release_data->html_url;
-            $plugin_info->icons = PRONB_Update_Details::icons();
-
-            // CRITICAL: Look for an attached .zip file in the release assets
-            if ( ! empty( $release_data->assets ) && isset( $release_data->assets[0]->browser_download_url ) ) {
-                $plugin_info->package = $release_data->assets[0]->browser_download_url;
-            } else {
-                // Fallback to the raw source code zip (Not recommended if you use React/build folders)
-                $plugin_info->package = $release_data->zipball_url;
-            }
-
-            $transient->response[$plugin_slug] = $plugin_info;
-            unset( $transient->no_update[ $plugin_slug ] );
-        } else {
-            // Up to date: listing the plugin under no_update gives its Plugins
-            // row a "View details" link, as WordPress.org plugins have.
-            unset( $transient->response[ $plugin_slug ] );
-            $transient = pronb_add_no_update_entry( $transient, $latest_version );
-        }
-    }
-
-    return $transient;
-}
 
 /**
  * Lists Professional Notebook under no_update in the update_plugins transient, unless
@@ -113,6 +49,12 @@ function pronb_add_no_update_entry( $transient, $version = null ) {
         return $transient;
     }
     $plugin_file = plugin_basename( PRONB_PLUGIN_FILE );
+    // The license client's entries carry no icons: add ours.
+    foreach ( array( 'response', 'no_update' ) as $list ) {
+        if ( isset( $transient->{$list}[ $plugin_file ] ) && is_object( $transient->{$list}[ $plugin_file ] ) && empty( $transient->{$list}[ $plugin_file ]->icons ) ) {
+            $transient->{$list}[ $plugin_file ]->icons = PRONB_Update_Details::icons();
+        }
+    }
     if ( isset( $transient->response[ $plugin_file ] ) ) {
         return $transient;
     }
@@ -202,7 +144,10 @@ function pronb_github_plugin_info( $res, $action, $args ) {
     if ( $released > 0 ) {
         $res->last_updated = gmdate( 'Y-m-d g:ia \\G\\M\\T', $released );
     }
-    $res->download_link  = ( ! empty( $release_data->assets ) && isset( $release_data->assets[0]->browser_download_url ) ) ? $release_data->assets[0]->browser_download_url : '';
+    // Only the update check asks the license server; reuse its answer here.
+    $updates             = get_site_transient( 'update_plugins' );
+    $basename            = plugin_basename( PRONB_PLUGIN_FILE );
+    $res->download_link  = ( is_object( $updates ) && isset( $updates->response[ $basename ]->package ) ) ? (string) $updates->response[ $basename ]->package : '';
     $res->icons          = array( '1x' => PRONB_PLUGIN_URL . 'assets/icon-192.png', '2x' => PRONB_PLUGIN_URL . 'assets/icon-512.png' );
     $res->sections       = array(
         'description' => '<p>' . esc_html__( 'A branded, private notebook a business hosts on its own website for its clients: workspaces, folders, notes, checklists, chore charts and recipes in an app your family can install on their phones.', 'professional-notebook' ) . '</p>'
@@ -253,7 +198,7 @@ function pronb_release_notes_html( $markdown ) {
 /**
  * 3. "Check for updates" link on the Plugins page row.
  *
- * WordPress only asks GitHub every 12 hours, so this link lets an admin ask
+ * WordPress only asks the license server every 12 hours, so this link lets an admin ask
  * right away. It clears WordPress's cached update data, runs the check, and
  * comes back to the Plugins page with a notice saying what it found.
  */
@@ -277,18 +222,40 @@ function pronb_handle_check_for_updates() {
     }
     check_admin_referer( 'pronb_check_for_updates' );
 
-    $GLOBALS['pronb_github_update_check_failed'] = false;
-    delete_site_transient( 'update_plugins' );
-    wp_update_plugins();
-
+    $client   = pronb_license_client();
+    $license  = $client->get();
     $basename = plugin_basename( PRONB_PLUGIN_FILE );
-    $updates  = get_site_transient( 'update_plugins' );
-    if ( ! empty( $GLOBALS['pronb_github_update_check_failed'] ) ) {
-        $result = 'error';
-    } elseif ( is_object( $updates ) && isset( $updates->response[ $basename ] ) ) {
-        $result = 'update';
+    if ( '' === $license['key'] || $client->site() !== $license['site'] ) {
+        // Nothing is sent to the license server without a license for this site,
+        // and an update found earlier (before a move to this domain) is dropped.
+        $updates = get_site_transient( 'update_plugins' );
+        if ( is_object( $updates ) && isset( $updates->response[ $basename ] ) ) {
+            unset( $updates->response[ $basename ] );
+            set_site_transient( 'update_plugins', $updates );
+        }
+        $result = 'nolicense';
     } else {
-        $result = 'none';
+        $data = $client->check( true );
+        delete_site_transient( 'update_plugins' );
+        wp_update_plugins();
+        $updates = get_site_transient( 'update_plugins' );
+        if ( ! is_object( $updates ) || empty( $updates->checked[ $basename ] ) ) {
+            // WordPress saves nothing when api.wordpress.org can't be reached (firewall,
+            // outage). Save this plugin's entry anyway, from the answer just received.
+            $header  = get_file_data( PRONB_PLUGIN_FILE, array( 'Version' => 'Version' ) );
+            $updates = is_object( $updates ) ? $updates : new stdClass();
+            $updates->last_checked = time();
+            $updates->checked      = array_merge( isset( $updates->checked ) ? (array) $updates->checked : array(), array( $basename => $header['Version'] ) );
+            set_site_transient( 'update_plugins', $updates ); // The license client adds the update here.
+            $updates = get_site_transient( 'update_plugins' );
+        }
+        if ( null === $data ) {
+            $result = 'licenseerror';
+        } elseif ( is_object( $updates ) && isset( $updates->response[ $basename ] ) ) {
+            $result = empty( $updates->response[ $basename ]->package ) ? 'notactive' : 'update';
+        } else {
+            $result = 'none';
+        }
     }
 
     wp_safe_redirect( add_query_arg( 'pronb_update_check', $result, self_admin_url( 'plugins.php' ) ) );
@@ -309,14 +276,26 @@ function pronb_check_for_updates_notice() {
         /* translators: %s: new version number */
         $message = sprintf( __( 'Professional Notebook %s is available. Use "update now" below.', 'professional-notebook' ), $version );
         $class = 'notice-warning';
+    } elseif ( 'nolicense' === $result ) {
+        $message = __( 'Professional Notebook gets updates with a license. Add yours on the Professional Notebook settings page to check for new versions.', 'professional-notebook' );
+        $class = 'notice-warning';
+    } elseif ( 'notactive' === $result ) {
+        $updates = get_site_transient( 'update_plugins' );
+        $basename = plugin_basename( PRONB_PLUGIN_FILE );
+        $version = isset( $updates->response[ $basename ]->new_version ) ? $updates->response[ $basename ]->new_version : '';
+        $client  = pronb_license_client();
+        $status  = $client->is_active() ? 'no_updates' : $client->get()['status'];
+        /* translators: 1: new version number, 2: why it can't be installed */
+        $message = sprintf( __( 'Professional Notebook %1$s is available. %2$s', 'professional-notebook' ), $version, $client->status_text( $status ) );
+        $class = 'notice-warning';
+    } elseif ( 'licenseerror' === $result ) {
+        $message = __( 'Professional Notebook could not reach the license server to check for updates. Please try again later.', 'professional-notebook' );
+        $class = 'notice-error';
     } elseif ( 'none' === $result ) {
         $data = get_file_data( PRONB_PLUGIN_FILE, array( 'Version' => 'Version' ) );
         /* translators: %s: installed version number */
         $message = sprintf( __( 'Professional Notebook is up to date (version %s).', 'professional-notebook' ), $data['Version'] );
         $class = 'notice-success';
-    } elseif ( 'error' === $result ) {
-        $message = __( 'Professional Notebook could not reach GitHub to check for updates. Please try again later.', 'professional-notebook' );
-        $class = 'notice-error';
     } else {
         return;
     }

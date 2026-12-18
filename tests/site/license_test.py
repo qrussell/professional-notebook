@@ -1,0 +1,195 @@
+"""License for updates (GitHub build): the License box, activation by email + key, one site at a
+time, moving to another domain, update downloads only with an active license, what is sent,
+signed answers only, the fallback address, the zip's checksum, plan and includes.
+Uses the pretend Cielo License Server in license-mock.php (wp-content/license-mock.json)."""
+import html, json, os, re, subprocess, sys, requests
+from urllib.parse import unquote_plus
+
+SITE = 'http://localhost:8099'
+ROOT = os.environ.get('SITE_ROOT', '/tmp/pronb-site')
+MOCK = ROOT + '/site/wp-content/license-mock.json'
+SETTINGS = SITE + '/wp-admin/admin.php?page=professional-notebook'
+results = []
+def check(name, cond, info=''):
+    results.append((name, bool(cond))); print(('PASS' if cond else 'FAIL'), name, '' if cond else info)
+
+def php(code):
+    open('/tmp/pronb-lic.php', 'w').write("<?php $_SERVER['HTTP_HOST']='localhost:8099'; $_SERVER['REQUEST_URI']='/'; require '%s/site/wp-load.php'; %s" % (ROOT, code))
+    return subprocess.run(['php', '/tmp/pronb-lic.php'], capture_output=True, text=True).stdout.strip()
+
+def mock(): return json.load(open(MOCK))
+def set_mock(m): json.dump(m, open(MOCK, 'w'))
+def switch(**kw):
+    m = mock()
+    for k, v in kw.items():
+        if v is None: m.pop(k, None)
+        else: m[k] = v
+    set_mock(m)
+
+def login(user, pw):
+    s = requests.Session()
+    s.post(SITE + '/wp-login.php', data={'log': user, 'pwd': pw, 'wp-submit': 'Log In', 'testcookie': '1'}, cookies={'wordpress_test_cookie': 'WP Cookie check'})
+    return s
+
+def license_post(s, do, **extra):
+    page = s.get(SETTINGS).text
+    m = re.search(r'name="pronb_license_nonce" value="([^"]+)"', page)
+    data = {'action': 'pronb_license', 'pronb_license_nonce': m.group(1) if m else '', 'do': do}
+    data.update(extra)
+    r = s.post(SITE + '/wp-admin/admin-post.php', data=data, allow_redirects=False)
+    return r, unquote_plus(unquote_plus(r.headers.get('Location', '')))
+
+def check_updates(s):
+    page = s.get(SITE + '/wp-admin/plugins.php').text
+    m = re.search(r'href="([^"]*pronb_check_for_updates=1[^"]*)"', page)
+    r = s.get(html.unescape(m.group(1)), allow_redirects=False)
+    return r.headers.get('Location', '')
+
+def fresh_check():
+    php("delete_transient('cls_client_' . md5('pronb_license'));")
+
+def package():
+    return php("$u = get_site_transient('update_plugins'); $b = plugin_basename(PRONB_PLUGIN_FILE); echo isset($u->response[$b]) ? 'UPD:' . $u->response[$b]->package : 'NONE';")
+
+KEY = 'PN-FREE-1234-ABCD'
+PKG = 'https://licenses.cielocloud.org/download/test.zip'
+set_mock({'github_version': '99.0.0', 'log': [], 'licenses': {
+    KEY: {'email': 'Pat@Example.test', 'site': '', 'expires': '2027-12-31', 'plan': 'free', 'includes': 'updates,templates'},
+    'PN-PAID-5678-EFGH': {'email': 'pat@example.test', 'site': 'other.example', 'expires': 'lifetime', 'plan': 'lifetime', 'includes': 'updates'},
+    'PN-OLD-0000-ZZZZ': {'email': 'pat@example.test', 'site': '', 'expires': '2020-01-01'}}})
+php("delete_option('pronb_license'); delete_site_transient('update_plugins'); delete_transient('cls_client_' . md5('pronb_license'));")
+
+admin = login('admin', 'admin-pass-123')
+page = admin.get(SETTINGS).text
+check('the settings page has the License box', 'id="pronb-license"' in page and 'License key' in page, '')
+check('it links to the key page and to GitHub issues', 'professional-notebook.cielocloud.org/#license' in page and 'github.com/qrussell/professional-notebook/issues' in page, '')
+check('it says which site address is sent', 'localhost:8099' in page, '')
+check('it shows the license terms (sole discretion, a year\'s notice)', 'sole discretion' in page and 'one year' in page.replace('&#039;', "'"), '')
+check('the Plugins row offers "Add license for updates"', 'Add license for updates' in admin.get(SITE + '/wp-admin/plugins.php').text, '')
+check('the plugin header names its own update address', 'Update URI:        https://professional-notebook.cielocloud.org/' in open(ROOT + '/site/wp-content/plugins/professional-notebook/professional-notebook.php').read(), '')
+check('nothing is sent to the license server while no license is saved', mock()['log'] == [], mock()['log'])
+
+loc = check_updates(admin)
+check('without a license Check for updates asks for one', 'pronb_update_check=nolicense' in loc, loc)
+check('and no update is offered', package() == 'NONE', package())
+check('GitHub is not asked for new versions', php("echo pronb_license_client() instanceof PRONB_License_Client ? 'ok' : 'no';") == 'ok' and not php("echo has_filter('pre_set_site_transient_update_plugins', 'pronb_check_for_github_updates') ? 'yes' : '';"), '')
+check('still nothing sent to the license server', mock()['log'] == [], mock()['log'])
+
+r, loc = license_post(admin, 'activate', license_email='pat@example.test', license_key='WRONG-KEY')
+check('an unknown key is refused', 'not found' in loc, loc)
+r, loc = license_post(admin, 'activate', license_email='someone@else.test', license_key=KEY)
+check('a key with another email is refused', 'different email' in loc, loc)
+r, loc = license_post(admin, 'activate', license_email='not-an-email', license_key=KEY)
+check('an invalid email is refused before asking the server', 'Enter the email' in loc and mock()['log'][-1]['email'] == 'someone@else.test', loc)
+
+# Signatures: an answer signed with another key, or changed after signing, is not trusted.
+switch(bad_sig=True, fallback=True)
+r, loc = license_post(admin, 'activate', license_email='pat@example.test', license_key=KEY)
+check('an answer signed with an unknown key is refused', 'did not answer' in loc and php("echo pronb_license_is_active() ? 'yes' : 'no';") == 'no', loc)
+check('and a second address, when there is one, was tried too', [e['_host'] for e in mock()['log'][-2:]] == ['licenses.cielocloud.org', 'cielocloud.org'], mock()['log'][-2:])
+switch(bad_sig=None, tamper=True)
+r, loc = license_post(admin, 'activate', license_email='pat@example.test', license_key=KEY)
+check('an answer changed after signing is refused', 'did not answer' in loc and php("echo pronb_license_is_active() ? 'yes' : 'no';") == 'no', loc)
+switch(tamper=None)
+m = mock(); m['licenses'][KEY]['site'] = ''; set_mock(m)
+
+switch(down_primary=True)
+r, loc = license_post(admin, 'activate', license_email='pat@example.test', license_key=KEY)
+check('when the first address is down the next one answers', 'License activated' in loc and mock()['log'][-1]['_host'] == 'cielocloud.org', (loc, mock()['log'][-1]))
+switch(down_primary=None, fallback=None)
+sent = mock()['log'][-1]
+check('only key, email, domain, product and version are sent, as JSON', set(sent) - {'_action', '_type', '_host'} == {'license_key', 'email', 'domain', 'plugin', 'version'} and sent['_type'] == 'application/json' and sent['_action'] == 'activate', sent)
+check('without extra addresses only cielocloud.org is asked', php("echo implode(',', (array) apply_filters('pronb_license_servers', array(PRONB_LICENSE_SERVER)));") == 'https://cielocloud.org/wp-json/cielo-licenses/v1/', '')
+check('the site is sent as its domain', sent['domain'] == 'localhost:8099', sent['domain'])
+check('the server locks the license to this site', mock()['licenses'][KEY]['site'] == 'localhost:8099', '')
+page = admin.get(SETTINGS).text
+check('the box shows Active, the plan and the end date', 'Active on this site' in page and 'Plan: free (updates, templates)' in page and 'Through 2027-12-31' in page, '')
+check('the key is not shown in the page', KEY not in page, '')
+check('the license includes updates and templates', php("echo pronb_license_includes('updates') && pronb_license_includes('templates') ? 'yes' : 'no';") == 'yes', '')
+check('the Plugins row no longer asks for a license', 'Add license for updates' not in admin.get(SITE + '/wp-admin/plugins.php').text, '')
+
+loc = check_updates(admin)
+check('with a license the update can be installed', 'pronb_update_check=update' in loc and package() == 'UPD:' + PKG, (loc, package()))
+check('the new version comes from the license server', mock()['log'][-1]['_action'] == 'update', mock()['log'][-1])
+dl = "$r = pronb_license_client()->download_package(false, '', null, array('plugin' => plugin_basename(PRONB_PLUGIN_FILE))); echo is_wp_error($r) ? 'ERR:' . $r->get_error_code() : (file_exists($r) ? 'FILE' : 'NO');"
+check('the update zip is downloaded when its SHA-256 matches', php(dl) == 'FILE', php(dl))
+switch(sha='0' * 64)
+check('a zip that does not match the announced SHA-256 is refused', php(dl) == 'ERR:license_package_mismatch', php(dl))
+switch(sha=None)
+
+# A plan without updates: the update is shown without a download.
+m = mock(); m['licenses'][KEY]['includes'] = 'templates'; set_mock(m)
+loc = check_updates(admin)
+check('a plan without updates gets no download', 'pronb_update_check=notactive' in loc and package() == 'UPD:', (loc, package()))
+check('and the notice says the plan lacks updates', 'does not include updates' in html.unescape(admin.get(SITE + '/wp-admin/plugins.php?pronb_update_check=notactive').text), '')
+m = mock(); m['licenses'][KEY]['includes'] = 'updates,templates'; set_mock(m)
+check_updates(admin)
+
+# A copy of the database on another domain (staging, a move) is not licensed there.
+php("$l = get_option('pronb_license'); $l['site'] = 'old.example'; update_option('pronb_license', $l, false);")
+n = len(mock()['log'])
+loc = check_updates(admin)
+check('a copied site on another domain gets no update', 'nolicense' in loc and package() == 'NONE', (loc, package()))
+check('and sends nothing for it', len(mock()['log']) == n, mock()['log'][n:])
+check('its box says to activate here', 'Not active on this site' in admin.get(SETTINGS).text, '')
+php("$l = get_option('pronb_license'); $l['site'] = 'localhost:8099'; update_option('pronb_license', $l, false);")
+
+# An announced end of support (at least a year ahead) is shown in the License box.
+switch(notice='Cielo Cloud will stop support and updates for Professional Notebook after January 31, 2029.')
+license_post(admin, 'check')
+check('an announced end of support is shown in the License box', 'will stop support and updates' in admin.get(SETTINGS).text, '')
+switch(notice=None)
+license_post(admin, 'check')
+check('and goes away when the server no longer announces it', 'will stop support and updates' not in admin.get(SETTINGS).text, '')
+
+# Server down: keep the last answer, say so; after 30 days without an answer, a notice.
+switch(down=True)
+r, loc = license_post(admin, 'check')
+check('Check now says when the server cannot be reached', 'did not answer' in loc, loc)
+check('and the license stays active', php("echo pronb_license_is_active() ? 'yes' : 'no';") == 'yes', '')
+php("$l = get_option('pronb_license'); $l['ok'] = time() - 31 * DAY_IN_SECONDS; update_option('pronb_license', $l, false);")
+check('after 30 days without an answer the box says so', 'more than 30 days' in admin.get(SETTINGS).text, '')
+switch(down=None)
+license_post(admin, 'check')
+check('and the notice goes once the server answers', 'more than 30 days' not in admin.get(SETTINGS).text, '')
+
+# Moving to another domain: activating the same key elsewhere is refused until freed here.
+m = mock(); m['licenses']['PN-PAID-5678-EFGH']['site'] = 'other.example'; set_mock(m)
+php("delete_option('pronb_license');")
+r, loc = license_post(admin, 'activate', license_email='pat@example.test', license_key='PN-PAID-5678-EFGH')
+check('a license active on another domain is refused, naming it', 'already active on other.example' in loc, loc)
+m = mock(); m['licenses']['PN-PAID-5678-EFGH']['site'] = ''; set_mock(m)   # deactivated on other.example
+r, loc = license_post(admin, 'activate', license_email='pat@example.test', license_key='PN-PAID-5678-EFGH')
+check('once freed there it activates here', 'License activated' in loc, loc)
+check('a lifetime license says Lifetime', 'Lifetime' in admin.get(SETTINGS).text, '')
+check('the earlier free key was not touched', mock()['licenses'][KEY]['site'] == 'localhost:8099', '')
+
+r, loc = license_post(admin, 'deactivate')
+check('Deactivate frees the license on the server', 'License deactivated' in loc and mock()['licenses']['PN-PAID-5678-EFGH']['site'] == '', loc)
+check('and forgets it here', php("echo get_option('pronb_license') === false ? 'gone' : 'kept';") == 'gone', '')
+
+r, loc = license_post(admin, 'activate', license_email='pat@example.test', license_key='PN-OLD-0000-ZZZZ')
+check('an expired license is refused with a clear message', 'has ended' in loc, loc)
+check('the plugin keeps working without a license', admin.get(SITE + '/pro/').status_code == 200, '')
+
+# Switching keys frees the old one first.
+m = mock(); m['licenses'][KEY]['site'] = ''; set_mock(m)
+license_post(admin, 'activate', license_email='pat@example.test', license_key=KEY)
+license_post(admin, 'activate', license_email='pat@example.test', license_key='PN-PAID-5678-EFGH')
+check('activating another key frees the first', mock()['licenses'][KEY]['site'] == '' and mock()['licenses']['PN-PAID-5678-EFGH']['site'] == 'localhost:8099', mock()['licenses'])
+# An expiry noticed by a later check stops downloads.
+m = mock(); m['licenses']['PN-PAID-5678-EFGH']['expires'] = '2020-01-01'; set_mock(m)
+r, loc = license_post(admin, 'check')
+check('a license that ended since is shown as ended', 'has ended' in admin.get(SETTINGS).text, '')
+loc = check_updates(admin)
+check('and gets no download', 'notactive' in loc and package() == 'UPD:', (loc, package()))
+
+staff = login('staff', 'staff-pass-123')
+r = staff.post(SITE + '/wp-admin/admin-post.php', data={'action': 'pronb_license', 'do': 'deactivate', 'pronb_license_nonce': 'x'}, allow_redirects=False)
+check('people who are not administrators cannot change the license', r.status_code in (302, 403) and php("echo get_option('pronb_license') ? 'kept' : 'gone';") == 'kept', r.status_code)
+
+php("delete_option('pronb_license'); delete_site_transient('update_plugins'); delete_transient('cls_client_' . md5('pronb_license'));")
+os.remove(MOCK)
+ok = sum(1 for _, c in results if c)
+print(f'{ok}/{len(results)} passed')
+sys.exit(0 if ok == len(results) else 1)
