@@ -55,10 +55,9 @@ const mails = (to) => fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').trim()
   await Promise.all([o.waitForNavigation(), o.locator('#pronb-setup-pass').press('Enter')]);
   await o.waitForTimeout(2500);
   check('after the password the owner is signed in and the setup wizard opens', o.url().includes('#/portal/setup') && await o.locator('.pn-wizard-steps').count() === 1, o.url());
-  check('the password step is already done', (await o.locator('h2').allInnerTexts()).some(t => t.includes('Your password')));
-
-  // 3. Setup wizard.
-  await o.getByRole('button', { name: 'Continue' }).click(); await o.locator('#pn-wiz-bname').first().waitFor({ timeout: 30000 }).catch(() => {});
+  // 3. Setup wizard: the password was just chosen, so it starts at step 2 with step 1 ticked.
+  await o.locator('#pn-wiz-bname').first().waitFor({ timeout: 30000 }).catch(() => {});
+  check('the password step is already done', (await o.locator('.pn-wizard-steps li').first().innerText()).includes('✓'));
   check('step 2 asks for the business', await o.locator('#pn-wiz-bname').count() === 1);
   await o.fill('#pn-wiz-bname', '');
   await o.getByRole('button', { name: 'Save and continue' }).click(); await o.waitForTimeout(500);
