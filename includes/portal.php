@@ -144,13 +144,11 @@ function pronb_setup_done_from_data() {
 	global $wpdb;
 	$owner    = pronb_notebook_owner_id();
 	$business = pronb_get_business();
-	$ws       = $wpdb->prefix . 'pronb_workspaces';
-	$members  = $wpdb->prefix . 'pronb_workspace_members';
-	$shared   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$ws} WHERE kind = 'shared'" );
-	$invited  = $shared > 0 && ( (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . pronb_invites_table() ) > 0
-		|| (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$members} m JOIN {$ws} w ON w.id = m.workspace_id WHERE w.kind = 'shared' AND m.app_role IN ('user','contributor','viewer')" ) > 0 );
+	$shared   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}pronb_workspaces WHERE kind = 'shared'" );
+	$invited  = $shared > 0 && ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', pronb_invites_table() ) ) > 0
+		|| (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}pronb_workspace_members m JOIN {$wpdb->prefix}pronb_workspaces w ON w.id = m.workspace_id WHERE w.kind = 'shared' AND m.app_role IN ('user','contributor','viewer')" ) > 0 );
 	return array(
-		'password'  => $owner > 0 && '' === (string) get_user_meta( $owner, 'pronb_setup_token', true ),
+		'password'  => $owner > 0 && empty( get_user_meta( $owner, 'pronb_setup_token', true ) ),
 		'business'  => '' !== trim( (string) ( $business['business_name'] ?? '' ) ),
 		'contact'   => '' !== trim( (string) ( $business['person_name'] ?? '' ) ),
 		'workspace' => $shared > 0,
