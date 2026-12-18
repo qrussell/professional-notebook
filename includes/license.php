@@ -48,7 +48,8 @@ define( 'PRONB_ISSUES_URL', 'https://github.com/qrussell/professional-notebook/i
  */
 function pronb_license_public_keys() {
 	$keys = array(
-		// TODO before release: the key id and public key from cielocloud.org > Licenses > Setup (Copy button).
+		// cielocloud.org > Licenses > Setup (Quentin, 2026-12-18). Key id = first 16 hex of sha256(key).
+		'ad7c779d16052891' => 'kv+yfLcH4J87JrApT/Ste+F0Pm9VWXchmKSSoe7lWWM=',
 	);
 	/** Filter for tests only: the test site's pretend server signs with its own key. */
 	return (array) apply_filters( 'pronb_license_public_keys', $keys );
