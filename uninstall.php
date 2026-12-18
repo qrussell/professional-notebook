@@ -62,25 +62,13 @@ foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offli
 delete_option( 'pronb_data_version' );
 
 // License (GitHub builds): free it on the license server so it can be used on another
-// site, then forget it. Fire and forget: uninstalling never waits for the server.
-$pronb_license = get_option( 'pronb_license' );
-if ( is_array( $pronb_license ) && ! empty( $pronb_license['key'] ) && ! empty( $pronb_license['site'] ) && 'valid' === ( $pronb_license['status'] ?? '' ) && file_exists( __DIR__ . '/includes/license.php' ) ) {
-	wp_remote_post(
-		'https://cielocloud.org/wp-json/cielo-licenses/v1/deactivate',
-		array(
-			'timeout'  => 5,
-			'blocking' => false,
-			'headers'  => array( 'Content-Type' => 'application/json' ),
-			'body'     => wp_json_encode(
-				array(
-					'license_key' => (string) $pronb_license['key'],
-					'email'       => (string) ( $pronb_license['email'] ?? '' ),
-					'domain'      => (string) $pronb_license['site'],
-					'plugin'      => 'professional-notebook',
-				)
-			),
-		)
-	);
+// site, then forget it (the client deletes the option, and so does the line below).
+if ( file_exists( __DIR__ . '/includes/license.php' ) ) {
+	if ( ! defined( 'PRONB_PLUGIN_FILE' ) ) {
+		define( 'PRONB_PLUGIN_FILE', __DIR__ . '/professional-notebook.php' );
+	}
+	require_once __DIR__ . '/includes/license.php';
+	pronb_license_client()->deactivate();
 }
 delete_option( 'pronb_license' );
 // Workspace cards: one option per workspace.

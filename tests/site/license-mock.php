@@ -1,32 +1,101 @@
 <?php
-// Test site only (mu-plugin): a pretend Cielo License Server at cielocloud.org and a pretend
-// GitHub release, used by license_test.py. Does nothing unless wp-content/license-mock.json
-// exists. The JSON holds the GitHub version, the licenses and a log of what was sent.
-add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
+// Test site only (mu-plugin): a pretend Cielo License Server, used by license_test.py. Does
+// nothing unless wp-content/license-mock.json exists. The JSON holds the latest version, the
+// licenses, a log of what was sent and switches:
+//   down          every address fails (network error)
+//   down_primary  licenses.cielocloud.org answers 503, the cielocloud.org fallback works
+//   bad_sig       answers are signed with a key the plugin does not know
+//   tamper        the answer is changed after signing
+//   sha           package_sha256 to announce (default: the real hash of the pretend zip)
+//   notice        an announced end of support
+// Answers are signed like the real server's (ed25519, cls-sig-v1) with a key pair kept in the
+// JSON; the plugin is given its public key through the pronb_license_public_keys filter.
+const PRONB_MOCK_ZIP = 'pretend zip bytes';
+
+function pronb_mock_state() {
 	$file = WP_CONTENT_DIR . '/license-mock.json';
 	if ( ! file_exists( $file ) ) {
-		return $pre;
+		return null;
 	}
 	$state = json_decode( (string) file_get_contents( $file ), true );
+	if ( empty( $state['sk'] ) ) {
+		$pair         = sodium_crypto_sign_keypair();
+		$state['sk']  = base64_encode( sodium_crypto_sign_secretkey( $pair ) );
+		$state['pk']  = base64_encode( sodium_crypto_sign_publickey( $pair ) );
+		$state['kid'] = 'testkey000000001';
+		file_put_contents( $file, wp_json_encode( $state ) );
+	}
+	return $state;
+}
+
+add_filter( 'pronb_license_public_keys', function ( $keys ) {
+	$state = pronb_mock_state();
+	if ( $state ) {
+		$keys[ $state['kid'] ] = $state['pk'];
+	}
+	return $keys;
+} );
+
+function pronb_mock_sign( $state, $action, $domain, $out ) {
+	$sk = base64_decode( $state['sk'] );
+	if ( ! empty( $state['bad_sig'] ) ) {
+		$sk = sodium_crypto_sign_secretkey( sodium_crypto_sign_keypair() );
+	}
+	$ts    = time();
+	$lines = array( 'cls-sig-v1', $action, $domain, 'professional-notebook' );
+	foreach ( array( 'status', 'expires', 'updates_end', 'new_version', 'package', 'package_sha256', 'includes' ) as $field ) {
+		$lines[] = isset( $out[ $field ] ) ? (string) $out[ $field ] : '';
+	}
+	$lines[]          = (string) $ts;
+	$out['signature'] = array( 'v' => 1, 'alg' => 'ed25519', 'kid' => $state['kid'], 'site' => $domain, 'ts' => $ts, 'sig' => base64_encode( sodium_crypto_sign_detached( implode( "\n", $lines ), $sk ) ) );
+	if ( ! empty( $state['tamper'] ) && isset( $out['expires'] ) ) {
+		$out['expires'] = 'lifetime';
+	}
+	return $out;
+}
+
+add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
+	$state = pronb_mock_state();
+	if ( ! $state ) {
+		return $pre;
+	}
+	$file  = WP_CONTENT_DIR . '/license-mock.json';
 	$reply = function ( $body, $code = 200 ) {
-		return array( 'headers' => array(), 'body' => wp_json_encode( $body ), 'response' => array( 'code' => $code, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
+		return array( 'headers' => array(), 'body' => is_string( $body ) ? $body : wp_json_encode( $body ), 'response' => array( 'code' => $code, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
 	};
 	if ( false !== strpos( $url, 'api.github.com/repos/qrussell/professional-notebook/releases/latest' ) ) {
-		return $reply( array( 'tag_name' => 'v' . $state['github_version'], 'html_url' => 'https://github.com/qrussell/professional-notebook/releases', 'body' => '## New', 'published_at' => '2027-02-01T00:00:00Z', 'assets' => array( array( 'browser_download_url' => 'https://github.com/qrussell/professional-notebook/releases/download/x/professional-notebook.zip' ) ) ) );
+		return $reply( array( 'tag_name' => 'v' . $state['github_version'], 'html_url' => 'https://github.com/qrussell/professional-notebook/releases', 'body' => '## New', 'published_at' => '2027-02-01T00:00:00Z' ) );
 	}
-	$base = 'https://cielocloud.org/wp-json/cielo-licenses/v1/';
-	if ( 0 !== strpos( $url, $base ) ) {
+	if ( 0 === strpos( $url, 'https://licenses.cielocloud.org/download/' ) ) {
+		if ( ! empty( $args['filename'] ) ) {
+			file_put_contents( $args['filename'], PRONB_MOCK_ZIP );
+		}
+		return array( 'headers' => array(), 'body' => '', 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => $args['filename'] ?? null );
+	}
+	$bases = array( 'https://licenses.cielocloud.org/wp-json/cielo-licenses/v1/', 'https://cielocloud.org/wp-json/cielo-licenses/v1/' );
+	$base  = null;
+	foreach ( $bases as $b ) {
+		if ( 0 === strpos( $url, $b ) ) {
+			$base = $b;
+		}
+	}
+	if ( null === $base ) {
 		return $pre;
 	}
 	$action          = substr( $url, strlen( $base ) );
 	$body            = json_decode( (string) $args['body'], true );
 	$body['_action'] = $action;
+	$body['_host']   = wp_parse_url( $base, PHP_URL_HOST );
 	$body['_type']   = isset( $args['headers']['Content-Type'] ) ? $args['headers']['Content-Type'] : '';
 	$state['log'][]  = $body;
 	$save            = function () use ( &$state, $file ) { file_put_contents( $file, wp_json_encode( $state ) ); };
 	if ( ! empty( $state['down'] ) ) {
 		$save();
 		return new WP_Error( 'http_request_failed', 'down' );
+	}
+	if ( ! empty( $state['down_primary'] ) && $base === $bases[0] ) {
+		$save();
+		return $reply( 'Service Unavailable', 503 );
 	}
 	$key = (string) $body['license_key'];
 	$lic = isset( $state['licenses'][ $key ] ) ? $state['licenses'][ $key ] : null;
@@ -42,6 +111,8 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 	}
 	$expired = $lic && 'lifetime' !== $lic['expires'] && strtotime( $lic['expires'] . ' UTC' ) + DAY_IN_SECONDS < time();
 	$here    = $lic && $lic['site'] === $body['domain'];
+	$plan    = $lic ? array( 'plan' => $lic['plan'] ?? 'free', 'includes' => $lic['includes'] ?? 'updates,templates' ) : array();
+	$extra   = ! empty( $state['notice'] ) ? array( 'updates_end' => '2029-01-31', 'notice' => $state['notice'] ) : array();
 	if ( ! $out ) {
 		switch ( $action ) {
 			case 'activate':
@@ -51,7 +122,7 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 					$out = array( 'status' => 'domain_limit', 'domain' => $lic['site'] );
 				} else {
 					$state['licenses'][ $key ]['site'] = $body['domain'];
-					$out = array( 'status' => 'valid', 'expires' => $lic['expires'] );
+					$out = array( 'status' => 'valid', 'expires' => $lic['expires'] ) + $plan + $extra;
 				}
 				break;
 			case 'deactivate':
@@ -61,18 +132,19 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 				$out = array( 'status' => $here ? 'deactivated' : 'not_active' );
 				break;
 			case 'verify':
-				$out = array( 'status' => $expired ? 'expired' : ( $here ? 'valid' : 'site_inactive' ), 'expires' => $lic['expires'] );
-				if ( ! empty( $state['notice'] ) && $here && ! $expired ) {
-					$out['updates_end'] = '2029-01-31';
-					$out['notice']      = $state['notice'];
-				}
-				break;
 			case 'update':
-				$ok  = $here && ! $expired;
-				$out = array( 'status' => $ok ? 'valid' : ( $expired ? 'expired' : 'site_inactive' ), 'new_version' => $state['github_version'], 'package' => $ok ? 'https://cielocloud.org/wp-json/cielo-licenses/v1/download?t=test' : '' );
+				$status = $expired ? 'expired' : ( $here ? 'valid' : 'site_inactive' );
+				$out    = array( 'status' => $status, 'expires' => $lic['expires'] ) + ( 'valid' === $status ? $plan + $extra : array() );
+				if ( 'update' === $action ) {
+					$out['new_version'] = $state['github_version'];
+					if ( 'valid' === $status && false !== strpos( $plan['includes'], 'updates' ) ) {
+						$out['package']        = 'https://licenses.cielocloud.org/download/test.zip';
+						$out['package_sha256'] = $state['sha'] ?? hash( 'sha256', PRONB_MOCK_ZIP );
+					}
+				}
 				break;
 		}
 	}
 	$save();
-	return $reply( $out );
+	return $reply( pronb_mock_sign( $state, $action, (string) $body['domain'], $out ) );
 }, 10, 3 );
