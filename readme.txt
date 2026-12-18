@@ -4,7 +4,7 @@ Tags: client portal, notes, checklist, collaboration, workspace
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0-beta.2
+Stable tag: 1.0.0-beta.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,13 @@ The app's JavaScript in the `build/` folder is compiled from the React source in
 4. Make sure your site can send email: invitations, alerts and the owner's setup link are sent by email. Invited people can sign up from their invitation even when site registration is closed.
 
 == Changelog ==
+
+= 1.0.0-beta.3 =
+* Third beta of 1.0.0. Not on WordPress.org.
+* Feature: own full-width app screen (or inside the theme), one workspace bar with a switcher, and a workspace home.
+* Feature: owner portal menu grouped by topic; branded sign-in card; the setup checklist ticks itself.
+* Feature: License box with Get license (email link, no key to copy); updates come from Cielo Cloud's license server.
+* Fix: checklist and chore chart categories keep their written order, with a Category order list.
 
 = 1.0.0-beta.2 =
 * Second beta of 1.0.0. Not on WordPress.org.
