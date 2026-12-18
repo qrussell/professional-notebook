@@ -9,6 +9,9 @@
 //   tamper        the answer is changed after signing
 //   sha           package_sha256 to announce (default: the real hash of the pretend zip)
 //   notice        an announced end of support
+//   free_closed   Get license is refused (the free window is closed)
+//   confirm       every waiting Get license request has been confirmed by email
+// Get license answers (claim, claim/status) are not signed, like the real server's.
 // Answers are signed like the real server's (ed25519, cls-sig-v1) with a key pair kept in the
 // JSON; the plugin is given its public key through the pronb_license_public_keys filter.
 const PRONB_MOCK_ZIP = 'pretend zip bytes';
@@ -105,6 +108,30 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 	if ( ! empty( $state['down_primary'] ) && $base === $bases[0] ) {
 		$save();
 		return $reply( 'Service Unavailable', 503 );
+	}
+	if ( 'claim' === $action ) {
+		if ( ! empty( $state['free_closed'] ) ) {
+			$out = array( 'status' => 'free_closed', 'error' => 'Free licenses are not offered right now.', 'buy_url' => 'https://cielocloud.org/shop/' );
+		} else {
+			$id                       = 'c' . count( $state['claims'] ?? array() );
+			$state['claims'][ $id ]   = array( 'token' => str_repeat( 'a', 32 ), 'email' => $body['email'], 'domain' => $body['domain'] );
+			$out = array( 'status' => 'pending', 'claim' => $id, 'token' => str_repeat( 'a', 32 ), 'email' => $body['email'] );
+		}
+		$save();
+		return $reply( $out );
+	}
+	if ( 'claim/status' === $action ) {
+		$c = $state['claims'][ $body['claim'] ] ?? null;
+		if ( ! $c || $c['token'] !== $body['token'] ) {
+			$out = array( 'status' => 'expired' );
+		} elseif ( empty( $state['confirm'] ) ) {
+			$out = array( 'status' => 'pending' );
+		} else {
+			$state['licenses']['PN-CLAIM-' . $body['claim']] = array( 'email' => $c['email'], 'site' => '', 'expires' => 'lifetime', 'plan' => 'free', 'includes' => 'updates,templates' );
+			$out = array( 'status' => 'ready', 'license_key' => 'PN-CLAIM-' . $body['claim'], 'email' => $c['email'] );
+		}
+		$save();
+		return $reply( $out );
 	}
 	$key = (string) $body['license_key'];
 	$lic = isset( $state['licenses'][ $key ] ) ? $state['licenses'][ $key ] : null;
