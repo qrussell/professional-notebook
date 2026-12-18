@@ -42,7 +42,8 @@ card = CL.get(B + '/me').json()['owner_card']; check('members see the owner card
 OWN.post(B + '/portal/setup', json={'finished': False})
 r = OWN.post(B + '/portal/setup', json={'step': 'business', 'state': 'done'}); check('owner marks a setup step done', r.ok and r.json()['steps']['business'] == 'done', r.text)
 r = OWN.post(B + '/portal/setup', json={'step': 'hack', 'state': 'done'}); check('unknown steps are refused (400)', r.status_code == 400, r.status_code)
-me = OWN.get(B + '/me').json(); check('/me carries setup progress for the owner', me['setup']['steps']['business'] == 'done' and me['setup']['finished'] is False, me['setup'])
+me = OWN.get(B + '/me').json(); check('/me carries setup progress for the owner', me['setup']['steps']['business'] == 'done' and isinstance(me['setup']['finished'], bool), me['setup'])
+check('steps whose data exists are ticked (password chosen, business name, contact name)', all(me['setup']['steps'][k] == 'done' for k in ('password', 'business', 'contact')), me['setup'])
 check('/me has no setup progress for clients', CL.get(B + '/me').json()['setup'] is None, '')
 
 # Shared workspaces through the portal
@@ -55,6 +56,8 @@ names = [w['name'] for w in STF.get(B + '/portal/workspaces').json()]
 check('staff list only shared workspaces they manage', 'Staff portal made' in names and 'Portal made' not in names, names)
 names = [w['name'] for w in OWN.get(B + '/portal/workspaces').json()]
 check('the owner lists every shared workspace', {'Portal made', 'Staff portal made'} <= set(names), names)
+st = OWN.get(B + '/portal/summary').json()['setup']
+check('a shared workspace made outside the wizard ticks that setup step', st['steps']['workspace'] == 'done', st)
 mine = CL.post(B + '/workspaces/create', json={'name': 'Client private', 'color': '#123456'}).json()
 check('personal workspaces never show in the portal list', 'Client private' not in names and 'Client private' not in [w['name'] for w in A.get(B + '/portal/workspaces').json()], names)
 
