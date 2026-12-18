@@ -71,6 +71,10 @@ function pronb_license_client() {
 				'name'        => 'Professional Notebook',
 				'get_url'     => PRONB_LICENSE_GET_URL,
 				'option'      => 'pronb_license',
+				// Get license: free licenses by email confirm link (server 1.3.0+). No
+				// Buy a license yet: paid licenses start in 2028 with a WooCommerce product.
+				'free_button' => true,
+				'buy_button'  => false,
 			)
 		);
 	}

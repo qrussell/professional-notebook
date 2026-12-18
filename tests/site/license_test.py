@@ -75,6 +75,40 @@ check('and no update is offered', package() == 'NONE', package())
 check('GitHub is not asked for new versions', php("echo pronb_license_client() instanceof PRONB_License_Client ? 'ok' : 'no';") == 'ok' and not php("echo has_filter('pre_set_site_transient_update_plugins', 'pronb_check_for_github_updates') ? 'yes' : '';"), '')
 check('still nothing sent to the license server', mock()['log'] == [], mock()['log'])
 
+# Get license: one click, an email link to confirm, then the key turns on by itself.
+page = admin.get(SETTINGS).text
+check('the box offers Get license, with typing a key tucked under "Already have a key?"', 'value="get_free"' in page and 'Already have a key?' in page and 'value="buy"' not in page, '')
+switch(free_closed=True)
+r, loc = license_post(admin, 'get_free', claim_email='owner@example.test')
+check('Get license says so when free licenses are not offered', 'not offered' in loc and mock()['log'][-1]['_action'] == 'claim', loc)
+switch(free_closed=None)
+r, loc = license_post(admin, 'get_free', claim_email='owner@example.test')
+sent = mock()['log'][-1]
+check('Get license asks the server for a free license for this site', 'Check your email' in loc and sent['_action'] == 'claim' and sent['plan'] == 'free' and sent['domain'] == 'localhost:8099', (loc, sent))
+check('it sends only the email, domain, plugin, version, plan and the page to come back to', set(sent) - {'_action', '_type', '_host'} == {'email', 'domain', 'plugin', 'version', 'plan', 'return_url'} and sent['email'] == 'owner@example.test', sent)
+page = admin.get(SETTINGS).text
+check('the box says the email was sent and waits', 'We emailed a link to owner@example.test' in page, '')
+nonce = re.search(r"'nonce', \"([^\"]+)\"", page)
+def poll():
+    r = admin.post(SITE + '/wp-admin/admin-ajax.php', data={'action': 'pronb_license_poll', 'nonce': nonce.group(1) if nonce else ''})
+    try: return r.json()['data']['status']
+    except Exception: return r.text[:200]
+check('while unconfirmed the box keeps waiting', poll() == 'pending', '')
+check('and no license is active yet', php("echo pronb_license_is_active() ? 'yes' : 'no';") == 'no', '')
+staff_s = login('staff', 'staff-pass-123')
+r = staff_s.post(SITE + '/wp-admin/admin-ajax.php', data={'action': 'pronb_license_poll', 'nonce': nonce.group(1) if nonce else ''})
+check('non-administrators cannot use the waiting check', r.status_code in (400, 403) or '"success":false' in r.text, r.status_code)
+switch(confirm=True)
+check('once the email link is confirmed the license turns on by itself', poll() == 'active' and php("echo pronb_license_is_active() ? 'yes' : 'no';") == 'yes', '')
+acts = [e['_action'] for e in mock()['log'][-3:]]
+check('the handed-over key is used only through the signed activate call', acts[-2:] == ['claim/status', 'activate'] and mock()['licenses']['PN-CLAIM-c0']['site'] == 'localhost:8099', acts)
+license_post(admin, 'deactivate')
+switch(confirm=None)
+r, loc = license_post(admin, 'get_free', claim_email='owner@example.test')
+r, loc = license_post(admin, 'cancel_claim')
+check('a waiting request can be cancelled', 'Request cancelled' in loc and 'We emailed a link' not in admin.get(SETTINGS).text, loc)
+php("delete_option('pronb_license');")
+
 r, loc = license_post(admin, 'activate', license_email='pat@example.test', license_key='WRONG-KEY')
 check('an unknown key is refused', 'not found' in loc, loc)
 r, loc = license_post(admin, 'activate', license_email='someone@else.test', license_key=KEY)

@@ -26,8 +26,8 @@ define( 'PRONB_GITHUB_REPO', 'qrussell/professional-notebook' );
 require_once __DIR__ . '/class-pronb-update-details.php';
 PRONB_Update_Details::init();
 
-// New versions and downloads come from the license server (includes/license.php).
-require_once __DIR__ . '/license.php';
+// New versions and downloads come from the license server (includes/license.php,
+// loaded by the main plugin file).
 
 /**
  * 1. New versions come from the license server (includes/license.php), not from
@@ -204,7 +204,7 @@ function pronb_release_notes_html( $markdown ) {
  */
 add_filter( 'plugin_row_meta', 'pronb_plugin_row_check_link', 10, 2 );
 function pronb_plugin_row_check_link( $links, $file ) {
-    if ( plugin_basename( PRONB_PLUGIN_FILE ) !== $file || ! current_user_can( 'update_plugins' ) ) {
+    if ( plugin_basename( PRONB_PLUGIN_FILE ) !== $file || ! current_user_can( 'update_plugins' ) || ! function_exists( 'pronb_license_client' ) ) {
         return $links;
     }
     $url = wp_nonce_url( self_admin_url( 'plugins.php?pronb_check_for_updates=1' ), 'pronb_check_for_updates' );
@@ -214,7 +214,7 @@ function pronb_plugin_row_check_link( $links, $file ) {
 
 add_action( 'admin_init', 'pronb_handle_check_for_updates' );
 function pronb_handle_check_for_updates() {
-    if ( empty( $_GET['pronb_check_for_updates'] ) ) {
+    if ( empty( $_GET['pronb_check_for_updates'] ) || ! function_exists( 'pronb_license_client' ) ) {
         return;
     }
     if ( ! current_user_can( 'update_plugins' ) ) {
