@@ -13,10 +13,12 @@
  *
  * The work is done by PRONB_License_Client (class-pronb-license-client.php), a
  * renamed copy of the Cielo License Server's drop-in client (GitLab
- * lab/cielo-license-server, examples/license-client/). It finds new versions on
- * the license server, accepts only answers signed with the store's key, checks
- * the zip's SHA-256 before installing, asks at most every 12 hours and sends
- * nothing until a license is saved. This file gives it Professional Notebook's
+ * lab/cielo-license-server, examples/license-client/). The license server
+ * decides where updates come from (a link, or a GitHub repo or other host it
+ * names) and what sites without a license may have; the client follows its
+ * signed answer, checks the zip's SHA-256 before installing and asks at most
+ * every 12 hours (without a license, with no key or email). The plugin never
+ * picks an update source itself. This file gives it Professional Notebook's
  * settings and adds the terms, the GitHub issues link and the Plugins row link.
  */
 
