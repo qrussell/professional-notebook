@@ -67,10 +67,10 @@ check('it says which site address is sent', 'localhost:8099' in page, '')
 check('it shows the license terms (sole discretion, a year\'s notice)', 'sole discretion' in page and 'one year' in page.replace('&#039;', "'"), '')
 check('the Plugins row offers "Add license for updates"', 'Add license for updates' in admin.get(SITE + '/wp-admin/plugins.php').text, '')
 check('the plugin header names its own update address', 'Update URI:        https://professional-notebook.cielocloud.org/' in open(ROOT + '/site/wp-content/plugins/professional-notebook/professional-notebook.php').read(), '')
-check('opening the settings page sends nothing', mock()['log'] == [], mock()['log'])
-
 # Without a license: only a keyless update call, and the store decides what such sites get.
 KEYLESS = lambda e: e['_action'] == 'update' and e['license_key'] == '' and e['email'] == '' and set(e) - {'_action', '_type', '_host'} == {'license_key', 'email', 'domain', 'plugin', 'version'}
+# WordPress's own update check may run while wp-admin pages load (when api.wordpress.org answers).
+check('opening wp-admin sends at most the keyless update call', all(KEYLESS(e) for e in mock()['log']), mock()['log'])
 loc = check_updates(admin)
 check('without a license Check for updates says a license brings updates', 'pronb_update_check=nolicense' in loc, loc)
 check('and no update is offered when the store gives such sites nothing', package() == 'NONE', package())
