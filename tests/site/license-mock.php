@@ -11,7 +11,13 @@
 //   notice        an announced end of support
 //   free_closed   Get license is refused (the free window is closed)
 //   confirm       every waiting Get license request has been confirmed by email
+//   anon          what sites without a license get from the keyless update call: nothing
+//                 (default), version (the version number only) or download
+//   pointer       answer package as a pointer instead of a link: github:qrussell/professional-notebook
+//                 or url:https://updates.example.com/latest.json, optionally ending in #betas
+//   gh_digest     the digest GitHub gives for the release zip (default: its real SHA-256)
 // Get license answers (claim, claim/status) are not signed, like the real server's.
+// The pretend GitHub has v99.0.0, a newer prerelease v99.1.0-beta.1 and a draft v100.0.0.
 // Answers are signed like the real server's (ed25519, cls-sig-v1) with a key pair kept in the
 // JSON; the plugin is given its public key through the pronb_license_public_keys filter.
 const PRONB_MOCK_ZIP = 'pretend zip bytes';
@@ -78,7 +84,26 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 	if ( false !== strpos( $url, 'api.github.com/repos/qrussell/professional-notebook/releases/latest' ) ) {
 		return $reply( array( 'tag_name' => 'v' . $state['github_version'], 'html_url' => 'https://github.com/qrussell/professional-notebook/releases', 'body' => '## New', 'published_at' => '2027-02-01T00:00:00Z' ) );
 	}
-	if ( 0 === strpos( $url, 'https://licenses.cielocloud.org/download/' ) ) {
+	$zip_sha = hash( 'sha256', PRONB_MOCK_ZIP );
+	if ( 0 === strpos( $url, 'https://api.github.com/repos/qrussell/professional-notebook/releases?' ) ) {
+		$digest = 'sha256:' . ( $state['gh_digest'] ?? $zip_sha );
+		$asset  = function ( $tag ) use ( $digest ) {
+			return array( array( 'name' => 'professional-notebook.zip', 'browser_download_url' => 'https://github.com/qrussell/professional-notebook/releases/download/' . $tag . '/professional-notebook.zip', 'digest' => $digest ) );
+		};
+		return $reply(
+			array(
+				array( 'tag_name' => 'v100.0.0', 'draft' => true, 'prerelease' => false, 'assets' => $asset( 'v100.0.0' ) ),
+				array( 'tag_name' => 'v99.1.0-beta.1', 'draft' => false, 'prerelease' => true, 'assets' => $asset( 'v99.1.0-beta.1' ) ),
+				array( 'tag_name' => 'v99.0.0', 'draft' => false, 'prerelease' => false, 'assets' => $asset( 'v99.0.0' ) ),
+			)
+		);
+	}
+	if ( 'https://updates.example.com/latest.json' === $url ) {
+		return $reply( array( 'version' => '99.0.0', 'package' => 'https://updates.example.com/pn.zip', 'sha256' => $state['gh_digest'] ?? $zip_sha, 'beta' => array( 'version' => '99.1.0-beta.1', 'package' => 'https://updates.example.com/pn-beta.zip', 'sha256' => $zip_sha ) ) );
+	}
+	if ( 0 === strpos( $url, 'https://licenses.cielocloud.org/download/' ) || 0 === strpos( $url, 'https://github.com/qrussell/professional-notebook/releases/download/' ) || 0 === strpos( $url, 'https://updates.example.com/' ) ) {
+		$state['downloads'][] = $url;
+		file_put_contents( $file, wp_json_encode( $state ) );
 		if ( ! empty( $args['filename'] ) ) {
 			file_put_contents( $args['filename'], PRONB_MOCK_ZIP );
 		}
@@ -134,6 +159,24 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 		return $reply( $out );
 	}
 	$key = (string) $body['license_key'];
+	if ( '' === $key && 'update' === $action ) {
+		// A site without a license: the store decides what it gets.
+		$anon = $state['anon'] ?? 'nothing';
+		$out  = array( 'status' => 'no_license' );
+		if ( 'nothing' !== $anon ) {
+			$out['new_version'] = $state['github_version'];
+		}
+		if ( 'download' === $anon ) {
+			if ( ! empty( $state['pointer'] ) ) {
+				$out['package'] = $state['pointer'];
+			} else {
+				$out['package']        = 'https://licenses.cielocloud.org/download/test.zip';
+				$out['package_sha256'] = $state['sha'] ?? hash( 'sha256', PRONB_MOCK_ZIP );
+			}
+		}
+		$save();
+		return $reply( pronb_mock_sign( $state, $action, (string) $body['domain'], $out ) );
+	}
 	$lic = isset( $state['licenses'][ $key ] ) ? $state['licenses'][ $key ] : null;
 	$out = null;
 	if ( ! $lic ) {
@@ -173,7 +216,9 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 				$out    = array( 'status' => $status, 'expires' => $lic['expires'] ) + ( 'valid' === $status ? $plan + $extra : array() );
 				if ( 'update' === $action ) {
 					$out['new_version'] = $state['github_version'];
-					if ( 'valid' === $status && false !== strpos( $plan['includes'], 'updates' ) ) {
+					if ( 'valid' === $status && false !== strpos( $plan['includes'], 'updates' ) && ! empty( $state['pointer'] ) ) {
+						$out['package'] = $state['pointer'];
+					} elseif ( 'valid' === $status && false !== strpos( $plan['includes'], 'updates' ) ) {
 						$out['package']        = 'https://licenses.cielocloud.org/download/test.zip';
 						$out['package_sha256'] = $state['sha'] ?? hash( 'sha256', PRONB_MOCK_ZIP );
 					}

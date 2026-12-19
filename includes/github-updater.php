@@ -222,40 +222,34 @@ function pronb_handle_check_for_updates() {
     }
     check_admin_referer( 'pronb_check_for_updates' );
 
+    // The license server decides what this site may have (with or without a
+    // license) and where the update comes from; ask it, and the host it names, again.
     $client   = pronb_license_client();
     $license  = $client->get();
+    $licensed = '' !== $license['key'] && $client->site() === $license['site'];
     $basename = plugin_basename( PRONB_PLUGIN_FILE );
-    if ( '' === $license['key'] || $client->site() !== $license['site'] ) {
-        // Nothing is sent to the license server without a license for this site,
-        // and an update found earlier (before a move to this domain) is dropped.
+    $release  = $client->latest( true );
+    delete_site_transient( 'update_plugins' );
+    wp_update_plugins();
+    $updates = get_site_transient( 'update_plugins' );
+    if ( ! is_object( $updates ) || empty( $updates->checked[ $basename ] ) ) {
+        // WordPress saves nothing when api.wordpress.org can't be reached (firewall,
+        // outage). Save this plugin's entry anyway, from the answer just received.
+        $header  = get_file_data( PRONB_PLUGIN_FILE, array( 'Version' => 'Version' ) );
+        $updates = is_object( $updates ) ? $updates : new stdClass();
+        $updates->last_checked = time();
+        $updates->checked      = array_merge( isset( $updates->checked ) ? (array) $updates->checked : array(), array( $basename => $header['Version'] ) );
+        set_site_transient( 'update_plugins', $updates ); // The license client adds the update here.
         $updates = get_site_transient( 'update_plugins' );
-        if ( is_object( $updates ) && isset( $updates->response[ $basename ] ) ) {
-            unset( $updates->response[ $basename ] );
-            set_site_transient( 'update_plugins', $updates );
-        }
+    }
+    if ( is_object( $updates ) && isset( $updates->response[ $basename ] ) ) {
+        $result = empty( $updates->response[ $basename ]->package ) ? 'notactive' : 'update';
+    } elseif ( ! $licensed ) {
         $result = 'nolicense';
+    } elseif ( null === $release && time() - (int) $client->get()['checked'] > MINUTE_IN_SECONDS ) {
+        $result = 'licenseerror'; // The server did not give a fresh answer.
     } else {
-        $data = $client->check( true );
-        delete_site_transient( 'update_plugins' );
-        wp_update_plugins();
-        $updates = get_site_transient( 'update_plugins' );
-        if ( ! is_object( $updates ) || empty( $updates->checked[ $basename ] ) ) {
-            // WordPress saves nothing when api.wordpress.org can't be reached (firewall,
-            // outage). Save this plugin's entry anyway, from the answer just received.
-            $header  = get_file_data( PRONB_PLUGIN_FILE, array( 'Version' => 'Version' ) );
-            $updates = is_object( $updates ) ? $updates : new stdClass();
-            $updates->last_checked = time();
-            $updates->checked      = array_merge( isset( $updates->checked ) ? (array) $updates->checked : array(), array( $basename => $header['Version'] ) );
-            set_site_transient( 'update_plugins', $updates ); // The license client adds the update here.
-            $updates = get_site_transient( 'update_plugins' );
-        }
-        if ( null === $data ) {
-            $result = 'licenseerror';
-        } elseif ( is_object( $updates ) && isset( $updates->response[ $basename ] ) ) {
-            $result = empty( $updates->response[ $basename ]->package ) ? 'notactive' : 'update';
-        } else {
-            $result = 'none';
-        }
+        $result = 'none';
     }
 
     wp_safe_redirect( add_query_arg( 'pronb_update_check', $result, self_admin_url( 'plugins.php' ) ) );

@@ -46,7 +46,7 @@ def check_updates(s):
     return r.headers.get('Location', '')
 
 def fresh_check():
-    php("delete_transient('cls_client_' . md5('pronb_license'));")
+    php("delete_transient('cls_client_' . md5('pronb_license')); global $wpdb; $wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%cls_client_%'\");")
 
 def package():
     return php("$u = get_site_transient('update_plugins'); $b = plugin_basename(PRONB_PLUGIN_FILE); echo isset($u->response[$b]) ? 'UPD:' . $u->response[$b]->package : 'NONE';")
@@ -57,7 +57,7 @@ set_mock({'github_version': '99.0.0', 'log': [], 'licenses': {
     KEY: {'email': 'Pat@Example.test', 'site': '', 'expires': '2027-12-31', 'plan': 'free', 'includes': 'updates,templates'},
     'PN-PAID-5678-EFGH': {'email': 'pat@example.test', 'site': 'other.example', 'expires': 'lifetime', 'plan': 'lifetime', 'includes': 'updates'},
     'PN-OLD-0000-ZZZZ': {'email': 'pat@example.test', 'site': '', 'expires': '2020-01-01'}}})
-php("delete_option('pronb_license'); delete_site_transient('update_plugins'); delete_transient('cls_client_' . md5('pronb_license'));")
+php("delete_option('pronb_license'); delete_site_transient('update_plugins'); delete_transient('cls_client_' . md5('pronb_license')); global $wpdb; $wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%cls_client_%'\");")
 
 admin = login('admin', 'admin-pass-123')
 page = admin.get(SETTINGS).text
@@ -67,13 +67,25 @@ check('it says which site address is sent', 'localhost:8099' in page, '')
 check('it shows the license terms (sole discretion, a year\'s notice)', 'sole discretion' in page and 'one year' in page.replace('&#039;', "'"), '')
 check('the Plugins row offers "Add license for updates"', 'Add license for updates' in admin.get(SITE + '/wp-admin/plugins.php').text, '')
 check('the plugin header names its own update address', 'Update URI:        https://professional-notebook.cielocloud.org/' in open(ROOT + '/site/wp-content/plugins/professional-notebook/professional-notebook.php').read(), '')
-check('nothing is sent to the license server while no license is saved', mock()['log'] == [], mock()['log'])
-
+# Without a license: only a keyless update call, and the store decides what such sites get.
+KEYLESS = lambda e: e['_action'] == 'update' and e['license_key'] == '' and e['email'] == '' and set(e) - {'_action', '_type', '_host'} == {'license_key', 'email', 'domain', 'plugin', 'version'}
+# WordPress's own update check may run while wp-admin pages load (when api.wordpress.org answers).
+check('opening wp-admin sends at most the keyless update call', all(KEYLESS(e) for e in mock()['log']), mock()['log'])
 loc = check_updates(admin)
-check('without a license Check for updates asks for one', 'pronb_update_check=nolicense' in loc, loc)
-check('and no update is offered', package() == 'NONE', package())
-check('GitHub is not asked for new versions', php("echo pronb_license_client() instanceof PRONB_License_Client ? 'ok' : 'no';") == 'ok' and not php("echo has_filter('pre_set_site_transient_update_plugins', 'pronb_check_for_github_updates') ? 'yes' : '';"), '')
-check('still nothing sent to the license server', mock()['log'] == [], mock()['log'])
+check('without a license Check for updates says a license brings updates', 'pronb_update_check=nolicense' in loc, loc)
+check('and no update is offered when the store gives such sites nothing', package() == 'NONE', package())
+check('only a keyless update call was sent (domain, plugin, version; no key or email)', len(mock()['log']) >= 1 and all(KEYLESS(e) for e in mock()['log']), mock()['log'])
+check('nothing is saved for a site without a license', php("echo get_option('pronb_license') === false ? 'none' : 'saved';") == 'none', '')
+check('GitHub is not asked for new versions by the plugin itself', not php("echo has_filter('pre_set_site_transient_update_plugins', 'pronb_check_for_github_updates') ? 'yes' : '';"), '')
+switch(anon='version')
+loc = check_updates(admin)
+check('when the store shows new versions to sites without a license, the update shows without a download', 'notactive' in loc and package() == 'UPD:', (loc, package()))
+switch(anon='download')
+loc = check_updates(admin)
+check('when the store lets them update, the download is offered', 'pronb_update_check=update' in loc and package() == 'UPD:' + PKG, (loc, package()))
+switch(anon=None)
+check_updates(admin)
+n0 = len(mock()['log'])
 
 # Get license: one click, an email link to confirm, then the key turns on by itself.
 page = admin.get(SETTINGS).text
@@ -159,12 +171,39 @@ check('and the notice says the plan lacks updates', 'does not include updates' i
 m = mock(); m['licenses'][KEY]['includes'] = 'updates,templates'; set_mock(m)
 check_updates(admin)
 
+# The store can point at GitHub or another host instead of giving a link.
+def clear_sources():
+    php("global $wpdb; $wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%cls_client_%'\");")
+switch(pointer='github:qrussell/professional-notebook')
+clear_sources()
+loc = check_updates(admin)
+GH = 'https://github.com/qrussell/professional-notebook/releases/download/'
+check('a github: pointer is followed to the newest full release (not the beta or the draft)', 'pronb_update_check=update' in loc and package() == 'UPD:' + GH + 'v99.0.0/professional-notebook.zip', (loc, package()))
+check('the zip is downloaded from GitHub when it matches GitHub\'s digest', php(dl) == 'FILE' and mock()['downloads'][-1].startswith(GH), mock().get('downloads', [])[-1:])
+switch(gh_digest='1' * 64)
+clear_sources()
+check('a GitHub zip that does not match its digest is refused', php(dl) == 'ERR:license_package_mismatch', php(dl))
+switch(gh_digest=None, pointer='github:qrussell/professional-notebook#betas')
+clear_sources()
+check_updates(admin)
+check('with #betas the newest beta is offered', package() == 'UPD:' + GH + 'v99.1.0-beta.1/professional-notebook.zip', package())
+switch(pointer='url:https://updates.example.com/latest.json')
+clear_sources()
+check_updates(admin)
+check('a url: pointer is followed to the other host\'s latest.json', package() == 'UPD:https://updates.example.com/pn.zip' and php(dl) == 'FILE', package())
+switch(gh_digest='2' * 64)
+clear_sources()
+check('a zip that does not match latest.json\'s sha256 is refused', php(dl) == 'ERR:license_package_mismatch', php(dl))
+switch(gh_digest=None, pointer=None)
+clear_sources()
+check_updates(admin)
+
 # A copy of the database on another domain (staging, a move) is not licensed there.
 php("$l = get_option('pronb_license'); $l['site'] = 'old.example'; update_option('pronb_license', $l, false);")
 n = len(mock()['log'])
 loc = check_updates(admin)
 check('a copied site on another domain gets no update', 'nolicense' in loc and package() == 'NONE', (loc, package()))
-check('and sends nothing for it', len(mock()['log']) == n, mock()['log'][n:])
+check('and asks only as a site without a license (no key or email)', len(mock()['log']) > n and all(KEYLESS(e) for e in mock()['log'][n:]), mock()['log'][n:])
 check('its box says to activate here', 'Not active on this site' in admin.get(SETTINGS).text, '')
 php("$l = get_option('pronb_license'); $l['site'] = 'localhost:8099'; update_option('pronb_license', $l, false);")
 
@@ -222,7 +261,7 @@ staff = login('staff', 'staff-pass-123')
 r = staff.post(SITE + '/wp-admin/admin-post.php', data={'action': 'pronb_license', 'do': 'deactivate', 'pronb_license_nonce': 'x'}, allow_redirects=False)
 check('people who are not administrators cannot change the license', r.status_code in (302, 403) and php("echo get_option('pronb_license') ? 'kept' : 'gone';") == 'kept', r.status_code)
 
-php("delete_option('pronb_license'); delete_site_transient('update_plugins'); delete_transient('cls_client_' . md5('pronb_license'));")
+php("delete_option('pronb_license'); delete_site_transient('update_plugins'); delete_transient('cls_client_' . md5('pronb_license')); global $wpdb; $wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%cls_client_%'\");")
 os.remove(MOCK)
 ok = sum(1 for _, c in results if c)
 print(f'{ok}/{len(results)} passed')
