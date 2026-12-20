@@ -15,10 +15,11 @@ const loadQr = () => import(/* webpackChunkName: "qrcode" */ 'qrcode-generator')
 
 /** QR code as an SVG of dark squares. */
 export const QrCode = ({ text, size = 200, label }) => {
-    const [lib, setLib] = useState(qrLib);
+    const [lib, setLib] = useState(() => qrLib);
     const [failed, setFailed] = useState(false);
     useEffect(() => {
-        if (!lib) loadQr().then(setLib).catch(() => setFailed(true));
+        // setLib(() => fn): the library is a function, which setState would call as an updater.
+        if (!lib) loadQr().then((fn) => setLib(() => fn)).catch(() => setFailed(true));
     }, []);
     if (!lib) {
         return failed

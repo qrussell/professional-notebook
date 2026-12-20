@@ -23,7 +23,7 @@ const U = 'http://localhost:8099';
   await m.getByRole('button', { name: 'Turn on invite link' }).click(); await m.waitForTimeout(1000);
   const link = await m.locator('.pn-invite-url').inputValue();
   check('turning it on shows the link', link.includes('pronb_join='));
-  await m.getByRole('button', { name: 'QR Code' }).click(); await m.waitForTimeout(300);
+  await m.getByRole('button', { name: 'QR Code' }).click(); await m.waitForSelector('svg.pn-qr path', { timeout: 10000 }).catch(() => {}); // the QR code library loads on demand
   check('the QR code is drawn in the page', await m.locator('svg.pn-qr path').count() === 1);
   const code = new URL(link).searchParams.get('pronb_join');
 

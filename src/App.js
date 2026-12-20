@@ -18,7 +18,8 @@ import { useInstall, runInstallPrompt, wasInstallSeen, markInstallSeen, isStanda
 import { phoneStyles } from './components/PhoneTabs';
 
 // The owner portal loads on demand (its own file in build/).
-const Portal = lazyComponent(() => import(/* webpackChunkName: "portal" */ './components/portal/Portal'));
+const loadPortal = () => import(/* webpackChunkName: "portal" */ './components/portal/Portal');
+const Portal = lazyComponent(loadPortal);
 
 // Register the REST nonce once at module load (calling apiFetch.use inside the
 // component re-registered the middleware on every render).
@@ -102,6 +103,14 @@ const App = () => {
             }
         });
     }, []);
+
+    // Those who run the notebook: fetch the portal while the browser is idle, so it opens at once.
+    const runsPortal = !!(me && me.can && me.can.manage_workspaces);
+    useEffect(() => {
+        if (!runsPortal) return;
+        const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 2000));
+        idle(() => { loadPortal().catch(() => {}); });
+    }, [runsPortal]);
 
     // Coming back to the app after a while (installed app, another tab): fetch fresh data.
     useEffect(() => {

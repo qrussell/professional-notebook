@@ -360,7 +360,8 @@ td.is-number .pn-cell-input { text-align: right; min-width: 70px; }
 .pn-ws-card-cover { height: 64px; margin: 0 -16px 0; background: linear-gradient(135deg, var(--pn-accent, #0284c7), color-mix(in srgb, var(--pn-accent, #0284c7) 55%, #fff)); background-size: cover; background-position: center; }
 .pn-ws-card-cover.has-image { height: 110px; }
 .pn-ws-card.is-shared .pn-ws-card-top { margin-top: -26px; }
-.pn-ws-card.is-shared .pn-ws-card-top > .pn-logo { box-shadow: 0 0 0 3px #fff, 0 4px 10px -4px rgba(15,23,42,.4); background-color: #fff; }
+.pn-ws-card.is-shared .pn-ws-card-top > .pn-logo { box-shadow: 0 0 0 3px #fff, 0 4px 10px -4px rgba(15,23,42,.4); }
+.pn-ws-card.is-shared .pn-ws-card-top > .pn-logo-img, .pn-ws-card.is-shared .pn-ws-card-top > .pn-logo-emoji { background-color: #fff; }
 .pn-ws-card.is-shared .pn-ws-card-text { padding-top: 30px; }
 .pn-ws-card.is-shared .pn-ws-card-edit { margin-top: 32px; }
 .pn-contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; padding: 10px 12px; border: 1px solid var(--pn-line, #e2e8f0); border-radius: 14px; background: var(--pn-soft, #f8fafc); }
