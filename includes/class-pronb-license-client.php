@@ -3,7 +3,8 @@
  * Cielo License Client, as shipped by Professional Notebook (class renamed to
  * PRONB_License_Client, text domain professional-notebook). Source: the private
  * GitLab project lab/cielo-license-server, examples/license-client/ (main after
- * server 1.3.0, with server-chosen update sources from MR !7).
+ * server 1.4.1, drop-in client 1.1.1: store offers, staging copies, moving a
+ * license, release requirements, and updates for ended licenses).
  * Keep changes here minimal so a newer client can be copied over.
  *
  * Original description: a drop-in license box and update checker for a plugin
@@ -61,6 +62,12 @@
  *   Only the update download needs a valid license.
  * - Treats a copy of the site on another domain as unlicensed until it is
  *   activated there.
+ * - The License box follows the store: which buttons it shows (Get license,
+ *   Buy a license, or a link to the store's Buy page) and what it says to sites
+ *   without a license come from the product's offers in the server's signed
+ *   answers (second signature; Cielo License Server releases after 1.4.0). The
+ *   free_button / buy_button settings below are used only until such an answer
+ *   has arrived, or with an older server.
  * - Get license: one click asks the server for a free license for this site.
  *   The server emails a confirm link; once the owner confirms, the box picks up
  *   the key by itself and activates it. "Buy a license" (optional) opens the
@@ -154,6 +161,7 @@ class PRONB_License_Client {
 		add_action( 'in_plugin_update_message-' . $this->basename, array( $this, 'update_message' ), 10, 2 );
 		add_action( 'admin_post_' . $this->args['option'], array( $this, 'handle_form' ) );
 		add_action( 'wp_ajax_' . $this->args['option'] . '_poll', array( $this, 'ajax_poll' ) );
+		add_filter( 'plugins_api', array( $this, 'details' ), 10, 3 );
 	}
 
 	/* ---------- The saved license ---------- */
@@ -184,6 +192,8 @@ class PRONB_License_Client {
 				'plan'        => '',
 				'includes'    => array(),
 				'claim'       => array(),
+				'held_by'     => '',
+				'staging'     => '',
 			)
 		);
 	}
@@ -236,7 +246,7 @@ class PRONB_License_Client {
 	 * @return array|WP_Error The signed answer (always has "status"), or WP_Error
 	 *                        when no address gave a good answer.
 	 */
-	public function request( $action, array $license ) {
+	public function request( $action, array $license, array $extra = array() ) {
 		$error = new WP_Error( 'license_server', __( 'The license server did not answer. Please try again later.', 'professional-notebook' ) );
 		foreach ( $this->servers() as $server ) {
 			$response = wp_remote_post(
@@ -248,12 +258,15 @@ class PRONB_License_Client {
 						'Accept'       => 'application/json',
 					),
 					'body'    => wp_json_encode(
-						array(
-							'license_key' => $license['key'],
-							'email'       => $license['email'],
-							'domain'      => $this->site(),
-							'plugin'      => $this->args['product'],
-							'version'     => $this->version(),
+						array_merge(
+							$extra,
+							array(
+								'license_key' => $license['key'],
+								'email'       => $license['email'],
+								'domain'      => $this->site(),
+								'plugin'      => $this->args['product'],
+								'version'     => $this->version(),
+							)
 						)
 					),
 				)
@@ -265,6 +278,7 @@ class PRONB_License_Client {
 			if ( ! is_array( $data ) || empty( $data['status'] ) || ! $this->signed( $action, $data ) ) {
 				continue; // Not an answer from our store: treat it like an unreachable server.
 			}
+			$this->keep_offers( $action, $data );
 			if ( 'rate_limited' === $data['status'] ) {
 				return new WP_Error( 'license_rate_limited', __( 'The license server is busy. Please try again in a few minutes.', 'professional-notebook' ) );
 			}
@@ -277,8 +291,9 @@ class PRONB_License_Client {
 	 * Whether an answer carries a good signature: by a built-in key, for this
 	 * call, this site and this plugin, and made within a day of this site's clock.
 	 */
-	public function signed( $action, array $data ) {
-		$sig = isset( $data['signature'] ) && is_array( $data['signature'] ) ? $data['signature'] : array();
+	public function signed( $action, array $data, $version = 1 ) {
+		$key = 2 === $version ? 'signature2' : 'signature';
+		$sig = isset( $data[ $key ] ) && is_array( $data[ $key ] ) ? $data[ $key ] : array();
 		$kid = isset( $sig['kid'] ) ? (string) $sig['kid'] : '';
 		if ( '' === $kid || empty( $this->args['public_keys'][ $kid ] ) || empty( $sig['sig'] ) || ! function_exists( 'sodium_crypto_sign_verify_detached' ) ) {
 			return false;
@@ -288,8 +303,12 @@ class PRONB_License_Client {
 		if ( $site !== $this->site() || abs( time() - $ts ) > self::MAX_SKEW ) {
 			return false;
 		}
-		$lines = array( 'cls-sig-v1', $action, $site, $this->args['product'] );
-		foreach ( array( 'status', 'expires', 'updates_end', 'new_version', 'package', 'package_sha256', 'includes' ) as $field ) {
+		$fields = array( 'status', 'expires', 'updates_end', 'new_version', 'package', 'package_sha256', 'includes' );
+		if ( 2 === $version ) {
+			array_push( $fields, 'offers', 'unlicensed', 'buy_url', 'features' );
+		}
+		$lines = array( 2 === $version ? 'cls-sig-v2' : 'cls-sig-v1', $action, $site, $this->args['product'] );
+		foreach ( $fields as $field ) {
 			$lines[] = isset( $data[ $field ] ) && is_scalar( $data[ $field ] ) ? (string) $data[ $field ] : '';
 		}
 		$lines[] = (string) $ts;
@@ -303,6 +322,73 @@ class PRONB_License_Client {
 		} catch ( Throwable $e ) {
 			return false;
 		}
+	}
+
+	/**
+	 * Keeps the product's offers from an answer whose second signature checks
+	 * out (servers up to 1.4.0 send none: then nothing changes). Kept in their
+	 * own option, apart from the saved license, and used by the License box.
+	 */
+	protected function keep_offers( $action, array $data ) {
+		if ( ! isset( $data['offers'], $data['unlicensed'] ) || ! $this->signed( $action, $data, 2 ) ) {
+			return;
+		}
+		$offers  = array_values( array_intersect( array( 'free', 'buy' ), array_map( 'trim', explode( ',', (string) $data['offers'] ) ) ) );
+		$buy_url = isset( $data['buy_url'] ) ? esc_url_raw( (string) $data['buy_url'], array( 'https', 'http' ) ) : '';
+		$kept    = array(
+			'offers'     => $offers,
+			'unlicensed' => in_array( $data['unlicensed'], array( 'nothing', 'notify', 'update' ), true ) ? (string) $data['unlicensed'] : 'nothing',
+			'buy_url'    => $buy_url,
+			'features'   => isset( $data['features'] ) && 'licensed' === $data['features'] ? 'licensed' : 'full',
+		);
+		if ( get_option( $this->args['option'] . '_offers' ) !== $kept ) {
+			update_option( $this->args['option'] . '_offers', $kept, false );
+		}
+	}
+
+	/**
+	 * What the License box offers: the store's last signed offers, or the
+	 * plugin's own settings until the store has sent some.
+	 *
+	 * @return array { free: bool, buy: bool, buy_url: string, unlicensed: string ('' = unknown), features: full|licensed }
+	 */
+	public function offers() {
+		$kept = get_option( $this->args['option'] . '_offers' );
+		if ( is_array( $kept ) && isset( $kept['offers'], $kept['unlicensed'] ) ) {
+			return array(
+				'free'       => in_array( 'free', (array) $kept['offers'], true ),
+				'buy'        => in_array( 'buy', (array) $kept['offers'], true ),
+				'buy_url'    => isset( $kept['buy_url'] ) ? (string) $kept['buy_url'] : '',
+				'unlicensed' => (string) $kept['unlicensed'],
+				'features'   => isset( $kept['features'] ) ? (string) $kept['features'] : 'full',
+			);
+		}
+		return array(
+			'free'       => (bool) $this->args['free_button'],
+			'buy'        => (bool) $this->args['buy_button'],
+			'buy_url'    => '',
+			'unlicensed' => '',
+			'features'   => 'full',
+		);
+	}
+
+	/**
+	 * Whether the plugin's licensed features may run here. Until the store says
+	 * otherwise they always may: a plugin that has never heard from the store, or
+	 * whose product is set to "Features without a license: Work fully", works
+	 * fully without a license. Once the store's signed answer says "Need a
+	 * license", they need a valid license here (and, with $type, one whose plan
+	 * includes it, such as "addons"). Reads saved answers only; no request.
+	 * Like the rest of the saved answer, the store's last word stays in force
+	 * while it can't be reached.
+	 *
+	 * @param string $type Optional: what the license's plan must include.
+	 */
+	public function features_unlocked( $type = '' ) {
+		if ( 'licensed' !== $this->offers()['features'] ) {
+			return true;
+		}
+		return '' === $type ? $this->is_active() : $this->includes( $type );
 	}
 
 	/** The installed version, from the plugin header. */
@@ -325,6 +411,10 @@ class PRONB_License_Client {
 		if ( isset( $data['new_version'] ) ) {
 			$license['new_version'] = sanitize_text_field( (string) $data['new_version'] );
 		}
+		// Where the license is held when this site was refused (domain_limit), and the
+		// last day of a staging copy's updates. For the License box only.
+		$license['held_by'] = 'domain_limit' === $license['status'] && isset( $data['domain'] ) ? sanitize_text_field( (string) $data['domain'] ) : '';
+		$license['staging'] = 'valid' === $license['status'] && isset( $data['staging_until'] ) ? sanitize_text_field( (string) $data['staging_until'] ) : '';
 		return $license;
 	}
 
@@ -333,7 +423,7 @@ class PRONB_License_Client {
 	 *
 	 * @return true|WP_Error
 	 */
-	public function activate( $email, $key ) {
+	public function activate( $email, $key, $mode = '' ) {
 		$email = strtolower( sanitize_email( (string) $email ) );
 		$key   = preg_replace( '/[^A-Za-z0-9\-]/', '', (string) $key );
 		if ( ! is_email( $email ) || '' === $key || strlen( $key ) > 64 ) {
@@ -351,7 +441,9 @@ class PRONB_License_Client {
 				'site'  => $this->site(),
 			)
 		);
-		$data = $this->request( 'activate', $license );
+		// "move": free the license's other site(s) and use it here. "staging": a test
+		// copy of a licensed site, updated for 14 days without using a site.
+		$data = $this->request( 'activate', $license, in_array( $mode, array( 'move', 'staging' ), true ) ? array( 'mode' => $mode ) : array() );
 		if ( is_wp_error( $data ) ) {
 			return $data;
 		}
@@ -373,6 +465,7 @@ class PRONB_License_Client {
 			$data = $this->request( 'deactivate', $license );
 		}
 		delete_option( $this->args['option'] );
+		delete_option( $this->args['option'] . '_offers' );
 		delete_site_transient( 'update_plugins' );
 		if ( is_wp_error( $data ) ) {
 			return new WP_Error( 'license_server', __( 'The key was removed from this site, but the license server could not be reached to free it. Free the site on the store\'s My licenses page before activating elsewhere.', 'professional-notebook' ) );
@@ -402,9 +495,57 @@ class PRONB_License_Client {
 			set_transient( $cache, array(), HOUR_IN_SECONDS ); // Try again in an hour; keep the saved status.
 			return null;
 		}
+		return $this->take_update( $data, false );
+	}
+
+	/**
+	 * The update call this site would make now, for a batch of several plugins
+	 * (the SDK's update-many), or null when the last answer is still fresh.
+	 *
+	 * @return array|null { plugin, version, license_key, email }
+	 */
+	public function update_item() {
+		$license  = $this->get();
+		$licensed = '' !== $license['key'] && $this->site() === $license['site'];
+		if ( is_array( get_transient( $licensed ? 'cls_client_' . md5( $this->args['option'] ) : 'cls_client_anon_' . md5( $this->args['option'] ) ) ) ) {
+			return null;
+		}
+		return array(
+			'plugin'      => $this->args['product'],
+			'version'     => $this->version(),
+			'license_key' => $licensed ? $license['key'] : '',
+			'email'       => $licensed ? $license['email'] : '',
+		);
+	}
+
+	/**
+	 * Takes an update answer: from check(), or from a batch call ($check true).
+	 * Only an answer signed for this site and plugin is kept.
+	 *
+	 * @param array $data  The answer.
+	 * @param bool  $check Check the signature (a batch answer has not been checked yet).
+	 * @return array|null The answer, or null when it was not taken.
+	 */
+	public function take_update( array $data, $check = true ) {
+		if ( $check && ( empty( $data['status'] ) || 'rate_limited' === $data['status'] || ! $this->signed( 'update', $data ) ) ) {
+			return null;
+		}
+		$license = $this->get();
+		if ( '' === $license['key'] || $this->site() !== $license['site'] ) {
+			if ( 'no_license' !== $data['status'] ) {
+				return null;
+			}
+			set_transient( 'cls_client_anon_' . md5( $this->args['option'] ), $data, self::TTL );
+			return $data;
+		}
 		$this->save( $this->remember( $license, $data ) );
-		set_transient( $cache, $data, self::TTL );
+		set_transient( 'cls_client_' . md5( $this->args['option'] ), $data, self::TTL );
 		return $data;
+	}
+
+	/** License API addresses, in order (for the SDK's batch call). */
+	public function server_list() {
+		return $this->servers();
 	}
 
 	/**
@@ -608,7 +749,10 @@ class PRONB_License_Client {
 			'sha256'  => '',
 		);
 		$package = isset( $data['package'] ) ? (string) $data['package'] : '';
-		$may     = '' !== $package && ( ( 'valid' === $data['status'] && $this->answer_includes( $data, 'updates' ) ) || 'no_license' === $data['status'] );
+		// The server signs a package only for a site that may use it: a license that
+		// includes updates, or any site when the store lets sites without a license
+		// update (then also an ended license, or a plan without updates).
+		$may     = '' !== $package;
 		if ( $may && preg_match( '/^(github|url):/', $package ) ) {
 			$found = $this->source_release( $package, $fresh );
 			if ( $found && ( '' === $release['version'] || version_compare( $found['version'], $release['version'], '>=' ) ) ) {
@@ -716,6 +860,14 @@ class PRONB_License_Client {
 			'package'     => $release['package'],
 			'url'         => $this->args['get_url'],
 		);
+		// Minimum WordPress and PHP and "Tested up to" for the new version, so
+		// WordPress itself holds back an update this site can't run.
+		$info = $this->info();
+		foreach ( array( 'requires', 'requires_php', 'tested' ) as $key ) {
+			if ( isset( $info[ $key ] ) ) {
+				$item->$key = $info[ $key ];
+			}
+		}
 		if ( version_compare( $item->new_version, $this->version(), '>' ) ) {
 			$transient->response[ $this->basename ] = $item;
 		} else {
@@ -764,6 +916,96 @@ class PRONB_License_Client {
 		return $file;
 	}
 
+	/**
+	 * What the server says about the latest release (unsigned, display only):
+	 * requires, requires_php, tested (version numbers), changelog (Markdown), date.
+	 */
+	public function info() {
+		$data = $this->check();
+		$info = is_array( $data ) && isset( $data['info'] ) && is_array( $data['info'] ) ? $data['info'] : array();
+		$out  = array();
+		foreach ( array( 'requires', 'requires_php', 'tested' ) as $key ) {
+			if ( isset( $info[ $key ] ) && is_string( $info[ $key ] ) && preg_match( '/^[0-9][0-9.]{0,15}$/', $info[ $key ] ) ) {
+				$out[ $key ] = $info[ $key ];
+			}
+		}
+		if ( isset( $info['date'] ) && is_string( $info['date'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $info['date'] ) ) {
+			$out['date'] = $info['date'];
+		}
+		if ( isset( $info['changelog'] ) && is_string( $info['changelog'] ) ) {
+			$out['changelog'] = substr( $info['changelog'], 0, 20000 );
+		}
+		return $out;
+	}
+
+	/**
+	 * "View details" on the Plugins and Updates screens: the new version, what it
+	 * needs, and the release notes from the server.
+	 *
+	 * @param false|object|array $result Another filter's answer.
+	 * @param string             $action plugins_api action.
+	 * @param object             $args   Has slug.
+	 * @return false|object|array
+	 */
+	public function details( $result, $action, $args ) {
+		if ( 'plugin_information' !== $action || ! is_object( $args ) || empty( $args->slug ) || dirname( $this->basename ) !== $args->slug ) {
+			return $result;
+		}
+		$release = $this->latest();
+		$info    = $this->info();
+		$details = (object) array(
+			'name'          => $this->args['name'],
+			'slug'          => dirname( $this->basename ),
+			'version'       => $release ? $release['version'] : $this->version(),
+			'requires'      => isset( $info['requires'] ) ? $info['requires'] : '',
+			'requires_php'  => isset( $info['requires_php'] ) ? $info['requires_php'] : '',
+			'tested'        => isset( $info['tested'] ) ? $info['tested'] : '',
+			'last_updated'  => isset( $info['date'] ) ? $info['date'] : '',
+			'homepage'      => $this->args['get_url'],
+			'download_link' => $release ? $release['package'] : '',
+			'sections'      => array(
+				'changelog' => isset( $info['changelog'] ) && '' !== trim( $info['changelog'] ) ? self::markdown( $info['changelog'] ) : '<p>' . esc_html__( 'No release notes.', 'professional-notebook' ) . '</p>',
+			),
+		);
+		return $details;
+	}
+
+	/** A small, safe Markdown to HTML for release notes: headings, lists, bold, code, links. */
+	public static function markdown( $text ) {
+		$html = '';
+		$list = false;
+		foreach ( preg_split( '/\r\n|\r|\n/', (string) $text ) as $line ) {
+			$line   = rtrim( $line );
+			$inline = function ( $t ) {
+				$t = esc_html( $t );
+				$t = preg_replace( '/\*\*(.+?)\*\*/', '<strong>$1</strong>', $t );
+				$t = preg_replace( '/`([^`]+)`/', '<code>$1</code>', $t );
+				return preg_replace_callback(
+					'/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/',
+					function ( $m ) {
+						return '<a href="' . esc_url( html_entity_decode( $m[2] ) ) . '">' . $m[1] . '</a>';
+					},
+					$t
+				);
+			};
+			if ( preg_match( '/^\s*[-*]\s+(.*)$/', $line, $m ) ) {
+				$html .= ( $list ? '' : '<ul>' ) . '<li>' . $inline( $m[1] ) . '</li>';
+				$list  = true;
+				continue;
+			}
+			if ( $list ) {
+				$html .= '</ul>';
+				$list  = false;
+			}
+			if ( preg_match( '/^#{1,6}\s+(.*)$/', $line, $m ) ) {
+				$html .= '<h4>' . $inline( $m[1] ) . '</h4>';
+			} elseif ( '' !== trim( $line ) ) {
+				$html .= '<p>' . $inline( $line ) . '</p>';
+			}
+		}
+		return wp_kses_post( $html . ( $list ? '</ul>' : '' ) );
+	}
+
 	/** Whether a signed answer's "includes" list has a type. */
 	protected function answer_includes( array $data, $type ) {
 		return in_array( $type, array_map( 'trim', explode( ',', isset( $data['includes'] ) ? (string) $data['includes'] : '' ) ), true );
@@ -792,8 +1034,15 @@ class PRONB_License_Client {
 				return __( 'Not active on this site. Click Activate.', 'professional-notebook' );
 			case 'domain_limit':
 				/* translators: %s: the site that holds the license */
-				return sprintf( __( 'This license is already active on %s. Deactivate it there first, or free that site on the store\'s My licenses page.', 'professional-notebook' ), isset( $data['domain'] ) ? sanitize_text_field( (string) $data['domain'] ) : __( 'another site', 'professional-notebook' ) );
+				return sprintf( __( 'This license is already active on %s. Move it here, use this site as a staging copy for 14 days, or deactivate it there first.', 'professional-notebook' ), ! empty( $data['domain'] ) ? sanitize_text_field( (string) $data['domain'] ) : ( '' !== $this->get()['held_by'] ? $this->get()['held_by'] : __( 'another site', 'professional-notebook' ) ) );
+			case 'staging_used':
+				return __( 'This staging copy\'s 14 days have ended. Move the license here, or use a key of its own.', 'professional-notebook' );
+			case 'staging_limit':
+				return __( 'This license already has 3 staging copies running. Wait for one to end, or deactivate it there.', 'professional-notebook' );
 			case 'expired':
+				if ( 'update' === $this->offers()['unlicensed'] ) {
+					return __( 'This license has ended. The plugin keeps working and still gets updates.', 'professional-notebook' );
+				}
 				return __( 'This license has ended. The plugin keeps working; updates need a renewed license.', 'professional-notebook' );
 			case 'revoked':
 				return __( 'This license has been turned off. Please contact the store.', 'professional-notebook' );
@@ -803,6 +1052,16 @@ class PRONB_License_Client {
 			case 'wrong_plugin':
 				return __( 'This key was not found for this plugin. Check the key in your license email.', 'professional-notebook' );
 			default:
+				// The store may let sites without a license update too (its "Sites without
+				// a license: Can update"): then a license brings no updates of its own.
+				$unlicensed = $this->offers()['unlicensed'];
+				if ( '' === $unlicensed ) { // Older server: go by its last keyless answer.
+					$anon       = get_transient( 'cls_client_anon_' . md5( $this->args['option'] ) );
+					$unlicensed = is_array( $anon ) && ! empty( $anon['package'] ) ? 'update' : 'nothing';
+				}
+				if ( 'update' === $unlicensed ) {
+					return __( 'No license yet. The plugin works and gets updates without one; a license is optional.', 'professional-notebook' );
+				}
 				return __( 'No license yet. The plugin works without one; a license brings updates.', 'professional-notebook' );
 		}
 	}
@@ -817,6 +1076,8 @@ class PRONB_License_Client {
 		$license = $this->get();
 		$active  = $this->is_active();
 		$claim   = $this->pending_claim();
+		$offers  = $this->offers();
+		$buttons = $offers['free'] || $offers['buy'];
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks a notice after a redirect.
 		$message = isset( $_GET[ $id . '_msg' ] ) ? sanitize_text_field( wp_unslash( $_GET[ $id . '_msg' ] ) ) : '';
 		?>
@@ -881,16 +1142,31 @@ class PRONB_License_Client {
 					} )();
 					</script>
 				<?php elseif ( '' === $license['key'] || ! $active ) : ?>
-					<?php if ( $this->args['free_button'] || $this->args['buy_button'] ) : ?>
-						<?php if ( $this->args['free_button'] ) : ?>
+					<?php if ( '' !== $license['key'] && ( 'domain_limit' === $license['status'] || $this->site() !== $license['site'] ) ) : ?>
+						<p><?php echo esc_html( $this->status_text( 'domain_limit' ) ); ?></p>
+						<p>
+							<button class="button button-primary" name="do" value="move"><?php esc_html_e( 'Move the license here', 'professional-notebook' ); ?></button>
+							<button class="button" name="do" value="staging"><?php esc_html_e( 'This is a staging copy (14 days)', 'professional-notebook' ); ?></button>
+						</p>
+						<p class="description">
+							<?php
+							/* translators: %s: this site's domain */
+							echo esc_html( sprintf( __( 'Move frees the other site and activates %s. A staging copy gets updates for 14 days without using a site. Both send the saved email and key with this site\'s address.', 'professional-notebook' ), $this->site() ) );
+							?>
+						</p>
+					<?php endif; ?>
+					<?php if ( $buttons ) : ?>
+						<?php if ( $offers['free'] ) : ?>
 							<p><label><?php esc_html_e( 'Email for the license', 'professional-notebook' ); ?><br><input type="email" name="claim_email" class="regular-text" value="<?php echo esc_attr( '' !== $license['email'] ? $license['email'] : get_option( 'admin_email' ) ); ?>"></label></p>
 						<?php endif; ?>
 						<p>
-							<?php if ( $this->args['free_button'] ) : ?>
+							<?php if ( $offers['free'] ) : ?>
 								<button class="button button-primary" name="do" value="get_free"><?php esc_html_e( 'Get license', 'professional-notebook' ); ?></button>
 							<?php endif; ?>
-							<?php if ( $this->args['buy_button'] ) : ?>
-								<button class="button<?php echo $this->args['free_button'] ? '' : ' button-primary'; ?>" name="do" value="buy"><?php esc_html_e( 'Buy a license', 'professional-notebook' ); ?></button>
+							<?php if ( $offers['buy'] ) : ?>
+								<button class="button<?php echo $offers['free'] ? '' : ' button-primary'; ?>" name="do" value="buy"><?php esc_html_e( 'Buy a license', 'professional-notebook' ); ?></button>
+							<?php elseif ( '' !== $offers['buy_url'] ) : ?>
+								<a class="button" href="<?php echo esc_url( $offers['buy_url'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Buy a license', 'professional-notebook' ); ?></a>
 							<?php endif; ?>
 						</p>
 						<p class="description">
@@ -900,6 +1176,8 @@ class PRONB_License_Client {
 							?>
 						</p>
 						<details style="margin:1em 0"><summary><?php esc_html_e( 'Already have a key?', 'professional-notebook' ); ?></summary>
+					<?php elseif ( '' !== $offers['buy_url'] ) : ?>
+						<p><a class="button" href="<?php echo esc_url( $offers['buy_url'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Buy a license', 'professional-notebook' ); ?></a></p>
 					<?php endif; ?>
 					<p><label><?php esc_html_e( 'License email', 'professional-notebook' ); ?><br><input type="email" name="license_email" class="regular-text" value="<?php echo esc_attr( $license['email'] ); ?>"></label></p>
 					<p><label><?php esc_html_e( 'License key', 'professional-notebook' ); ?><br><input type="text" name="license_key" class="regular-text code" autocomplete="off"></label></p>
@@ -912,11 +1190,15 @@ class PRONB_License_Client {
 						}
 						?>
 					</p>
-					<button class="button<?php echo ( $this->args['free_button'] || $this->args['buy_button'] ) ? '' : ' button-primary'; ?>" name="do" value="activate"><?php esc_html_e( 'Activate', 'professional-notebook' ); ?></button>
-					<?php if ( $this->args['free_button'] || $this->args['buy_button'] ) : ?>
+					<button class="button<?php echo ( $buttons ) ? '' : ' button-primary'; ?>" name="do" value="activate"><?php esc_html_e( 'Activate', 'professional-notebook' ); ?></button>
+					<?php if ( $buttons ) : ?>
 						</details>
 					<?php endif; ?>
 				<?php else : ?>
+					<?php if ( '' !== $license['staging'] ) : ?>
+						<p><?php echo esc_html( sprintf( /* translators: %s: date */ __( 'Staging copy: updates through %s, without using a site. Move the license here to keep this site.', 'professional-notebook' ), $license['staging'] ) ); ?>
+							<button class="button-link" name="do" value="move"><?php esc_html_e( 'Move the license here', 'professional-notebook' ); ?></button></p>
+					<?php endif; ?>
 					<button class="button" name="do" value="check"><?php esc_html_e( 'Check now', 'professional-notebook' ); ?></button>
 					<button class="button" name="do" value="deactivate"><?php esc_html_e( 'Deactivate on this site', 'professional-notebook' ); ?></button>
 				<?php endif; ?>
@@ -934,7 +1216,9 @@ class PRONB_License_Client {
 		check_admin_referer( $id, $id . '_nonce' );
 		$do   = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
 		$back = wp_get_referer() ? wp_get_referer() : admin_url();
-		if ( 'get_free' === $do || 'buy' === $do ) {
+		if ( ( 'get_free' === $do && ! $this->offers()['free'] ) || ( 'buy' === $do && ! $this->offers()['buy'] ) ) {
+			$message = __( 'The store does not offer this right now.', 'professional-notebook' );
+		} elseif ( 'get_free' === $do || 'buy' === $do ) {
 			$result = $this->claim(
 				'buy' === $do ? 'buy' : 'free',
 				isset( $_POST['claim_email'] ) ? sanitize_email( wp_unslash( $_POST['claim_email'] ) ) : get_option( 'admin_email' ),
@@ -958,6 +1242,10 @@ class PRONB_License_Client {
 				isset( $_POST['license_key'] ) ? sanitize_text_field( wp_unslash( $_POST['license_key'] ) ) : ''
 			);
 			$message = is_wp_error( $result ) ? $result->get_error_message() : __( 'License activated. This site now gets updates.', 'professional-notebook' );
+		} elseif ( 'move' === $do || 'staging' === $do ) {
+			$saved   = $this->get();
+			$result  = $this->activate( $saved['email'], $saved['key'], $do );
+			$message = is_wp_error( $result ) ? $result->get_error_message() : ( 'staging' === $do ? __( 'Staging copy: this site gets updates for 14 days without using a site.', 'professional-notebook' ) : __( 'License moved here. This site now gets updates.', 'professional-notebook' ) );
 		} elseif ( 'deactivate' === $do ) {
 			$result  = $this->deactivate();
 			$message = is_wp_error( $result ) ? $result->get_error_message() : __( 'License deactivated on this site. You can now activate it on another site.', 'professional-notebook' );

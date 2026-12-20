@@ -264,7 +264,7 @@ check('people who are not administrators cannot change the license', r.status_co
 # cielo-license.json: the store fills in this product from the repo (server 1.5.0+).
 spec = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'cielo-license.json')))
 check('cielo-license.json names the same product slug as the plugin', spec.get('slug') == php("echo PRONB_LICENSE_PRODUCT;"), spec.get('slug'))
-check('its settings use values the store knows', spec.get('updates_from') in ('github', 'url', 'server') and spec.get('unlicensed') in ('nothing', 'notify', 'update') and spec.get('betas') in ('beta_sites', 'everyone', 'off') and all(set(p.get('includes', [])) <= {'updates', 'templates', 'addons', 'support'} for p in spec.get('plans', {}).values()), spec)
+check('its settings use values the store knows', spec.get('updates_from') in ('github', 'url', 'server') and spec.get('unlicensed') in ('nothing', 'notify', 'update') and spec.get('betas') in ('beta_sites', 'everyone', 'off') and spec.get('features', 'full') in ('full', 'licensed') and all(set(p.get('includes', [])) <= {'updates', 'templates', 'addons', 'support'} for p in spec.get('plans', {}).values()), spec)
 check('it holds no support end date, keys or secrets', not ({'updates_end', 'support_ends', 'key', 'secret', 'token'} & set(spec)) and 'PRIVATE' not in json.dumps(spec), list(spec))
 check('it is not shipped in the plugin zip', not os.path.exists(ROOT + '/site/wp-content/plugins/professional-notebook/cielo-license.json'), '')
 
