@@ -155,3 +155,19 @@ function pronb_app_chunk_urls() {
 	sort( $urls );
 	return $urls;
 }
+
+/**
+ * WordPress 6.2 to 6.5 have no 'react-jsx-runtime' script, which the built app needs, so the
+ * app never loaded there. Register the same small runtime on top of React when it is missing.
+ */
+function pronb_register_jsx_runtime() {
+	if ( wp_script_is( 'react-jsx-runtime', 'registered' ) ) {
+		return;
+	}
+	wp_register_script( 'react-jsx-runtime', false, array( 'react' ), '1', true );
+	wp_add_inline_script(
+		'react-jsx-runtime',
+		'window.ReactJSXRuntime=window.ReactJSXRuntime||(function(R){function j(t,p,k){var a={};for(var n in p){if(Object.prototype.hasOwnProperty.call(p,n)&&n!=="children"){a[n]=p[n];}}if(k!==undefined){a.key=k;}var c=p&&p.children;return Array.isArray(c)?R.createElement.apply(null,[t,a].concat(c)):(c!==undefined?R.createElement(t,a,c):R.createElement(t,a));}return{jsx:j,jsxs:j,Fragment:R.Fragment};})(window.React);'
+	);
+}
+

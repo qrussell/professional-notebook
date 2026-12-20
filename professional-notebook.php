@@ -349,6 +349,7 @@ function pronb_enqueue_react_app() {
         $asset_file  = PRONB_PLUGIN_DIR . 'build/index.asset.php';
         if ( file_exists( $script_path ) && file_exists( $asset_file ) ) {
             $asset = require( $asset_file );
+            pronb_register_jsx_runtime();
             wp_enqueue_script( 'professional-notebook-app', PRONB_PLUGIN_URL . 'build/index.js', $asset['dependencies'], $asset['version'], true );
             wp_set_script_translations( 'professional-notebook-app', 'professional-notebook', PRONB_PLUGIN_DIR . 'languages' );
             wp_localize_script( 'professional-notebook-app', 'pronbAppConfig', [
