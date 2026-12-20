@@ -12,6 +12,7 @@
   "updates_from": "github",
   "updates_url": "",
   "unlicensed": "nothing",
+  "features": "full",
   "betas": "beta_sites",
   "plans": {
     "free": { "name": "Free (2027 early adopters)", "sites": 1, "includes": ["updates", "templates"] },
