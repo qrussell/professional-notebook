@@ -61,7 +61,7 @@ function pronb_workspace_list_details( $rows, $user_id ) {
 	// Invitations still waiting (not accepted, not expired).
 	$invites = array();
 	if ( function_exists( 'pronb_invites_table' ) ) {
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the plugin's own table; placeholders built above.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- the plugin's own table; placeholders built above.
 		$waiting = $wpdb->get_results( $wpdb->prepare( 'SELECT workspace_id, COUNT(*) AS n FROM %i WHERE accepted_at IS NULL AND expires_at > %s AND workspace_id IN (' . $in . ') GROUP BY workspace_id', array_merge( array( pronb_invites_table(), gmdate( 'Y-m-d H:i:s' ) ), $ids ) ) ) ?: array();
 		foreach ( $waiting as $w ) {
 			$invites[ (int) $w->workspace_id ] = (int) $w->n;

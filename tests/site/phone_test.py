@@ -50,9 +50,18 @@ check('a Viewer of a personal workspace sees no invitation count', v and 'invite
 check('outsiders do not get the workspace at all', row(X, SH) is None and row(X, PE) is None)
 
 # Cover picture on the shared workspace card
-att = php("""$f = wp_upload_dir()['path'].'/phone-cover.png'; $im = imagecreatetruecolor(40, 20); imagepng($im, $f);
+# A small PNG written here (no GD needed on the test machine), added as the owner's upload.
+import struct, zlib
+def png(w, h):
+    raw = b''.join(b'\x00' + b'\x22\x88\x66' * w for _ in range(h))
+    chunk = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
+updir = php("echo wp_upload_dir()['path'];")
+os.makedirs(updir, exist_ok=True)
+open(updir + '/phone-cover.png', 'wb').write(png(40, 20))
+att = php("""$f = wp_upload_dir()['path'].'/phone-cover.png';
 $id = wp_insert_attachment(['post_mime_type'=>'image/png','post_title'=>'cover','post_status'=>'inherit','post_author'=>%d], $f);
-require_once ABSPATH.'wp-admin/includes/image.php'; wp_update_attachment_metadata($id, wp_generate_attachment_metadata($id, $f)); echo $id;""" % C['owner']['id'])
+wp_update_attachment_metadata($id, ['width'=>40,'height'=>20,'file'=>_wp_relative_upload_path($f),'sizes'=>[]]); echo $id;""" % C['owner']['id'])
 r = OWN.patch(f'{B}/portal/workspaces/{SH}', json={'cover_id': int(att or 0)})
 card = CL.get(f'{B}/workspaces/{SH}/card').json()
 check('the shared card carries its cover picture', r.ok and str(card.get('cover', '')).startswith('http') and 'phone-cover' in card.get('cover', ''), (r.status_code, r.text[:150], card.get('cover')))
