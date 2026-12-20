@@ -17,3 +17,12 @@ export const BLOCK_LISTS = {
 
 /** New id for a list item or block, unique enough across devices. */
 export const newId = (prefix) => `${prefix}_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
+
+/** A deep copy of a block with fresh ids for the block and its list items. */
+export const cloneBlock = (block) => {
+    const copy = JSON.parse(JSON.stringify(block));
+    copy.id = newId('blk');
+    const key = BLOCK_LISTS[copy.type];
+    if (key && Array.isArray(copy[key])) copy[key] = copy[key].map(item => ({ ...item, id: newId('item') }));
+    return copy;
+};

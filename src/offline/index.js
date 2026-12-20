@@ -423,6 +423,13 @@ async function cacheShell() {
             if (u.origin === window.location.origin) urls.add(u.href);
         } catch (e) { /* bad URL */ }
     });
+    // The app's on-demand parts (portal, big blocks, templates...), so they open offline too.
+    ((window.pronbAppConfig && window.pronbAppConfig.chunks) || []).forEach(src => {
+        try {
+            const u = new URL(src, window.location.href);
+            if (u.origin === window.location.origin) urls.add(u.href);
+        } catch (e) { /* bad URL */ }
+    });
     const cache = await caches.open(SHELL_CACHE);
     const old = await cache.keys();
     await Promise.all([...urls].map(u => fetch(u, { credentials: 'same-origin', cache: 'no-cache' })

@@ -9,7 +9,6 @@ import { __, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { Sheet } from './ui';
-import { ContactCard } from './portal/common';
 
 export const MAX_PINNED = 6;
 const LOGO_PX = 256;
@@ -141,6 +140,43 @@ const EditCardSheet = ({ workspace, card, notes, folders, onClose, onSaved }) =>
     );
 };
 
+const telHref = (phone) => {
+    const n = String(phone || '').replace(/[^\d+]/g, '');
+    return n.length >= 3 ? `tel:${n}` : '';
+};
+const webHref = (url) => (/^https?:\/\//i.test(url || '') ? url : '');
+
+/** The contact person of a shared workspace with Call, Email and Website buttons. */
+export const ContactActions = ({ card }) => {
+    if (!card || !(card.person_name || card.business_name)) return null;
+    const name = card.person_name || card.business_name;
+    const sub = [card.title, card.person_name ? card.business_name : ''].filter(Boolean).join(', ');
+    const tel = telHref(card.phone);
+    const mail = card.email && /@/.test(card.email) ? `mailto:${card.email}` : '';
+    const web = webHref(card.website);
+    return (
+        <div className="pn-contact">
+            <div className="pn-contact-who">
+                {card.photo ? <img className="pn-contact-photo" src={card.photo} alt="" width="44" height="44" />
+                    : <span className="pn-contact-photo pn-contact-initial" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>}
+                <div className="pn-contact-text">
+                    <div className="pn-contact-name">{name}</div>
+                    {sub && <div className="pn-contact-sub">{sub}</div>}
+                </div>
+            </div>
+            {(tel || mail || web) && (
+                <div className="pn-contact-actions">
+                    {/* translators: %s: the contact person's name */}
+                    {tel && <a className="pn-contact-btn" href={tel} aria-label={sprintf(__('Call %s', 'professional-notebook'), name)}><span aria-hidden="true">📞</span> {__('Call', 'professional-notebook')}</a>}
+                    {/* translators: %s: the contact person's name */}
+                    {mail && <a className="pn-contact-btn" href={mail} aria-label={sprintf(__('Email %s', 'professional-notebook'), name)}><span aria-hidden="true">✉️</span> {__('Email', 'professional-notebook')}</a>}
+                    {web && <a className="pn-contact-btn" href={web} target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🌐</span> {__('Website', 'professional-notebook')}</a>}
+                </div>
+            )}
+        </div>
+    );
+};
+
 /** The card at the top of the workspace. */
 export const WorkspaceCard = ({ workspace, canManage, items, onOpenNote, onLogoChange, editRequest }) => {
     const [card, setCard] = useState(null);
@@ -158,9 +194,12 @@ export const WorkspaceCard = ({ workspace, canManage, items, onOpenNote, onLogoC
     const notes = items.filter(i => Number(i.parent_id) !== 0);
     const empty = !card.logo && !card.about && card.pinned.length === 0;
     const shownMembers = card.members.slice(0, 8);
+    const isShared = workspace.kind === 'shared';
+    const coverStyle = card.cover ? { backgroundImage: `url("${encodeURI(card.cover)}")` } : undefined;
 
     return (
-        <section className="pn-ws-card" aria-label={__('Workspace card', 'professional-notebook')}>
+        <section className={`pn-ws-card ${isShared ? 'is-shared' : ''}`} aria-label={__('Workspace card', 'professional-notebook')}>
+            {isShared && <div className={`pn-ws-card-cover ${card.cover ? 'has-image' : ''}`} style={coverStyle} aria-hidden="true" />}
             <div className="pn-ws-card-top">
                 <WorkspaceLogo logo={card.logo || card.brand_logo} name={workspace.name} size={52} />
                 <div className="pn-ws-card-text">
@@ -177,7 +216,7 @@ export const WorkspaceCard = ({ workspace, canManage, items, onOpenNote, onLogoC
                     </button>
                 )}
             </div>
-            {card.contact && <div className="pn-ws-card-contact"><ContactCard card={card.contact} /></div>}
+            {card.contact && <div className="pn-ws-card-contact"><ContactActions card={card.contact} /></div>}
             {card.pinned.length > 0 && (
                 <div className="pn-ws-card-pins" aria-label={__('Pinned notes', 'professional-notebook')}>
                     {card.pinned.map(p => (

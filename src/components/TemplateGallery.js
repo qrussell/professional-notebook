@@ -6,14 +6,11 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState, useEffect } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { Sheet } from './ui';
-import { getBlockType, cloneBlock } from '../blocks';
+import { getBlockType } from '../blocks';
 import { BLOCK_LISTS } from '../blocks/lists';
+import { tabsOf, pageFromTemplate, TemplateField } from './templateUtils';
 
-const tabsOf = (content) => {
-    if (!content) return [];
-    if (Array.isArray(content)) return [{ id: 't', title: '', blocks: content }];
-    return Array.isArray(content.tabs) ? content.tabs : [];
-};
+export { pageFromTemplate, TemplateField };
 
 /** "Checklist · 6 items" style summary of one block. */
 const blockSummary = (block) => {
@@ -31,16 +28,6 @@ export const templateMeta = (tpl) => {
     const labels = [...new Set(tabs.flatMap(t => (t.blocks || []).map(b => { const d = getBlockType(b.type); return d ? d.label : b.type; })))];
     const pages = tpl.kind === 'page' ? '' : sprintf(_n('%d page', '%d pages', tabs.length, 'professional-notebook'), tabs.length);
     return [pages, labels.slice(0, 3).join(', ')].filter(Boolean).join(' · ');
-};
-
-/** A page from a page template, with fresh ids so it can be added to any note. */
-export const pageFromTemplate = (tpl) => {
-    const tab = tabsOf(tpl.content)[0] || { title: tpl.title, blocks: [] };
-    return {
-        id: `tab_${Date.now()}`,
-        title: tab.title || tpl.title,
-        blocks: (tab.blocks || []).map(b => cloneBlock(b)),
-    };
 };
 
 /**
@@ -223,14 +210,4 @@ export const SaveTemplateSheet = ({ workspaceId, kind = 'note', defaultTitle = '
     );
 };
 
-/** Form field for a new note: shows the chosen template and opens the gallery. */
-export const TemplateField = ({ id, value, onOpen, onClear }) => (
-    <div className="pn-tpl-field">
-        <button type="button" id={id} className="pn-input pn-tpl-field-btn" onClick={onOpen} aria-haspopup="dialog">
-            <span aria-hidden="true">{value ? (value.icon || '📝') : '＋'}</span>
-            <span className="pn-tpl-field-text">{value ? value.title : __('Blank Note', 'professional-notebook')}</span>
-            <span className="pn-tpl-field-more">{__('Browse templates', 'professional-notebook')}</span>
-        </button>
-        {value && <button type="button" className="pn-icon-btn" onClick={onClear} aria-label={__('Use a blank note instead', 'professional-notebook')}>✕</button>}
-    </div>
-);
+export default TemplateGallery;

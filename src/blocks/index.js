@@ -20,11 +20,24 @@ import ContactsBlock from './ContactsBlock';
 import DatesBlock from './DatesBlock';
 import PhotosBlock from './PhotosBlock';
 import FilesBlock from './FilesBlock';
-import TableBlock, { newColumn } from './TableBlock';
-import BoardBlock, { defaultBoardColumns } from './BoardBlock';
-import MealPlanBlock from './MealPlanBlock';
-import { BLOCK_LISTS, newId } from './lists';
+import { BLOCK_LISTS, newId, cloneBlock } from './lists';
 import { mediaEnabled } from './media';
+import { lazyComponent } from '../lazy';
+
+// Bigger, less used blocks load on demand (own chunks in build/). The offline cache
+// keeps every chunk, so notes using them still open offline.
+const TableBlock = lazyComponent(() => import(/* webpackChunkName: "block-table" */ './TableBlock'));
+const BoardBlock = lazyComponent(() => import(/* webpackChunkName: "block-board" */ './BoardBlock'));
+const MealPlanBlock = lazyComponent(() => import(/* webpackChunkName: "block-meal-plan" */ './MealPlanBlock'));
+
+// Same as TableBlock's newColumn() and BoardBlock's defaultBoardColumns(), kept here so
+// a new block can be created before its code has loaded.
+const newColumn = (name = '', kind = 'text') => ({ id: newId('col'), name, kind, options: [] });
+const defaultBoardColumns = () => [
+    { id: newId('col'), name: __('To do', 'professional-notebook') },
+    { id: newId('col'), name: __('Doing', 'professional-notebook') },
+    { id: newId('col'), name: __('Done', 'professional-notebook') },
+];
 
 const itemCategories = (key) => (block) => (block[key] || []).map(i => i.category);
 
@@ -73,13 +86,7 @@ export const createBlock = (type) => {
 };
 
 /** A deep copy of a block with fresh ids for the block and its list items. */
-export const cloneBlock = (block) => {
-    const copy = JSON.parse(JSON.stringify(block));
-    copy.id = newId('blk');
-    const key = BLOCK_LISTS[copy.type];
-    if (key && Array.isArray(copy[key])) copy[key] = copy[key].map(item => ({ ...item, id: newId('item') }));
-    return copy;
-};
+export { cloneBlock };
 
 /** Category names used across these blocks, for the category suggestions. */
 export const categoriesIn = (blocks) => [...new Set(

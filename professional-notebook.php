@@ -31,6 +31,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/usage.php';
 require_once PRONB_PLUGIN_DIR . 'includes/owner-handoff.php';
 require_once PRONB_PLUGIN_DIR . 'includes/app-page.php';
 require_once PRONB_PLUGIN_DIR . 'includes/portal.php';
+require_once PRONB_PLUGIN_DIR . 'includes/app-data.php';
 
 /**
  * 1. The WordPress toolbar on the Professional Notebook page.
@@ -363,12 +364,20 @@ function pronb_enqueue_react_app() {
                 'mediaEnabled' => pronb_media_enabled() ? '1' : '0',
                 'disabledBlocks' => pronb_disabled_blocks(),
                 'startOfWeek' => (int) get_option( 'start_of_week', 0 ),
+                // Where the split-off parts of the app load from, and their files for the offline copy.
+                'buildUrl'  => PRONB_PLUGIN_URL . 'build/',
+                'chunks'    => pronb_app_chunk_urls(),
                 'offline'   => [
                     'enabled' => pronb_offline_enabled(),
                     'notice'  => pronb_offline_notice(),
                     'scope'   => get_current_blog_id() . '-' . get_current_user_id(),
                 ],
             ]);
+            // The signed-in person, their workspaces and home data, so the first screen needs no REST call.
+            $preload = pronb_app_preload_script();
+            if ( '' !== $preload ) {
+                wp_add_inline_script( 'professional-notebook-app', $preload, 'before' );
+            }
         }
     }
 }
@@ -434,7 +443,8 @@ function pronb_api_get_workspaces() {
         $row['archived'] = (bool) $row['archived'];
         $row['logo'] = pronb_workspace_list_logo( $row['id'] );
     }
-    return rest_ensure_response( $rows );
+    unset( $row );
+    return rest_ensure_response( pronb_workspace_list_details( $rows, $user_id ) );
 }
 
 function pronb_api_create_workspace($request) {

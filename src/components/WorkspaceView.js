@@ -1,18 +1,26 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
-import NoteEditor from './NoteEditor';
 import { useNav, navigate, goBack, getDirection, level as navLevel, setPendingPage } from '../nav';
 import SearchSheet, { SearchButton } from './SearchSheet';
 import UpcomingSheet, { UpcomingButton, useSoonCount, fetchUpcoming } from './UpcomingSheet';
 import { relativeDay } from './TextInserts';
 import { Sheet, ActionMenu, Icon, useIsMobile, roleLabel } from './ui';
 import { ProvidedBy } from './StayInTouch';
-import { TemplateGallery, TemplateField } from './TemplateGallery';
+import { TemplateField } from './templateUtils';
+import { lazyComponent } from '../lazy';
+
+// The note editor (text editor, blocks, page tabs) loads when the first note opens.
+const loadNoteEditor = () => import(/* webpackChunkName: "note-editor" */ './NoteEditor');
+const NoteEditor = lazyComponent(loadNoteEditor, <div className="pn-skeleton" style={{ height: '240px' }} aria-busy="true" />);
+
+// The template gallery loads on demand.
+const TemplateGallery = lazyComponent(() => import(/* webpackChunkName: "note-editor" */ './TemplateGallery'), null);
 import EmailPrefs from './EmailPrefs';
 import { InviteLink } from './Invite';
 import { WorkspaceCard } from './WorkspaceCard';
 import WorkspaceSwitcher from './WorkspaceSwitcher';
+import PhoneTabs, { TAB_BREAKPOINT } from './PhoneTabs';
 import { StorageUsage } from '../blocks/media';
 
 // Helper function to safely format ANY database color string into a valid HTML5 picker color
@@ -43,7 +51,7 @@ const changedAgo = (iso) => {
     return sprintf(__('changed %s', 'professional-notebook'), relativeDay(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`));
 };
 
-const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWorkspaceChange, extraActions = [] }) => {
+const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWorkspaceChange, onAccount, extraActions = [] }) => {
     const [items, setItems] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     
@@ -68,7 +76,8 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
     
     const isMobile = useIsMobile();
     const [renameFolderValue, setRenameFolderValue] = useState(null);
-    const [installPrompt, setInstallPrompt] = useState(null);
+    // Bottom tab bar on phones (Home, Search, Upcoming, Account).
+    const hasTabs = useIsMobile(TAB_BREAKPOINT) && !!onAccount;
     
     // Import
     const fileInputRef = useRef(null);
@@ -104,6 +113,11 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
     const folders = items.filter(item => item.parent_id === 0);
     const selectedFolder = nav.folder ? (folders.find(f => Number(f.id) === nav.folder) || null) : null;
     const activeNoteId = selectedFolder && nav.note ? nav.note : null;
+    // Fetch the note editor while the browser is idle, so the first note opens at once.
+    useEffect(() => {
+        const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+        idle(() => { loadNoteEditor().catch(() => {}); });
+    }, []);
     // Upcoming dates; the badge counts dates inside their reminder window and refreshes on navigation.
     const [isUpcomingOpen, setIsUpcomingOpen] = useState(false);
     const [isEmailPrefsOpen, setIsEmailPrefsOpen] = useState(false);
@@ -187,14 +201,6 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/pronb-sw.js', { scope: window.location.pathname }).catch(err => console.log('SW Reg Failed:', err));
         }
-
-        const handleBeforeInstallPrompt = (e) => {
-            e.preventDefault();
-            setInstallPrompt(e);
-        };
-
-        window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-        return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     }, []);
     
     const loadInvites = () => apiFetch({ path: `/professional-notebook/v1/workspaces/${workspace.id}/invites` })
@@ -365,15 +371,6 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
         }
     };
     
-    const handleInstallApp = async () => {
-        if (!installPrompt) return;
-        installPrompt.prompt();
-        const { outcome } = await installPrompt.userChoice;
-        if (outcome === 'accepted') {
-            setInstallPrompt(null);
-        }
-    };
-    
     const handleDeleteFolder = () => {
         if (!selectedFolder) return;
         if (!window.confirm(sprintf(__('Are you sure you want to delete the folder "%s" and ALL notes inside it?', 'professional-notebook'), selectedFolder.title))) return;
@@ -484,7 +481,6 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
     };
 
     const workspaceActions = [
-        { label: __('Install App', 'professional-notebook'), icon: '📱', onClick: handleInstallApp, hidden: !installPrompt },
         { label: __('Manage Access', 'professional-notebook'), icon: '👥', onClick: () => setIsManagingUsers(true), hidden: !canManageUsers || !isMobile },
         { label: __('New Folder', 'professional-notebook'), icon: '📁', onClick: () => { setQuickAddType('folder'); setIsQuickAddOpen(true); }, hidden: !canEdit || !isMobile },
         { label: isImporting ? __('Importing...', 'professional-notebook') : __('Upload Template', 'professional-notebook'), icon: '⬆️', onClick: () => fileInputRef.current && fileInputRef.current.click(), hidden: !canEdit },
@@ -492,7 +488,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
         { label: __('Workspace Card', 'professional-notebook'), icon: '🪪', onClick: () => { if (nav.folder) toWorkspace(); setCardEditRequest(n => n + 1); }, hidden: !canManageUsers },
         { label: __('Edit Workspace', 'professional-notebook'), icon: '✏️', onClick: () => setIsEditingWorkspace(true), hidden: !isOwner },
         { label: __('Delete Workspace', 'professional-notebook'), icon: '🗑️', onClick: deleteWorkspace, danger: true, hidden: !isOwner },
-        ...extraActions,
+        ...extraActions.filter(a => !(hasTabs && a.tab)),
     ];
 
     const folderActions = selectedFolder ? [
@@ -699,7 +695,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
     const content = activeNoteId ? noteView : selectedFolder ? folderView : <>{workspaceCard}{workspaceHome}</>;
 
     return (
-        <div ref={rootRef} className={`pn-ws ${isMobile ? 'is-mobile' : ''}`} style={{ ...themeVars, position: 'relative', overflowX: 'clip', width: '100%' }}>
+        <div ref={rootRef} className={`pn-ws ${isMobile ? 'is-mobile' : ''} ${hasTabs ? 'has-tabs' : ''}`} style={{ ...themeVars, position: 'relative', overflowX: 'clip', width: '100%' }}>
             <style>{`
                 @media (max-width: 767px) {
                     html, body, #page-container, #et-main-area, #main-content,
@@ -766,8 +762,8 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
                     )}
                 </div>
                 <div className="pn-appbar-actions">
-                    <UpcomingButton isMobile={isMobile} count={soonCount} onClick={() => setIsUpcomingOpen(true)} />
-                    <SearchButton isMobile onClick={() => setIsSearching(true)} />
+                    {!hasTabs && <UpcomingButton isMobile={isMobile} count={soonCount} onClick={() => setIsUpcomingOpen(true)} />}
+                    {!hasTabs && <SearchButton isMobile onClick={() => setIsSearching(true)} />}
                     {!isMobile && canManageUsers && (
                         <button type="button" className="pn-icon-btn" onClick={() => setIsManagingUsers(true)} aria-label={__('Manage Access', 'professional-notebook')} title={__('Manage Access', 'professional-notebook')}>{Icon.users(20)}</button>
                     )}
@@ -831,6 +827,17 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
 
             {/* "Provided by" line in members' own workspaces (shared ones carry the business card) */}
             {workspace.kind !== 'shared' && !activeNoteId && <ProvidedBy />}
+
+            {hasTabs && (
+                <PhoneTabs
+                    active={isSearching ? 'search' : isUpcomingOpen ? 'upcoming' : (!nav.folder ? 'home' : '')}
+                    soonCount={soonCount}
+                    onHome={() => { setIsSearching(false); setIsUpcomingOpen(false); if (nav.folder) toWorkspace(); }}
+                    onSearch={() => { setIsUpcomingOpen(false); setIsSearching(true); }}
+                    onUpcoming={() => { setIsSearching(false); setIsUpcomingOpen(true); }}
+                    onAccount={() => { setIsSearching(false); setIsUpcomingOpen(false); onAccount(); }}
+                />
+            )}
 
             {/* QUICK ADD */}
             {canEdit && !activeNoteId && (

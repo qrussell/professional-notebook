@@ -37,8 +37,8 @@ build:
   script:
     - RELEASE_TAG="${CI_COMMIT_TAG:-}" bin/build-zip.sh
     - |
-      if ! git diff --quiet -- build/; then
-        echo "build/ is out of date: run npm ci && npm run build and commit build/."; git diff --stat -- build/; exit 1
+      if [ -n "$(git status --porcelain -- build/)" ]; then
+        echo "build/ is out of date: run npm ci && npm run build and commit build/."; git status --short -- build/; exit 1
       fi
     - bin/build-zip.sh --no-npm --wporg   # dist/wporg/professional-notebook.zip, for WordPress.org (job artifact only)
     - |

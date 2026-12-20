@@ -8,7 +8,12 @@ import * as offline from '../offline';
 import { setLeaveGuard, takePendingPage } from '../nav';
 import { isTextEditing } from './RichTextEditor';
 import PageTabs, { pageTabStyles, pageChipStyles } from './PageTabs';
-import { TemplateGallery, SaveTemplateSheet, pageFromTemplate } from './TemplateGallery';
+import { pageFromTemplate } from './templateUtils';
+import { lazyComponent } from '../lazy';
+
+// The template gallery and Save as template sheet load on demand.
+const TemplateGallery = lazyComponent(() => import(/* webpackChunkName: "note-editor" */ './TemplateGallery'), null);
+const SaveTemplateSheet = lazyComponent(() => import(/* webpackChunkName: "note-editor" */ './TemplateGallery').then(m => ({ default: m.SaveTemplateSheet })), null);
 import Comments from './Comments';
 
 // What the server stored after cleaning the HTML; the base for later merges.

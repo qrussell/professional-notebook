@@ -6,14 +6,19 @@ import WorkspaceView from './components/WorkspaceView';
 import InviteCard, { inviteTokenFromUrl } from './components/InviteCard';
 import { JoinWithCode, joinCodeFromUrl, clearJoinCode } from './components/Invite';
 import FirstRunWizard, { WIZARD_SKIP_KEY } from './components/FirstRunWizard';
-import Portal from './components/portal/Portal';
+import { lazyComponent } from './lazy';
 import { switcherStyles } from './components/WorkspaceSwitcher';
 import { textOn } from './components/portal/common';
 import { OfflineToggleButton, OfflinePrompt, OfflineDialog, OfflineStatusBar, offlineStyles } from './components/OfflineBar';
 import * as offline from './offline';
 import { useNav, navigate } from './nav';
 import { uiStyles, noteToolbarStyles, Icon } from './components/ui';
-import { AccountSheet, stayInTouchStyles, portalStyles } from './components/StayInTouch';
+import { AccountSheet, stayInTouchStyles, portalStyles, loadHome } from './components/StayInTouch';
+import { useInstall, runInstallPrompt, wasInstallSeen, markInstallSeen, isStandalone } from './install';
+import { phoneStyles } from './components/PhoneTabs';
+
+// The owner portal loads on demand (its own file in build/).
+const Portal = lazyComponent(() => import(/* webpackChunkName: "portal" */ './components/portal/Portal'));
 
 // Register the REST nonce once at module load (calling apiFetch.use inside the
 // component re-registered the middleware on every render).
@@ -29,18 +34,19 @@ offline.init();
 // App name and icon from the Professional Notebook settings (empty icon: none shown).
 const appConfig = window.pronbAppConfig || {};
 
-// NEW: iOS Detection Helpers
-const isIos = () => {
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    return /iphone|ipad|ipod/.test(userAgent);
-};
-const isInStandaloneMode = () => ('standalone' in window.navigator) && (window.navigator.standalone);
+// The page carries the signed-in person, their workspaces and home data (includes/app-data.php),
+// so the first screen draws without waiting for REST calls.
+const preload = window.pronbPreload || {};
+const preWorkspaces = Array.isArray(preload.workspaces) ? preload.workspaces : null;
+const preMe = preload.me && typeof preload.me === 'object' ? preload.me : null;
+// Data older than this when the tab comes back is fetched again.
+const STALE_MS = 60 * 1000;
 
 const App = () => {
-    const [workspaces, setWorkspaces] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [workspaces, setWorkspaces] = useState(preWorkspaces || []);
+    const [loading, setLoading] = useState(!preWorkspaces);
     // Who is signed in and what they may do (site roles, brand), from /me.
-    const [me, setMe] = useState(null);
+    const [me, setMe] = useState(preMe);
     const [inviteToken] = useState(inviteTokenFromUrl);
     // Join code from an invite link (?pronb_join=…): the Join card opens prefilled; nobody joins without a tap.
     const [joinCode, setJoinCode] = useState(joinCodeFromUrl);
@@ -52,25 +58,35 @@ const App = () => {
     const activeWorkspace = nav.ws ? (workspaces.find(w => String(w.id) === nav.ws) || null) : null;
     const containerRef = useRef(null);
     
-    // NEW: iOS Install Modal State
+    // Install: the browser's prompt or, on iPhones, the Add to Home Screen steps. The button is
+    // prominent on the first visit only; after that it is in the Account sheet.
     const [showInstallModal, setShowInstallModal] = useState(false);
-    const [needsIosInstallPrompt, setNeedsIosInstallPrompt] = useState(false);
+    const install = useInstall();
+    const [installFirstVisit] = useState(() => !wasInstallSeen());
+    useEffect(() => { if (install) markInstallSeen(); }, [install]);
+    const startInstall = () => {
+        markInstallSeen();
+        if (install === 'prompt') runInstallPrompt();
+        else setShowInstallModal(true);
+    };
     const [showOfflineDialog, setShowOfflineDialog] = useState(false);
     const [showAccount, setShowAccount] = useState(false);
 
     // Fetch existing data on load
     useEffect(() => {
-        // NEW: Force-apply a standalone class to the body for iOS
-        if (isInStandaloneMode() || window.matchMedia('(display-mode: standalone)').matches) {
+        // The installed app (iPhone home screen or a desktop/Android install) gets a body class.
+        if (isStandalone()) {
             document.body.classList.add('pn-is-standalone');
         }
 
-        // Check if user is on iOS and NOT currently in the installed app
-        if (isIos() && !isInStandaloneMode()) {
-            setNeedsIosInstallPrompt(true);
+        // Use what the page carried; ask only for what is missing. A stored copy of the page
+        // (offline mode) may be old, so then refresh in the background.
+        const first = Promise.all([preWorkspaces ? Promise.resolve(preWorkspaces) : loadWorkspaces(), preMe ? Promise.resolve(preMe) : loadMe()]);
+        if ((preWorkspaces || preMe) && offline.isActive()) {
+            if (preWorkspaces) loadWorkspaces();
+            if (preMe) loadMe();
         }
-
-        Promise.all([loadWorkspaces(), loadMe()]).then(([list, m]) => {
+        first.then(([list, m]) => {
             let skipped = false;
             try { skipped = window.localStorage.getItem(WIZARD_SKIP_KEY) === '1'; } catch (e) { /* private mode */ }
             const runsShared = !!(m && m.can && (m.can.manage_workspaces || m.can.manage_notebook));
@@ -85,6 +101,17 @@ const App = () => {
                 navigate({ portal: 'setup' }, { replace: true });
             }
         });
+    }, []);
+
+    // Coming back to the app after a while (installed app, another tab): fetch fresh data.
+    useEffect(() => {
+        let hiddenAt = 0;
+        const onVis = () => {
+            if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+            if (hiddenAt && Date.now() - hiddenAt > STALE_MS) { loadWorkspaces(); loadMe(); loadHome(true); }
+        };
+        document.addEventListener('visibilitychange', onVis);
+        return () => document.removeEventListener('visibilitychange', onVis);
     }, []);
 
     const loadMe = () => apiFetch({ path: '/professional-notebook/v1/me' }).then((m) => { setMe(m); return m; }).catch(() => null);
@@ -123,6 +150,10 @@ const App = () => {
             // Square the app bar's corners when the app runs edge to edge (phones, installed app).
             const r = el.getBoundingClientRect();
             el.classList.toggle('pn-edge', r.left < 2 && r.right > window.innerWidth - 2);
+            // Keep the floating + button inside the app, not at the window's edge, when a theme
+            // shows the app in a narrower column.
+            const outside = Math.max(0, window.innerWidth - r.right);
+            el.style.setProperty('--pn-fab-right', `${Math.round(outside)}px`);
         };
         update();
         window.addEventListener('resize', update);
@@ -202,6 +233,7 @@ const App = () => {
                 ${noteToolbarStyles}
                 ${stayInTouchStyles}
                 ${portalStyles}
+                ${phoneStyles}
                 @keyframes slideUp {
                     from { transform: translateY(100%); opacity: 0; }
                     to { transform: translateY(0); opacity: 1; }
@@ -224,8 +256,8 @@ const App = () => {
                             <OfflineToggleButton onClick={() => setShowOfflineDialog(true)} />
                             <button type="button" className="pn-icon-btn" onClick={() => setShowAccount(true)}
                                 title={__('Account', 'professional-notebook')} aria-label={__('Account', 'professional-notebook')}>{Icon.user(20)}</button>
-                            {needsIosInstallPrompt && (
-                                <button className="pn-ios-install-btn" onClick={() => setShowInstallModal(true)}>
+                            {install && installFirstVisit && (
+                                <button type="button" className="pn-ios-install-btn" onClick={startInstall}>
                                     📱 {__('Install App', 'professional-notebook')}
                                 </button>
                             )}
@@ -258,10 +290,11 @@ const App = () => {
                         workspaces={workspaces}
                         appName={(me && me.brand && me.brand.app_name) || ''}
                         onBack={() => navigate({})} 
+                        onAccount={() => setShowAccount(true)}
                         onWorkspaceChange={(patch) => setWorkspaces(list => list.map(w => String(w.id) === String(patch.id) ? { ...w, ...patch } : w))}
                         extraActions={[
                             { label: __('Portal', 'professional-notebook'), icon: '⚙️', onClick: () => navigate({ portal: 'home' }), hidden: !(me && me.can && me.can.manage_workspaces) },
-                            { label: __('Account', 'professional-notebook'), icon: '👤', onClick: () => setShowAccount(true) },
+                            { label: __('Account', 'professional-notebook'), icon: '👤', onClick: () => setShowAccount(true), tab: true },
                         ]}
                     />
                 ) : (
@@ -288,7 +321,9 @@ const App = () => {
             )}
 
             {showOfflineDialog && <OfflineDialog onClose={() => setShowOfflineDialog(false)} />}
-            {showAccount && <AccountSheet onClose={() => setShowAccount(false)} onPortal={me && me.can && me.can.manage_workspaces ? () => { setShowAccount(false); navigate({ portal: 'home' }); } : null} />}
+            {showAccount && <AccountSheet onClose={() => setShowAccount(false)}
+                onPortal={me && me.can && me.can.manage_workspaces ? () => { setShowAccount(false); navigate({ portal: 'home' }); } : null}
+                onInstall={install ? () => { setShowAccount(false); startInstall(); } : null} />}
 
             {/* NEW: iOS Install Modal Overlay */}
             {showInstallModal && (
@@ -296,7 +331,7 @@ const App = () => {
                     <div className="pn-modal-content" onClick={e => e.stopPropagation()}>
                         <h3 style={{ marginTop: 0, color: '#0f172a' }}>{sprintf(
                             /* translators: %s: the app's name */
-                            __('Install %s', 'professional-notebook'), appConfig.appName || __('Professional Notebook', 'professional-notebook'))}</h3>
+                            __('Install %s', 'professional-notebook'), (me && me.brand && me.brand.app_name) || appConfig.appName || __('Professional Notebook', 'professional-notebook'))}</h3>
                         <p style={{ fontSize: '15px', lineHeight: '1.5', color: '#475569' }}>
                             {__('Install this application on your home screen for a full-screen, native app experience.', 'professional-notebook')}
                         </p>
