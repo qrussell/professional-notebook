@@ -4,7 +4,7 @@ Tags: client portal, notes, checklist, collaboration, workspace
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0-beta.3
+Stable tag: 1.0.0-beta.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,12 @@ The app's JavaScript in the `build/` folder is compiled from the React source in
 4. Make sure your site can send email: invitations, alerts and the owner's setup link are sent by email. Invited people can sign up from their invitation even when site registration is closed.
 
 == Changelog ==
+
+= 1.0.0-beta.4 =
+* Fourth beta of 1.0.0. Not on WordPress.org.
+* Feature: phone tab bar, workspace tiles with who they are from, card header for shared workspaces, install the app once.
+* Security: access follows role and owner changes, archived shared workspaces are read only, clients no longer see other people's email addresses.
+* Fix: the app loads on WordPress 6.2 to 6.5.
 
 = 1.0.0-beta.3 =
 * Third beta of 1.0.0. Not on WordPress.org.

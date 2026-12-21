@@ -4,6 +4,43 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
+## 1.0.0-beta.4 (2026-12-21)
+
+The fourth beta of 1.0.0: built for phones first, faster to open, and safer when people's roles change. Like the earlier betas, it is published on GitLab and GitHub only. Install it from the zip: sites on a beta are not offered later betas automatically.
+
+### New
+
+- **A tab bar on phones.** Inside a workspace, phones show Home, Search, Upcoming and Account at the bottom of the screen. It hides while you type. Laptops are unchanged.
+- **Workspace tiles say who each one is from.** Clients see "From" and the business name. The owner and Managers see how many clients and waiting invitations each shared workspace has. Every tile shows when it was last updated, and owners and staff get a "New shared workspace" tile.
+- **A card header for shared workspaces.** A cover picture or a band in the workspace colour, the logo, and the contact person with large Call, Email and Website buttons.
+- **Install the app once, then find it in Account.** The Install button shows in the header on the first visit only (on iPhone and iPad it explains Add to Home Screen), then stays in the Account sheet.
+- **Remove a staff member and hand over their workspaces.** On the portal Members page, the owner can remove a staff member and choose another staff member to take over the shared workspaces they ran.
+- **Keep the previous owner as staff.** When you change the notebook owner in WordPress, a new box lets the previous owner stay on as staff. Otherwise they leave every shared workspace.
+
+### Security
+
+- **People keep only the access their role allows.** Staff who lose their staff role, and a previous notebook owner, no longer keep owner or Manager rights in the business's shared workspaces. Accounts that are deleted leave every workspace, their open invitations are cancelled, and their own workspaces go to the next member.
+- **Archived shared workspaces are read only.** Clients can still open and read them, but can't tick, comment or change anything until the workspace is unarchived.
+- **Clients no longer see other people's email addresses.** In a shared workspace, clients see only the names of the business's people and themselves, and only owners and Managers see email addresses. @mentions follow the same rule.
+- **Staff can only change access for people they already work with.** The portal no longer lets staff add an account that isn't in their workspaces.
+
+### Fixes
+
+- **The app loads on WordPress 6.2 to 6.5.** On these versions the notebook page showed nothing. It now works on every supported version.
+- **The + button stays inside the app** when a theme shows the app in a narrow column, and sits above the tab bar on phones.
+- **No zooming into forms on iPhone.** Fields on phones use 16 px text.
+- **Updates keep working after a license ends.** A license that has ended now gets the same updates as a site without one, instead of none.
+
+### Under the hood
+
+- **Faster first screen.** The app file is less than half its old size (54 KB instead of 111 KB compressed). The note editor, portal and some blocks load when needed, and the first screen draws with no extra request to the server. Offline mode keeps every part, so notes still open offline.
+- **The license server decides where updates come from.** The License box follows the store's current offers, and copied or moved sites get **Move the license here** or **This is a staging copy**.
+
+### Upgrading
+
+- Install this beta from its zip, as before. On the first page load after the update, the plugin removes leftover access from staff and previous owners who no longer have that role.
+- **Free licenses are open now**, not from January 1, 2027. Licenses claimed through December 31, 2027 are free, with lifetime updates.
+
 ## 1.0.0-beta.3 (2026-12-18)
 
 The third beta of 1.0.0: the notebook gets its own app screen, a simpler workspace bar and home, and updates now come with a license from Cielo Cloud. Like the earlier betas, it is published on GitLab and GitHub only. Install it from the zip: sites on a beta are not offered later betas automatically.
