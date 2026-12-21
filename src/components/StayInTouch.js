@@ -11,7 +11,8 @@ import { Sheet, Icon } from './ui';
 const NS = '/professional-notebook/v1';
 
 // GET /home is shared by the list, the footer in personal workspaces and the account sheet.
-let homeCache = null;
+// The page carries the first answer (window.pronbPreload), so the list draws without waiting.
+let homeCache = (typeof window !== 'undefined' && window.pronbPreload && window.pronbPreload.home) || null;
 let homePromise = null;
 const listeners = new Set();
 const publish = (data) => { homeCache = data; listeners.forEach(fn => fn(data)); };
@@ -85,7 +86,7 @@ export const ProvidedBy = () => {
 };
 
 /** Account settings: news by email (marketing consent) and, if allowed, hiding the footer. */
-export const AccountSheet = ({ onClose, onPortal = null }) => {
+export const AccountSheet = ({ onClose, onPortal = null, onInstall = null }) => {
     const home = useHome();
     const [consent, setConsent] = useState(null);
     const [saving, setSaving] = useState(false);
@@ -116,6 +117,9 @@ export const AccountSheet = ({ onClose, onPortal = null }) => {
                 {error && <p role="alert" className="pn-alert">{error}</p>}
                 {onPortal && (
                     <button type="button" className="pn-btn pn-account-portal" onClick={onPortal}>⚙️ {__('Open the portal', 'professional-notebook')}</button>
+                )}
+                {onInstall && (
+                    <button type="button" className="pn-btn pn-account-portal pn-account-install" onClick={onInstall}>📱 {__('Install the app', 'professional-notebook')}</button>
                 )}
                 {!consent ? (
                     <div className="pn-skeleton" style={{ height: '60px' }} />

@@ -145,14 +145,16 @@ function pronb_card_for_app( $ws_id ) {
 		'pinned'     => $pinned,
 		'members'    => $members,
 		'contact'    => $shared ? pronb_card_contact( $row ) : null,
+		// A shared workspace's cover picture from the owner portal, shown behind the card's header.
+		'cover'      => $shared && function_exists( 'pronb_image_url' ) ? pronb_image_url( $row->cover_id, 'large' ) : '',
 	);
 }
 
-/** kind, logo_id and contact of a workspace. */
+/** kind, logo_id, cover_id and contact of a workspace. */
 function pronb_card_workspace_row( $ws_id ) {
 	global $wpdb;
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own table.
-	return $wpdb->get_row( $wpdb->prepare( "SELECT kind, logo_id, contact FROM {$wpdb->prefix}pronb_workspaces WHERE id = %d", $ws_id ) );
+	return $wpdb->get_row( $wpdb->prepare( "SELECT kind, logo_id, cover_id, contact FROM {$wpdb->prefix}pronb_workspaces WHERE id = %d", $ws_id ) );
 }
 
 /** user id => workspace role. */

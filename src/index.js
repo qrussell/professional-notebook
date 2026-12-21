@@ -1,3 +1,4 @@
+import './public-path';
 import { render } from '@wordpress/element';
 import App from './App';
 

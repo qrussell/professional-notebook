@@ -79,6 +79,7 @@ const U = 'http://localhost:8099';
   await o.getByRole('button', { name: 'Workspace actions' }).click();
   await o.getByRole('menuitem', { name: /Portal/ }).click();
   await o.waitForFunction(() => location.hash.includes('portal'));
+  await o.waitForSelector('.pn-portal-side', { timeout: 10000 }).catch(() => {}); // the portal loads on demand
   check('Portal from the workspace menu', await o.locator('.pn-portal-side').count() === 1);
   const groupsText = await o.locator('.pn-portal-group').allInnerTexts();
   check('portal side menu is grouped', groupsText.join('|').toLowerCase() === 'clients|your brand|settings');

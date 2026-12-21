@@ -7,12 +7,26 @@
 import { __ } from '@wordpress/i18n';
 import { useState, useEffect } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
-import qrcode from 'qrcode-generator';
 import { Sheet } from './ui';
+
+// The QR code drawing library loads only when a QR code is shown.
+let qrLib = null;
+const loadQr = () => import(/* webpackChunkName: "qrcode" */ 'qrcode-generator').then((m) => { qrLib = m.default || m; return qrLib; });
 
 /** QR code as an SVG of dark squares. */
 export const QrCode = ({ text, size = 200, label }) => {
-    const qr = qrcode(0, 'M');
+    const [lib, setLib] = useState(() => qrLib);
+    const [failed, setFailed] = useState(false);
+    useEffect(() => {
+        // setLib(() => fn): the library is a function, which setState would call as an updater.
+        if (!lib) loadQr().then((fn) => setLib(() => fn)).catch(() => setFailed(true));
+    }, []);
+    if (!lib) {
+        return failed
+            ? <p className="pn-search-note" role="alert">{__('The QR code could not be loaded. Check your connection.', 'professional-notebook')}</p>
+            : <div className="pn-skeleton" style={{ width: size, height: size }} aria-busy="true" />;
+    }
+    const qr = lib(0, 'M');
     qr.addData(text);
     qr.make();
     const n = qr.getModuleCount();
