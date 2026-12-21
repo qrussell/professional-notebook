@@ -4,7 +4,7 @@ Tags: client portal, notes, checklist, collaboration, workspace
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0-beta.3
+Stable tag: 1.0.0-beta.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,12 @@ The app's JavaScript in the `build/` folder is compiled from the React source in
 Deleting the plugin keeps the notebook's data (workspaces, notes, photos, files, settings and roles), so installing it again brings everything back. To remove all of it when you delete the plugin, tick **Delete all notebook data too** in the plugin's settings first.
 
 == Changelog ==
+
+= 1.0.0-beta.4 =
+* Fourth beta of 1.0.0. Not on WordPress.org.
+* Feature: phone tab bar, workspace tiles with who they are from, card header for shared workspaces, install the app once.
+* Security: access follows role and owner changes, archived shared workspaces are read only, clients no longer see other people's email addresses.
+* Fix: the app loads on WordPress 6.2 to 6.5.
 
 = 1.0.0-beta.3 =
 * Third beta of 1.0.0. Not on WordPress.org.
