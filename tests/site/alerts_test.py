@@ -81,7 +81,8 @@ check('members get a reminder on the day the reminder window starts', any('comin
 clear(); php(f"pronb_run_daily_emails('{today.isoformat()}');")
 check('at most one reminder email a day', to('member') == [], to('member'))
 # A day that starts the week: client2 opted in to the summary
-d = today + datetime.timedelta(days=(week_start - (today.isoweekday() % 7)) % 7)
+# The next week start after today: on today itself the reminder email above would come first.
+d = today + datetime.timedelta(days=((week_start - (today.isoweekday() % 7)) % 7) or 7)
 php("delete_metadata('user',0,'pronb_reminders_sent','',true);")
 clear(); php(f"pronb_run_daily_emails('{d.isoformat()}');")
 check('the weekly summary goes to people who chose it', any('week' in x['subject'] for x in to('client2')), [(x['to'], x['subject']) for x in mails()])
