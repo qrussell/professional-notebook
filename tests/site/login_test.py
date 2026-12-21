@@ -26,17 +26,21 @@ add_filter( 'authenticate', function ( $user ) {
     if ( isset( $_POST['log'] ) && ( $_POST['pn_test_captcha'] ?? '' ) !== '4' ) return new WP_Error( 'pn_test_captcha', 'Please answer the question.' );
     return $user;
 }, 30 );
+// Like reCAPTCHA plugins that load the service's script only for the login page.
+add_action( 'login_enqueue_scripts', function () { wp_enqueue_script( 'pn-test-captcha-api', 'http://localhost:8099/pn-test-captcha-api.js', array(), '1', true ); } );
 """)
 try:
     _, page, _ = sign_in('member', 'x')
     check('the app\'s sign-in card shows fields other plugins add (login_form)', 'name="pn_test_captcha"' in page, '')
     form = re.search(r'<form name="loginform".*?</form>', page, re.S)
     check('...inside the sign-in form', form and 'pn_test_captcha' in form.group(0), '')
+    check('scripts that plugins load for the login page come with the card (login_enqueue_scripts)', 'pn-test-captcha-api.js' in page, '')
     s, _, r = sign_in('member', 'member-pass-123')
     check('without the answer the plugin refuses the sign-in', r.status_code != 302 or 'pronb_login_error' not in r.headers.get('Location', ''), r.headers.get('Location'))
     check('...and wp-login.php shows that plugin\'s own message', 'Please answer the question.' in r.text, r.status_code)
     s, _, r = sign_in('member', 'member-pass-123', {'pn_test_captcha': '4'})
     check('with the answer the member signs in and goes back to the app', r.status_code == 302 and r.headers.get('Location', '').rstrip('/').endswith('/pro'), r.headers.get('Location'))
+    check('...and those scripts are not loaded once signed in', 'pn-test-captcha-api.js' not in s.get(SITE + '/pro/').text, '')
     s, _, r = sign_in('member', 'wrong-password', {'pn_test_captcha': '4'})
     loc = r.headers.get('Location', '')
     check('a wrong password goes back to the app\'s card, not wp-login.php', r.status_code == 302 and '/pro/' in loc and 'pronb_login_error=1' in loc, loc)
