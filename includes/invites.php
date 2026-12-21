@@ -59,11 +59,6 @@ function pronb_rate_limit( $key, $limit, $window ) {
 	return true;
 }
 
-/** The visitor's address as the web server sees it (forwarded headers can be forged, so they're ignored). */
-function pronb_client_ip() {
-	return isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-}
-
 function pronb_too_many( $message = '' ) {
 	return new WP_Error( 'rate_limited', $message ?: __( 'Too many requests. Please try again later.', 'professional-notebook' ), array( 'status' => 429 ) );
 }
@@ -141,7 +136,7 @@ function pronb_save_invite( $workspace_id, $email, $role, $invited_by ) {
 }
 
 /** Emails the invitation link. */
-function pronb_send_invite_email( $email, $workspace_name, $token, $inviter_id ) {
+function pronb_send_invite_email( $email, $workspace_name, $token, $inviter_id, $personal = false ) {
 	$inviter  = get_userdata( $inviter_id );
 	$from     = $inviter ? $inviter->display_name : '';
 	$app_name = pronb_app_name();
@@ -174,6 +169,12 @@ function pronb_send_invite_email( $email, $workspace_name, $token, $inviter_id )
 
 	/* translators: 1: workspace name, 2: app name */
 	$subject = '' !== trim( $custom['invite_subject'] ) ? pronb_fill_placeholders( $custom['invite_subject'], $vars ) : sprintf( __( 'Invitation: %1$s (%2$s)', 'professional-notebook' ), $workspace_name, $app_name );
+	if ( $personal ) {
+		// A client's own workspace: names typed by clients stay out of the subject line, so
+		// the site's mail can't be used to send someone else's message in the subject.
+		/* translators: %s: app name */
+		$subject = sprintf( __( 'You are invited to %s', 'professional-notebook' ), $app_name );
+	}
 	return pronb_send_mail( $email, $subject, $message );
 }
 
@@ -202,7 +203,7 @@ function pronb_invite_by_email( $workspace_id, $email, $role ) {
 	if ( is_wp_error( $token ) ) {
 		return $token;
 	}
-	pronb_send_invite_email( $email, $ws->workspace_name, $token, get_current_user_id() );
+	pronb_send_invite_email( $email, $ws->workspace_name, $token, get_current_user_id(), 'shared' !== $ws->kind );
 	$invite = pronb_find_invite_by_token( $token );
 	return $invite ? (int) $invite->id : 0;
 }
@@ -241,7 +242,12 @@ function pronb_add_existing_member( $workspace_id, $user, $role ) {
 	$granted_line = sprintf( esc_html__( 'You have been granted access to the workspace %s.', 'professional-notebook' ), '<strong>' . esc_html( $ws->workspace_name ) . '</strong>' );
 	$message      = "<html><body style='font-family: sans-serif; color: #334155;'><h2>" . esc_html__( "You've been added to a new workspace!", 'professional-notebook' ) . '</h2><p>' . $hi_line . '</p><p>' . $granted_line . "</p><p><br><a href='" . esc_url( pronb_app_url() ) . "' style='background:#0284c7; color:#fff; padding:10px 20px; text-decoration:none; border-radius:4px; display:inline-block;'>" . esc_html__( 'Access Your Workspace', 'professional-notebook' ) . '</a><br><br></p></body></html>';
 	/* translators: %s: workspace name */
-	pronb_send_mail( $user->user_email, sprintf( __( 'Update: Access granted to %s', 'professional-notebook' ), $ws->workspace_name ), $message );
+	$subject = sprintf( __( 'Update: Access granted to %s', 'professional-notebook' ), $ws->workspace_name );
+	if ( 'shared' !== $ws->kind ) {
+		/* translators: %s: app name */
+		$subject = sprintf( __( 'You were added to a workspace in %s', 'professional-notebook' ), pronb_app_name() );
+	}
+	pronb_send_mail( $user->user_email, $subject, $message );
 	return true;
 }
 
