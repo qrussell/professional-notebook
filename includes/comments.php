@@ -121,6 +121,10 @@ function pronb_workspace_member_names( $workspace_id ) {
  */
 function pronb_clean_mentions( $ids, $content, $workspace_id ) {
 	$members = pronb_workspace_member_names( $workspace_id );
+	$visible = pronb_visible_member_ids( $workspace_id );
+	if ( null !== $visible ) {
+		$members = array_intersect_key( $members, $visible );
+	}
 	$out     = array();
 	foreach ( array_slice( (array) $ids, 0, 20 ) as $id ) {
 		$id = absint( $id );

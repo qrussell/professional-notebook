@@ -80,6 +80,16 @@ OWN.patch(B + f'/portal/workspaces/{ws}', json={'archived': False})
 r = CA.put(B + f'/notes/{doc}', json={'content': {'tabs': [{'id': 't1', 'title': 'Main', 'blocks': [{'id': 'b1', 'type': 'checklist', 'items': [{'id': 'i1', 'text': 'Sign', 'completed': True}]}]}]}})
 check('after unarchiving the Contributor can tick again', r.ok, r.status_code)
 
+# S3 (#39): member list and mentions in shared workspaces
+lst = CA.get(B + f'/workspaces/{ws}/users').json()
+ids = {u['id'] for u in lst}
+check('a client sees the business side and themselves, not other clients', CB.uid not in ids and CA.uid in ids and ST1.uid in ids, lst)
+check('a client sees no email but their own', all(u['email'] == '' for u in lst if u['id'] != CA.uid) and any(u['email'] == 'acc_client@example.test' for u in lst), lst)
+lst = ST1.get(B + f'/workspaces/{ws}/users').json()
+check('the Manager sees every member with emails', {CA.uid, CB.uid} <= {u['id'] for u in lst} and all(u['email'] for u in lst), lst)
+c = CA.post(B + f'/notes/{doc}/comments', json={'content': 'hi @acc_client2 and @acc_staff', 'mentions': [CB.uid, ST1.uid]}).json()
+check('a client cannot mention another client, only the business side', c.get('mentions') == [ST1.uid], c)
+
 # S2: staff who leave
 php(f"get_userdata({ST1.uid})->set_role('subscriber');")
 check('a staff member set to Subscriber in wp-admin leaves the workspaces they managed', role_of(ws, ST1.uid) == '', role_of(ws, ST1.uid))

@@ -916,32 +916,53 @@ function pronb_api_import_template($request) {
     return rest_ensure_response(['new_items' => $items]);
 }
 
+/**
+ * Who a member may see in a workspace's member list, as user id => true, or null for everyone.
+ * In shared workspaces clients (Viewers, Contributors) see only the business side (Workspace
+ * owner, Managers, Editors) and themselves, as on the workspace card.
+ */
+function pronb_visible_member_ids( $ws, $user_id = null ) {
+    $user_id = $user_id ?: get_current_user_id();
+    $state   = pronb_workspace_state( $ws );
+    if ( ! $state || 'shared' !== $state['kind'] || in_array( pronb_get_workspace_role( $ws, $user_id ), [ 'owner', 'organizer', 'user' ], true ) ) return null;
+    $ids = [ (int) $user_id => true ];
+    foreach ( pronb_card_member_roles( $ws ) as $uid => $role ) {
+        if ( in_array( $role, [ 'owner', 'organizer', 'user' ], true ) ) $ids[ (int) $uid ] = true;
+    }
+    return $ids;
+}
+
+/**
+ * Members of a workspace. Emails only for those who manage it (and each person's own);
+ * clients of shared workspaces see only the business side (pronb_visible_member_ids()).
+ */
 function pronb_api_get_workspace_users($request) {
     global $wpdb;
     $ws = intval($request['id']);
     
     if ( ! pronb_is_user_authorized_for_workspace( $ws ) ) return pronb_forbidden( __('Unauthorized', 'professional-notebook') );
 
-    $query = $wpdb->prepare("
+    $me      = get_current_user_id();
+    $manages = pronb_user_can_manage_workspace( $ws );
+    $visible = pronb_visible_member_ids( $ws );
+    $results = $wpdb->get_results( $wpdb->prepare("
         SELECT u.ID as id, u.display_name as name, u.user_email as email, m.app_role
         FROM {$wpdb->prefix}pronb_workspace_members m
         INNER JOIN {$wpdb->users} u ON m.user_id = u.ID
         WHERE m.workspace_id = %d
-    ", $ws);
-
-    $results = $wpdb->get_results($query, ARRAY_A); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $query is built with $wpdb->prepare() above.
+    ", $ws), ARRAY_A );
     $data = [];
 
-    if ($results) {
-        foreach ($results as $row) {
-            $data[] = [
-                'id' => (int)$row['id'],
-                'name' => $row['name'],
-                'email' => $row['email'],
-                'is_owner' => ($row['app_role'] === 'owner'),
-                'role' => $row['app_role'] 
-            ];
-        }
+    foreach ( (array) $results as $row ) {
+        $id = (int) $row['id'];
+        if ( null !== $visible && ! isset( $visible[ $id ] ) ) continue;
+        $data[] = [
+            'id' => $id,
+            'name' => $row['name'],
+            'email' => ( $manages || $id === $me ) ? $row['email'] : '',
+            'is_owner' => ($row['app_role'] === 'owner'),
+            'role' => $row['app_role'] 
+        ];
     }
     
     return rest_ensure_response($data);
