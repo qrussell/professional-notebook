@@ -31,7 +31,8 @@ const png = (w, h) => {
   await p.getByRole('button', { name: '+ Add Block' }).click();
   check('Add Block has a Photos and Files group', await p.locator('.pn-add-group h4', { hasText: 'Photos and Files' }).count() === 1);
   await p.locator('.pn-add-tile', { hasText: 'Photos' }).click();
-  await p.locator('input[type="file"][accept="image/*"]').setInputFiles('/tmp/pn-photo.png'); await p.waitForTimeout(5000);
+  await p.locator('input[type="file"][accept="image/*"]').setInputFiles('/tmp/pn-photo.png');
+  await p.locator('.pn-photo img').first().waitFor({ timeout: 30000 }).catch(() => {});
   check('the uploaded photo shows', await p.locator('.pn-photo img').count() === 1);
   const src = await p.locator('.pn-photo img').getAttribute('src');
   check('it is served through ?pronb_media (thumbnail)', /pronb_media=\d+/.test(src) && src.includes('size=thumb'));

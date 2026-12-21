@@ -30,12 +30,15 @@ const php = (code) => { fs.writeFileSync('/tmp/pronb-nt.php', `<?php $_SERVER['H
   await p.goto(`${U}/pro/#/w/${ws.id}`); await p.waitForTimeout(2500);
 
   // Folder and note from the UI.
+  await p.locator('.pn-sidebar-head button[title="New Folder"]').waitFor({ timeout: 30000 });
   await p.locator('.pn-sidebar-head button[title="New Folder"]').click();
-  await p.fill('input[placeholder="Folder name..."]', 'Moving'); await p.locator('.pn-sidebar form button[type="submit"]').click(); await p.waitForTimeout(1500);
+  await p.fill('input[placeholder="Folder name..."]', 'Moving'); await p.locator('.pn-sidebar form button[type="submit"]').click();
+  await p.locator('.pn-folder-link', { hasText: 'Moving' }).first().waitFor({ timeout: 30000 }).catch(() => {});
   check('a folder is created from the sidebar', await p.locator('.pn-folder-link', { hasText: 'Moving' }).count() === 1);
   await p.locator('.pn-folder-link', { hasText: 'Moving' }).click(); await p.waitForTimeout(800);
   await p.getByRole('button', { name: 'New Note' }).first().click();
-  await p.fill('#pn-new-note-title', 'Packing list'); await p.getByRole('button', { name: 'Create Note' }).click(); await p.waitForTimeout(2500);
+  await p.fill('#pn-new-note-title', 'Packing list'); await p.getByRole('button', { name: 'Create Note' }).click();
+  await p.waitForURL(/\/n\/\d+/, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(1000);
   const nid = Number((p.url().match(/\/n\/(\d+)/) || [])[1]);
   const noteUrl = p.url();
   check('a note is created in the folder and opens', nid > 0, p.url());
