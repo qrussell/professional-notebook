@@ -44,6 +44,7 @@ def mails():
 OWN, STAFF = api('owner'), api('staff')
 CL = make_user('lim_client', 'pronb_member')
 CL2 = make_user('lim_client2', 'pronb_member')
+SAVED = php("echo base64_encode(serialize(get_option('pronb_client_limits', null)));")
 php("delete_option('pronb_client_limits'); delete_option('pronb_proxy_header'); delete_option('pronb_media_quota_mb');")
 
 # Owner-only setting with defaults
@@ -132,7 +133,8 @@ check('behind Cloudflare: CF-Connecting-IP', ip('cloudflare', "$_SERVER['HTTP_CF
 check('behind another proxy: the last X-Forwarded-For entry', ip('forwarded', "$_SERVER['HTTP_X_FORWARDED_FOR']='1.2.3.4, 198.51.100.1';") == '198.51.100.1')
 check('a header that is not an address falls back to REMOTE_ADDR', ip('cloudflare', "$_SERVER['HTTP_CF_CONNECTING_IP']='<script>';") == '10.0.0.5')
 check('the setting only takes the three values', php("echo pronb_sanitize_proxy_header('evil') . '|' . pronb_sanitize_proxy_header('cloudflare');") == '|cloudflare')
-php("delete_option('pronb_proxy_header'); delete_option('pronb_client_limits');")
+# Put back the test site's own limits (setup.php turns them off for the other suites).
+php(f"delete_option('pronb_proxy_header'); $v = unserialize(base64_decode('{SAVED}')); if (null === $v) delete_option('pronb_client_limits'); else update_option('pronb_client_limits', $v);")
 
 failed = results.count(False)
 print(f'\n{len(results) - failed}/{len(results)} passed')
