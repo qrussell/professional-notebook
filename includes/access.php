@@ -112,7 +112,7 @@ function pronb_delete_workspace_everything( $ws ) {
 	pronb_forget_join_link( $ws );
 	pronb_delete_workspace_card( $ws );
 	pronb_delete_workspace_media( $ws );
-	$posts = get_posts( array( 'post_type' => array( 'pronb_note_page', 'pronb_template' ), 'post_status' => 'any', 'meta_key' => '_pronb_workspace_id', 'meta_value' => $ws, 'posts_per_page' => -1, 'fields' => 'ids' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+	$posts = get_posts( array( 'post_type' => array( 'pronb_note_page', 'pronb_template' ), 'post_status' => array( 'any', 'trash' ), 'meta_key' => '_pronb_workspace_id', 'meta_value' => $ws, 'posts_per_page' => -1, 'fields' => 'ids' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 	foreach ( $posts as $id ) {
 		wp_delete_post( $id, true );
 	}
@@ -134,7 +134,7 @@ function pronb_cleanup_access_rows() {
 			$wpdb->delete( $members, array( 'workspace_id' => (int) $row->workspace_id, 'user_id' => (int) $row->user_id ) );
 		}
 	}
-	$orphans = $wpdb->get_col( "SELECT w.id FROM {$wpdb->prefix}pronb_workspaces w WHERE w.kind <> 'shared' AND NOT EXISTS (SELECT 1 FROM {$members} m WHERE m.workspace_id = w.id AND m.app_role = 'owner')" ) ?: array();
+	$orphans = $wpdb->get_col( "SELECT w.id FROM {$wpdb->prefix}pronb_workspaces w WHERE w.kind = 'personal' AND NOT EXISTS (SELECT 1 FROM {$members} m WHERE m.workspace_id = w.id AND m.app_role = 'owner')" ) ?: array();
 	// phpcs:enable
 	foreach ( $orphans as $ws ) {
 		// Never delete on upgrade: a workspace with no members at all is kept for the admin.

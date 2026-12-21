@@ -23,6 +23,10 @@ $before_famnb_meta = $count( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_
 $before_famnb_opts = $count( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'famnb\\_%'" );
 $other_post = wp_insert_post( array( 'post_title' => 'Keep me', 'post_status' => 'publish', 'post_type' => 'post' ) );
 update_post_meta( $other_post, 'keep_me', '1' );
+// Note history: a revision of a note (and one of the other post, which must stay).
+$pn_note = (int) $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'pronb_note_page' LIMIT 1" );
+$note_rev  = _wp_put_post_revision( get_post( $pn_note ) );
+$other_rev = _wp_put_post_revision( get_post( $other_post ) );
 $uploads = wp_upload_dir( null, false );
 pronb_uc_check( 'there is Professional Notebook data to remove', $before_posts > 0, $before_posts );
 
@@ -56,6 +60,8 @@ wp_cache_flush();
 
 $tables = $wpdb->get_col( "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%pronb%'" );
 pronb_uc_check( 'no pronb tables left', empty( $tables ), implode( ', ', $tables ) );
+pronb_uc_check( 'no note versions (revisions) left', $note_rev && ! get_post( $note_rev ) && 0 === $count( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'revision' AND post_parent NOT IN ( SELECT ID FROM {$wpdb->posts} )" ) );
+pronb_uc_check( 'other posts keep their revisions', $other_rev && get_post( $other_rev ) );
 pronb_uc_check( 'no pronb posts left', 0 === $count( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type IN ($pn_types)" ) );
 $orphans = $count( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE post_id NOT IN (SELECT ID FROM {$wpdb->posts})" );
 pronb_uc_check( 'no post meta left behind for the deleted posts', 0 === $orphans, $orphans );
@@ -77,7 +83,7 @@ foreach ( array( 'owner', 'staff', 'client', 'admin' ) as $u ) {
 }
 pronb_uc_check( 'notebook users keep their accounts as Subscribers', 'subscriber' === $users['owner'] && 'subscriber' === $users['staff'] && 'subscriber' === $users['client'], json_encode( $users ) );
 pronb_uc_check( 'the site admin stays an administrator', 'administrator' === $users['admin'], $users['admin'] );
-pronb_uc_check( 'no scheduled jobs left', ! wp_next_scheduled( 'pronb_daily_emails' ) && ! wp_next_scheduled( 'pronb_media_cleanup' ) && ! wp_next_scheduled( 'pronb_send_comment_alerts' ) );
+pronb_uc_check( 'no scheduled jobs left', ! wp_next_scheduled( 'pronb_daily_emails' ) && ! wp_next_scheduled( 'pronb_media_cleanup' ) && ! wp_next_scheduled( 'pronb_send_comment_alerts' ) && ! wp_next_scheduled( 'pronb_trash_purge' ) );
 pronb_uc_check( 'private files folder removed', ! file_exists( $uploads['basedir'] . '/professional-notebook' ) );
 pronb_uc_check( 'other posts and their meta are untouched', 'Keep me' === get_the_title( $other_post ) && '1' === get_post_meta( $other_post, 'keep_me', true ) );
 if ( $fn ) {

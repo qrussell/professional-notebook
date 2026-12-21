@@ -443,7 +443,7 @@ function pronb_run_media_cleanup( $now = null ) {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own posts.
 	$ids = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'pronb_media'" );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see above.
-	$used    = array_map( 'intval', $wpdb->get_col( "SELECT DISTINCT m.meta_value FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = '_pronb_media_ref' AND p.post_type = 'pronb_note_page' AND p.post_status <> 'trash'" ) );
+	$used    = array_map( 'intval', $wpdb->get_col( "SELECT DISTINCT m.meta_value FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = '_pronb_media_ref' AND p.post_type = 'pronb_note_page'" ) );
 	$used    = array_flip( $used );
 	$deleted = 0;
 	foreach ( array_map( 'intval', $ids ) as $id ) {

@@ -91,7 +91,10 @@ const App = () => {
             let skipped = false;
             try { skipped = window.localStorage.getItem(WIZARD_SKIP_KEY) === '1'; } catch (e) { /* private mode */ }
             const runsShared = !!(m && m.can && (m.can.manage_workspaces || m.can.manage_notebook));
-            if (m && !runsShared && Array.isArray(list) && list.length === 0 && !skipped && !inviteToken && !joinCode) setShowWizard(true);
+            // Not while a deleted workspace can still be restored: the list shows Recently deleted.
+            const trashed = window.pronbPreload && window.pronbPreload.trashedWorkspaces;
+            const hasTrashed = !!(trashed && trashed.items && trashed.items.length);
+            if (m && !runsShared && Array.isArray(list) && list.length === 0 && !skipped && !inviteToken && !joinCode && !hasTrashed) setShowWizard(true);
 
             // The notebook owner's first visit: open the setup wizard (once per browser session).
             if (m && m.is_notebook_owner && m.setup && !m.setup.finished && !nav.ws && !nav.portal && !inviteToken && !joinCode) {

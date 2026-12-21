@@ -7,6 +7,7 @@ import { JoinWithCode } from './Invite';
 import { WorkspaceLogo } from './WorkspaceCard';
 
 // Helper function to safely format ANY database color string
+import { RecentlyDeleted } from './Trash';
 const formatColorForPicker = (hexColor) => {
     if (!hexColor || typeof hexColor !== 'string') return '#1e293b';
     let cleanHex = hexColor.replace(/[^0-9a-fA-F]/g, '');
@@ -166,6 +167,8 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onSt
                     <div className="pn-ws-grid pn-ws-archived">{archived.map(tile)}</div>
                 </>
             )}
+
+            <RecentlyDeleted />
 
             <p className="pn-join-hint"><button type="button" className="pn-link-btn" onClick={() => setIsJoining(true)}>{__('Have a code? Join a workspace', 'professional-notebook')}</button></p>
             {onStartWizard && workspaces && workspaces.length === 0 && (

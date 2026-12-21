@@ -165,10 +165,10 @@ export const uiStyles = `
 .pn-org-list { list-style: none; margin: 0 !important; padding: 0 !important; }
 /* Theme guard: themes style every ul/ol/li in page content (Divi adds bullets and
    "padding: 0 0 23px 1em"). The app's own lists are bare, whatever the theme says. */
-:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-comment-list, .pn-pref-list, .pn-wiz-steps, .pn-pages-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu) { list-style: none !important; }
+:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-comment-list, .pn-pref-list, .pn-wiz-steps, .pn-pages-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu, .pn-trash-list) { list-style: none !important; }
 :is(.pn-board-cards, .pn-album-list, .pn-file-list, .pn-wiz-steps, .pn-pages-list, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav) { padding: 0 !important; }
-:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-comment-list, .pn-pref-list, .pn-wiz-steps, .pn-pages-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu) > li { list-style: none !important; margin-left: 0 !important; padding-left: 0 !important; }
-:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-comment-list, .pn-pref-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu) > li::before { content: none !important; }
+:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-comment-list, .pn-pref-list, .pn-wiz-steps, .pn-pages-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu, .pn-trash-list) > li { list-style: none !important; margin-left: 0 !important; padding-left: 0 !important; }
+:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-comment-list, .pn-pref-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu, .pn-trash-list) > li::before { content: none !important; }
 .pn-org-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; margin: 0 !important; }
 .pn-org-row:last-child { border-bottom: none; }
 .pn-link-tile { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 17px; }
