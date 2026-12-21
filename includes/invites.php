@@ -610,6 +610,8 @@ function pronb_render_invite_card() {
 		echo '<form action="' . esc_url( site_url( 'wp-login.php', 'login_post' ) ) . '" method="post">';
 		echo '<p><label for="user_login" style="' . esc_attr( $label ) . '">' . esc_html__( 'Email or Username', 'professional-notebook' ) . '</label><input type="text" name="log" id="user_login" value="' . esc_attr( $invite->email ) . '" style="' . esc_attr( $input ) . '" required></p>';
 		echo '<p><label for="user_pass" style="' . esc_attr( $label ) . '">' . esc_html__( 'Password', 'professional-notebook' ) . '</label><input type="password" name="pwd" id="user_pass" style="' . esc_attr( $input ) . '" required></p>';
+		/** Fields other plugins add to the sign-in form (CAPTCHA, login limits, two-factor). */
+		do_action( 'login_form' );
 		echo '<input type="hidden" name="redirect_to" value="' . esc_url( $here ) . '">';
 		echo '<p><input type="submit" value="' . esc_attr__( 'Sign in and accept', 'professional-notebook' ) . '" style="' . esc_attr( $button ) . '"></p>';
 		echo '<p style="text-align: center;"><a href="' . esc_url( wp_lostpassword_url( $here ) ) . '" style="font-size: 14px;">' . esc_html__( 'Forgot Password?', 'professional-notebook' ) . '</a></p>';
