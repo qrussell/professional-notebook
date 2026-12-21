@@ -1749,7 +1749,14 @@ function pronb_render_app_shortcode() {
             }
             ?>
 
+            <?php
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks the message to show.
+            if ( ! empty( $_GET['pronb_login_error'] ) ) :
+                ?>
+                <p class="pn-login-error" role="alert" style="padding: 10px 12px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; font-size: 14px;"><?php esc_html_e( 'That email or password is not right. Please try again, or use Forgot password.', 'professional-notebook' ); ?></p>
+            <?php endif; ?>
             <form name="loginform" id="loginform" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>" method="post">
+                <input type="hidden" name="pronb_login" value="1" />
                 <p>
                     <label for="user_login"><?php esc_html_e( 'Email', 'professional-notebook' ); ?></label>
                     <input type="text" name="log" id="user_login" value="" autocomplete="username" autocapitalize="none" required />
@@ -1758,6 +1765,10 @@ function pronb_render_app_shortcode() {
                     <label for="user_pass"><?php esc_html_e( 'Password', 'professional-notebook' ); ?></label>
                     <input type="password" name="pwd" id="user_pass" value="" autocomplete="current-password" required />
                 </p>
+                <?php
+                /** Fields other plugins add to the sign-in form (CAPTCHA, login limits, two-factor), as on wp-login.php. */
+                do_action( 'login_form' );
+                ?>
                 <p class="pn-login-row">
                     <label><input name="rememberme" type="checkbox" id="rememberme" value="forever" /> <?php esc_html_e( 'Remember me', 'professional-notebook' ); ?></label>
                     <a href="<?php echo esc_url( wp_lostpassword_url() ); ?>"><?php esc_html_e( 'Forgot password?', 'professional-notebook' ); ?></a>
@@ -1797,6 +1808,39 @@ function pronb_render_app_shortcode() {
         </div>
         <div id="professional-notebook-root">' . esc_html__('Loading...', 'professional-notebook') . '</div>
     ';
+}
+
+/**
+ * Signed-out visitors on the app page see a sign-in card that fires login_form like
+ * wp-login.php. Some CAPTCHA plugins (reCAPTCHA ones especially) print their box from
+ * login_form but load the service's script only from login_enqueue_scripts, so the box
+ * stayed empty and nobody could sign in. Fire that hook here too, once, so those scripts
+ * come along. Filter pronb_login_enqueue_scripts: false to skip.
+ */
+add_action( 'wp_enqueue_scripts', 'pronb_login_card_scripts', 30 );
+function pronb_login_card_scripts() {
+	if ( is_user_logged_in() || ! pronb_is_app_page() || did_action( 'login_enqueue_scripts' ) || ! apply_filters( 'pronb_login_enqueue_scripts', true ) ) {
+		return;
+	}
+	do_action( 'login_enqueue_scripts' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core's own hook.
+}
+
+/**
+ * A wrong email or password typed on the app's sign-in card goes back to the card with a
+ * message, instead of WordPress's own login page. Other errors (a CAPTCHA, a lockout from a
+ * login limit plugin) stay on wp-login.php, which shows that plugin's own message.
+ */
+add_action( 'wp_login_failed', 'pronb_login_failed_back_to_app', 10, 2 );
+function pronb_login_failed_back_to_app( $username, $error = null ) {
+    // phpcs:disable WordPress.Security.NonceVerification.Missing -- wp-login.php has no nonce; this only picks where a failed sign-in lands.
+    if ( empty( $_POST['pronb_login'] ) || empty( $_POST['redirect_to'] ) ) return;
+    $codes = is_wp_error( $error ) ? $error->get_error_codes() : [ 'incorrect_password' ];
+    if ( array_diff( $codes, [ 'invalid_username', 'invalid_email', 'incorrect_password' ] ) ) return;
+    $back = wp_validate_redirect( esc_url_raw( wp_unslash( $_POST['redirect_to'] ) ), '' );
+    // phpcs:enable
+    if ( '' === $back ) return;
+    wp_safe_redirect( add_query_arg( 'pronb_login_error', '1', $back ) );
+    exit;
 }
 
 register_activation_hook( __FILE__, 'pronb_plugin_activation' );
