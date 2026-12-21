@@ -66,8 +66,9 @@ r = boss.get(SITE + '/wp-admin/', allow_redirects=False); check('the new owner i
 nonce_rest = boss.get(SITE + '/wp-admin/admin-ajax.php?action=rest-nonce').text.strip()
 me = boss.get(B + '/me', headers={'X-WP-Nonce': nonce_rest}).json()
 check('the new owner manages the notebook', me.get('is_notebook_owner') and me['can']['manage_notebook'], me)
-roles = {u['email']: u['role'] for u in api('owner').get(f"{B}/workspaces/{ws['id']}/users").json()}
+roles = {u['email']: u['role'] for u in boss.get(f"{B}/workspaces/{ws['id']}/users", headers={'X-WP-Nonce': nonce_rest}).json()}
 check('the new owner owns the existing shared workspace', roles.get('boss@example.test') == 'owner', roles)
+check('the previous owner left it (security review 2026-12-21)', 'owner@example.test' not in roles and api('owner').get(f"{B}/workspaces/{ws['id']}/users").status_code == 403, roles)
 p = requests.get(f'{SITE}/pro/?pronb_setup={tok}').text; check('a used setup link stops working', 'expired or was already used' in p, '')
 page = admin.get(SETTINGS).text; check('the admin box says the link was used', 'Setup link used' in page, '')
 

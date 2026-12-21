@@ -538,11 +538,6 @@ function pronb_api_portal_update_member( $request ) {
 	if ( ! $user ) {
 		return new WP_Error( 'not_found', __( 'Person not found.', 'professional-notebook' ), array( 'status' => 404 ) );
 	}
-	// Only people this user already sees on the Members page: anyone else is invited by email,
-	// so nobody is added without agreeing, and no other account's email shows up here.
-	if ( ! pronb_portal_knows_person( $uid ) ) {
-		return new WP_Error( 'not_found', __( 'Person not found.', 'professional-notebook' ), array( 'status' => 404 ) );
-	}
 	$p       = (array) $request->get_json_params();
 	$changes = array();
 	foreach ( (array) ( $p['workspaces'] ?? array() ) as $c ) {
@@ -559,6 +554,11 @@ function pronb_api_portal_update_member( $request ) {
 			return pronb_forbidden( __( 'Workspace owners and managers are changed in the workspace\'s Manage Access.', 'professional-notebook' ) );
 		}
 		$changes[] = array( $ws, $role, $current );
+	}
+	// Only people this user already sees on the Members page: anyone else is invited by email,
+	// so nobody is added without agreeing, and no other account's email shows up here.
+	if ( ! pronb_portal_knows_person( $uid ) ) {
+		return new WP_Error( 'not_found', __( 'Person not found.', 'professional-notebook' ), array( 'status' => 404 ) );
 	}
 	$table = $wpdb->prefix . 'pronb_workspace_members';
 	foreach ( $changes as list( $ws, $role, $current ) ) {
