@@ -1842,6 +1842,21 @@ function pronb_render_app_shortcode() {
 }
 
 /**
+ * Signed-out visitors on the app page see a sign-in card that fires login_form like
+ * wp-login.php. Some CAPTCHA plugins (reCAPTCHA ones especially) print their box from
+ * login_form but load the service's script only from login_enqueue_scripts, so the box
+ * stayed empty and nobody could sign in. Fire that hook here too, once, so those scripts
+ * come along. Filter pronb_login_enqueue_scripts: false to skip.
+ */
+add_action( 'wp_enqueue_scripts', 'pronb_login_card_scripts', 30 );
+function pronb_login_card_scripts() {
+	if ( is_user_logged_in() || ! pronb_is_app_page() || did_action( 'login_enqueue_scripts' ) || ! apply_filters( 'pronb_login_enqueue_scripts', true ) ) {
+		return;
+	}
+	do_action( 'login_enqueue_scripts' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core's own hook.
+}
+
+/**
  * A wrong email or password typed on the app's sign-in card goes back to the card with a
  * message, instead of WordPress's own login page. Other errors (a CAPTCHA, a lockout from a
  * login limit plugin) stay on wp-login.php, which shows that plugin's own message.
