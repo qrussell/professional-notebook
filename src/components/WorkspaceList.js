@@ -67,6 +67,8 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onSt
     };
 
     const list = (workspaces || []).filter(w => !w.archived);
+    // Archived shared workspaces stay readable for clients; the business manages them in the portal.
+    const archived = (workspaces || []).filter(w => w.archived && !['owner', 'organizer'].includes(w.role));
     const shared = list.filter(w => w.kind === 'shared');
     const own = list.filter(w => w.kind !== 'shared');
     const appName = (me && me.brand && me.brand.app_name) || '';
@@ -100,6 +102,8 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onSt
             /* translators: %s: the name of the person whose workspace it is */
             lines.push(w.owner_name ? sprintf(__('From %s', 'professional-notebook'), w.owner_name) : __('Shared with you', 'professional-notebook'));
         }
+        /* translators: shown on a workspace the business has archived: it can be opened but not changed */
+        if (w.archived) lines.push(__('Archived · read only', 'professional-notebook'));
         const ago = agoText(w.changed);
         /* translators: %s: when the workspace last changed, e.g. "today" or "3 days ago" */
         if (ago) lines.push(sprintf(__('Updated %s', 'professional-notebook'), ago));
@@ -155,6 +159,13 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onSt
                     {Icon.plus(20)} {__('New Workspace', 'professional-notebook')}
                 </button>
             </div>
+
+            {archived.length > 0 && (
+                <>
+                    <p className="pn-dash-sub" style={{ marginTop: '20px' }}>{__('Archived', 'professional-notebook')}</p>
+                    <div className="pn-ws-grid pn-ws-archived">{archived.map(tile)}</div>
+                </>
+            )}
 
             <p className="pn-join-hint"><button type="button" className="pn-link-btn" onClick={() => setIsJoining(true)}>{__('Have a code? Join a workspace', 'professional-notebook')}</button></p>
             {onStartWizard && workspaces && workspaces.length === 0 && (

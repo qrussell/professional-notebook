@@ -22,7 +22,7 @@ define( 'PRONB_SETUP_LINK_DAYS', 7 );
  *
  * @return WP_User|WP_Error
  */
-function pronb_set_notebook_owner( $name, $email ) {
+function pronb_set_notebook_owner( $name, $email, $keep_previous = false ) {
 	global $wpdb;
 	$email = sanitize_email( $email );
 	$name  = sanitize_text_field( $name );
@@ -73,6 +73,10 @@ function pronb_set_notebook_owner( $name, $email ) {
 	if ( $previous && $previous !== $user->ID ) {
 		$old = get_userdata( $previous );
 		if ( $old ) {
+			// Staff first, so the role change doesn't take them out of the shared workspaces.
+			if ( $keep_previous ) {
+				$old->add_role( 'pronb_staff' );
+			}
 			$old->remove_role( 'pronb_owner' );
 			if ( empty( $old->roles ) ) {
 				$old->set_role( 'pronb_member' );
@@ -87,7 +91,15 @@ function pronb_set_notebook_owner( $name, $email ) {
 	$members = $wpdb->prefix . 'pronb_workspace_members';
 	$shared  = $wpdb->get_col( "SELECT id FROM {$wpdb->prefix}pronb_workspaces WHERE kind = 'shared'" );
 	foreach ( $shared as $ws ) {
-		$role = pronb_get_workspace_role( $ws, $user->ID );
+		// The previous owner leaves every shared workspace, or stays on as a Manager.
+		if ( $previous && $previous !== $user->ID ) {
+			if ( $keep_previous ) {
+				$wpdb->update( $members, array( 'app_role' => 'organizer' ), array( 'workspace_id' => $ws, 'user_id' => $previous, 'app_role' => 'owner' ) );
+			} else {
+				$wpdb->delete( $members, array( 'workspace_id' => $ws, 'user_id' => $previous ) );
+			}
+		}
+		$role = pronb_get_stored_workspace_role( $ws, $user->ID );
 		if ( ! $role ) {
 			$wpdb->insert( $members, array( 'workspace_id' => $ws, 'user_id' => $user->ID, 'app_role' => 'owner' ) );
 		} elseif ( 'owner' !== $role ) {
@@ -224,6 +236,11 @@ function pronb_render_owner_box() {
 				<tr><th scope="row"><label for="pronb-owner-email"><?php esc_html_e( 'Email', 'professional-notebook' ); ?></label></th>
 					<td><input type="email" id="pronb-owner-email" name="owner_email" class="regular-text" required>
 					<p class="description"><?php esc_html_e( 'An existing account with this email keeps its other roles. Otherwise a new account is created. Saving emails a "Set up your notebook" link that works once and expires in 7 days.', 'professional-notebook' ); ?></p></td></tr>
+				<?php if ( $owner ) : ?>
+				<tr><th scope="row"><?php esc_html_e( 'Previous owner', 'professional-notebook' ); ?></th>
+					<td><label><input type="checkbox" name="keep_previous" value="1"> <?php esc_html_e( 'Keep the previous owner as staff (Manager of the shared workspaces)', 'professional-notebook' ); ?></label>
+					<p class="description"><?php esc_html_e( 'Left unticked, the previous owner loses access to every shared workspace. Their own workspaces stay theirs.', 'professional-notebook' ); ?></p></td></tr>
+				<?php endif; ?>
 			</table>
 			<?php submit_button( $owner ? __( 'Make this person the owner and send the link', 'professional-notebook' ) : __( 'Save owner and send setup link', 'professional-notebook' ), 'primary', 'submit', false ); ?>
 		</form>
@@ -244,7 +261,8 @@ function pronb_handle_save_owner() {
 	check_admin_referer( 'pronb_save_owner', 'pronb_owner_nonce' );
 	$name  = isset( $_POST['owner_name'] ) ? sanitize_text_field( wp_unslash( $_POST['owner_name'] ) ) : '';
 	$email = isset( $_POST['owner_email'] ) ? sanitize_email( wp_unslash( $_POST['owner_email'] ) ) : '';
-	$user  = pronb_set_notebook_owner( $name, $email );
+	$keep  = ! empty( $_POST['keep_previous'] );
+	$user  = pronb_set_notebook_owner( $name, $email, $keep );
 	if ( is_wp_error( $user ) ) {
 		pronb_owner_box_redirect( array( 'pronb_owner_error' => rawurlencode( $user->get_error_message() ) ) );
 	}

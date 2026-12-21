@@ -448,6 +448,7 @@ function pronb_api_portal_update_workspace( $request ) {
 	}
 	if ( $update ) {
 		$wpdb->update( $wpdb->prefix . 'pronb_workspaces', $update, array( 'id' => $id ) );
+		pronb_forget_workspace_state( $id );
 	}
 	return rest_ensure_response( array( 'success' => true ) );
 }
@@ -474,7 +475,7 @@ function pronb_api_portal_members() {
 	}
 	$ids = array_keys( $people );
 	if ( current_user_can( 'pronb_manage_notebook' ) ) {
-		$ids = array_unique( array_merge( $ids, get_users( array( 'role' => 'pronb_member', 'fields' => 'ID' ) ) ) );
+		$ids = array_unique( array_merge( $ids, get_users( array( 'role__in' => array( 'pronb_member', 'pronb_staff' ), 'fields' => 'ID' ) ) ) );
 	}
 	$out = array();
 	foreach ( $ids as $uid ) {
@@ -505,6 +506,27 @@ function pronb_api_portal_members() {
 }
 
 /**
+ * Whether the current user may see and change this person on the Members page: someone in
+ * a shared workspace they manage or, for the notebook owner, anyone with the Notebook Member role.
+ */
+function pronb_portal_knows_person( $uid ) {
+	$uid  = absint( $uid );
+	$user = get_userdata( $uid );
+	if ( ! $user ) {
+		return false;
+	}
+	if ( current_user_can( 'pronb_manage_notebook' ) && in_array( 'pronb_member', (array) $user->roles, true ) ) {
+		return true;
+	}
+	foreach ( pronb_portal_workspace_rows() as $row ) {
+		if ( pronb_get_stored_workspace_role( (int) $row->id, $uid ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * Sets a client's access to shared workspaces: { workspaces: [ { id, role } ] } where
  * role is viewer, contributor or null (remove). Only for workspaces the user manages,
  * and never for the workspace's owner or managers.
@@ -514,6 +536,11 @@ function pronb_api_portal_update_member( $request ) {
 	$uid  = absint( $request['user_id'] );
 	$user = get_userdata( $uid );
 	if ( ! $user ) {
+		return new WP_Error( 'not_found', __( 'Person not found.', 'professional-notebook' ), array( 'status' => 404 ) );
+	}
+	// Only people this user already sees on the Members page: anyone else is invited by email,
+	// so nobody is added without agreeing, and no other account's email shows up here.
+	if ( ! pronb_portal_knows_person( $uid ) ) {
 		return new WP_Error( 'not_found', __( 'Person not found.', 'professional-notebook' ), array( 'status' => 404 ) );
 	}
 	$p       = (array) $request->get_json_params();

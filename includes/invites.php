@@ -223,7 +223,7 @@ function pronb_invite_existing_setting() {
 function pronb_add_existing_member( $workspace_id, $user, $role ) {
 	global $wpdb;
 	$ws = pronb_get_workspace_row( $workspace_id );
-	if ( ! $ws || pronb_get_workspace_role( $workspace_id, $user->ID ) ) {
+	if ( ! $ws || pronb_get_stored_workspace_role( $workspace_id, $user->ID ) ) {
 		return false;
 	}
 	$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
@@ -268,7 +268,7 @@ function pronb_accept_invite( $invite, $user_id ) {
 		return new WP_Error( 'invite_accepted', __( 'This invitation has already been used.', 'professional-notebook' ), array( 'status' => 410 ) );
 	}
 	// Someone who is already a member keeps the access they have.
-	if ( ! pronb_get_workspace_role( $ws->id, $user_id ) ) {
+	if ( ! pronb_get_stored_workspace_role( $ws->id, $user_id ) ) {
 		$wpdb->insert(
 			$wpdb->prefix . 'pronb_workspace_members',
 			array(
@@ -428,7 +428,7 @@ function pronb_api_portal_create_invites( $request ) {
 	foreach ( $ws_ids as $ws ) {
 		foreach ( $emails as $email ) {
 			$user = get_user_by( 'email', $email );
-			if ( $user && pronb_get_workspace_role( $ws, $user->ID ) ) {
+			if ( $user && pronb_get_stored_workspace_role( $ws, $user->ID ) ) {
 				$results[] = array( 'email' => $email, 'workspace_id' => $ws, 'status' => 'already_member' );
 				continue;
 			}
