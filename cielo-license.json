@@ -2,7 +2,7 @@
   "slug": "professional-notebook",
   "name": "Professional Notebook",
   "repo": "",
-  "free_from": "2027-01-01",
+  "free_from": "2026-12-21",
   "free_until": "2027-12-31",
   "free_expires": "",
   "paid_expires": "",
@@ -15,7 +15,7 @@
   "features": "full",
   "betas": "beta_sites",
   "plans": {
-    "free": { "name": "Free (2027 early adopters)", "sites": 1, "includes": ["updates", "templates"] },
+    "free": { "name": "Free (early adopters, through 2027)", "sites": 1, "includes": ["updates", "templates"] },
     "paid": { "name": "Lifetime", "term": "", "sites": 1, "includes": ["updates", "templates"], "woo_product_id": 0 }
   }
 }
