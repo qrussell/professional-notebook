@@ -943,7 +943,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
                                         {user.name}
                                         {user.is_owner && <span style={{ fontSize: '11px', backgroundColor: '#e2e8f0', padding: '2px 8px', borderRadius: '10px', marginLeft: '8px' }}>{roleLabel('owner')}</span>}
                                     </div>
-                                    <div style={{ fontSize: '13px', color: '#64748b', wordBreak: 'break-all' }}>{user.email}</div>
+                                    {user.email && <div style={{ fontSize: '13px', color: '#64748b', wordBreak: 'break-all' }}>{user.email}</div>}
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     {canManageUsers ? (
