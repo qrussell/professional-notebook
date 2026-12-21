@@ -75,6 +75,18 @@ const MembersPage = ({ me }) => {
         if (!window.confirm(sprintf(__('Remove %s from the notebook? They leave every shared workspace. Their account and their own workspaces stay theirs.', 'professional-notebook'), p.name))) return;
         api(`/portal/members/${p.id}`, 'DELETE').then(load).catch(err => setMsg(err.message));
     };
+    const staff = people.filter(p => p.kind === 'staff');
+    const removeStaff = (p) => {
+        const to = Number(adding['staff-' + p.id] || 0);
+        const other = staff.find(x => x.id === to);
+        const text = other
+            /* translators: 1: staff member leaving, 2: staff member taking over */
+            ? sprintf(__('Remove %1$s from the staff? They leave every shared workspace, and %2$s manages the ones they managed. Their account and their own workspaces stay theirs.', 'professional-notebook'), p.name, other.name)
+            /* translators: %s: staff member leaving */
+            : sprintf(__('Remove %s from the staff? They leave every shared workspace; you keep owning them all. Their account and their own workspaces stay theirs.', 'professional-notebook'), p.name);
+        if (!window.confirm(text)) return;
+        api(`/portal/staff/${p.id}`, 'DELETE', to ? { handover_to: to } : {}).then(load).catch(err => setMsg(err.message));
+    };
     const resend = (i) => api(`/portal/invites/${i.id}/resend`, 'POST').then(() => { setMsg(sprintf(__('Invitation sent again to %s.', 'professional-notebook'), i.email)); load(); }).catch(err => setMsg(err.message));
     const revoke = (i) => { if (window.confirm(__('Cancel this invitation? The link in the email will stop working.', 'professional-notebook'))) api(`/portal/invites/${i.id}`, 'DELETE').then(load).catch(err => setMsg(err.message)); };
     const open = invites.filter(i => i.status !== 'accepted');
@@ -122,6 +134,17 @@ const MembersPage = ({ me }) => {
                                     </li>
                                 ))}
                             </ul>
+                            {p.kind === 'staff' && isOwner && (
+                                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
+                                    {staff.length > 1 && (
+                                        <select className="pn-input" style={{ width: 'auto', minHeight: '34px', padding: '4px 8px' }} value={adding['staff-' + p.id] || ''} onChange={e => setAdding({ ...adding, ['staff-' + p.id]: e.target.value })} aria-label={__('Who takes over their workspaces', 'professional-notebook')}>
+                                            <option value="">{__('Their workspaces stay with you', 'professional-notebook')}</option>
+                                            {staff.filter(x => x.id !== p.id).map(x => <option key={x.id} value={x.id}>{sprintf(__('Hand them to %s', 'professional-notebook'), x.name)}</option>)}
+                                        </select>
+                                    )}
+                                    <button type="button" className="pn-btn pn-btn-danger" style={{ minHeight: '34px', padding: '4px 10px' }} onClick={() => removeStaff(p)}>{__('Remove staff member', 'professional-notebook')}</button>
+                                </div>
+                            )}
                             {p.kind === 'client' && (
                                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
                                     {notIn.length > 0 && <>

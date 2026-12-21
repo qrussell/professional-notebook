@@ -90,9 +90,10 @@ r = STF.patch(f"{B}/portal/members/{C['client']['id']}", json={'workspaces': [{'
 r = STF.delete(f"{B}/portal/members/{C['client2']['id']}"); check('staff cannot remove people from the notebook (403)', r.status_code == 403, r.status_code)
 r = OWN.delete(f"{B}/portal/members/{C['staff']['id']}"); check('staff cannot be removed as if they were clients (404)', r.status_code == 404, r.status_code)
 
-# Archive hides a shared workspace from clients
+# Archive makes a shared workspace read only for clients (security review 2026-12-21)
 OWN.patch(f"{B}/portal/workspaces/{ws['id']}", json={'archived': True})
-check('an archived shared workspace disappears from the client\'s list', ws['id'] not in [w['id'] for w in CL.get(B + '/workspaces').json()], '')
+arch = {w['id']: w for w in CL.get(B + '/workspaces').json()}.get(ws['id'], {})
+check('an archived shared workspace stays in the client\'s list, archived and read only', arch.get('archived') and arch.get('role') == 'viewer', arch)
 check('but stays in the owner\'s list', ws['id'] in [w['id'] for w in OWN.get(B + '/workspaces').json()], '')
 OWN.patch(f"{B}/portal/workspaces/{ws['id']}", json={'archived': False})
 

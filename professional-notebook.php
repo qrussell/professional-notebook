@@ -24,6 +24,7 @@ define( 'PRONB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 require_once PRONB_PLUGIN_DIR . 'includes/roles.php';
 require_once PRONB_PLUGIN_DIR . 'includes/invites.php';
+require_once PRONB_PLUGIN_DIR . 'includes/access.php';
 require_once PRONB_PLUGIN_DIR . 'includes/template-packs.php';
 require_once PRONB_PLUGIN_DIR . 'includes/announcements.php';
 require_once PRONB_PLUGIN_DIR . 'includes/consent.php';
@@ -170,18 +171,7 @@ function pronb_register_cpts() {
  * 3. Security Helper
  */
 function pronb_is_user_authorized_for_workspace( $workspace_id ) {
-    global $wpdb;
-    $current_user_id = get_current_user_id();
-    if ( ! $current_user_id ) return false;
-
-    $table_members = $wpdb->prefix . 'pronb_workspace_members';
-    $is_member = $wpdb->get_var( $wpdb->prepare(
-        "SELECT COUNT(*) FROM %i WHERE workspace_id = %d AND user_id = %d",
-        $table_members,
-        $workspace_id,
-        $current_user_id
-    ));
-    return (int)$is_member > 0;
+    return null !== pronb_get_workspace_role( $workspace_id );
 }
 
 /**
@@ -192,7 +182,8 @@ function pronb_allowed_roles() {
     return [ 'owner', 'organizer', 'user', 'contributor', 'viewer' ];
 }
 
-function pronb_get_workspace_role( $workspace_id, $user_id = null ) {
+/** The role as stored in the members table, with no adjustments (null if not a member). */
+function pronb_get_stored_workspace_role( $workspace_id, $user_id = null ) {
     global $wpdb;
     $user_id = $user_id ?: get_current_user_id();
     if ( ! $user_id || ! $workspace_id ) return null;
@@ -202,6 +193,46 @@ function pronb_get_workspace_role( $workspace_id, $user_id = null ) {
         $user_id
     ) );
     return $role ?: null;
+}
+
+/** kind and archived of a workspace (null if it doesn't exist), cached for the request. */
+function pronb_workspace_state( $workspace_id ) {
+    global $wpdb;
+    $workspace_id = (int) $workspace_id;
+    if ( ! isset( $GLOBALS['pronb_ws_state'] ) ) $GLOBALS['pronb_ws_state'] = [];
+    if ( ! array_key_exists( $workspace_id, $GLOBALS['pronb_ws_state'] ) ) {
+        $row = $wpdb->get_row( $wpdb->prepare( "SELECT kind, archived FROM {$wpdb->prefix}pronb_workspaces WHERE id = %d", $workspace_id ) );
+        $GLOBALS['pronb_ws_state'][ $workspace_id ] = $row ? [ 'kind' => (string) $row->kind, 'archived' => (bool) $row->archived ] : null;
+    }
+    return $GLOBALS['pronb_ws_state'][ $workspace_id ];
+}
+
+/** Forget the cached state after a workspace changes (kind, archived, deleted). */
+function pronb_forget_workspace_state( $workspace_id = null ) {
+    if ( null === $workspace_id ) {
+        $GLOBALS['pronb_ws_state'] = [];
+    } else {
+        unset( $GLOBALS['pronb_ws_state'][ (int) $workspace_id ] );
+    }
+}
+
+/**
+ * The role a user really has in a workspace (null = no access). In shared workspaces:
+ * - Workspace owner and Manager count only while the account still runs the notebook
+ *   (pronb_manage_workspaces), so a former owner or former staff member loses access
+ *   even if a members row was left behind.
+ * - In an archived workspace everyone else reads only (Viewer).
+ */
+function pronb_get_workspace_role( $workspace_id, $user_id = null ) {
+    $user_id = $user_id ?: get_current_user_id();
+    $role    = pronb_get_stored_workspace_role( $workspace_id, $user_id );
+    if ( null === $role ) return null;
+    $state   = pronb_workspace_state( $workspace_id );
+    if ( ! $state || 'shared' !== $state['kind'] ) return $role;
+    if ( in_array( $role, [ 'owner', 'organizer' ], true ) ) {
+        return user_can( $user_id, 'pronb_manage_workspaces' ) ? $role : null;
+    }
+    return $state['archived'] ? 'viewer' : $role;
 }
 
 /** Owners, organizers and users can change notes. Viewers are read-only. */
@@ -438,7 +469,12 @@ function pronb_api_get_workspaces() {
     global $wpdb;
     $user_id = get_current_user_id();
     // Shared workspaces (from the business) first, then the user's own.
-    $rows = $wpdb->get_results($wpdb->prepare("SELECT w.id, w.workspace_name as name, w.theme_color as color, w.kind, w.archived, m.app_role as role FROM {$wpdb->prefix}pronb_workspaces w INNER JOIN {$wpdb->prefix}pronb_workspace_members m ON w.id = m.workspace_id WHERE m.user_id = %d AND NOT (w.archived = 1 AND m.app_role IN ('viewer', 'contributor')) ORDER BY CASE WHEN w.kind = 'shared' THEN 0 ELSE 1 END, w.id", $user_id), ARRAY_A) ?: [];
+    $rows = $wpdb->get_results($wpdb->prepare("SELECT w.id, w.workspace_name as name, w.theme_color as color, w.kind, w.archived, m.app_role as role FROM {$wpdb->prefix}pronb_workspaces w INNER JOIN {$wpdb->prefix}pronb_workspace_members m ON w.id = m.workspace_id WHERE m.user_id = %d ORDER BY CASE WHEN w.kind = 'shared' THEN 0 ELSE 1 END, w.id", $user_id), ARRAY_A) ?: [];
+    // The role the person really has (archived shared workspaces: read only; former owner or staff: none).
+    $rows = array_values( array_filter( array_map( function ( $row ) use ( $user_id ) {
+        $row['role'] = pronb_get_workspace_role( (int) $row['id'], $user_id );
+        return $row;
+    }, $rows ), function ( $row ) { return null !== $row['role']; } ) );
     foreach ( $rows as &$row ) {
         $row['id'] = (int) $row['id'];
         $row['archived'] = (bool) $row['archived'];
@@ -546,13 +582,13 @@ function pronb_api_remove_workspace_user($request) {
     $current_user_id = get_current_user_id();
     
     $table_members = $wpdb->prefix . 'pronb_workspace_members';
-    $current_user_role = $wpdb->get_var($wpdb->prepare("SELECT app_role FROM %i WHERE workspace_id = %d AND user_id = %d", $table_members, $ws, $current_user_id));
+    $current_user_role = pronb_get_workspace_role($ws);
 
-    if (!in_array($current_user_role, ['owner', 'organizer']) && $current_user_id !== $target_user_id) {
+    if (!in_array($current_user_role, ['owner', 'organizer'], true) && $current_user_id !== $target_user_id) {
         return new WP_Error('forbidden', __('You do not have permission to remove users.', 'professional-notebook'), ['status' => 403]);
     }
 
-    $target_role = pronb_get_workspace_role($ws, $target_user_id);
+    $target_role = pronb_get_stored_workspace_role($ws, $target_user_id);
     if (!$target_role) return new WP_Error('not_found', __('That user is not a member of this workspace.', 'professional-notebook'), ['status' => 404]);
     // Only an owner can remove an owner, and a workspace must keep at least one owner.
     if ('owner' === $target_role && 'owner' !== $current_user_role) {
@@ -932,7 +968,7 @@ function pronb_api_add_workspace_user($request) {
     // The notebook owner never joins members' personal workspaces.
     if ( $u && 'shared' !== $workspace->kind && pronb_is_notebook_owner( $u->ID ) ) return pronb_forbidden( __('The notebook owner cannot be added to members\' own workspaces.', 'professional-notebook') );
 
-    if ( $u && pronb_get_workspace_role( $ws, $u->ID ) ) return rest_ensure_response(['success' => true, 'status' => 'already_member']);
+    if ( $u && pronb_get_stored_workspace_role( $ws, $u->ID ) ) return rest_ensure_response(['success' => true, 'status' => 'already_member']);
 
     if ( ! $u || 'link' === pronb_invite_existing_setting() ) {
         // A single-use accept link, the same answer whether or not the email has an account
@@ -960,13 +996,13 @@ function pronb_api_update_workspace_user_role($request) {
     if (!in_array($new_role, pronb_allowed_roles(), true)) return new WP_Error('invalid', __('Invalid role', 'professional-notebook'), ['status' => 400]);
 
     $table_members = $wpdb->prefix . 'pronb_workspace_members';
-    $current_user_role = $wpdb->get_var($wpdb->prepare("SELECT app_role FROM %i WHERE workspace_id = %d AND user_id = %d", $table_members, $ws, $current_user_id));
+    $current_user_role = pronb_get_workspace_role($ws);
 
-    if (!in_array($current_user_role, ['owner', 'organizer'])) {
+    if (!in_array($current_user_role, ['owner', 'organizer'], true)) {
         return new WP_Error('forbidden', __('You do not have permission to change roles.', 'professional-notebook'), ['status' => 403]);
     }
 
-    $target_role = pronb_get_workspace_role($ws, $target_user_id);
+    $target_role = pronb_get_stored_workspace_role($ws, $target_user_id);
     if (!$target_role) return new WP_Error('not_found', __('That user is not a member of this workspace.', 'professional-notebook'), ['status' => 404]);
     // Only owners can grant or take away the owner role.
     if (('owner' === $new_role || 'owner' === $target_role) && 'owner' !== $current_user_role) {
@@ -990,8 +1026,7 @@ function pronb_api_update_workspace($request) {
     $ws = intval($request['id']);
     $params = $request->get_json_params();
     
-    $current_user_id = get_current_user_id();
-    $role = $wpdb->get_var($wpdb->prepare("SELECT app_role FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id = %d AND user_id = %d", $ws, $current_user_id));
+    $role = pronb_get_workspace_role($ws);
     if ($role !== 'owner') return pronb_forbidden( __('Only owners can edit workspaces.', 'professional-notebook') );
 
     $update = [];
@@ -1008,12 +1043,12 @@ function pronb_api_delete_workspace($request) {
     global $wpdb;
     $ws = intval($request['id']);
     
-    $current_user_id = get_current_user_id();
-    $role = $wpdb->get_var($wpdb->prepare("SELECT app_role FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id = %d AND user_id = %d", $ws, $current_user_id));
+    $role = pronb_get_workspace_role($ws);
     if ($role !== 'owner') return pronb_forbidden( __('Only owners can delete workspaces.', 'professional-notebook') );
 
     $wpdb->delete($wpdb->prefix . 'pronb_workspaces', ['id' => $ws]);
     $wpdb->delete($wpdb->prefix . 'pronb_workspace_members', ['workspace_id' => $ws]);
+    pronb_forget_workspace_state( $ws );
     $wpdb->delete($wpdb->prefix . 'pronb_invites', ['workspace_id' => $ws]);
     pronb_forget_join_link( $ws );
     pronb_delete_workspace_card( $ws );
@@ -1900,6 +1935,10 @@ function pronb_upgrade_data() {
         // Existing workspaces become personal (the column default), except the notebook owner's.
         pronb_mark_owner_workspaces_shared( pronb_notebook_owner_id() );
     }
+    if ( $from < 3 ) {
+        // Owner and Manager rows of people who no longer run the notebook, deleted accounts.
+        pronb_cleanup_access_rows();
+    }
     update_option( 'pronb_data_version', PRONB_DATA_VERSION );
 }
 
@@ -1920,13 +1959,14 @@ function pronb_mark_owner_workspaces_shared( $owner_id ) {
         $owner_id,
         $owner_id
     ) );
+    pronb_forget_workspace_state();
 }
 
 /**
  * Version of the stored data layout. Professional Notebook starts at 1; raise it
  * and add a migration when tables, post types or option names change.
  */
-define( 'PRONB_DATA_VERSION', 2 );
+define( 'PRONB_DATA_VERSION', 3 );
 
 add_action('admin_post_pronb_export_app_data', 'pronb_export_app_data');
 function pronb_export_app_data() {

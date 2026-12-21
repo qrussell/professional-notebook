@@ -31,6 +31,11 @@ function pronb_workspace_kind( $workspace_id ) {
 add_filter( 'pronb_user_can_comment', 'pronb_comment_rules', 10, 3 );
 /** Applies the rules above to the shared default. */
 function pronb_comment_rules( $allowed, $role, $workspace_id ) {
+	// Archived shared workspaces are read-only for everyone but the business.
+	$state = pronb_workspace_state( $workspace_id );
+	if ( $state && 'shared' === $state['kind'] && $state['archived'] && ! in_array( $role, array( 'owner', 'organizer' ), true ) ) {
+		return false;
+	}
 	if ( 'contributor' === $role ) {
 		return true;
 	}

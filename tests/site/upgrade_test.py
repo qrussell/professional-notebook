@@ -61,7 +61,7 @@ def check():
     chk('the old site was on data version 1', st['version'] == '1', st['version'])
     # First request after the files change: WordPress runs no activation hook on an update.
     r = requests.get(U + '/'); chk('the site loads after the update', r.ok, r.status_code)
-    chk('data version is now 2', php("echo get_option('pronb_data_version');") == '2')
+    chk('data version is now 3', php("echo get_option('pronb_data_version');") == '3')
     cols = php("global $wpdb; echo implode(',', $wpdb->get_col(\"SELECT name FROM pragma_table_info('{$wpdb->prefix}pronb_workspaces')\"));").split(',')
     chk('workspaces table gained kind, logo, cover, contact and archived columns', all(c in cols for c in ['kind', 'logo_id', 'cover_id', 'contact', 'archived']), cols)
     chk('invitations table created', php("global $wpdb; echo $wpdb->get_var(\"SELECT name FROM sqlite_master WHERE name='{$wpdb->prefix}pronb_invites'\");").endswith('pronb_invites'))
