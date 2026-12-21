@@ -153,6 +153,7 @@ plugin-check:
   script:
     - apt-get update -qq && apt-get install -y -qq git unzip zip curl procps python3 > /dev/null
     - tests/site/plugin-check.sh
+    - bin/make-pot.sh --check
   artifacts:
     when: always
     paths:
