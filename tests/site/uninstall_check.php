@@ -1,5 +1,6 @@
 <?php
-// Uninstalls Professional Notebook and checks that only its own data is gone: Family Notebook's
+// Uninstalls Professional Notebook twice: with the default setting nothing but the scheduled
+// jobs goes; with "Delete all notebook data too" on, checks that only its own data is gone: Family Notebook's
 // data (when it is installed), user accounts and the rest of the site stay.
 // SITE=/tmp/pronb-site/site php tests/site/uninstall_check.php   (destructive: rebuild the site after)
 // Run it after the other suites, so there is data of every kind to remove.
@@ -25,6 +26,30 @@ update_post_meta( $other_post, 'keep_me', '1' );
 $uploads = wp_upload_dir( null, false );
 pronb_uc_check( 'there is Professional Notebook data to remove', $before_posts > 0, $before_posts );
 
+// Default: deleting the plugin keeps the data (setting "Delete all notebook data too" off).
+delete_option( 'pronb_delete_data' );
+$before_tables = $wpdb->get_col( "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%pronb%'" );
+$before_opts   = $count( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'pronb\\_%'" );
+$before_owner  = get_user_by( 'login', 'owner' )->roles;
+$before_files  = file_exists( $uploads['basedir'] . '/professional-notebook' );
+// In its own PHP process: uninstall_plugin() includes uninstall.php with include_once, so a
+// second uninstall in this process would do nothing.
+$sub = tempnam( sys_get_temp_dir(), 'pronb-uc' );
+file_put_contents( $sub, "<?php \$_SERVER['HTTP_HOST']='localhost:8099'; \$_SERVER['REQUEST_URI']='/'; require '" . ABSPATH . "wp-load.php'; require_once ABSPATH.'wp-admin/includes/plugin.php'; deactivate_plugins( 'professional-notebook/professional-notebook.php' ); uninstall_plugin( 'professional-notebook/professional-notebook.php' ); echo 'done';" );
+$out = shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $sub ) );
+unlink( $sub );
+wp_cache_flush();
+wp_roles()->for_site();
+pronb_uc_check( 'setting off: the plugin was uninstalled', 'done' === trim( (string) $out ) && ! is_plugin_active( 'professional-notebook/professional-notebook.php' ), $out );
+pronb_uc_check( 'setting off: tables kept', $before_tables === $wpdb->get_col( "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%pronb%'" ) );
+pronb_uc_check( 'setting off: notes, templates and files kept', $before_posts === $count( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type IN ($pn_types)" ) && $before_files === file_exists( $uploads['basedir'] . '/professional-notebook' ) );
+pronb_uc_check( 'setting off: settings kept', $before_opts === $count( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'pronb\\_%'" ) );
+pronb_uc_check( 'setting off: roles kept (the owner is still Notebook Owner)', $before_owner === get_user_by( 'login', 'owner' )->roles && get_role( 'pronb_member' ) );
+pronb_uc_check( 'setting off: scheduled jobs stopped', ! wp_next_scheduled( 'pronb_daily_emails' ) && ! wp_next_scheduled( 'pronb_media_cleanup' ) );
+// Installing it again brings everything back; then delete with the setting on.
+$act = activate_plugin( 'professional-notebook/professional-notebook.php' );
+pronb_uc_check( 'reactivated with the data still there', null === $act && $before_posts === $count( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type IN ($pn_types)" ), is_wp_error( $act ) ? $act->get_error_message() : '' );
+update_option( 'pronb_delete_data', '1' );
 deactivate_plugins( 'professional-notebook/professional-notebook.php' );
 uninstall_plugin( 'professional-notebook/professional-notebook.php' );
 wp_cache_flush();

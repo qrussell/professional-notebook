@@ -55,6 +55,8 @@ The app's JavaScript in the `build/` folder is compiled from the React source in
 3. In the **Notebook owner** box on the same page, enter the business owner's name and email and click **Save owner and send setup link**. They get a "Set up your notebook" email, choose a password and finish setting up in the app.
 4. Make sure your site can send email: invitations, alerts and the owner's setup link are sent by email. Invited people can sign up from their invitation even when site registration is closed.
 
+Deleting the plugin keeps the notebook's data (workspaces, notes, photos, files, settings and roles), so installing it again brings everything back. To remove all of it when you delete the plugin, tick **Delete all notebook data too** in the plugin's settings first.
+
 == Changelog ==
 
 = 1.0.0-beta.3 =
