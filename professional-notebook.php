@@ -347,6 +347,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/workspace-card.php';
 require_once PRONB_PLUGIN_DIR . 'includes/media.php';
 require_once PRONB_PLUGIN_DIR . 'includes/trash.php';
 require_once PRONB_PLUGIN_DIR . 'includes/backup.php';
+require_once PRONB_PLUGIN_DIR . 'includes/site-health.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
