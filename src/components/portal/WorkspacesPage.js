@@ -38,11 +38,13 @@ const WorkspacesPage = ({ me, reloadMe }) => {
         api('/portal/invites', 'POST', { emails: inviting.emails, workspace_ids: [inviting.id], role: inviting.role })
             .then(res => {
                 const rs = res.results || [];
-                const ok = rs.filter(r => r.status === 'invited').length, added = rs.filter(r => r.status === 'added').length;
-                setMsg(added
+                const ok = rs.filter(r => r.status === 'invited' && r.sent !== false).length, added = rs.filter(r => r.status === 'added').length;
+                const unsent = rs.filter(r => r.sent === false);
+                setMsg((added
                     /* translators: 1: invitations sent, 2: people added at once */
                     ? sprintf(__('%1$d invitation(s) sent, %2$d added at once.', 'professional-notebook'), ok, added)
-                    : sprintf(__('%d invitation(s) sent.', 'professional-notebook'), ok));
+                    : sprintf(__('%d invitation(s) sent.', 'professional-notebook'), ok))
+                    + (unsent.length ? ' ' + __('This site could not send these emails; send each person their link yourself:', 'professional-notebook') + ' ' + unsent.map(r => r.email + ': ' + r.link).join('  ') : ''));
                 setInviting(null); load();
             }).catch(err => setMsg(err.message));
     };

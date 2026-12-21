@@ -119,7 +119,14 @@ const MembersPage = ({ me }) => {
         if (!window.confirm(text)) return;
         api(`/portal/staff/${p.id}`, 'DELETE', to ? { handover_to: to } : {}).then(load).catch(err => setMsg(err.message));
     };
-    const resend = (i) => api(`/portal/invites/${i.id}/resend`, 'POST').then(() => { setMsg(sprintf(__('Invitation sent again to %s.', 'professional-notebook'), i.email)); load(); }).catch(err => setMsg(err.message));
+    const resend = (i) => api(`/portal/invites/${i.id}/resend`, 'POST').then((r) => {
+        setMsg(r && r.link
+            /* translators: 1: email, 2: invitation link */
+            ? sprintf(__('This site could not send the email to %1$s. Send them this link yourself: %2$s', 'professional-notebook'), i.email, r.link)
+            /* translators: %s: email */
+            : sprintf(__('Invitation sent again to %s.', 'professional-notebook'), i.email));
+        load();
+    }).catch(err => setMsg(err.message));
     const revoke = (i) => { if (window.confirm(__('Cancel this invitation? The link in the email will stop working.', 'professional-notebook'))) api(`/portal/invites/${i.id}`, 'DELETE').then(load).catch(err => setMsg(err.message)); };
     const open = invites.filter(i => i.status !== 'accepted');
 
@@ -133,7 +140,7 @@ const MembersPage = ({ me }) => {
                     {open.map(i => (
                         <li key={i.id} style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
                             <div style={{ flex: 1, minWidth: '180px' }}><strong style={{ wordBreak: 'break-all' }}>{i.email}</strong>
-                                <div style={{ fontSize: '13px', color: '#64748b' }}>{i.workspace_name} · {roleLabel(i.role)} · {i.status === 'expired' ? __('expired', 'professional-notebook') : sprintf(__('sent %s', 'professional-notebook'), date(i.created_at))}</div></div>
+                                <div style={{ fontSize: '13px', color: '#64748b' }}>{i.workspace_name} · {roleLabel(i.role)} · {i.status === 'expired' ? __('expired', 'professional-notebook') : i.sent === false ? <strong style={{ color: '#b91c1c' }}>{__('email not sent: Resend', 'professional-notebook')}</strong> : sprintf(__('sent %s', 'professional-notebook'), date(i.created_at))}</div></div>
                             <button type="button" className="pn-btn" onClick={() => resend(i)}>{__('Resend', 'professional-notebook')}</button>
                             <button type="button" className="pn-btn" onClick={() => revoke(i)}>{__('Cancel', 'professional-notebook')}</button>
                         </li>

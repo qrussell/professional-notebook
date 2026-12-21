@@ -25,6 +25,7 @@ define( 'PRONB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 require_once PRONB_PLUGIN_DIR . 'includes/roles.php';
 require_once PRONB_PLUGIN_DIR . 'includes/invites.php';
 require_once PRONB_PLUGIN_DIR . 'includes/limits.php';
+require_once PRONB_PLUGIN_DIR . 'includes/hardening.php';
 require_once PRONB_PLUGIN_DIR . 'includes/access.php';
 require_once PRONB_PLUGIN_DIR . 'includes/template-packs.php';
 require_once PRONB_PLUGIN_DIR . 'includes/announcements.php';
@@ -1007,6 +1008,8 @@ function pronb_api_add_workspace_user($request) {
         if ( ! pronb_invite_rate_ok() ) return pronb_too_many( __( 'You have sent a lot of invitations. Please try again in an hour.', 'professional-notebook' ) );
         $invite_id = pronb_invite_by_email( $ws, $email, $requested_role );
         if ( is_wp_error( $invite_id ) ) return $invite_id;
+        // The site could not send the email: say so, and give the inviter the link to pass on.
+        if ( pronb_unsent_invite_link() ) return rest_ensure_response(['success' => true, 'status' => 'invite_not_sent', 'invite_id' => $invite_id, 'link' => pronb_unsent_invite_link()]);
         return rest_ensure_response(['success' => true, 'status' => 'invite_sent_to_new_user', 'invite_id' => $invite_id]);
     }
 

@@ -219,7 +219,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
         if (!inviteEmail.trim()) return;
         setIsInviting(true);
 
-        let invited = false, already = false;
+        let invited = false, already = false, unsentLink = '';
         apiFetch({
             path: `/professional-notebook/v1/workspaces/${workspace.id}/users`,
             method: 'POST',
@@ -227,12 +227,18 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
         }).then((res) => {
             invited = res && res.status === 'invite_sent_to_new_user';
             already = res && res.status === 'already_member';
+            unsentLink = res && res.status === 'invite_not_sent' ? res.link : '';
             loadInvites();
             return apiFetch({ path: `/professional-notebook/v1/workspaces/${workspace.id}/users` });
         }).then((updatedUsers) => {
             setWorkspaceUsers(updatedUsers);
             setInviteEmail('');
             setIsInviting(false);
+            if (unsentLink) {
+                /* translators: %s: invitation link */
+                window.prompt(__('The invitation was saved, but this site could not send the email. Copy this link and send it to them yourself (it works once, for 14 days):', 'professional-notebook'), unsentLink);
+                return;
+            }
             alert(invited
                 ? __('Invitation sent. The link in the email works once and expires in 14 days.', 'professional-notebook')
                 : already ? __('That person is already a member.', 'professional-notebook')

@@ -203,9 +203,40 @@ function pronb_invite_by_email( $workspace_id, $email, $role ) {
 	if ( is_wp_error( $token ) ) {
 		return $token;
 	}
-	pronb_send_invite_email( $email, $ws->workspace_name, $token, get_current_user_id(), 'shared' !== $ws->kind );
+	$sent   = pronb_send_invite_email( $email, $ws->workspace_name, $token, get_current_user_id(), 'shared' !== $ws->kind );
 	$invite = pronb_find_invite_by_token( $token );
-	return $invite ? (int) $invite->id : 0;
+	$id     = $invite ? (int) $invite->id : 0;
+	pronb_mark_invite_sent( $id, (bool) $sent );
+	// When the site could not send the email, the inviter gets the link to pass on themselves
+	// (this request only; the link is never stored). See pronb_unsent_invite_link().
+	$GLOBALS['pronb_unsent_invite_link'] = $sent ? '' : pronb_invite_url( $token );
+	return $id;
+}
+
+/**
+ * Invitations whose email wp_mail() could not send (option pronb_invite_unsent: ids, newest
+ * 200). They show as "not sent" until a resend works.
+ */
+function pronb_mark_invite_sent( $id, $sent ) {
+	if ( ! $id ) {
+		return;
+	}
+	$list = array_map( 'intval', (array) get_option( 'pronb_invite_unsent', array() ) );
+	$list = array_values( array_diff( $list, array( (int) $id ) ) );
+	if ( ! $sent ) {
+		$list[] = (int) $id;
+		$list   = array_slice( $list, -200 );
+	}
+	update_option( 'pronb_invite_unsent', $list, false );
+}
+
+function pronb_invite_was_sent( $id ) {
+	return ! in_array( (int) $id, array_map( 'intval', (array) get_option( 'pronb_invite_unsent', array() ) ), true );
+}
+
+/** The link of the invitation just created when its email failed, else ''. */
+function pronb_unsent_invite_link() {
+	return isset( $GLOBALS['pronb_unsent_invite_link'] ) ? (string) $GLOBALS['pronb_unsent_invite_link'] : '';
 }
 
 /**
@@ -269,6 +300,14 @@ function pronb_accept_invite( $invite, $user_id ) {
 	if ( 'shared' !== $ws->kind && pronb_is_notebook_owner( $user_id ) ) {
 		return pronb_forbidden( __( 'The notebook owner cannot join members\' own workspaces.', 'professional-notebook' ) );
 	}
+	// A forwarded invitation to the business's workspace can't be used by someone else.
+	if ( pronb_invite_email_must_match( $ws ) ) {
+		$user = get_userdata( $user_id );
+		if ( ! $user || strtolower( trim( $user->user_email ) ) !== strtolower( trim( $invite->email ) ) ) {
+			/* translators: %s: the email the invitation was sent to */
+			return pronb_forbidden( sprintf( __( 'This invitation was sent to %s. Sign in with that email, or ask for an invitation to your own email.', 'professional-notebook' ), $invite->email ) );
+		}
+	}
 	$used = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET accepted_at = %s, accepted_user_id = %d WHERE id = %d AND accepted_at IS NULL', pronb_invites_table(), gmdate( 'Y-m-d H:i:s' ), $user_id, $invite->id ) );
 	if ( 1 !== (int) $used ) {
 		return new WP_Error( 'invite_accepted', __( 'This invitation has already been used.', 'professional-notebook' ), array( 'status' => 410 ) );
@@ -288,6 +327,15 @@ function pronb_accept_invite( $invite, $user_id ) {
 	return (int) $ws->id;
 }
 
+/**
+ * Whether only the invited email may accept an invitation to this workspace: on for shared
+ * workspaces (the business decides who sees them), off for people's own workspaces, where a
+ * forwarded invitation is how families share. Filter: pronb_invite_email_must_match.
+ */
+function pronb_invite_email_must_match( $ws ) {
+	return (bool) apply_filters( 'pronb_invite_email_must_match', 'shared' === $ws->kind, $ws );
+}
+
 /** An invitation as the app sees it (never the token or its hash). */
 function pronb_format_invite( $invite, $workspace_name = null ) {
 	if ( null === $workspace_name ) {
@@ -302,6 +350,7 @@ function pronb_format_invite( $invite, $workspace_name = null ) {
 		'email'          => $invite->email,
 		'role'           => $invite->app_role,
 		'status'         => pronb_invite_status( $invite ),
+		'sent'           => pronb_invite_was_sent( $invite->id ),
 		'invited_by'     => $by ? $by->display_name : '',
 		'created_at'     => mysql_to_rfc3339( $invite->created_at ),
 		'expires_at'     => mysql_to_rfc3339( $invite->expires_at ),
@@ -444,9 +493,15 @@ function pronb_api_portal_create_invites( $request ) {
 				continue;
 			}
 			$id        = pronb_invite_by_email( $ws, $email, $role );
-			$results[] = is_wp_error( $id )
-				? array( 'email' => $email, 'workspace_id' => $ws, 'status' => 'error', 'message' => $id->get_error_message() )
-				: array( 'email' => $email, 'workspace_id' => $ws, 'status' => 'invited', 'id' => $id );
+			if ( is_wp_error( $id ) ) {
+				$results[] = array( 'email' => $email, 'workspace_id' => $ws, 'status' => 'error', 'message' => $id->get_error_message() );
+				continue;
+			}
+			$row = array( 'email' => $email, 'workspace_id' => $ws, 'status' => 'invited', 'id' => $id, 'sent' => '' === pronb_unsent_invite_link() );
+			if ( ! $row['sent'] ) {
+				$row['link'] = pronb_unsent_invite_link();
+			}
+			$results[] = $row;
 		}
 	}
 	return rest_ensure_response( array( 'results' => $results ) );
@@ -491,7 +546,11 @@ function pronb_api_portal_resend_invite( $request ) {
 	if ( is_wp_error( $id ) ) {
 		return $id;
 	}
-	return rest_ensure_response( pronb_format_invite( pronb_get_invite( $id ) ) );
+	$out = pronb_format_invite( pronb_get_invite( $id ) );
+	if ( pronb_unsent_invite_link() ) {
+		$out['link'] = pronb_unsent_invite_link();
+	}
+	return rest_ensure_response( $out );
 }
 
 function pronb_api_workspace_invites( $request ) {

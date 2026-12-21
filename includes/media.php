@@ -374,11 +374,22 @@ function pronb_serve_media() {
 	$mime   = 'thumb' === $size && $relative !== get_post_meta( $id, '_pronb_file', true ) ? ( wp_check_filetype( $path )['type'] ?: 'image/jpeg' ) : (string) get_post_meta( $id, '_pronb_mime', true );
 	$inline = ! $download && ( 0 === strpos( $mime, 'image/' ) || 'application/pdf' === $mime );
 	$name   = sanitize_file_name( $post->post_title );
+	// Browsers keep a private copy but ask again each time (no-cache): someone removed from
+	// the workspace, or a file that was deleted, stops showing at once. An unchanged file
+	// answers 304 without sending it again.
+	$etag = '"' . substr( md5( $id . '|' . $relative . '|' . filesize( $path ) . '|' . filemtime( $path ) . '|' . $size ), 0, 20 ) . '"';
+	header( 'Cache-Control: private, no-cache' );
+	header( 'ETag: ' . $etag );
+	header( 'Vary: Cookie' );
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared to our own value only.
+	if ( isset( $_SERVER['HTTP_IF_NONE_MATCH'] ) && trim( wp_unslash( $_SERVER['HTTP_IF_NONE_MATCH'] ) ) === $etag ) {
+		status_header( 304 );
+		exit;
+	}
 	status_header( 200 );
 	header( 'Content-Type: ' . ( $mime ? $mime : 'application/octet-stream' ) );
 	header( 'Content-Length: ' . filesize( $path ) );
 	header( 'Content-Disposition: ' . ( $inline ? 'inline' : 'attachment' ) . "; filename*=UTF-8''" . rawurlencode( $name ) );
-	header( 'Cache-Control: private, max-age=604800' );
 	header( 'X-Content-Type-Options: nosniff' );
 	header( "Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox" );
 	header( 'Referrer-Policy: no-referrer' );

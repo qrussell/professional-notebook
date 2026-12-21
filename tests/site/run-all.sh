@@ -53,7 +53,7 @@ php_errors() {
   echo "PASS no PHP errors, warnings, notices or deprecations from the plugin"; echo "1/1 passed"
 }
 
-API_SUITES=(stay_in_touch_test limits_test api_test roles_test portal_test organize_test formats_test snippets_test
+API_SUITES=(stay_in_touch_test limits_test hardening_test api_test roles_test portal_test organize_test formats_test snippets_test
   templates_test dates_test comments_test alerts_test invite_link_test card_test media_test table_test
   board_test mealplan_test block_settings_test license_test phone_test access_test login_test)
 UI_SUITES=(browser_check portal_ui stay_in_touch_ui invite_ui notes_ui organize_ui formats_ui comments_ui
