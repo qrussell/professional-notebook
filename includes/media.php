@@ -266,6 +266,10 @@ function pronb_api_upload_media( $request ) {
 		/* translators: %s: size such as "500 MB" */
 		return new WP_Error( 'pronb_quota', sprintf( __( 'This workspace has used its %s of storage. Remove some photos or files first; removed ones free their space within 30 days.', 'professional-notebook' ), size_format( $quota ) ), array( 'status' => 413 ) );
 	}
+	$limit = pronb_check_storage_limit( $ws, $size );
+	if ( $limit ) {
+		return $limit;
+	}
 
 	$stored = pronb_media_store_upload( $file, $ws, pronb_media_mimes( $kind ) );
 	if ( is_wp_error( $stored ) ) {

@@ -1,6 +1,6 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { useState, useEffect } from '@wordpress/element';
-import { api } from './common';
+import { api, SaveBar } from './common';
 import { roleLabel } from '../ui';
 
 const kindLabel = (k) => ({ owner: __('Owner', 'professional-notebook'), staff: __('Staff', 'professional-notebook'), admin: __('Administrator', 'professional-notebook'), client: __('Client', 'professional-notebook') })[k] || k;
@@ -55,6 +55,38 @@ const InviteExistingSetting = () => {
     );
 };
 
+/** Limits for clients' own workspaces (owner only): invitations, counts, storage. */
+const ClientLimits = () => {
+    const [v, setV] = useState(null);
+    const [state, setState] = useState('');
+    useEffect(() => { api('/portal/client-limits').then(setV).catch(() => setV(false)); }, []);
+    if (!v) return null;
+    const set = (k) => (e) => setV({ ...v, [k]: e.target.type === 'checkbox' ? e.target.checked : Math.max(0, parseInt(e.target.value, 10) || 0) });
+    const submit = (e) => {
+        e.preventDefault(); setState('saving');
+        api('/portal/client-limits', 'POST', v).then(r => { setV(r); setState('saved'); }).catch(err => setState(err.message));
+    };
+    const num = (k, label) => (
+        <label style={{ display: 'block', margin: '6px 0' }}>{label}{' '}
+            <input type="number" min="0" className="pn-input" style={{ width: '110px', display: 'inline-block' }} value={v[k]} onChange={set(k)} />
+        </label>
+    );
+    return (
+        <form className="pn-field" style={{ marginBottom: '18px' }} onSubmit={submit} aria-labelledby="pn-client-limits">
+            <h3 id="pn-client-limits" style={{ marginBottom: '4px' }}>{__('Clients\' own workspaces', 'professional-notebook')}</h3>
+            <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 8px' }}>{__('Clients can run workspaces of their own and invite family or colleagues. These limits keep that from filling your server or sending mail in your name. Use 0 for no limit. You and your staff are never limited.', 'professional-notebook')}</p>
+            <label style={{ display: 'block', margin: '6px 0' }}>
+                <input type="checkbox" checked={!!v.invite} onChange={set('invite')} /> {__('Clients may invite people to their own workspaces', 'professional-notebook')}
+            </label>
+            {num('workspaces', __('Own workspaces per client:', 'professional-notebook'))}
+            {num('invites_day', __('Invitations per client a day:', 'professional-notebook'))}
+            {num('storage_mb', __('Storage per client (MB, all own workspaces):', 'professional-notebook'))}
+            {num('site_storage_mb', __('Storage for the whole site (MB):', 'professional-notebook'))}
+            <SaveBar state={state} />
+        </form>
+    );
+};
+
 const MembersPage = ({ me }) => {
     const [people, setPeople] = useState(null);
     const [invites, setInvites] = useState([]);
@@ -94,7 +126,7 @@ const MembersPage = ({ me }) => {
     return (
         <div>
             {msg && <p role="status" onClick={() => setMsg('')}>{msg}</p>}
-            {me && me.can && me.can.manage_notebook && <><CommentSetting /><InviteExistingSetting /></>}
+            {me && me.can && me.can.manage_notebook && <><CommentSetting /><InviteExistingSetting /><ClientLimits /></>}
             {open.length > 0 && <>
                 <h3>{__('Invitations', 'professional-notebook')}</h3>
                 <ul style={{ listStyle: 'none', padding: 0 }}>

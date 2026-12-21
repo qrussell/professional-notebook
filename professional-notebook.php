@@ -24,6 +24,7 @@ define( 'PRONB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 require_once PRONB_PLUGIN_DIR . 'includes/roles.php';
 require_once PRONB_PLUGIN_DIR . 'includes/invites.php';
+require_once PRONB_PLUGIN_DIR . 'includes/limits.php';
 require_once PRONB_PLUGIN_DIR . 'includes/access.php';
 require_once PRONB_PLUGIN_DIR . 'includes/template-packs.php';
 require_once PRONB_PLUGIN_DIR . 'includes/announcements.php';
@@ -495,6 +496,10 @@ function pronb_api_create_workspace($request) {
     // Shared workspaces are the business's (owner and staff); everyone else creates their own.
     $kind = ( 'shared' === ( $params['kind'] ?? '' ) ) ? 'shared' : 'personal';
     if ( 'shared' === $kind && ! current_user_can( 'pronb_manage_workspaces' ) ) return pronb_forbidden( __( 'Only the notebook owner and staff can create shared workspaces.', 'professional-notebook' ) );
+    if ( 'personal' === $kind ) {
+        $limit = pronb_check_workspace_limit();
+        if ( $limit ) return $limit;
+    }
     $template = sanitize_key( $params['template'] ?? '' );
     if ( '' !== $template && 'blank' !== $template && ! pronb_get_pack_template( $params['pack'] ?? '', $template ) ) {
         return new WP_Error( 'invalid_template', __( 'That template was not found.', 'professional-notebook' ), [ 'status' => 400 ] );
@@ -991,6 +996,10 @@ function pronb_api_add_workspace_user($request) {
 
     if ( $u && pronb_get_stored_workspace_role( $ws, $u->ID ) ) return rest_ensure_response(['success' => true, 'status' => 'already_member']);
 
+    // Clients' own workspaces: the owner's limits (on or off, invitations a day).
+    $limit = pronb_check_invite_allowed( $ws );
+    if ( $limit ) return $limit;
+
     if ( ! $u || 'link' === pronb_invite_existing_setting() ) {
         // A single-use accept link, the same answer whether or not the email has an account
         // (owner access is never sent by email). See pronb_invite_existing_setting().
@@ -1112,6 +1121,7 @@ function pronb_register_plugin_settings() {
     register_setting( 'pronb_settings_group', 'pronb_media_enabled', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '1' ] );
     register_setting( 'pronb_settings_group', 'pronb_media_quota_mb', [ 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => PRONB_MEDIA_QUOTA_MB ] );
     register_setting( 'pronb_settings_group', 'pronb_media_file_mb', [ 'type' => 'integer', 'sanitize_callback' => function ( $v ) { return max( 1, min( 200, absint( $v ) ) ); }, 'default' => 15 ] );
+    register_setting( 'pronb_settings_group', 'pronb_proxy_header', [ 'type' => 'string', 'sanitize_callback' => 'pronb_sanitize_proxy_header', 'default' => '' ] );
     register_setting( 'pronb_settings_group', 'pronb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
     register_setting( 'pronb_settings_group', 'pronb_brand', [ 'type' => 'array', 'sanitize_callback' => 'pronb_sanitize_brand', 'default' => [] ] );
     register_setting( 'pronb_settings_group', 'pronb_toolbar_roles', [ 'type' => 'array', 'sanitize_callback' => 'pronb_sanitize_toolbar_roles', 'default' => [] ] );
@@ -1238,6 +1248,17 @@ function pronb_render_admin_settings() {
                         &nbsp; <label><?php esc_html_e('Largest file (MB):', 'professional-notebook'); ?>
                             <input type="number" min="1" max="200" step="1" name="pronb_media_file_mb" value="<?php echo esc_attr( (int) get_option( 'pronb_media_file_mb', 15 ) ); ?>" class="small-text" /></label>
                         <p class="description"><?php esc_html_e('Photos are shrunk on the person\'s device before upload. Files are stored in a private folder in uploads, never in the Media Library, and are shown only to members of their workspace. Use 0 for no storage limit. Files that no note uses any more are deleted after 30 days.', 'professional-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><label for="pronb-proxy-header"><?php esc_html_e('Visitor address', 'professional-notebook'); ?></label></th>
+                    <td>
+                        <select id="pronb-proxy-header" name="pronb_proxy_header">
+                            <option value="" <?php selected( pronb_proxy_header(), '' ); ?>><?php esc_html_e('As the web server sees it (default)', 'professional-notebook'); ?></option>
+                            <option value="cloudflare" <?php selected( pronb_proxy_header(), 'cloudflare' ); ?>><?php esc_html_e('The site is behind Cloudflare (CF-Connecting-IP)', 'professional-notebook'); ?></option>
+                            <option value="forwarded" <?php selected( pronb_proxy_header(), 'forwarded' ); ?>><?php esc_html_e('The site is behind another proxy (last X-Forwarded-For entry)', 'professional-notebook'); ?></option>
+                        </select>
+                        <p class="description"><?php esc_html_e('Used for the limits on sign-ups and wrong links. Behind a proxy every visitor seems to come from the proxy\'s address, so one busy visitor could lock everyone out. Pick a proxy only if the site really sits behind it: otherwise visitors could fake their address.', 'professional-notebook'); ?></p>
                     </td>
                 </tr>
                 <tr valign="top">

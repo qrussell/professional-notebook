@@ -34,10 +34,33 @@ function pronb_join_links() {
 /** Role for people who join with the link, or '' when the link is off. */
 function pronb_join_role( $ws_id ) {
 	$links = pronb_join_links();
-	if ( ! isset( $links[ $ws_id ] ) ) {
+	if ( ! isset( $links[ $ws_id ] ) || ! pronb_join_link_allowed( $ws_id ) ) {
 		return '';
 	}
 	return in_array( $links[ $ws_id ], pronb_join_roles_allowed(), true ) ? $links[ $ws_id ] : 'viewer';
+}
+
+/**
+ * False when the link belongs to a client's own workspace and the notebook owner has turned
+ * off inviting people to clients' workspaces (pronb_client_limits 'invite').
+ */
+function pronb_join_link_allowed( $ws_id ) {
+	if ( ! function_exists( 'pronb_client_limits' ) || pronb_client_limits()['invite'] ) {
+		return true;
+	}
+	$state = pronb_workspace_state( $ws_id );
+	if ( ! $state || 'shared' === $state['kind'] ) {
+		return true;
+	}
+	global $wpdb;
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own table.
+	$owners = $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id = %d AND app_role = 'owner'", $ws_id ) );
+	foreach ( (array) $owners as $owner ) {
+		if ( ! pronb_is_limited_account( (int) $owner ) ) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /** The workspace's join link. */
@@ -139,6 +162,10 @@ function pronb_api_save_invite( $request ) {
 	if ( ! $on ) {
 		unset( $links[ $ws ] );
 	} else {
+		$limit = pronb_check_invite_allowed( $ws, 0 );
+		if ( $limit ) {
+			return $limit;
+		}
 		$role         = $params['role'] ?? ( $was_on ? $links[ $ws ] : 'viewer' );
 		$links[ $ws ] = in_array( $role, pronb_join_roles_allowed(), true ) ? $role : 'viewer';
 		if ( ! $was_on ) {
