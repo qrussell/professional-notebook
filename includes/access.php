@@ -112,6 +112,9 @@ function pronb_delete_workspace_everything( $ws ) {
 	pronb_forget_join_link( $ws );
 	pronb_delete_workspace_card( $ws );
 	pronb_delete_workspace_media( $ws );
+	if ( function_exists( 'pronb_delete_workspace_activity' ) ) {
+		pronb_delete_workspace_activity( $ws );
+	}
 	$posts = get_posts( array( 'post_type' => array( 'pronb_note_page', 'pronb_template' ), 'post_status' => array( 'any', 'trash' ), 'meta_key' => '_pronb_workspace_id', 'meta_value' => $ws, 'posts_per_page' => -1, 'fields' => 'ids' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 	foreach ( $posts as $id ) {
 		wp_delete_post( $id, true );

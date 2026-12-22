@@ -16,11 +16,13 @@ import EmailPage from './EmailPage';
 import AnnouncementsPage from './AnnouncementsPage';
 import StayInTouchPage from './StayInTouchPage';
 import BlocksPage from './BlocksPage';
+import ActivityPage from './ActivityPage';
 
 const pages = [
     { id: 'home', group: '', label: () => __('Home', 'professional-notebook'), icon: '🏠', cap: 'manage_workspaces', component: HomePage },
     { id: 'workspaces', group: 'clients', label: () => __('Shared workspaces', 'professional-notebook'), icon: '📂', cap: 'manage_workspaces', component: WorkspacesPage },
     { id: 'members', group: 'clients', label: () => __('Members', 'professional-notebook'), icon: '👥', cap: 'manage_workspaces', component: MembersPage },
+    { id: 'activity', group: 'clients', label: () => __('Activity', 'professional-notebook'), icon: '🕘', cap: 'manage_workspaces', component: ActivityPage },
     { id: 'announcements', group: 'clients', label: () => __('Announcements', 'professional-notebook'), icon: '📣', cap: 'manage_notebook', component: AnnouncementsPage },
     { id: 'branding', group: 'brand', label: () => __('Branding', 'professional-notebook'), icon: '🎨', cap: 'manage_notebook', component: BrandingPage },
     { id: 'business', group: 'brand', label: () => __('Business profile', 'professional-notebook'), icon: '🪪', cap: 'manage_notebook', component: BusinessPage },

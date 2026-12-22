@@ -77,7 +77,7 @@ function pronb_uninstall_site() {
 	/**
 	 * 2. DROP CUSTOM DATABASE TABLES (Workspaces and Roles)
 	 */
-	foreach ( array( 'pronb_workspaces', 'pronb_workspace_members', 'pronb_invites' ) as $pronb_table ) {
+	foreach ( array( 'pronb_workspaces', 'pronb_workspace_members', 'pronb_invites', 'pronb_activity' ) as $pronb_table ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Removing the plugin's own tables on uninstall.
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . $pronb_table ) );
 	}
@@ -85,7 +85,7 @@ function pronb_uninstall_site() {
 	/**
 	 * 3. DELETE PLUGIN OPTIONS
 	 */
-	foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer', 'comments', 'email_alerts', 'join_links', 'media_quota_mb', 'media_file_mb', 'media_enabled', 'disabled_blocks', 'invite_existing', 'page_layout', 'client_limits', 'proxy_header', 'delete_data', 'invite_unsent', 'trashed_workspaces', 'mail_failed' ) as $pronb_option ) {
+	foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer', 'comments', 'email_alerts', 'join_links', 'media_quota_mb', 'media_file_mb', 'media_enabled', 'disabled_blocks', 'invite_existing', 'page_layout', 'client_limits', 'proxy_header', 'delete_data', 'invite_unsent', 'trashed_workspaces', 'mail_failed', 'activity_months' ) as $pronb_option ) {
 		delete_option( 'pronb_' . $pronb_option );
 	}
 	delete_option( 'pronb_data_version' );
