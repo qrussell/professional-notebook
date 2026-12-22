@@ -2100,9 +2100,14 @@ function pronb_maybe_upgrade_data() {
 function pronb_remove_duplicate_members() {
     global $wpdb;
     $table = $wpdb->prefix . 'pronb_workspace_members';
-    if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) !== $table ) return;
+    // No SHOW TABLES check: older SQLite integrations don't answer it. A missing table
+    // just gives no rows here (the error is not shown).
+    $quiet = $wpdb->suppress_errors( true );
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time upgrade step.
-    $pairs = $wpdb->get_results( "SELECT workspace_id, user_id FROM {$table} GROUP BY workspace_id, user_id HAVING COUNT(*) > 1" );
+    // Counted in PHP: older SQLite integrations turn HAVING into an invalid query.
+    $groups = $wpdb->get_results( "SELECT workspace_id, user_id, COUNT(*) AS n FROM {$table} GROUP BY workspace_id, user_id" );
+    $wpdb->suppress_errors( $quiet );
+    $pairs = array_filter( (array) $groups, function ( $g ) { return (int) $g->n > 1; } );
     $rank  = [ 'owner' => 5, 'organizer' => 4, 'user' => 3, 'contributor' => 2, 'viewer' => 1 ];
     foreach ( (array) $pairs as $pair ) {
         $rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, app_role FROM {$table} WHERE workspace_id = %d AND user_id = %d ORDER BY id ASC", $pair->workspace_id, $pair->user_id ) );
