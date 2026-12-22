@@ -48,8 +48,9 @@ check('people who joined stay', role_in(X, PE) == 'viewer' and role_in(CL, PE) =
 SH = STF.post(B + '/workspaces/create', json={'name': 'Staff open house', 'color': '#0f766e', 'kind': 'shared'}).json()['id']
 r = STF.put(f'{B}/workspaces/{SH}/invite', json={'enabled': True}).json(); check('staff turn on the link of their shared workspace', r.get('enabled'), r)
 scode = r.get('code')
-check('a client joins a shared workspace as Viewer', CL2.post(B + '/join', json={'code': scode}).ok and role_in(CL2, SH) == 'viewer', role_in(CL2, SH))
-r = CL2.get(f'{B}/workspaces/{SH}/invite'); check('a shared-workspace Viewer cannot see the link (403)', r.status_code == 403, r.status_code)
+check('the link of a shared workspace gives Contributor by default (#5)', r.get('role') == 'contributor', r)
+check('a client joins a shared workspace as Contributor', CL2.post(B + '/join', json={'code': scode}).ok and role_in(CL2, SH) == 'contributor', role_in(CL2, SH))
+r = CL2.get(f'{B}/workspaces/{SH}/invite'); check('a shared-workspace Contributor cannot see the link (403)', r.status_code == 403, r.status_code)
 OWN.patch(f'{B}/portal/workspaces/{SH}', json={'archived': True})
 r = V.post(B + '/join', json={'code': scode}); check('an archived workspace cannot be joined (404)', r.status_code == 404, r.status_code)
 OWN.patch(f'{B}/portal/workspaces/{SH}', json={'archived': False})
