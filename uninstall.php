@@ -43,8 +43,9 @@ function pronb_uninstall_site() {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
 	$pronb_revisions = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'revision' AND post_parent IN ( SELECT ID FROM {$wpdb->posts} WHERE post_type = %s )", 'pronb_note_page' ) );
 	foreach ( array_chunk( array_map( 'intval', (array) $pronb_revisions ), 500 ) as $pronb_chunk ) {
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- One-time cleanup on uninstall; integers only.
-		$wpdb->query( "DELETE FROM {$wpdb->posts} WHERE ID IN (" . implode( ',', $pronb_chunk ) . ')' );
+		$pronb_in = implode( ',', array_fill( 0, count( $pronb_chunk ), '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- One-time cleanup on uninstall; one %d per id.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->posts} WHERE ID IN ( $pronb_in )", $pronb_chunk ) );
 	}
 
 	foreach ( $pronb_post_types as $pronb_post_type ) {
