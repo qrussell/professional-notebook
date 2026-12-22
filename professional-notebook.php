@@ -11,6 +11,7 @@
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       professional-notebook
+ * Domain Path:       /languages
  * Update URI:        https://pro-notebook.cielocloud.org/
  */
 
@@ -1876,6 +1877,12 @@ function pronb_login_failed_back_to_app( $username, $error = null ) {
 }
 
 register_activation_hook( __FILE__, 'pronb_plugin_activation' );
+
+/** Translations shipped in languages/ (a translation from translate.wordpress.org, if any, comes first). */
+add_action( 'init', 'pronb_load_textdomain', 1 );
+function pronb_load_textdomain() {
+    load_plugin_textdomain( 'professional-notebook', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- Not hosted on WordPress.org yet; the GitHub build ships its own .pot.
+}
 register_deactivation_hook( __FILE__, 'pronb_plugin_deactivation' );
 /** Stop the daily email job; it is scheduled again on the next page load after reactivation. */
 function pronb_plugin_deactivation() {
@@ -1883,7 +1890,16 @@ function pronb_plugin_deactivation() {
     wp_clear_scheduled_hook( 'pronb_media_cleanup' );
     wp_clear_scheduled_hook( 'pronb_trash_purge' );
 }
-function pronb_plugin_activation() {
+function pronb_plugin_activation( $network_wide = false ) {
+    // Multisite: one notebook (one owner, one brand) per site, so the plugin is activated on
+    // each site that needs it, never for the whole network at once.
+    if ( is_multisite() && $network_wide ) {
+        wp_die(
+            esc_html__( 'Professional Notebook runs one notebook per site, with its own owner and brand. Activate it on each site that needs it (Sites > the site > Plugins), not for the whole network.', 'professional-notebook' ),
+            esc_html__( 'Activate per site', 'professional-notebook' ),
+            array( 'back_link' => true )
+        );
+    }
     pronb_upgrade_data();
     pronb_install_bundled_starter_kit();
 }

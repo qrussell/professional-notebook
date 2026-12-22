@@ -57,6 +57,16 @@ The app's JavaScript in the `build/` folder is compiled from the React source in
 
 Deleting the plugin keeps the notebook's data (workspaces, notes, photos, files, settings and roles), so installing it again brings everything back. To remove all of it when you delete the plugin, tick **Delete all notebook data too** in the plugin's settings first.
 
+== Frequently Asked Questions ==
+
+= Can one site run notebooks for several brands? =
+
+No. Each site has one notebook owner and one brand, so clients always know whose notebook they are in. A business with several brands runs a site for each, either separate WordPress sites or sites in a WordPress Multisite network. On Multisite, activate Professional Notebook on each site that needs it (network activation is refused): every site gets its own notebook, owner, brand and data.
+
+= Can it be translated? =
+
+Yes. The translation template is languages/professional-notebook.pot. Put professional-notebook-LOCALE.mo (and the JSON files WP-CLI's i18n make-json writes, for the app's texts) in wp-content/languages/plugins/.
+
 == Changelog ==
 
 = 1.0.0-beta.5 =
