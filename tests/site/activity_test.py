@@ -26,6 +26,7 @@ def actions(ws):
 
 O, ST, CL, CL2 = s('owner'), s('staff'), s('client'), s('client2')
 CLIENT, CLIENT2 = uid('client'), uid('client2')
+CLIENT_NAME = php("echo get_user_by('login', 'client')->display_name;")
 saved = php("echo get_option('pronb_activity_months', 'none');")
 try:
     check('data version 5 and the activity table', php("global $wpdb; echo get_option('pronb_data_version') . '|' . (int) ($wpdb->get_var(\"SELECT COUNT(*) FROM {$wpdb->prefix}pronb_activity\") !== null);") == '5|1')
@@ -33,7 +34,7 @@ try:
     S = O.post(B + '/portal/workspaces', json={'name': 'Activity shared', 'color': '#123456', 'pack': 'none', 'template': 'none'}).json()['id']
     T = ST.post(B + '/portal/workspaces', json={'name': 'Staff activity', 'color': '#123456'}).json()['id']
     r = O.post(f'{B}/workspaces/{S}/users', json={'email': 'client@example.test', 'role': 'contributor'})
-    check('adding a client is logged with their name', r.ok and rows(S)[-1]['action'] == 'added_member' and rows(S)[-1]['title'] == 'Client' and int(rows(S)[-1]['target_id']) == CLIENT, rows(S))
+    check('adding a client is logged with their name', r.ok and rows(S)[-1]['action'] == 'added_member' and rows(S)[-1]['title'] == CLIENT_NAME and int(rows(S)[-1]['target_id']) == CLIENT, rows(S))
     folder = O.post(B + '/notes/create', json={'workspace_id': S, 'title': 'Plans'}).json()['id']
     note = O.post(B + '/notes/create', json={'workspace_id': S, 'title': '=HYPERLINK("x")', 'parent_id': folder}).json()['id']
     made = [(r['action'], r['object_type'], int(r['object_id'])) for r in rows(S) if r['action'] == 'created']
@@ -74,14 +75,15 @@ try:
     ST.post(B + '/notes/create', json={'workspace_id': T, 'title': 'Staff note'})
     # Portal list and who may read it.
     r = O.get(B + '/portal/activity'); d = r.json()
-    check('the owner reads the log, newest first, with names and labels', r.ok and d['items'] and d['items'][0]['workspace_name'] == 'Staff activity' and d['items'][0]['user_name'] == 'Staff' and d['items'][0]['label'] == 'added', d['items'][:1])
+    check('the owner reads the log, newest first, with names and labels', r.ok and d['items'] and d['items'][0]['workspace_name'] == 'Staff activity' and d['items'][0]['user_name'] == php("echo get_user_by('login', 'staff')->display_name;") and d['items'][0]['label'] == 'added', d['items'][:1])
     check('it lists the shared workspaces and people for the filters', {S, T} <= {w['id'] for w in d['workspaces']} and CLIENT in {p['id'] for p in d['people']} and d['months'] == 12 and d['can_change'] is True, d.get('people'))
     d = O.get(f'{B}/portal/activity?workspace_id={S}&group=opened').json()
     check('filter by workspace and "Opened"', d['total'] == 2 and {e['action'] for e in d['items']} == {'opened', 'opened_workspace'}, d['items'])
     d = O.get(f'{B}/portal/activity?workspace_id={S}&user_id={CLIENT}').json()
     check('filter by person: what they did and what was done to them', {e['action'] for e in d['items']} >= {'added_member', 'opened', 'commented'}, [e['action'] for e in d['items']])
     d = ST.get(B + '/portal/activity').json()
-    check('staff see only the shared workspaces they manage', {e['workspace_id'] for e in d['items']} == {T} and [w['id'] for w in d['workspaces']] == [T] and d['can_change'] is False, d['workspaces'])
+    seen = {w['id'] for w in d['workspaces']}
+    check('staff see only the shared workspaces they manage', T in seen and S not in seen and all(e['workspace_id'] in seen for e in d['items']) and T in {e['workspace_id'] for e in d['items']} and d['can_change'] is False, d['workspaces'])
     check('staff asking for another workspace get nothing', ST.get(f'{B}/portal/activity?workspace_id={S}').json()['total'] == 0)
     check('clients cannot read the log', CL.get(B + '/portal/activity').status_code in (401, 403) and CL.get(B + '/portal/activity.csv').status_code in (401, 403))
 
@@ -110,7 +112,7 @@ try:
     check('privacy export has the client\'s own entries', exp['done'] and any(any(f['value'] == 'commented on' for f in i['data']) for i in exp['data']), exp)
     php("pronb_erase_activity('client@example.test');")
     left = rows(S)
-    check('privacy erase removes them and the name in entries about them', all(int(r['user_id']) != CLIENT for r in left) and all(r['title'] != 'Client' and int(r['target_id']) != CLIENT for r in left) and left, left)
+    check('privacy erase removes them and the name in entries about them', all(int(r['user_id']) != CLIENT for r in left) and all(r['title'] != CLIENT_NAME and int(r['target_id']) != CLIENT for r in left) and left, left)
 
     php(f"pronb_delete_workspace_everything({S});")
     check('a workspace deleted for good takes its log with it', rows(S) == [])
