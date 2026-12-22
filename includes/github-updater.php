@@ -144,7 +144,7 @@ function pronb_github_plugin_info( $res, $action, $args ) {
         'description' => '<p>' . esc_html__( 'A branded, private notebook a business hosts on its own website for its clients: workspaces, folders, notes, checklists, chore charts and recipes in an app your family can install on their phones.', 'professional-notebook' ) . '</p>'
             . '<p><a href="https://pro-notebook.cielocloud.org/">pro-notebook.cielocloud.org</a> &middot; <a href="https://pro-notebook.cielocloud.org/guide/">' . esc_html__( 'User Guide', 'professional-notebook' ) . '</a> &middot; <a href="https://cielocloud.org/">cielocloud.org</a></p>',
         /* translators: %s: version number */
-        'changelog'   => '<h4>' . esc_html( sprintf( __( 'Version %s', 'professional-notebook' ), $version ) ) . '</h4>' . pronb_release_notes_html( (string) $release_data->body ),
+        'changelog'   => '<h4>' . esc_html( sprintf( __( 'Version %s', 'professional-notebook' ), $version ) ) . '</h4>' . pronb_release_notes_html( isset( $release_data->body ) ? (string) $release_data->body : '' ),
     );
 
     return $res;
