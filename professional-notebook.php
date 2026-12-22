@@ -1121,6 +1121,7 @@ function pronb_register_plugin_settings() {
     register_setting( 'pronb_settings_group', 'pronb_media_enabled', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '1' ] );
     register_setting( 'pronb_settings_group', 'pronb_media_quota_mb', [ 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => PRONB_MEDIA_QUOTA_MB ] );
     register_setting( 'pronb_settings_group', 'pronb_media_file_mb', [ 'type' => 'integer', 'sanitize_callback' => function ( $v ) { return max( 1, min( 200, absint( $v ) ) ); }, 'default' => 15 ] );
+    register_setting( 'pronb_settings_group', 'pronb_delete_data', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '0' ] );
     register_setting( 'pronb_settings_group', 'pronb_proxy_header', [ 'type' => 'string', 'sanitize_callback' => 'pronb_sanitize_proxy_header', 'default' => '' ] );
     register_setting( 'pronb_settings_group', 'pronb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
     register_setting( 'pronb_settings_group', 'pronb_brand', [ 'type' => 'array', 'sanitize_callback' => 'pronb_sanitize_brand', 'default' => [] ] );
@@ -1248,6 +1249,15 @@ function pronb_render_admin_settings() {
                         &nbsp; <label><?php esc_html_e('Largest file (MB):', 'professional-notebook'); ?>
                             <input type="number" min="1" max="200" step="1" name="pronb_media_file_mb" value="<?php echo esc_attr( (int) get_option( 'pronb_media_file_mb', 15 ) ); ?>" class="small-text" /></label>
                         <p class="description"><?php esc_html_e('Photos are shrunk on the person\'s device before upload. Files are stored in a private folder in uploads, never in the Media Library, and are shown only to members of their workspace. Use 0 for no storage limit. Files that no note uses any more are deleted after 30 days.', 'professional-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('When the plugin is deleted', 'professional-notebook'); ?></th>
+                    <td>
+                        <input type="hidden" name="pronb_delete_data" value="0" />
+                        <label><input type="checkbox" name="pronb_delete_data" value="1" <?php checked( '1', get_option( 'pronb_delete_data', '0' ) ); ?> />
+                            <?php esc_html_e('Delete all notebook data too', 'professional-notebook'); ?></label>
+                        <p class="description"><?php esc_html_e('Off (recommended): deleting the plugin keeps every workspace, note, photo, file, setting, role and the license, so installing it again brings everything back. On: deleting the plugin removes all of it for good, and frees the license for another site. People keep their WordPress accounts either way. Export what you need first.', 'professional-notebook'); ?></p>
                     </td>
                 </tr>
                 <tr valign="top">

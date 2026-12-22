@@ -12,6 +12,19 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 global $wpdb;
 
 /**
+ * 0. KEEP THE DATA UNLESS THE ADMINISTRATOR ASKED FOR IT TO BE DELETED
+ * Deleting the plugin by mistake (or to reinstall it from a zip) must not wipe every
+ * client's notebook. Settings > "When the plugin is deleted" (option pronb_delete_data)
+ * turns the full cleanup below on. Without it only the scheduled jobs go.
+ */
+if ( '1' !== (string) get_option( 'pronb_delete_data', '0' ) ) {
+	foreach ( array( 'pronb_daily_emails', 'pronb_media_cleanup', 'pronb_send_comment_alerts' ) as $pronb_hook ) {
+		wp_clear_scheduled_hook( $pronb_hook );
+	}
+	return;
+}
+
+/**
  * 1. CLEAN UP CUSTOM POST TYPES (Notes & Templates)
  * Direct SQL instead of wp_delete_post(): a family notebook can hold thousands
  * of notes, and deleting them one by one could time out. Subqueries rather than
@@ -56,7 +69,7 @@ foreach ( array( 'pronb_workspaces', 'pronb_workspace_members', 'pronb_invites' 
 /**
  * 3. DELETE PLUGIN OPTIONS
  */
-foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer', 'comments', 'email_alerts', 'join_links', 'media_quota_mb', 'media_file_mb', 'media_enabled', 'disabled_blocks', 'invite_existing', 'page_layout', 'client_limits', 'proxy_header' ) as $pronb_option ) {
+foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer', 'comments', 'email_alerts', 'join_links', 'media_quota_mb', 'media_file_mb', 'media_enabled', 'disabled_blocks', 'invite_existing', 'page_layout', 'client_limits', 'proxy_header', 'delete_data' ) as $pronb_option ) {
 	delete_option( 'pronb_' . $pronb_option );
 }
 delete_option( 'pronb_data_version' );
@@ -76,6 +89,7 @@ delete_option( 'pronb_license' );
 $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'pronb_ws_card_' ) . '%' ) );
 wp_clear_scheduled_hook( 'pronb_daily_emails' );
 wp_clear_scheduled_hook( 'pronb_media_cleanup' );
+wp_clear_scheduled_hook( 'pronb_send_comment_alerts' );
 
 /**
  * 3b. DELETE THE PLUGIN'S USER META
