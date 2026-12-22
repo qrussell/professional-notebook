@@ -79,7 +79,9 @@ check('a file no note uses is deleted after 30 days', php(f"echo get_post_type({
 # Family Notebook's folder is not touched; deleting the workspace deletes files
 os.makedirs(UP + '/family-notebook', exist_ok=True); open(UP + '/family-notebook/keep.txt', 'w').write('fn')
 M.delete(f'{B}/workspaces/{WS}')
-check('deleting the workspace deletes its files and folder', php(f"echo get_post_type({ph['id']}) ?: 'gone';") == 'gone' and not os.path.exists(UP + f'/professional-notebook/{WS}'), '')
+check('a workspace in the trash keeps its files', php(f"echo get_post_type({ph['id']}) ?: 'gone';") == 'pronb_media')
+M.delete(f'{B}/trash/workspaces/{WS}')
+check('deleting the workspace for good deletes its files and folder', php(f"echo get_post_type({ph['id']}) ?: 'gone';") == 'gone' and not os.path.exists(UP + f'/professional-notebook/{WS}'), '')
 check('Family Notebook\'s uploads folder is untouched', os.path.exists(UP + '/family-notebook/keep.txt'))
 check('the weekly cleanup is scheduled', php("echo wp_next_scheduled('pronb_media_cleanup') ? 'yes' : 'no';") == 'yes')
 print(f"\n{sum(results)}/{len(results)} passed")

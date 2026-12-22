@@ -17,6 +17,7 @@ const NoteEditor = lazyComponent(loadNoteEditor, <div className="pn-skeleton" st
 // The template gallery loads on demand.
 const TemplateGallery = lazyComponent(() => import(/* webpackChunkName: "note-editor" */ './TemplateGallery'), null);
 import EmailPrefs from './EmailPrefs';
+import { TrashSheet, HistorySheet } from './Trash';
 import { InviteLink } from './Invite';
 import { WorkspaceCard } from './WorkspaceCard';
 import WorkspaceSwitcher from './WorkspaceSwitcher';
@@ -121,6 +122,9 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
     // Upcoming dates; the badge counts dates inside their reminder window and refreshes on navigation.
     const [isUpcomingOpen, setIsUpcomingOpen] = useState(false);
     const [isEmailPrefsOpen, setIsEmailPrefsOpen] = useState(false);
+    const [isTrashOpen, setIsTrashOpen] = useState(false);
+    const [historyNote, setHistoryNote] = useState(null);
+    const [noteReload, setNoteReload] = useState(0);
     const [cardEditRequest, setCardEditRequest] = useState(0);
     const soonCount = useSoonCount(workspace.id, `${activeNoteId}-${isUpcomingOpen}`);
     // The next dates for the workspace home (refreshed when you come back to it).
@@ -379,7 +383,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
     
     const handleDeleteFolder = () => {
         if (!selectedFolder) return;
-        if (!window.confirm(sprintf(__('Are you sure you want to delete the folder "%s" and ALL notes inside it?', 'professional-notebook'), selectedFolder.title))) return;
+        if (!window.confirm(sprintf(__('Move the folder "%s" and all notes inside it to the trash? You can restore them from Trash in the workspace menu.', 'professional-notebook'), selectedFolder.title))) return;
 
         apiFetch({ path: `/professional-notebook/v1/notes/${selectedFolder.id}`, method: 'DELETE' })
             .then(() => {
@@ -406,7 +410,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
 
     const handleDeleteNote = (e, noteId, noteTitle) => {
         if (e) e.stopPropagation();
-        if (!window.confirm(sprintf(__('Delete the note "%s"?', 'professional-notebook'), noteTitle))) return;
+        if (!window.confirm(sprintf(__('Move the note "%s" to the trash? You can restore it from Trash in the workspace menu.', 'professional-notebook'), noteTitle))) return;
 
         apiFetch({ path: `/professional-notebook/v1/notes/${noteId}`, method: 'DELETE' })
             .then(() => setItems(items.filter(item => Number(item.id) !== Number(noteId))))
@@ -479,7 +483,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
     const viewAnim = `pn-view-${isMobile ? getDirection() : 'fade'}`;
 
     const deleteWorkspace = () => {
-        if (window.confirm(__("Are you sure you want to delete this workspace and ALL notes? This cannot be undone.", 'professional-notebook'))) {
+        if (window.confirm(__("Delete this workspace and all its notes? Everyone loses access at once. You can restore it from Recently deleted under your workspaces until it is deleted for good.", 'professional-notebook'))) {
             apiFetch({ path: `/professional-notebook/v1/workspaces/${workspace.id}`, method: 'DELETE' })
                 .then(() => { navigate({}, { replace: true }); window.location.reload(); })
                 .catch(() => alert(__('Failed to delete workspace.', 'professional-notebook')));
@@ -490,6 +494,8 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
         { label: __('Manage Access', 'professional-notebook'), icon: '👥', onClick: () => setIsManagingUsers(true), hidden: !canManageUsers || !isMobile },
         { label: __('New Folder', 'professional-notebook'), icon: '📁', onClick: () => { setQuickAddType('folder'); setIsQuickAddOpen(true); }, hidden: !canEdit || !isMobile },
         { label: isImporting ? __('Importing...', 'professional-notebook') : __('Upload Template', 'professional-notebook'), icon: '⬆️', onClick: () => fileInputRef.current && fileInputRef.current.click(), hidden: !canEdit },
+        { label: __('Note history', 'professional-notebook'), icon: '🕘', onClick: () => activeNote && setHistoryNote({ id: activeNote.id, title: activeNote.title }), hidden: !canEdit || !activeNote },
+        { label: __('Trash', 'professional-notebook'), icon: '♻️', onClick: () => setIsTrashOpen(true), hidden: !canEdit },
         { label: __('Email Alerts', 'professional-notebook'), icon: '✉️', onClick: () => setIsEmailPrefsOpen(true), hidden: !(window.pronbAppConfig && window.pronbAppConfig.emailAlerts) },
         { label: __('Workspace Card', 'professional-notebook'), icon: '🪪', onClick: () => { if (nav.folder) toWorkspace(); setCardEditRequest(n => n + 1); }, hidden: !canManageUsers },
         { label: __('Edit Workspace', 'professional-notebook'), icon: '✏️', onClick: () => setIsEditingWorkspace(true), hidden: !isOwner },
@@ -506,6 +512,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
     const noteActions = (note) => [
         { label: __('Copy Note', 'professional-notebook'), icon: '⎘', onClick: () => setActionNote({ id: note.id, type: 'copy' }) },
         { label: __('Move Note', 'professional-notebook'), icon: '➡️', onClick: () => setActionNote({ id: note.id, type: 'move' }) },
+        { label: __('History', 'professional-notebook'), icon: '🕘', onClick: () => setHistoryNote({ id: note.id, title: note.title }) },
         { label: __('Delete Note', 'professional-notebook'), icon: '🗑️', onClick: () => handleDeleteNote(null, note.id, note.title), danger: true },
     ];
 
@@ -673,7 +680,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
 
     const noteView = activeNoteId && (
         <NoteEditor
-            key={activeNoteId}
+            key={`${activeNoteId}-${noteReload}`}
             noteId={activeNoteId}
             workspaceId={workspace.id}
             workspaceName={workspace.name}
@@ -718,6 +725,19 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
             `}</style>
 
             {isEmailPrefsOpen && <EmailPrefs onClose={() => setIsEmailPrefsOpen(false)} />}
+
+            {isTrashOpen && (
+                <TrashSheet workspaceId={workspace.id} onClose={() => setIsTrashOpen(false)}
+                    onRestored={() => apiFetch({ path: `/professional-notebook/v1/notes?workspace_id=${workspace.id}` }).then(setItems).catch(console.error)} />
+            )}
+
+            {historyNote && (
+                <HistorySheet noteId={historyNote.id} title={historyNote.title} onClose={() => setHistoryNote(null)}
+                    onRestored={(r) => {
+                        setItems(list => list.map(item => Number(item.id) === Number(historyNote.id) ? { ...item, title: r.title } : item));
+                        if (Number(historyNote.id) === activeNoteId) setNoteReload(n => n + 1);
+                    }} />
+            )}
 
             {isUpcomingOpen && (
                 <UpcomingSheet workspaceId={workspace.id} folders={folders} onClose={() => setIsUpcomingOpen(false)}

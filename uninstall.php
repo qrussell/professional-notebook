@@ -18,7 +18,7 @@ global $wpdb;
  * turns the full cleanup below on. Without it only the scheduled jobs go.
  */
 if ( '1' !== (string) get_option( 'pronb_delete_data', '0' ) ) {
-	foreach ( array( 'pronb_daily_emails', 'pronb_media_cleanup', 'pronb_send_comment_alerts' ) as $pronb_hook ) {
+	foreach ( array( 'pronb_daily_emails', 'pronb_media_cleanup', 'pronb_send_comment_alerts', 'pronb_trash_purge' ) as $pronb_hook ) {
 		wp_clear_scheduled_hook( $pronb_hook );
 	}
 	return;
@@ -31,6 +31,16 @@ if ( '1' !== (string) get_option( 'pronb_delete_data', '0' ) ) {
  * DELETE ... JOIN, which the SQLite database integration ignores (meta was left behind).
  */
 $pronb_post_types = array( 'pronb_note_page', 'pronb_template', 'pronb_announcement', 'pronb_media' );
+
+// Note history: WordPress revisions of the notes (post_type 'revision'), before the notes go.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE post_id IN ( SELECT ID FROM {$wpdb->posts} WHERE post_type = 'revision' AND post_parent IN ( SELECT ID FROM {$wpdb->posts} WHERE post_type = %s ) )", 'pronb_note_page' ) );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
+$pronb_revisions = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'revision' AND post_parent IN ( SELECT ID FROM {$wpdb->posts} WHERE post_type = %s )", 'pronb_note_page' ) );
+foreach ( array_chunk( array_map( 'intval', (array) $pronb_revisions ), 500 ) as $pronb_chunk ) {
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- One-time cleanup on uninstall; integers only.
+	$wpdb->query( "DELETE FROM {$wpdb->posts} WHERE ID IN (" . implode( ',', $pronb_chunk ) . ')' );
+}
 
 foreach ( $pronb_post_types as $pronb_post_type ) {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
@@ -69,7 +79,7 @@ foreach ( array( 'pronb_workspaces', 'pronb_workspace_members', 'pronb_invites' 
 /**
  * 3. DELETE PLUGIN OPTIONS
  */
-foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer', 'comments', 'email_alerts', 'join_links', 'media_quota_mb', 'media_file_mb', 'media_enabled', 'disabled_blocks', 'invite_existing', 'page_layout', 'client_limits', 'proxy_header', 'delete_data', 'invite_unsent' ) as $pronb_option ) {
+foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer', 'comments', 'email_alerts', 'join_links', 'media_quota_mb', 'media_file_mb', 'media_enabled', 'disabled_blocks', 'invite_existing', 'page_layout', 'client_limits', 'proxy_header', 'delete_data', 'invite_unsent', 'trashed_workspaces' ) as $pronb_option ) {
 	delete_option( 'pronb_' . $pronb_option );
 }
 delete_option( 'pronb_data_version' );
@@ -90,6 +100,7 @@ $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LI
 wp_clear_scheduled_hook( 'pronb_daily_emails' );
 wp_clear_scheduled_hook( 'pronb_media_cleanup' );
 wp_clear_scheduled_hook( 'pronb_send_comment_alerts' );
+wp_clear_scheduled_hook( 'pronb_trash_purge' );
 
 /**
  * 3b. DELETE THE PLUGIN'S USER META

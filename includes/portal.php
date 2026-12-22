@@ -799,7 +799,7 @@ function pronb_privacy_erase_memberships( $email, $page = 1 ) {
 	foreach ( $rows as $r ) {
 		$others = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE workspace_id = %d AND user_id <> %d", $r->id, $user->ID ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix.
 		if ( 'personal' === $r->kind && 'owner' === $r->app_role && 0 === $others ) {
-			$notes = get_posts( array( 'post_type' => array( 'pronb_note_page', 'pronb_template' ), 'post_status' => 'any', 'meta_key' => '_pronb_workspace_id', 'meta_value' => $r->id, 'posts_per_page' => -1, 'fields' => 'ids' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+			$notes = get_posts( array( 'post_type' => array( 'pronb_note_page', 'pronb_template' ), 'post_status' => array( 'any', 'trash' ), 'meta_key' => '_pronb_workspace_id', 'meta_value' => $r->id, 'posts_per_page' => -1, 'fields' => 'ids' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 			foreach ( $notes as $n ) {
 				wp_delete_post( $n, true );
 			}

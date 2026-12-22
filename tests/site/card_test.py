@@ -68,6 +68,8 @@ r = CL2.put(f'{B}/workspaces/{SH}/card', json={'about': 'x'}); check('a Contribu
 
 # Delete and uninstall housekeeping
 M.delete(f'{B}/workspaces/{PE}')
-check('deleting a workspace deletes its card', php(f"echo get_option('pronb_ws_card_{PE}') === false ? 'gone' : 'kept';") == 'gone')
+check('a workspace in the trash keeps its card', php(f"echo get_option('pronb_ws_card_{PE}') === false ? 'gone' : 'kept';") == 'kept')
+M.delete(f'{B}/trash/workspaces/{PE}')
+check('deleting a workspace for good deletes its card', php(f"echo get_option('pronb_ws_card_{PE}') === false ? 'gone' : 'kept';") == 'gone')
 print(f"\n{sum(results)}/{len(results)} passed")
 raise SystemExit(0 if all(results) else 1)

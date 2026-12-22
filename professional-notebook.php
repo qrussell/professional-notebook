@@ -312,7 +312,8 @@ function pronb_count_workspace_owners( $workspace_id ) {
 /** Workspace id of a note, or 0 if the id isn't a Professional Notebook note. */
 function pronb_get_note_workspace_id( $note_id ) {
     $post = get_post( $note_id );
-    if ( ! $post || 'pronb_note_page' !== $post->post_type ) return 0;
+    // Notes in the trash belong to no workspace until restored (includes/trash.php).
+    if ( ! $post || 'pronb_note_page' !== $post->post_type || 'trash' === $post->post_status ) return 0;
     return intval( get_post_meta( $note_id, '_pronb_workspace_id', true ) );
 }
 
@@ -344,6 +345,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/email-alerts.php';
 require_once PRONB_PLUGIN_DIR . 'includes/invite-links.php';
 require_once PRONB_PLUGIN_DIR . 'includes/workspace-card.php';
 require_once PRONB_PLUGIN_DIR . 'includes/media.php';
+require_once PRONB_PLUGIN_DIR . 'includes/trash.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -770,10 +772,9 @@ function pronb_api_delete_note($request) {
     $id = intval($request['id']);
     $ws = pronb_get_note_workspace_id($id);
     if ( ! pronb_user_can_edit_workspace( $ws ) ) return pronb_forbidden();
-    // Delete the notes inside a folder too (get_posts defaults to post_type 'post', so name it).
-    foreach(get_posts(['post_type' => 'pronb_note_page', 'post_parent' => $id, 'post_status' => 'any', 'posts_per_page' => -1]) as $c) wp_delete_post($c->ID, true);
-    wp_delete_post($id, true);
-    return rest_ensure_response(['deleted' => true]);
+    // To the trash, with a folder's notes (includes/trash.php); restorable for pronb_trash_days().
+    pronb_trash_note( $id );
+    return rest_ensure_response(['deleted' => true, 'trash_days' => pronb_trash_days()]);
 }
 
 function pronb_api_get_templates($request) {
@@ -1079,18 +1080,9 @@ function pronb_api_delete_workspace($request) {
     $role = pronb_get_workspace_role($ws);
     if ($role !== 'owner') return pronb_forbidden( __('Only owners can delete workspaces.', 'professional-notebook') );
 
-    $wpdb->delete($wpdb->prefix . 'pronb_workspaces', ['id' => $ws]);
-    $wpdb->delete($wpdb->prefix . 'pronb_workspace_members', ['workspace_id' => $ws]);
-    pronb_forget_workspace_state( $ws );
-    $wpdb->delete($wpdb->prefix . 'pronb_invites', ['workspace_id' => $ws]);
-    pronb_forget_join_link( $ws );
-    pronb_delete_workspace_card( $ws );
-    pronb_delete_workspace_media( $ws );
-    
-    $notes = get_posts(['post_type' => ['pronb_note_page', 'pronb_template'], 'post_status' => 'any', 'meta_key' => '_pronb_workspace_id', 'meta_value' => $ws, 'posts_per_page' => -1]);
-    foreach($notes as $n) wp_delete_post($n->ID, true);
-
-    return rest_ensure_response(['deleted' => true]);
+    // To the trash (includes/trash.php): restorable for pronb_trash_days(), then deleted for good.
+    pronb_trash_workspace( $ws );
+    return rest_ensure_response(['deleted' => true, 'trash_days' => pronb_trash_days()]);
 }
 
 // 7. Admin Panel
@@ -1883,6 +1875,7 @@ register_deactivation_hook( __FILE__, 'pronb_plugin_deactivation' );
 function pronb_plugin_deactivation() {
     wp_clear_scheduled_hook( 'pronb_daily_emails' );
     wp_clear_scheduled_hook( 'pronb_media_cleanup' );
+    wp_clear_scheduled_hook( 'pronb_trash_purge' );
 }
 function pronb_plugin_activation() {
     pronb_upgrade_data();
