@@ -1,5 +1,4 @@
 /* Professional Notebook: hides the theme's header and footer when the app runs installed (standalone). */
-.pn-native-app-header { display: none; }
 
 @media (display-mode: standalone) {
     header:not(.pn-appbar), footer, #main-header, #top-header, #main-footer, 
@@ -9,11 +8,6 @@
     html, body, #page-container, #et-main-area, #main-content, 
     .et_pb_section, .et_pb_row, .et_pb_column, .entry-content {
         padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; background-color: #f1f5f9 !important;
-    }
-    .pn-native-app-header {
-        display: flex !important; align-items: center; justify-content: center; background-color: #0f172a; color: #ffffff;
-        padding: 15px 20px; padding-top: max(15px, env(safe-area-inset-top)); box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        position: sticky; top: 0; z-index: 999999;
     }
 }
 
@@ -32,16 +26,39 @@ body.pn-is-standalone .entry-content {
     padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; background-color: #f1f5f9 !important;
 }
 
-body.pn-is-standalone .pn-native-app-header {
-    display: flex !important; align-items: center; justify-content: center; background-color: #0f172a; color: #ffffff;
-    padding: 15px 20px; padding-top: max(15px, env(safe-area-inset-top)); box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    position: sticky; top: 0; z-index: 999999;
+/* The installed app (html.pn-standalone, set by includes/installed-app.php). */
+
+/* Behind the phone's status bar (time, battery) where the app draws under it: iPhones. */
+.pn-status-strip { display: none; }
+html.pn-standalone .pn-status-strip { display: block; position: sticky; top: 0; z-index: 9999; height: env(safe-area-inset-top, 0px); background-color: #0f172a; }
+
+/* Taps feel like an app's: no grey flash, no text selected by a long press on buttons, no double-tap zoom. */
+html.pn-standalone { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html.pn-standalone body { -webkit-tap-highlight-color: transparent; }
+html.pn-standalone button, html.pn-standalone [role="button"], html.pn-standalone .pn-appbar, html.pn-standalone .pn-tabs, html.pn-standalone .pn-dash-head {
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
 }
 
-.pn-native-app-header h1 {
-    margin: 0 !important; font-size: 20px !important; font-weight: bold !important; color: #ffffff !important; letter-spacing: 0.5px; padding: 0 !important; line-height: 1 !important;
+/* The workspace list and the portal get a coloured top bar like a workspace has. */
+html.pn-standalone .pn-app-header-padding {
+    position: sticky; top: var(--pn-sticky-top, 0px); z-index: 50; margin-bottom: 16px;
+    padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+    background: var(--pn-bar, #0f172a); color: var(--pn-bar-text, #fff); box-shadow: 0 4px 14px -6px rgba(15,23,42,.35);
+}
+html.pn-standalone .pn-dash-head { min-height: 60px; margin: 0; padding: 8px 0; border: 0; flex-wrap: nowrap; }
+html.pn-standalone .pn-dash-head h1 { font-size: 20px !important; color: inherit !important; }
+html.pn-standalone .pn-dash-head h1 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.pn-standalone .pn-dash-head > div { flex-wrap: nowrap !important; flex-shrink: 0; }
+html.pn-standalone .pn-dash-head .pn-btn, html.pn-standalone .pn-dash-head .pn-icon-btn {
+    background: color-mix(in srgb, currentColor 16%, transparent) !important; border-color: transparent !important; color: inherit !important;
 }
 
-.pn-native-app-icon {
-    width: 28px; height: 28px; border-radius: 7px; object-fit: cover; margin-right: 10px; flex: none;
+/* The sign-in card fills the screen. */
+html.pn-standalone .pn-login {
+    min-height: 100vh; min-height: 100dvh; border-radius: 0;
+    padding-top: calc(40px + env(safe-area-inset-top, 0px)); padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
 }
+html.pn-standalone .pronb-screen-back { display: none; }
+html.pn-standalone body.pronb-app-screen .pronb-screen-main { padding-bottom: 0; }
+html.pn-standalone #wpadminbar { display: none !important; }
+html.pn-standalone { margin-top: 0 !important; scroll-padding-top: 0 !important; }
