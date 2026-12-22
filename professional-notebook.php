@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Professional Notebook
- * Plugin URI:        https://professional-notebook.cielocloud.org/
+ * Plugin URI:        https://pro-notebook.cielocloud.org/
  * Description:       A branded, private notebook a business hosts on its own website for its clients: shared workspaces, notes, checklists and an installable app.
  * Version:           1.0.0-beta.5
  * Requires at least: 6.2
@@ -11,7 +11,7 @@
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       professional-notebook
- * Update URI:        https://professional-notebook.cielocloud.org/
+ * Update URI:        https://pro-notebook.cielocloud.org/
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -25,6 +25,7 @@ define( 'PRONB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 require_once PRONB_PLUGIN_DIR . 'includes/roles.php';
 require_once PRONB_PLUGIN_DIR . 'includes/invites.php';
 require_once PRONB_PLUGIN_DIR . 'includes/limits.php';
+require_once PRONB_PLUGIN_DIR . 'includes/hardening.php';
 require_once PRONB_PLUGIN_DIR . 'includes/access.php';
 require_once PRONB_PLUGIN_DIR . 'includes/template-packs.php';
 require_once PRONB_PLUGIN_DIR . 'includes/announcements.php';
@@ -1007,6 +1008,8 @@ function pronb_api_add_workspace_user($request) {
         if ( ! pronb_invite_rate_ok() ) return pronb_too_many( __( 'You have sent a lot of invitations. Please try again in an hour.', 'professional-notebook' ) );
         $invite_id = pronb_invite_by_email( $ws, $email, $requested_role );
         if ( is_wp_error( $invite_id ) ) return $invite_id;
+        // The site could not send the email: say so, and give the inviter the link to pass on.
+        if ( pronb_unsent_invite_link() ) return rest_ensure_response(['success' => true, 'status' => 'invite_not_sent', 'invite_id' => $invite_id, 'link' => pronb_unsent_invite_link()]);
         return rest_ensure_response(['success' => true, 'status' => 'invite_sent_to_new_user', 'invite_id' => $invite_id]);
     }
 
