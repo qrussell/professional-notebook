@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en" data-version="1.0.0-beta.5" data-license-url="https://cielocloud.org/professional-notebook/license/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Professional Notebook – a branded client notebook on your own WordPress site</title>
+<meta name="description" content="Professional Notebook is a WordPress plugin that gives a business a private, branded notebook app for its clients: shared workspaces, checklists, key dates, documents, announcements and an owner portal. Hosted on your own site.">
+<link rel="canonical" href="https://pro-notebook.cielocloud.org/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pro-notebook.cielocloud.org/">
+<meta property="og:title" content="Professional Notebook – a branded client notebook on your own WordPress site">
+<meta property="og:description" content="Share checklists, dates and documents with clients in a private notebook app that carries your name, hosted on your own WordPress site.">
+<meta property="og:image" content="https://pro-notebook.cielocloud.org/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" id="themeColorMeta" content="#0d1315">
+<script>
+(function () {
+  var d = document.documentElement, K = 'pns-theme', ok = /^(light|dark|auto)$/;
+  var q = new URLSearchParams(location.search), u = (q.get('theme') || q.get('igp_scheme') || '').toLowerCase(), s;
+  try { s = localStorage.getItem(K); } catch (e) {}
+  var mq = matchMedia('(prefers-color-scheme: dark)'), mode = 'auto';
+  function apply(m) {
+    if (!ok.test(m)) return false; mode = m;
+    var t = m === 'auto' ? (mq.matches ? 'dark' : 'light') : m;
+    d.classList.remove('light', 'dark'); d.classList.add(t);
+    d.setAttribute('data-theme', t); d.style.colorScheme = t;
+    var mc = document.getElementById('themeColorMeta');
+    if (mc) mc.content = t === 'dark' ? '#0d1315' : '#e9eeec';
+    document.dispatchEvent(new CustomEvent('gp:theme', { detail: { mode: m, scheme: t } }));
+    return true;
+  }
+  apply(ok.test(u) ? u : (ok.test(s) ? s : 'auto'));
+  mq.addEventListener('change', function () { if (mode === 'auto') apply('auto'); });
+  window.gpTheme = { get: function () { return mode; },
+    set: function (m) { if (apply(m)) { try { localStorage.setItem(K, m); } catch (e) {} } } };
+  if (window.parent !== window) {
+    d.classList.add('embedded');
+    addEventListener('message', function (e) {
+      if (e.source === window.parent && e.data && e.data.type === 'igp:scheme') apply(e.data.scheme);
+    });
+  }
+  // Blended inline is not framed, so this listener sits outside the framed check.
+  addEventListener('igp:scheme', function (e) { if (e.detail) apply(e.detail.scheme); });
+  d.classList.add('pns-js');
+})();
+</script>
+<link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Fonts are served from this site: no request goes to Google or any other font service. */
+@font-face{font-family:'Manrope';font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/manrope-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/manrope-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url(assets/fonts/manrope-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/manrope-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/manrope-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/instrument-serif-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/instrument-serif-latin-400-italic.woff2) format('woff2')}
+/* Design: "client folder" — calm ink and teal, an editorial serif for headings,
+   index-tab dividers on every section and a ruled margin line, like a well-kept binder. */
+:root{
+  --pns-bg:#0d1315;--pns-bg2:#111b1d;--pns-card:#162326;--pns-card2:#1b2b2e;
+  --pns-line:rgba(255,255,255,.09);--pns-ink:#e7eeec;--pns-muted:#a2b3b0;
+  --pns-acc:var(--igp-accent,#3cc2ad);--pns-acc-ink:#04201b;--pns-acc-soft:rgba(60,194,173,.14);
+  --pns-tab:#22373a;--pns-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -24px rgba(0,0,0,.7);
+  --pns-rule:rgba(232,120,98,.28);
+  --pns-serif:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --pns-sans:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+html.light,html[data-theme="light"]{
+  --pns-bg:#e9eeec;--pns-bg2:#dde5e2;--pns-card:#ffffff;--pns-card2:#f4f7f6;
+  --pns-line:rgba(18,34,32,.12);--pns-ink:#12201f;--pns-muted:#475957;
+  --pns-acc:var(--igp-accent,#0f766e);--pns-acc-ink:#ffffff;--pns-acc-soft:rgba(15,118,110,.1);
+  --pns-tab:#cfdcd8;--pns-shadow:0 1px 2px rgba(18,34,32,.06),0 14px 30px -20px rgba(18,34,32,.3);
+  --pns-rule:rgba(200,80,60,.25);
+}
+html{background:var(--pns-bg);color:var(--pns-ink);font-family:var(--pns-sans)}
+body{margin:0;background:var(--pns-bg);color:var(--pns-ink);font-family:var(--pns-sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.site-header *, main *, .pns-footer *{box-sizing:border-box}
+main h1,main h2,main h3,.pns-footer h2{font-family:var(--pns-serif);font-weight:400;color:var(--pns-ink);letter-spacing:-.01em;margin:0}
+main h3{font-family:var(--pns-sans);font-weight:700;font-size:1.05rem;letter-spacing:0}
+main p,main li,main td,main th,main dd,main dt{color:var(--pns-ink);font-family:var(--pns-sans)}
+main a,.pns-footer a{color:var(--pns-acc)}
+main a:focus-visible,.site-header a:focus-visible,.site-header button:focus-visible,main button:focus-visible,main input:focus-visible,main summary:focus-visible,.pns-footer a:focus-visible{outline:3px solid var(--pns-acc);outline-offset:2px;border-radius:6px}
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--pns-acc);color:var(--pns-acc-ink);padding:8px 14px;border-radius:8px;font-weight:700}
+.skip-link:focus{left:8px}
+.pns-wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+/* Header: behaviour contract (section 4) + this site's look */
+.site-header{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px max(20px,calc((100% - 1160px)/2 + 24px));background:color-mix(in srgb,var(--pns-bg) 82%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--pns-line)}
+.brand{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--pns-ink);font-family:var(--pns-sans);font-weight:800;font-size:1.02rem}
+.brand svg{flex:0 0 auto}
+.brand .pns-brand-name{overflow:hidden;text-overflow:ellipsis}
+.pns-badge{font-weight:600;font-size:.7rem;padding:2px 8px;border-radius:99px;background:var(--pns-acc-soft);color:var(--pns-acc);border:1px solid color-mix(in srgb,var(--pns-acc) 30%,transparent)}
+#site-nav{display:flex;gap:2px}
+#site-nav a{color:var(--pns-muted);text-decoration:none;font-weight:600;font-size:.9rem;padding:8px 10px;border-radius:8px;font-family:var(--pns-sans)}
+#site-nav a:hover{color:var(--pns-ink);background:var(--pns-acc-soft)}
+#site-nav a[aria-current]{color:var(--pns-ink);background:var(--pns-acc-soft);box-shadow:inset 0 -2px 0 var(--pns-acc)}
+.pns-actions{display:flex;align-items:center;gap:8px}
+.pns-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--pns-line);background:var(--pns-card);color:var(--pns-ink);cursor:pointer;padding:0;text-decoration:none}
+.pns-icon-btn:hover{border-color:var(--pns-acc)}
+.pns-icon-btn svg{width:18px;height:18px}
+.pns-cta{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:10px;background:var(--pns-acc);color:var(--pns-acc-ink);font-weight:700;font-size:.88rem;text-decoration:none;font-family:var(--pns-sans)}
+html.embedded .pns-theme,html.igp-embedded .pns-theme{display:none}
+.pns-theme .pns-i{display:none}
+html[data-pns-mode="auto"] .pns-theme .pns-i-auto,html[data-pns-mode="light"] .pns-theme .pns-i-light,html[data-pns-mode="dark"] .pns-theme .pns-i-dark{display:block}
+html:not([data-pns-mode]) .pns-theme .pns-i-auto{display:block}
+.site-header [aria-controls="site-nav"]{display:none;width:36px;height:36px}
+.site-header [aria-controls="site-nav"] .pns-close{display:none}
+.site-header [aria-controls="site-nav"][aria-expanded="true"] .pns-close{display:block}
+.site-header [aria-controls="site-nav"][aria-expanded="true"] .pns-burger{display:none}
+main section{scroll-margin-top:80px}
+@media (max-width:860px){
+  .site-header{position:relative}
+  #site-nav{display:none;order:3;flex-basis:100%;flex-direction:column;padding:6px 0 4px}
+  .site-header.nav-open #site-nav{display:flex}
+  #site-nav a{font-size:16px;min-height:44px;display:flex;align-items:center}
+  .site-header [aria-controls="site-nav"]{display:inline-flex}
+  main section{scroll-margin-top:16px}
+}
+@media (min-width:861px) and (max-width:1199px){.pns-badge,.pns-cta{display:none}#site-nav{gap:0}#site-nav a{padding:8px 7px;font-size:.84rem}.brand .pns-brand-name{font-size:.95rem}}
+@media (max-width:520px){.pns-cta{display:none}.pns-badge{display:none}}
+
+/* Section rhythm with index-tab dividers */
+.pns-sec{padding:88px 0;position:relative}
+.pns-band{background:var(--pns-bg2);border-top:1px solid var(--pns-line);border-bottom:1px solid var(--pns-line)}
+.pns-tab{display:inline-flex;align-items:center;gap:8px;font-family:var(--pns-sans);font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--pns-muted);background:var(--pns-tab);padding:6px 14px 6px 12px;border-radius:10px 10px 0 0;margin-bottom:0}
+.pns-tab b{color:var(--pns-acc);font-weight:800}
+.pns-sec-head{border-top:2px solid var(--pns-tab);padding-top:22px;margin-bottom:40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.pns-sec-head h2{font-size:clamp(2rem,4.4vw,3rem);line-height:1.05}
+.pns-sec-head p{margin:0;color:var(--pns-muted)}
+@media (max-width:860px){.pns-sec{padding:64px 0}.pns-sec-head{grid-template-columns:minmax(0,1fr)}}
+
+/* Hero */
+.hero{padding:72px 0 88px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;top:0;bottom:0;left:max(14px,calc((100% - 1160px)/2 - 6px));width:2px;background:var(--pns-rule)}
+.hero::after{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(to bottom,transparent 0 35px,var(--pns-line) 35px 36px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);opacity:.55;pointer-events:none}
+.pns-hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
+.pns-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;color:var(--pns-acc);background:var(--pns-acc-soft);border:1px solid color-mix(in srgb,var(--pns-acc) 30%,transparent);padding:5px 12px;border-radius:99px;margin-bottom:22px}
+.hero h1{font-size:clamp(2.9rem,7.4vw,5.4rem);line-height:.98;margin-bottom:18px}
+.hero h1 i{color:var(--pns-acc)}
+.pns-lede{font-size:1.2rem;color:var(--pns-muted);max-width:34em;margin:0 0 30px}
+.pns-btns{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+.pns-btn{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border-radius:12px;font-weight:700;text-decoration:none;font-family:var(--pns-sans);font-size:1rem;border:1px solid transparent}
+.pns-btn svg{width:18px;height:18px}
+.pns-btn-main{background:var(--pns-acc);color:var(--pns-acc-ink)}
+.pns-btn-main:hover{filter:brightness(1.08)}
+main a.pns-btn-ghost{color:var(--pns-ink);border-color:var(--pns-line);background:var(--pns-card)}
+main a.pns-btn-main{color:var(--pns-acc-ink)}
+.pns-facts{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0;padding:0;list-style:none;font-size:.88rem}
+.pns-facts li{color:var(--pns-muted);display:flex;align-items:center;gap:7px}
+.pns-facts svg{width:15px;height:15px;color:var(--pns-acc)}
+
+/* Product mock-ups (light, like the app) */
+.pns-stage{position:relative;min-height:540px}
+.pns-phone{--b:#0f766e;position:relative;width:300px;max-width:100%;margin:0 auto;background:#0b0f10;border-radius:40px;padding:11px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
+.pns-screen{background:#f6f8f8;border-radius:30px;overflow:hidden;color:#16201f;font-family:var(--pns-sans);font-size:13px;line-height:1.4;min-height:500px}
+.pns-screen p,.pns-screen li,.pns-screen span,.pns-screen label{color:#16201f;font-family:var(--pns-sans)}
+.pns-appbar{background:var(--b);color:#fff;padding:26px 14px 12px;display:flex;align-items:center;gap:10px;transition:background .3s}
+.pns-appbar .pns-logo{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:800;color:#fff;flex:0 0 auto}
+.pns-appbar .pns-appname{font-weight:800;font-size:14px;color:#fff;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pns-appbar small{display:block;font-size:10.5px;opacity:.85;font-weight:600;color:#fff}
+.pns-crumbs{display:flex;gap:6px;padding:10px 12px 0;flex-wrap:wrap}
+.pns-crumbs span{background:#e4ebea;border-radius:99px;padding:3px 9px;font-weight:600;font-size:11px;color:#36504c}
+.pns-pagetabs{display:flex;gap:6px;padding:10px 12px 0}
+.pns-pagetabs span{padding:5px 11px;border-radius:99px;font-weight:700;font-size:11.5px;background:#e4ebea;color:#36504c}
+.pns-pagetabs span.on{background:var(--b);color:#fff;transition:background .3s}
+.pns-block{margin:10px 12px;background:#fff;border:1px solid #dfe6e4;border-radius:12px;padding:10px 12px}
+.pns-block h4{margin:0 0 6px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#5a6d6a;font-family:var(--pns-sans)}
+.pns-cat{font-size:11px;font-weight:700;background:#edf2f1;border-radius:6px;padding:3px 7px;margin:6px 0 2px;color:#33484a}
+.pns-check{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
+.pns-check input{width:16px;height:16px;margin:0;accent-color:var(--b)}
+.pns-check input:checked+span{text-decoration:line-through;color:#6f807d}
+.pns-check input:disabled+span{color:#16201f}
+.pns-check input:disabled{cursor:not-allowed}
+.pns-additem{display:none;gap:6px;margin-top:6px}
+.pns-additem input{flex:1;min-width:0;border:1px solid #cfd9d7;border-radius:8px;padding:6px 8px;font:inherit;font-size:12px;background:#fff;color:#16201f}
+.pns-additem button{border:0;border-radius:8px;background:var(--b);color:#fff;font-weight:700;font-size:12px;padding:6px 10px;cursor:pointer;font-family:var(--pns-sans)}
+.pns-phone[data-role="editor"] .pns-additem{display:flex}
+.pns-rolehint{margin:8px 12px 0;font-size:11px;font-weight:600;color:#5a6d6a;display:flex;align-items:center;gap:6px}
+.pns-contact{display:flex;gap:10px;align-items:center}
+.pns-avatar{width:34px;height:34px;border-radius:50%;background:var(--b);color:#fff;display:grid;place-items:center;font-weight:800;flex:0 0 auto;transition:background .3s}
+.pns-contact b{display:block;font-size:12.5px;color:#16201f}
+.pns-contact span{display:block;font-size:11px;color:#5a6d6a}
+.pns-contact .pns-avatar{display:grid;color:#fff;font-size:14px}
+.pns-screen{color-scheme:light}
+.pns-date{display:flex;justify-content:space-between;font-size:12px;padding:3px 0}
+.pns-date b{color:var(--b)}
+.pns-float{position:absolute;background:var(--pns-card);color:var(--pns-ink);border:1px solid var(--pns-line);border-radius:16px;box-shadow:var(--pns-shadow);padding:14px 16px;font-size:.84rem;width:220px}
+.pns-float strong{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--pns-muted);margin-bottom:8px}
+.pns-stage .pns-phone{margin-right:0}
+.pns-float{z-index:2}
+.pns-float-a{left:0;top:56px}
+.pns-float-b{left:0;bottom:70px}
+.pns-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pns-kpis div{background:var(--pns-card2);border-radius:10px;padding:8px 10px}
+.pns-kpis b{display:block;font-size:1.3rem;font-family:var(--pns-sans);line-height:1.1;color:var(--pns-ink)}
+.pns-kpis span{font-size:.72rem;color:var(--pns-muted)}
+.pns-ann{display:flex;gap:10px;align-items:flex-start}
+.pns-ann svg{width:20px;height:20px;color:var(--pns-acc);flex:0 0 auto;margin-top:2px}
+@media (max-width:1120px){.pns-stage{min-height:0}.pns-stage .pns-phone{margin:0 auto}.pns-float{position:static;width:auto;margin:14px auto 0;max-width:300px}}
+@media (max-width:860px){.pns-hero-grid{grid-template-columns:minmax(0,1fr)}.hero{padding:48px 0 64px}}
+
+/* How it works: a timeline of four steps */
+.pns-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:s;border:1px solid var(--pns-line);border-radius:18px;overflow:hidden;background:var(--pns-card);box-shadow:var(--pns-shadow)}
+.pns-steps li{padding:26px 22px;border-right:1px solid var(--pns-line);counter-increment:s;position:relative}
+.pns-steps li:last-child{border-right:0}
+.pns-steps li::before{content:counter(s,decimal-leading-zero);display:block;font-family:var(--pns-serif);font-size:2.4rem;color:var(--pns-acc);line-height:1;margin-bottom:12px}
+.pns-steps h3{margin-bottom:6px}
+.pns-steps p{margin:0;color:var(--pns-muted);font-size:.95rem}
+.pns-who{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pns-muted);margin-bottom:6px}
+@media (max-width:980px){.pns-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.pns-steps li:nth-child(2){border-right:0}.pns-steps li:nth-child(-n+2){border-bottom:1px solid var(--pns-line)}}
+@media (max-width:560px){.pns-steps{grid-template-columns:minmax(0,1fr)}.pns-steps li{border-right:0;border-bottom:1px solid var(--pns-line)}.pns-steps li:last-child{border-bottom:0}}
+
+/* Live preview */
+.pns-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:48px;align-items:start}
+.pns-ctrls{display:grid;gap:26px}
+.pns-ctrl-label{display:block;font-weight:800;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--pns-muted);margin-bottom:10px}
+.pns-seg{display:flex;flex-wrap:wrap;gap:8px}
+.pns-seg button{display:flex;align-items:center;gap:10px;border:1px solid var(--pns-line);background:var(--pns-card);color:var(--pns-ink);border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;text-align:left}
+.pns-seg button[aria-checked="true"]{border-color:var(--pns-acc);box-shadow:inset 0 0 0 1px var(--pns-acc);background:var(--pns-acc-soft)}
+.pns-swatch{width:18px;height:18px;border-radius:6px;flex:0 0 auto}
+.pns-role-note{background:var(--pns-card);border:1px solid var(--pns-line);border-radius:14px;padding:16px 18px;box-shadow:var(--pns-shadow)}
+.pns-role-note p{margin:0;color:var(--pns-muted);font-size:.95rem}
+.pns-role-note b{color:var(--pns-ink)}
+.pns-nosave{font-size:.85rem;color:var(--pns-muted);display:flex;gap:8px;align-items:center;margin:0}
+.pns-nosave svg{width:16px;height:16px;color:var(--pns-acc)}
+html:not(.pns-js) .pns-js-only{display:none}
+@media (max-width:860px){.pns-demo{grid-template-columns:minmax(0,1fr)}}
+
+/* Features */
+.pns-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pns-card{background:var(--pns-card);border:1px solid var(--pns-line);border-radius:16px;padding:24px;box-shadow:var(--pns-shadow);min-width:0}
+.pns-card h3{margin:14px 0 6px}
+.pns-card p{margin:0;color:var(--pns-muted);font-size:.95rem}
+.pns-ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--pns-acc-soft);color:var(--pns-acc)}
+.pns-ico svg{width:22px;height:22px}
+.pns-card-wide{grid-column:span 3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:center}
+.pns-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.pns-chips li{font-size:.85rem;font-weight:600;padding:6px 12px;border-radius:99px;background:var(--pns-card2);border:1px solid var(--pns-line)}
+@media (max-width:980px){.pns-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pns-card-wide{grid-column:span 2}}
+@media (max-width:640px){.pns-grid{grid-template-columns:minmax(0,1fr)}.pns-card-wide{grid-column:span 1;grid-template-columns:minmax(0,1fr)}}
+
+/* Roles: ledger tables */
+.pns-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.pns-tablebox{background:var(--pns-card);border:1px solid var(--pns-line);border-radius:16px;box-shadow:var(--pns-shadow);overflow:hidden;min-width:0}
+.pns-tablebox h3{padding:18px 20px 0}
+.pns-tablebox .pns-sub{padding:2px 20px 12px;margin:0;color:var(--pns-muted);font-size:.9rem}
+.pns-scroll{overflow-x:auto}
+.pns-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.pns-table th,.pns-table td{text-align:left;padding:11px 20px;border-top:1px solid var(--pns-line);vertical-align:top}
+.pns-table th{font-weight:700;white-space:nowrap}
+.pns-table td{color:var(--pns-muted)}
+@media (max-width:900px){.pns-two{grid-template-columns:minmax(0,1fr)}}
+
+/* Requirements */
+.pns-reqs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:22px}
+.pns-req{background:var(--pns-card);border:1px solid var(--pns-line);border-radius:16px;padding:20px;box-shadow:var(--pns-shadow);min-width:0}
+.pns-req dt{font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pns-muted)}
+.pns-req dd{margin:6px 0 0;font-family:var(--pns-serif);font-size:2rem;line-height:1.1;color:var(--pns-ink)}
+.pns-req dd small{display:block;font-family:var(--pns-sans);font-size:.85rem;color:var(--pns-muted);margin-top:6px}
+.pns-list{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
+.pns-list li{display:flex;gap:10px;align-items:flex-start;font-size:.96rem}
+.pns-list svg{width:18px;height:18px;flex:0 0 auto;margin-top:4px;color:var(--pns-acc)}
+@media (max-width:900px){.pns-reqs{grid-template-columns:repeat(2,minmax(0,1fr))}.pns-list{grid-template-columns:minmax(0,1fr)}}
+
+/* Privacy */
+.pns-privacy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:18px}
+
+/* Developers: code stays dark in both themes */
+.pns-code{background:#0a1012;color:#d6e3e0;border:1px solid rgba(255,255,255,.08);border-radius:14px;overflow:hidden;min-width:0}
+.pns-code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 8px 16px;border-bottom:1px solid rgba(255,255,255,.08);font-size:.8rem;color:#9fb4b0;font-family:var(--pns-sans)}
+.pns-code pre{margin:0;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d6e3e0;background:transparent}
+.pns-code code{font:inherit;color:inherit;background:none}
+.pns-code .k{color:#7fd8c7}.pns-code .s{color:#f2c27b}.pns-code .c{color:#7d918d}
+.pns-copy{border:1px solid rgba(255,255,255,.15);background:transparent;color:#d6e3e0;border-radius:8px;padding:4px 10px;font:600 .78rem var(--pns-sans);cursor:pointer}
+.pns-copy[data-done]{color:#7fd8c7;border-color:#7fd8c7}
+.pns-dev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.pns-dev .pns-card ul{margin:10px 0 0;padding-left:18px;color:var(--pns-muted);font-size:.93rem}
+.pns-dev .pns-card li{color:var(--pns-muted)}
+main code.pns-inline{font:600 .88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--pns-acc-soft);color:var(--pns-ink);padding:1px 6px;border-radius:6px}
+@media (max-width:900px){.pns-dev,.pns-privacy{grid-template-columns:minmax(0,1fr)}}
+
+/* Install */
+.pns-install{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.pns-olist{margin:0;padding:0;list-style:none;counter-reset:i;display:grid;gap:14px}
+.pns-olist li{counter-increment:i;display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:start}
+.pns-olist li::before{content:counter(i);width:36px;height:36px;border-radius:10px;background:var(--pns-tab);color:var(--pns-ink);display:grid;place-items:center;font-weight:800}
+.pns-olist p{margin:6px 0 0}
+.pns-get{background:var(--pns-card);border:1px solid var(--pns-line);border-radius:18px;padding:26px;box-shadow:var(--pns-shadow)}
+.pns-get h3{font-family:var(--pns-serif);font-weight:400;font-size:1.8rem;margin-bottom:6px}
+.pns-get p{color:var(--pns-muted);margin:0 0 16px;font-size:.95rem}
+.pns-note{border-left:3px solid var(--pns-acc);padding:10px 14px;background:var(--pns-acc-soft);border-radius:0 10px 10px 0;font-size:.92rem;margin-top:16px}
+@media (max-width:900px){.pns-install{grid-template-columns:minmax(0,1fr)}}
+
+/* License */
+.pns-lic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pns-lic-hi{border-color:var(--pns-acc);box-shadow:inset 0 0 0 1px var(--pns-acc),var(--pns-shadow)}
+.pns-lic-tag{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pns-acc)}
+main p.pns-price{font-family:var(--pns-serif);font-size:3rem;line-height:1;margin:12px 0 12px;color:var(--pns-ink)}
+.pns-price small{display:block;font-family:var(--pns-sans);font-size:.85rem;color:var(--pns-muted);margin-top:6px}
+.pns-lic-list{margin:10px 0 0;padding-left:18px;font-size:.93rem}
+main .pns-lic-list li{color:var(--pns-muted);margin-bottom:4px}
+main p.pns-fine{font-size:.85rem;color:var(--pns-muted);margin:0}
+@media (max-width:900px){.pns-lic{grid-template-columns:minmax(0,1fr)}}
+
+/* FAQ */
+.pns-faq{display:grid;gap:10px;max-width:860px}
+.pns-faq details{background:var(--pns-card);border:1px solid var(--pns-line);border-radius:14px;padding:0 20px}
+.pns-faq summary{cursor:pointer;font-weight:700;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:16px;color:var(--pns-ink)}
+.pns-faq summary::-webkit-details-marker{display:none}
+.pns-faq summary::after{content:"+";color:var(--pns-acc);font-size:1.3rem;line-height:1}
+.pns-faq details[open] summary::after{content:"–"}
+.pns-faq details p{margin:0 0 16px;color:var(--pns-muted)}
+
+/* Footer */
+.pns-footer{border-top:1px solid var(--pns-line);background:var(--pns-bg2);padding:48px 0 36px;font-family:var(--pns-sans);color:var(--pns-muted);font-size:.92rem}
+.pns-footer p{color:var(--pns-muted);margin:0}
+.pns-foot-grid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:28px}
+.pns-footer h2{font-family:var(--pns-sans);font-size:.75rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--pns-muted);margin-bottom:12px}
+.pns-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pns-footer a{text-decoration:none;font-weight:600}
+.pns-footer a:hover{text-decoration:underline}
+.pns-foot-brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--pns-ink);font-size:1.05rem;margin-bottom:10px}
+.pns-foot-base{margin-top:32px;padding-top:18px;border-top:1px solid var(--pns-line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:.85rem}
+@media (max-width:760px){.pns-foot-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Reveal on scroll, only when JS adds the class */
+html.pns-reveal .pns-rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html.pns-reveal .pns-rv{opacity:1;transform:none;transition:none}
+  .pns-appbar,.pns-avatar,.pns-pagetabs span.on{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#top">Skip to content</a>
+
+<header class="site-header">
+  <a class="brand" href="#top" aria-label="Professional Notebook, back to top">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="22" height="26" rx="5" fill="var(--pns-acc)"/><rect x="23" y="7" width="6" height="7" rx="2" fill="var(--pns-acc)" opacity=".55"/><rect x="23" y="15" width="6" height="7" rx="2" fill="var(--pns-acc)" opacity=".3"/><path d="M9 12.5l2.6 2.6L17 9.7" fill="none" stroke="var(--pns-acc-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 20h10M9 24h7" stroke="var(--pns-acc-ink)" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg>
+    <span class="pns-brand-name">Professional Notebook</span>
+  </a>
+  <nav id="site-nav" aria-label="Sections">
+    <a href="#preview">Preview</a>
+    <a href="#features">Features</a>
+    <a href="#roles">Roles</a>
+    <a href="#requirements">Requirements</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#developers">Developers</a>
+    <a href="#install">Install</a>
+    <a href="#license">License</a>
+  </nav>
+  <div class="pns-actions">
+    <a class="pns-cta" href="https://github.com/qrussell/professional-notebook/releases" target="_top">Download</a>
+    <button class="pns-icon-btn pns-theme" type="button" aria-label="Colour theme: Auto">
+      <svg class="pns-i pns-i-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+      <svg class="pns-i pns-i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="pns-i pns-i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="pns-icon-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+      <svg class="pns-burger" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="pns-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <a class="pns-icon-btn" href="https://github.com/qrussell/professional-notebook" target="_top" aria-label="Professional Notebook on GitHub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="pns-h1">
+    <div class="pns-wrap pns-hero-grid">
+      <div>
+        <span class="pns-eyebrow">WordPress plugin · beta <span class="js-version">1.0.0-beta.5</span></span>
+        <h1 id="pns-h1">Professional Notebook</h1>
+        <p class="pns-lede">A private notebook app with <i>your</i> business's name on it, hosted on your own WordPress site. Share checklists, key dates, documents and your contact card with each client, and keep them coming back to your site.</p>
+        <div class="pns-btns">
+          <a class="pns-btn pns-btn-main" href="https://github.com/qrussell/professional-notebook/releases" target="_top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download the beta</a>
+          <a class="pns-btn pns-btn-ghost" href="#preview">Try the preview</a>
+        </div>
+        <ul class="pns-facts">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>WordPress 6.2+ · PHP 7.4+</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>No tracking or analytics</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Installs like an app, works offline</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>GPLv2 or later</li>
+        </ul>
+      </div>
+      <div class="pns-stage" aria-label="Illustration: a client's phone showing a branded shared workspace, with the owner's portal counts and an announcement" role="img">
+        <div class="pns-float pns-float-a" aria-hidden="true">
+          <strong>Owner portal</strong>
+          <div class="pns-kpis">
+            <div><b>12</b><span>Shared workspaces</span></div>
+            <div><b>31</b><span>Clients</span></div>
+            <div><b>4</b><span>Pending invitations</span></div>
+            <div><b>18</b><span>Opted in to news</span></div>
+          </div>
+        </div>
+        <div class="pns-phone" aria-hidden="true">
+          <div class="pns-screen">
+            <div class="pns-appbar"><span class="pns-logo">B</span><span class="pns-appname">Brightside Realty<small>Ortiz home search</small></span></div>
+            <div class="pns-pagetabs"><span class="on">Closing</span><span>Key dates</span><span>Pros</span></div>
+            <div class="pns-block"><h4>Checklist</h4>
+              <div class="pns-cat">Two weeks before</div>
+              <div class="pns-check"><input type="checkbox" checked tabindex="-1"><span>Book the home inspection</span></div>
+              <div class="pns-check"><input type="checkbox" checked tabindex="-1"><span>Lock in the mortgage rate</span></div>
+              <div class="pns-check"><input type="checkbox" tabindex="-1"><span>Arrange home insurance</span></div>
+              <div class="pns-cat">Closing week</div>
+              <div class="pns-check"><input type="checkbox" tabindex="-1"><span>Final walk-through</span></div>
+            </div>
+            <div class="pns-block"><h4>Key dates</h4>
+              <div class="pns-date"><span>Inspection</span><b>Mar 4</b></div>
+              <div class="pns-date"><span>Closing</span><b>Mar 21</b></div>
+            </div>
+            <div class="pns-block"><div class="pns-contact"><span class="pns-avatar">M</span><div><b>Maya Chen</b><span>Agent, Brightside Realty</span><span>maya@example.com</span></div></div></div>
+          </div>
+        </div>
+        <div class="pns-float pns-float-b" aria-hidden="true">
+          <div class="pns-ann"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10H4zM16.5 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><div><b>Announcement</b><br><span style="color:var(--pns-muted)">Spring open houses start March 2. Ask Maya for the list.</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="pns-sec pns-band" aria-labelledby="h-how">
+    <div class="pns-wrap">
+      <span class="pns-tab"><b>01</b> How it works</span>
+      <div class="pns-sec-head">
+        <h2 id="h-how">Set up once by the developer, then run by the business</h2>
+        <p>The site's developer installs the plugin and hands it over. From then on the business owner runs the notebook from a portal inside the app, never from WordPress admin.</p>
+      </div>
+      <ol class="pns-steps pns-rv">
+        <li><span class="pns-who">Developer</span><h3>Install and add the page</h3><p>Activate the plugin and click <b>Create the notebook page</b>. It publishes a page with the app's shortcode.</p></li>
+        <li><span class="pns-who">Developer</span><h3>Name the owner</h3><p>Enter the business owner's name and email. They get a "Set up your notebook" email with a single-use link.</p></li>
+        <li><span class="pns-who">Owner</span><h3>Six-step setup</h3><p>Password, business name, logo and colour, contact card, a first shared workspace from a template, first invitations.</p></li>
+        <li><span class="pns-who">Clients</span><h3>Join and come back</h3><p>Clients sign up from their invitation, see what you share, and make workspaces of their own in the same app.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="preview" class="pns-sec" aria-labelledby="h-preview">
+    <div class="pns-wrap">
+      <span class="pns-tab"><b>02</b> Live preview</span>
+      <div class="pns-sec-head">
+        <h2 id="h-preview">See what a client sees</h2>
+        <p>Pick a business and a client's role. The app takes on the business's name and colour, and the role decides what the client can do in a shared workspace.</p>
+      </div>
+      <div class="pns-demo">
+        <div class="pns-ctrls">
+          <div class="pns-js-only">
+            <span class="pns-ctrl-label" id="pns-l-brand">Business</span>
+            <div class="pns-seg" role="radiogroup" aria-labelledby="pns-l-brand" data-group="brand">
+              <button type="button" role="radio" aria-checked="true" data-brand="Brightside Realty" data-color="#0f766e" data-ws="Ortiz home search" data-person="Maya Chen" data-title="Agent" data-mail="maya@example.com"><span class="pns-swatch" style="background:#0f766e"></span>Brightside Realty</button>
+              <button type="button" role="radio" aria-checked="false" data-brand="Oakline Insurance" data-color="#1d4ed8" data-ws="Patel family policies" data-person="Sam Rivera" data-title="Adviser" data-mail="sam@example.org"><span class="pns-swatch" style="background:#1d4ed8"></span>Oakline Insurance</button>
+              <button type="button" role="radio" aria-checked="false" data-brand="Fieldstone Builders" data-color="#9a3412" data-ws="Kim kitchen remodel" data-person="Jo Bennett" data-title="Project manager" data-mail="jo@example.net"><span class="pns-swatch" style="background:#9a3412"></span>Fieldstone Builders</button>
+            </div>
+          </div>
+          <div class="pns-js-only">
+            <span class="pns-ctrl-label" id="pns-l-role">Client's role in this workspace</span>
+            <div class="pns-seg" role="radiogroup" aria-labelledby="pns-l-role" data-group="role">
+              <button type="button" role="radio" aria-checked="false" data-role="viewer">Viewer</button>
+              <button type="button" role="radio" aria-checked="true" data-role="contributor">Contributor</button>
+              <button type="button" role="radio" aria-checked="false" data-role="editor">Editor</button>
+            </div>
+          </div>
+          <div class="pns-role-note" aria-live="polite"><p id="pns-role-text"><b>Contributor:</b> can tick checklists and chore charts and leave comments, but can't change anything else. New clients join shared workspaces this way unless the owner picks Viewer.</p></div>
+          <p class="pns-nosave"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>A demo with made-up names. Nothing you do here is saved or sent anywhere.</p>
+        </div>
+        <div class="pns-phone" id="pns-demo-phone" data-role="contributor" style="--b:#0f766e">
+          <div class="pns-screen">
+            <div class="pns-appbar"><span class="pns-logo" id="pns-d-logo">B</span><span class="pns-appname"><span id="pns-d-brand" style="color:#fff">Brightside Realty</span><small id="pns-d-ws">Ortiz home search</small></span></div>
+            <div class="pns-crumbs"><span>Shared with you</span><span>Closing and moving</span></div>
+            <div class="pns-pagetabs"><span class="on">Moving checklist</span><span>Documents</span></div>
+            <p class="pns-rolehint" id="pns-d-hint">You can tick items in this list.</p>
+            <div class="pns-block"><h4>Checklist</h4>
+              <div id="pns-d-list">
+                <div class="pns-cat">Four weeks before</div>
+                <label class="pns-check"><input type="checkbox" checked><span>Book movers</span></label>
+                <label class="pns-check"><input type="checkbox"><span>Forward your mail</span></label>
+                <div class="pns-cat">Moving day</div>
+                <label class="pns-check"><input type="checkbox"><span>Final meter readings</span></label>
+                <label class="pns-check"><input type="checkbox"><span>Leave keys and manuals</span></label>
+              </div>
+              <form class="pns-additem" id="pns-d-add"><input type="text" aria-label="New checklist item" placeholder="Add an item" maxlength="60"><button type="submit">Add</button></form>
+            </div>
+            <div class="pns-block"><div class="pns-contact"><span class="pns-avatar" id="pns-d-av">M</span><div><b id="pns-d-person">Maya Chen</b><span id="pns-d-title">Agent, Brightside Realty</span><span id="pns-d-mail">maya@example.com</span></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="pns-sec pns-band" aria-labelledby="h-features">
+    <div class="pns-wrap">
+      <span class="pns-tab"><b>03</b> Features</span>
+      <div class="pns-sec-head">
+        <h2 id="h-features">Everything a client relationship needs, in one place</h2>
+        <p>Built on Family Notebook's editor and blocks, with an owner portal, roles and invitations made for businesses.</p>
+      </div>
+      <div class="pns-grid">
+        <article class="pns-card pns-rv"><span class="pns-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H4zM8 19h8M12 15v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><h3>Owner portal inside the app</h3><p>Branding, business profile, contact card, invitation email texts, shared workspaces and members, with a six-step setup wizard. No WordPress admin needed.</p></article>
+        <article class="pns-card pns-rv"><span class="pns-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Your brand everywhere</h3><p>App name, icon, logo, accent colour and sign-in page. Clients can add it to their home screen as an app with your name and icon.</p></article>
+        <article class="pns-card pns-rv"><span class="pns-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="8" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="8" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 14v6M14 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><h3>Shared and personal workspaces</h3><p>You and your staff share workspaces with clients. Every client can also create their own workspaces and invite anyone, which keeps them on your site.</p></article>
+        <article class="pns-card pns-rv"><span class="pns-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><h3>Invitations by email or link</h3><p>Single-use email invitations that expire after 14 days, or an invite link with a QR code. New people sign up from the link even with site registration closed.</p></article>
+        <article class="pns-card pns-rv"><span class="pns-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><h3>Stay in touch, with consent</h3><p>Announcements for all clients or chosen workspaces, a "Provided by" line, and an opt-in for news by email with its history and a CSV of people who said yes.</p></article>
+        <article class="pns-card pns-rv"><span class="pns-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 10h8M8 14h8M8 18h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><h3>Template packs</h3><p>Start a client's workspace from a ready-made pack: Real estate (buying or selling a home) and Household come with the plugin, plus a gallery of note templates.</p></article>
+        <article class="pns-card pns-card-wide pns-rv">
+          <div><span class="pns-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><h3>Notes that do a lot</h3><p>Notes have pages (tabs) and blocks, with autosave, edits from two people merged, comments with @mentions, email alerts, search, and offline editing.</p></div>
+          <ul class="pns-chips" aria-label="Block types">
+            <li>Rich text</li><li>Checklists</li><li>Chore charts</li><li>Recipes</li><li>Links</li><li>Contacts</li><li>Dates and Upcoming</li><li>Tables</li><li>Boards</li><li>Meal plans</li><li>Private photos</li><li>Private files</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="roles" class="pns-sec" aria-labelledby="h-roles">
+    <div class="pns-wrap">
+      <span class="pns-tab"><b>04</b> Roles</span>
+      <div class="pns-sec-head">
+        <h2 id="h-roles">Clear lines between your business and your clients</h2>
+        <p>One notebook owner per site, staff who work under the owner's brand, and clients. Inside each workspace, five roles decide who can do what.</p>
+      </div>
+      <div class="pns-two">
+        <div class="pns-tablebox pns-rv">
+          <h3>On the site</h3>
+          <p class="pns-sub">WordPress roles the plugin adds. None of them opens WordPress admin.</p>
+          <div class="pns-scroll"><table class="pns-table">
+            <tr><th scope="row">Notebook Owner</th><td>The business. Runs the portal, branding and shared workspaces. One per site.</td></tr>
+            <tr><th scope="row">Notebook Staff</th><td>Employees. Create shared workspaces and invite their own clients, under the owner's brand.</td></tr>
+            <tr><th scope="row">Notebook Member</th><td>Clients and the people they invite.</td></tr>
+          </table></div>
+        </div>
+        <div class="pns-tablebox pns-rv">
+          <h3>In a workspace</h3>
+          <p class="pns-sub">Set per person, per workspace.</p>
+          <div class="pns-scroll"><table class="pns-table">
+            <tr><th scope="row">Workspace owner</th><td>Everything, including the workspace's look, members and deleting it.</td></tr>
+            <tr><th scope="row">Manager</th><td>Edit content and manage members.</td></tr>
+            <tr><th scope="row">Editor</th><td>Edit content.</td></tr>
+            <tr><th scope="row">Contributor</th><td>Tick checklists and chore charts, and comment.</td></tr>
+            <tr><th scope="row">Viewer</th><td>Read only. Comments only if the owner allows everyone.</td></tr>
+          </table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="requirements" class="pns-sec pns-band" aria-labelledby="h-req">
+    <div class="pns-wrap">
+      <span class="pns-tab"><b>05</b> Requirements</span>
+      <div class="pns-sec-head">
+        <h2 id="h-req">Will it work on your site?</h2>
+        <p>The app runs inside an ordinary WordPress page through a shortcode, so it works with any theme that shows page content.</p>
+      </div>
+      <dl class="pns-reqs">
+        <div class="pns-req pns-rv"><dt>WordPress</dt><dd>6.2+<small>Tested up to 7.2</small></dd></div>
+        <div class="pns-req pns-rv"><dt>PHP</dt><dd>7.4+<small>Tested on 7.4, 8.1 and 8.4</small></dd></div>
+        <div class="pns-req pns-rv"><dt>Database</dt><dd>MySQL<small>Three tables of its own, prefix <code class="pns-inline">pronb_</code></small></dd></div>
+        <div class="pns-req pns-rv"><dt>Email</dt><dd>Required<small>Invitations, alerts and the owner's setup link</small></dd></div>
+      </dl>
+      <ul class="pns-list">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Any theme: one page with the <code class="pns-inline">[professional_notebook_app]</code> shortcode. Tested with Divi 4 and Divi 5, including inside a Divi Builder module.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>HTTPS, so phones can install the app and use it offline.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Runs next to Family Notebook on the same site, on a different page, without sharing any data.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Apache works as is. On Nginx, add one deny rule for the private uploads folder: Site Health shows it.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="privacy" class="pns-sec" aria-labelledby="h-privacy">
+    <div class="pns-wrap">
+      <span class="pns-tab"><b>06</b> Data and privacy</span>
+      <div class="pns-sec-head">
+        <h2 id="h-privacy">Your clients' notes stay on your server</h2>
+        <p>Workspaces, notes, photos and files are stored in your WordPress database and uploads folder. Every request needs a signed-in member of that workspace.</p>
+      </div>
+      <div class="pns-privacy">
+        <article class="pns-card pns-rv"><h3>No tracking</h3><p>No analytics, no ads, nothing about your clients sent anywhere. Outside requests: a recipe import, when a member asks for one, and update checks with cielocloud.org, which send only the license key, email and site address.</p></article>
+        <article class="pns-card pns-rv"><h3>Private media</h3><p>Photos and files get random names in a protected folder and are served only after a membership check. The owner can turn uploads off or set storage limits.</p></article>
+        <article class="pns-card pns-rv"><h3>Export, erase, uninstall</h3><p>WordPress's personal data export and erase tools cover each person's notebook profile, memberships and news consent. Uninstalling removes the plugin's tables, posts, options and files, and leaves other plugins' data alone.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="developers" class="pns-sec pns-band" aria-labelledby="h-dev">
+    <div class="pns-wrap">
+      <span class="pns-tab"><b>07</b> For developers</span>
+      <div class="pns-sec-head">
+        <h2 id="h-dev">Built to be extended</h2>
+        <p>A React app over the WordPress REST API, namespace <code class="pns-inline">professional-notebook/v1</code>, with filters and actions where businesses usually ask for changes.</p>
+      </div>
+      <div class="pns-dev">
+        <div class="pns-code pns-rv">
+          <div class="pns-code-head"><span>Shortcode</span><button class="pns-copy" type="button" data-copy="[professional_notebook_app]">Copy</button></div>
+          <pre><code>[professional_notebook_app]</code></pre>
+        </div>
+        <div class="pns-code pns-rv">
+          <div class="pns-code-head"><span>Let Viewers comment in every workspace</span><button class="pns-copy" type="button" data-copy-from="pns-snippet-1">Copy</button></div>
+          <pre><code id="pns-snippet-1"><span class="k">add_filter</span>( <span class="s">'pronb_user_can_comment'</span>,
+  <span class="k">function</span> ( $allowed, $role, $workspace_id ) {
+    <span class="k">return</span> $allowed || <span class="s">'viewer'</span> === $role;
+  }, 10, 3 );</code></pre>
+        </div>
+        <div class="pns-code pns-rv">
+          <div class="pns-code-head"><span>Add a count to the portal's Home page</span><button class="pns-copy" type="button" data-copy-from="pns-snippet-2">Copy</button></div>
+          <pre><code id="pns-snippet-2"><span class="k">add_filter</span>( <span class="s">'pronb_portal_summary'</span>, <span class="k">function</span> ( $items ) {
+  $items[] = array(
+    <span class="s">'key'</span>   =&gt; <span class="s">'open_jobs'</span>,
+    <span class="s">'label'</span> =&gt; <span class="s">'Open jobs'</span>,
+    <span class="s">'value'</span> =&gt; 7, <span class="c">// your own count</span>
+  );
+  <span class="k">return</span> $items;
+} );</code></pre>
+        </div>
+        <div class="pns-card pns-rv">
+          <h3>More hooks</h3>
+          <ul>
+            <li><code class="pns-inline">pronb_note_template_packs</code>: add your own note templates</li>
+            <li><code class="pns-inline">pronb_block_schemas</code>: fields for a new block type</li>
+            <li><code class="pns-inline">pronb_disabled_blocks</code>: hide block types</li>
+            <li><code class="pns-inline">pronb_media_quota</code>, <code class="pns-inline">pronb_media_file_max</code>: storage limits</li>
+            <li><code class="pns-inline">pronb_marketing_consent</code> (action): follow opt-in changes</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="pns-sec" aria-labelledby="h-install">
+    <div class="pns-wrap">
+      <span class="pns-tab"><b>08</b> Install</span>
+      <div class="pns-sec-head">
+        <h2 id="h-install">Up and running in four steps</h2>
+        <p>Download the zip from GitHub and upload it under Plugins › Add New › Upload Plugin. Not on WordPress.org yet.</p>
+      </div>
+      <div class="pns-install">
+        <ol class="pns-olist">
+          <li><div><h3>Upload and activate</h3><p>Install <code class="pns-inline">professional-notebook.zip</code> and activate it.</p></div></li>
+          <li><div><h3>Create the notebook page</h3><p>Under <b>Professional Notebook</b> in the admin menu, click <b>Create the notebook page</b>, or put the shortcode on a page of your own.</p></div></li>
+          <li><div><h3>Hand it to the owner</h3><p>In the <b>Notebook owner</b> box, enter the owner's name and email and click <b>Save owner and send setup link</b>.</p></div></li>
+          <li><div><h3>Check your email</h3><p>Make sure the site can send email, since invitations and alerts depend on it.</p></div></li>
+        </ol>
+        <div class="pns-get">
+          <h3>Professional Notebook <span class="js-version">1.0.0-beta.5</span></h3>
+          <p>GPLv2 or later. Add a <a href="#license">license key</a> to get updates from your WordPress dashboard.</p>
+          <div class="pns-btns" style="margin-bottom:0">
+            <a class="pns-btn pns-btn-main" href="https://github.com/qrussell/professional-notebook/releases" target="_top">Download from GitHub</a>
+            <a class="pns-btn pns-btn-ghost" href="https://github.com/qrussell/professional-notebook/blob/main/CHANGELOG.md" target="_top">Changelog</a>
+          </div>
+          <p class="pns-note">This is a beta. Try it on a staging site first. Version 1.0.0 follows after more work on phones.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="license" class="pns-sec pns-band" aria-labelledby="h-license">
+    <div class="pns-wrap">
+      <span class="pns-tab"><b>09</b> License key</span>
+      <div class="pns-sec-head">
+        <h2 id="h-license">Free to use. A key keeps it up to date.</h2>
+        <p>Professional Notebook works fully without a key. A license key from cielocloud.org turns on one-click updates from your WordPress dashboard.</p>
+      </div>
+      <div class="pns-lic">
+        <article class="pns-card pns-lic-hi pns-rv">
+          <span class="pns-lic-tag">Early adopters · now through 2027</span>
+          <p class="pns-price">$0<small>lifetime updates</small></p>
+          <p>Sign up with your email any time from now through 2027 and get a key with updates for life.</p>
+        </article>
+        <article class="pns-card pns-rv">
+          <span class="pns-lic-tag">From 2028</span>
+          <p class="pns-price">$59<small>once, lifetime updates</small></p>
+          <p>One payment, no subscription. Each key covers one site at a time.</p>
+        </article>
+        <article class="pns-card pns-rv">
+          <h3>How keys work</h3>
+          <ul class="pns-lic-list">
+            <li>Enter your email and key in the plugin's License box.</li>
+            <li>Move a key by deactivating it on the old site.</li>
+            <li>Manage your keys under My licenses on cielocloud.org.</li>
+            <li>Without a key the plugin keeps working. Only updates stop.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="pns-btns" style="margin:26px 0 10px">
+        <a class="pns-btn pns-btn-main js-license-link" href="https://cielocloud.org/professional-notebook/license/" target="_top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 12l8-8M16 7l3 3M14 9l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Get a license key</a>
+      </div>
+      <p class="pns-fine">Keys are issued by cielocloud.org. Support may end at cielocloud.org's discretion, with at least one year's notice.</p>
+    </div>
+  </section>
+
+  <section id="faq" class="pns-sec" aria-labelledby="h-faq">
+    <div class="pns-wrap">
+      <span class="pns-tab"><b>10</b> Questions</span>
+      <div class="pns-sec-head"><h2 id="h-faq">Questions site owners ask</h2><p>Something missing? Open an issue on GitHub.</p></div>
+      <div class="pns-faq">
+        <details><summary>Is it only for real estate?</summary><p>No. Real estate is the first template pack, not built-in behaviour. An insurance agent, adviser, contractor, property manager, coach, school or church uses the same plugin with different templates.</p></details>
+        <details><summary>Can one site have several brands?</summary><p>No. Each site has one notebook owner and one brand, with any number of staff under it. A business that needs separate brands runs a separate site for each.</p></details>
+        <details><summary>Do clients get a WordPress account?</summary><p>Yes, with the Notebook Member role. It only opens the notebook: notebook-only users who try WordPress admin are sent to the app page.</p></details>
+        <details><summary>Can clients see each other?</summary><p>No. In a shared workspace, Viewers and Contributors see only the business's side of the member list, and the person picker on boards shows no other clients.</p></details>
+        <details><summary>Does it work with Family Notebook on the same site?</summary><p>Yes. The two plugins keep separate tables, settings and offline storage. Put each app on its own page.</p></details>
+        <details><summary>What does it cost?</summary><p>The plugin is free and open source under the GPL, and it keeps working without a key. One-click updates need a license key: free for life if you sign up now or during 2027, then $59 once from 2028.</p></details>
+        <details><summary>Can I move my license to another site?</summary><p>Yes. A key works on one site at a time. Click Deactivate in the plugin on the old site, then activate it on the new one. If the old site is gone, free it from My licenses on cielocloud.org.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pns-footer">
+  <div class="pns-wrap">
+    <div class="pns-foot-grid">
+      <div>
+        <div class="pns-foot-brand"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="22" height="26" rx="5" fill="var(--pns-acc)"/><rect x="23" y="7" width="6" height="7" rx="2" fill="var(--pns-acc)" opacity=".55"/><rect x="23" y="15" width="6" height="7" rx="2" fill="var(--pns-acc)" opacity=".3"/><path d="M9 12.5l2.6 2.6L17 9.7" fill="none" stroke="var(--pns-acc-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Professional Notebook</div>
+        <p>A branded client notebook for WordPress. Version <span class="js-version">1.0.0-beta.5</span>, GPLv2 or later.</p>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <ul>
+          <li><a href="https://github.com/qrussell/professional-notebook" target="_top">Source on GitHub</a></li>
+          <li><a href="https://github.com/qrussell/professional-notebook/releases" target="_top">Releases</a></li>
+          <li><a href="https://github.com/qrussell/professional-notebook/issues" target="_top">Report an issue</a></li>
+          <li><a class="js-license-link" href="https://cielocloud.org/professional-notebook/license/" target="_top">Get a license key</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Also from us</h2>
+        <ul>
+          <li><a href="https://family-notebook.cielocloud.org/" target="_top">Family Notebook</a></li>
+          <li><a href="https://cielocloud.org/" target="_top">Cielo Cloud Plugins</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pns-foot-base"><p>Made by <a href="https://cielocloud.org/" target="_top">Cielo Cloud Plugins</a>.</p><p>Not affiliated with WordPress or the WordPress Foundation.</p></div>
+  </div>
+</footer>
+
+<script>(function(){var h=document.querySelector('.site-header'),b=h&&h.querySelector('[aria-controls="site-nav"]'),nav=document.getElementById('site-nav');if(!b||!nav)return;
+function set(o){h.classList.toggle('nav-open',o);b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Close menu':'Menu')}
+b.addEventListener('click',function(){set(b.getAttribute('aria-expanded')!=='true')});
+nav.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&h.classList.contains('nav-open')){set(false);b.focus()}});
+matchMedia('(min-width: 861px)').addEventListener('change',function(e){if(e.matches)set(false)});
+if('IntersectionObserver' in window){var links={};nav.querySelectorAll('a[href^="#"]').forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=links[en.target.id];if(a&&en.isIntersecting){nav.querySelectorAll('a').forEach(function(x){x.removeAttribute('aria-current')});a.setAttribute('aria-current','true')}})},{rootMargin:'-45% 0px -50% 0px'});
+Object.keys(links).forEach(function(id){var s=document.getElementById(id);if(s)io.observe(s)})}})();</script>
+<script>
+(function () {
+  var d = document.documentElement;
+
+  // One version for the whole page: <html data-version>. Optional live refresh from GitHub (prereleases included until 1.0.0).
+  var VERSION = d.getAttribute('data-version');
+  function setVersion(v) { document.querySelectorAll('.js-version').forEach(function (el) { el.textContent = v; }); }
+  setVersion(VERSION);
+
+  // License page: one place, <html data-license-url>. The links also carry it as plain href for no-JS embeds.
+  var LIC = d.getAttribute('data-license-url');
+  if (LIC) document.querySelectorAll('.js-license-link').forEach(function (a) { a.href = LIC; });
+  if (window.fetch) {
+    fetch('https://api.github.com/repos/qrussell/professional-notebook/releases?per_page=1')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { var t = j && j[0] && j[0].tag_name; if (t && /^v\d+\.\d+\.\d+/.test(t)) setVersion(t.slice(1)); })
+      .catch(function () {});
+  }
+
+  // Theme switch: Auto -> Light -> Dark.
+  var tb = document.querySelector('.pns-theme'), order = ['auto', 'light', 'dark'], names = { auto: 'Auto', light: 'Light', dark: 'Dark' };
+  function syncTheme() {
+    var m = window.gpTheme ? window.gpTheme.get() : 'auto';
+    d.setAttribute('data-pns-mode', m);
+    if (tb) tb.setAttribute('aria-label', 'Colour theme: ' + names[m] + '. Switch to ' + names[order[(order.indexOf(m) + 1) % 3]]);
+  }
+  document.addEventListener('gp:theme', syncTheme);
+  syncTheme();
+  if (tb) tb.addEventListener('click', function () {
+    var m = window.gpTheme.get(); window.gpTheme.set(order[(order.indexOf(m) + 1) % 3]);
+  });
+
+  // Copy buttons.
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.pns-copy'); if (!btn) return;
+    var text = btn.getAttribute('data-copy');
+    if (!text) { var src = document.getElementById(btn.getAttribute('data-copy-from')); text = src ? src.textContent : ''; }
+    function done() { btn.textContent = 'Copied'; btn.setAttribute('data-done', ''); setTimeout(function () { btn.textContent = 'Copy'; btn.removeAttribute('data-done'); }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+  });
+
+  // Live preview: brand and role, state in memory only.
+  var phone = document.getElementById('pns-demo-phone');
+  if (phone) {
+    var roleText = {
+      viewer: '<b>Viewer:</b> reads everything you share, but can\u2019t tick or change anything. Comments are open to Viewers only if the owner allows everyone to comment.',
+      contributor: '<b>Contributor:</b> can tick checklists and chore charts and leave comments, but can\u2019t change anything else. New clients join shared workspaces this way unless the owner picks Viewer.',
+      editor: '<b>Editor:</b> can change content too: add and edit items, notes and pages. Usually for staff, or for a client you trust with the workspace.'
+    };
+    var hint = { viewer: 'Read only. You can\u2019t change this list.', contributor: 'You can tick items in this list.', editor: 'You can tick, add and edit items.' };
+    function $(id) { return document.getElementById(id); }
+    function setRole(r) {
+      phone.setAttribute('data-role', r);
+      $('pns-role-text').innerHTML = roleText[r];
+      $('pns-d-hint').textContent = hint[r];
+      phone.querySelectorAll('#pns-d-list input').forEach(function (i) { i.disabled = r === 'viewer'; });
+    }
+    function setBrand(btn) {
+      var name = btn.getAttribute('data-brand');
+      phone.style.setProperty('--b', btn.getAttribute('data-color'));
+      $('pns-d-brand').textContent = name; $('pns-d-logo').textContent = name.charAt(0);
+      $('pns-d-ws').textContent = btn.getAttribute('data-ws');
+      var p = btn.getAttribute('data-person');
+      $('pns-d-person').textContent = p; $('pns-d-av').textContent = p.charAt(0);
+      $('pns-d-title').textContent = btn.getAttribute('data-title') + ', ' + name;
+      $('pns-d-mail').textContent = btn.getAttribute('data-mail');
+    }
+    document.querySelectorAll('.pns-seg[role="radiogroup"]').forEach(function (g) {
+      var btns = Array.prototype.slice.call(g.querySelectorAll('[role="radio"]'));
+      function pick(btn, focus) {
+        btns.forEach(function (b) { var on = b === btn; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+        if (focus) btn.focus();
+        if (g.getAttribute('data-group') === 'role') setRole(btn.getAttribute('data-role')); else setBrand(btn);
+      }
+      btns.forEach(function (b) { b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1; });
+      g.addEventListener('click', function (e) { var b = e.target.closest('[role="radio"]'); if (b) pick(b, false); });
+      g.addEventListener('keydown', function (e) {
+        var i = btns.indexOf(document.activeElement); if (i < 0) return;
+        var n = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (n) { e.preventDefault(); pick(btns[(i + n + btns.length) % btns.length], true); }
+      });
+    });
+    var form = $('pns-d-add');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = form.querySelector('input'), v = input.value.trim();
+      if (!v || phone.getAttribute('data-role') !== 'editor') return;
+      var l = document.createElement('label'); l.className = 'pns-check';
+      var c = document.createElement('input'); c.type = 'checkbox';
+      var s = document.createElement('span'); s.textContent = v;
+      l.appendChild(c); l.appendChild(s); $('pns-d-list').appendChild(l);
+      input.value = '';
+    });
+  }
+
+  // Reveal on scroll (content is visible without JS and with reduced motion).
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    d.classList.add('pns-reveal');
+    var ro = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('pns-in'); ro.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.pns-rv').forEach(function (el) { ro.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>

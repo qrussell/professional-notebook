@@ -86,6 +86,25 @@ build:
       - test-logs/
     expire_in: 14 days
 
+# Showcase page (docs/index.html): its version must be a released tag (bin/check-docs-version.sh).
+docs-version:
+  stage: build
+  image: alpine:3.20
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - docs/index.html
+        - bin/check-docs-version.sh
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    GIT_DEPTH: 0
+  allow_failure:
+    exit_codes: 3
+  before_script:
+    - apk add --no-cache git > /dev/null
+  script:
+    - bin/check-docs-version.sh
+
 # REST suites, PHP error check, uninstall and the 0.1.0 upgrade, on official PHP images.
 test-api:
   extends: .tests
