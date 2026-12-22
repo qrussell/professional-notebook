@@ -4,6 +4,21 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
+## 1.0.0-rc.1 (2026-12-22)
+
+The first release candidate of 1.0.0. It has the same features and fixes as 1.0.0-beta.7: everything planned for 1.0.0 is in, and this build is the one to try before the final 1.0.0. Like the betas, it is published on GitLab and GitHub only. Install it from the zip: sites on a beta are not offered release candidates automatically.
+
+### What 1.0.0 brings since 0.1.0
+
+- **An owner portal** with a setup wizard, branding, business profile, shared workspaces, members, invitations, email texts, announcements, and the new **Blocks and storage** page.
+- **Roles for a business:** a notebook owner, staff, and clients who join shared workspaces as Contributors by default.
+- **Safety nets:** trash and note history, full backups, Site Health checks, and uninstall that keeps your data unless you ask for it to be deleted.
+- **Security fixes** from the December review: access is removed when an owner or staff member changes, clients no longer see other people's email addresses, archived workspaces are read-only, and sign-in works with CAPTCHA and login-limit plugins.
+
+### Upgrading
+
+- Install this release candidate from its zip, as before. Nothing else to do.
+
 ## 1.0.0-beta.7 (2026-12-22)
 
 The seventh beta of 1.0.0: the last items before the release candidate. Clients join as Contributors, the owner chooses blocks and photo storage in the portal, and the notebook checks access faster. Like the earlier betas, it is published on GitLab and GitHub only. Install it from the zip: sites on a beta are not offered later betas automatically.
