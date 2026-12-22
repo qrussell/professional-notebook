@@ -4,6 +4,26 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
+## 1.0.0-rc.2 (2026-12-22)
+
+The second release candidate of 1.0.0. The installed app now looks and works like a mobile app, without your website around it. Like the earlier previews, it is published on GitLab and GitHub only. Install it from the zip.
+
+### New
+
+- **An app look for the installed app.** One top bar in your brand colour, a phone status bar that matches it (or the colour of the open workspace), a full-screen sign-in card, and no WordPress toolbar for administrators.
+
+### Fixes
+
+- **The installed app shows only the notebook.** It opened the website's front page when App Login URL was empty, and kept the theme's header and footer when the notebook is shown inside the theme. It now always opens the notebook page on its own screen. In a browser, the page keeps the layout you chose.
+- **Install is always offered on Android.** The button was missing until a workspace had been opened. When the browser has no install prompt, the button shows the steps to install from the browser's menu.
+- **Links in emails reach the notebook.** When App Login URL is empty or is the website's front page, invitations and emails now link to the notebook page.
+- **The offline copy opens in the browser and in the installed app,** whichever of the two stored it.
+
+### Upgrading
+
+- Install this release candidate from its zip, as before.
+- If your installed app opens the website instead of the notebook, remove it from the phone and install it again. Other installed apps pick up the new look by themselves.
+
 ## 1.0.0-rc.1 (2026-12-22)
 
 The first release candidate of 1.0.0. It has the same features and fixes as 1.0.0-beta.7: everything planned for 1.0.0 is in, and this build is the one to try before the final 1.0.0. Like the betas, it is published on GitLab and GitHub only. Install it from the zip: sites on a beta are not offered release candidates automatically.
