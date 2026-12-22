@@ -59,7 +59,7 @@ const App = () => {
     const activeWorkspace = nav.ws ? (workspaces.find(w => String(w.id) === nav.ws) || null) : null;
     const containerRef = useRef(null);
     
-    // Install: the browser's prompt or, on iPhones, the Add to Home Screen steps. The button is
+    // Install: the browser's prompt or, on phones without one, the steps to do it by hand. The button is
     // prominent on the first visit only; after that it is in the Account sheet.
     const [showInstallModal, setShowInstallModal] = useState(false);
     const install = useInstall();
@@ -347,7 +347,7 @@ const App = () => {
                 onPortal={me && me.can && me.can.manage_workspaces ? () => { setShowAccount(false); navigate({ portal: 'home' }); } : null}
                 onInstall={install ? () => { setShowAccount(false); startInstall(); } : null} />}
 
-            {/* NEW: iOS Install Modal Overlay */}
+            {/* How to install when the browser has no prompt: iPhones and Android phones */}
             {showInstallModal && (
                 <div className="pn-modal-overlay" onClick={() => setShowInstallModal(false)}>
                     <div className="pn-modal-content" onClick={e => e.stopPropagation()}>
@@ -358,6 +358,13 @@ const App = () => {
                             {__('Install this application on your home screen for a full-screen, native app experience.', 'professional-notebook')}
                         </p>
                         
+                        {install === 'android' ? (
+                            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '15px', borderRadius: '8px', textAlign: 'left', marginBottom: '20px', fontSize: '15px', color: '#0f172a' }}>
+                                <p style={{ margin: '0 0 12px 0' }}><strong>1.</strong> {__('Tap the menu button (⋮) of your browser.', 'professional-notebook')}</p>
+                                <p style={{ margin: '0 0 12px 0' }}><strong>2.</strong> {__('Tap Add to Home screen or Install app, then Install.', 'professional-notebook')}</p>
+                                <p style={{ margin: 0, fontSize: '13px', color: '#475569' }}>{__('Already installed? Open it from your home screen or your list of apps.', 'professional-notebook')}</p>
+                            </div>
+                        ) : (
                         <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '15px', borderRadius: '8px', textAlign: 'left', marginBottom: '20px' }}>
                             <p style={{ margin: '0 0 12px 0', display: 'flex', alignItems: 'center', fontSize: '15px' }}>
                                 <strong style={{ marginRight: '8px' }}>1.</strong> {__('Tap the ', 'professional-notebook')} 
@@ -375,7 +382,8 @@ const App = () => {
                                 <span style={{fontSize: '18px'}}>➕</span>
                             </p>
                         </div>
-                        
+                        )}
+
                         <button 
                             onClick={() => setShowInstallModal(false)}
                             style={{ width: '100%', padding: '12px', background: '#0284c7', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px' }}

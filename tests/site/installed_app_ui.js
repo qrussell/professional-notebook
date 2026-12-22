@@ -49,6 +49,20 @@ const KEYS = '["pronb_page_layout","pronb_app_login_url","pronb_brand","pronb_of
     await signInCard(t, 'admin', 'admin-pass-123');
     check('browser tab: signing in stays inside the theme', await themeParts(t) > 0 && !t.url().includes('pronb_app'));
 
+    // Android: always a way to install, on the workspace list too (no workspace opened).
+    const android = async (prompt) => {
+      const p = await page(false, devices['Pixel 7']);
+      await p.goto(U + '/pro/'); await signInCard(p, 'admin', 'admin-pass-123');
+      if (prompt) await p.evaluate(() => { const e = new Event('beforeinstallprompt'); e.prompt = () => { window.prompted = true; }; e.userChoice = Promise.resolve({ outcome: 'dismissed' }); window.dispatchEvent(e); });
+      await p.getByRole('button', { name: 'Account' }).first().click();
+      await p.locator('.pn-account-install').click();
+      return p;
+    };
+    const d = await android(false);
+    check('Android without a prompt: Account has Install, with the browser menu steps', await d.locator('.pn-modal-content').innerText().then(x => x.includes('Add to Home screen') && !x.includes('Safari'), () => false));
+    const dp = await android(true);
+    check("Android with Chrome's prompt: Install opens it", await dp.evaluate(() => window.prompted === true) && await dp.locator('.pn-modal-content').count() === 0);
+
     // Installed app, from an address without the parameter (installed before this version).
     const a = await page(true); await a.goto(U + '/pro/#/w/none'); await a.waitForURL(/pronb_app=1/);
     check('installed: moves to the app screen and keeps the place', a.url() === start + '#/w/none', a.url());
