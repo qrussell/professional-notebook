@@ -188,14 +188,38 @@ function pronb_allowed_roles() {
 /** The role as stored in the members table, with no adjustments (null if not a member). */
 function pronb_get_stored_workspace_role( $workspace_id, $user_id = null ) {
     global $wpdb;
-    $user_id = $user_id ?: get_current_user_id();
+    $user_id = (int) ( $user_id ?: get_current_user_id() );
+    $workspace_id = (int) $workspace_id;
     if ( ! $user_id || ! $workspace_id ) return null;
-    $role = $wpdb->get_var( $wpdb->prepare(
-        "SELECT app_role FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id = %d AND user_id = %d",
-        $workspace_id,
-        $user_id
-    ) );
-    return $role ?: null;
+    // Several permission checks run per request: keep each answer until a members row changes.
+    $key = $workspace_id . ':' . $user_id;
+    if ( ! isset( $GLOBALS['pronb_member_roles'] ) ) $GLOBALS['pronb_member_roles'] = [];
+    if ( ! array_key_exists( $key, $GLOBALS['pronb_member_roles'] ) ) {
+        $role = $wpdb->get_var( $wpdb->prepare(
+            "SELECT app_role FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id = %d AND user_id = %d",
+            $workspace_id,
+            $user_id
+        ) );
+        $GLOBALS['pronb_member_roles'][ $key ] = $role ? (string) $role : null;
+    }
+    return $GLOBALS['pronb_member_roles'][ $key ];
+}
+
+/** Forget the cached roles (pronb_get_stored_workspace_role) for this request. */
+function pronb_forget_member_roles() {
+    $GLOBALS['pronb_member_roles'] = [];
+}
+
+/**
+ * Any write to the members table (insert, update, delete, from any file) clears the
+ * cached roles, so a role change is seen at once in the same request.
+ */
+add_filter( 'query', 'pronb_watch_member_writes' );
+function pronb_watch_member_writes( $query ) {
+    if ( ! empty( $GLOBALS['pronb_member_roles'] ) && false !== stripos( $query, 'pronb_workspace_members' ) && ! preg_match( '/^\s*SELECT\b/i', $query ) ) {
+        $GLOBALS['pronb_member_roles'] = [];
+    }
+    return $query;
 }
 
 /** kind and archived of a workspace (null if it doesn't exist), cached for the request. */
@@ -2006,7 +2030,9 @@ function pronb_create_custom_tables() {
   workspace_id bigint(20) NOT NULL,
   user_id bigint(20) NOT NULL,
   app_role varchar(50) NOT NULL,
-  PRIMARY KEY  (id)
+  PRIMARY KEY  (id),
+  UNIQUE KEY workspace_user (workspace_id,user_id),
+  KEY user_id (user_id)
 ) $charset_collate;");
     dbDelta("CREATE TABLE {$wpdb->prefix}pronb_invites (
   id bigint(20) NOT NULL AUTO_INCREMENT,
@@ -2032,6 +2058,10 @@ function pronb_create_custom_tables() {
  */
 function pronb_upgrade_data() {
     $from = (int) get_option( 'pronb_data_version', 0 );
+    if ( $from >= 1 && $from < 4 ) {
+        // Data version 4 adds a unique (workspace, user) key: remove duplicate rows first.
+        pronb_remove_duplicate_members();
+    }
     pronb_create_custom_tables();
     pronb_add_roles();
     if ( $from < 2 ) {
@@ -2063,6 +2093,30 @@ function pronb_maybe_upgrade_data() {
     }
 }
 
+/**
+ * Keeps one members row per workspace and person: the one with the strongest role
+ * (then the oldest row). Older versions could add the same person twice.
+ */
+function pronb_remove_duplicate_members() {
+    global $wpdb;
+    $table = $wpdb->prefix . 'pronb_workspace_members';
+    if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) !== $table ) return;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time upgrade step.
+    $pairs = $wpdb->get_results( "SELECT workspace_id, user_id FROM {$table} GROUP BY workspace_id, user_id HAVING COUNT(*) > 1" );
+    $rank  = [ 'owner' => 5, 'organizer' => 4, 'user' => 3, 'contributor' => 2, 'viewer' => 1 ];
+    foreach ( (array) $pairs as $pair ) {
+        $rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, app_role FROM {$table} WHERE workspace_id = %d AND user_id = %d ORDER BY id ASC", $pair->workspace_id, $pair->user_id ) );
+        $keep = null;
+        foreach ( $rows as $row ) {
+            if ( null === $keep || ( $rank[ $row->app_role ] ?? 0 ) > ( $rank[ $keep->app_role ] ?? 0 ) ) $keep = $row;
+        }
+        foreach ( $rows as $row ) {
+            if ( (int) $row->id !== (int) $keep->id ) $wpdb->delete( $table, [ 'id' => (int) $row->id ], [ '%d' ] );
+        }
+    }
+    pronb_forget_member_roles();
+}
+
 /** Workspaces the notebook owner created (and still owns) become shared workspaces. */
 function pronb_mark_owner_workspaces_shared( $owner_id ) {
     global $wpdb;
@@ -2080,7 +2134,7 @@ function pronb_mark_owner_workspaces_shared( $owner_id ) {
  * Version of the stored data layout. Professional Notebook starts at 1; raise it
  * and add a migration when tables, post types or option names change.
  */
-define( 'PRONB_DATA_VERSION', 3 );
+define( 'PRONB_DATA_VERSION', 4 );
 
 add_action('admin_post_pronb_export_app_data', 'pronb_export_app_data');
 function pronb_export_app_data() {

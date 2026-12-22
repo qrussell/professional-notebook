@@ -47,6 +47,9 @@ def seed():
     st['join_code'] = php("global $wpdb; echo $wpdb->get_var($wpdb->prepare(\"SELECT join_code FROM {$wpdb->prefix}pronb_workspaces WHERE id=%d\", " + str(st['biz']) + "));")
     st['version'] = php("echo get_option('pronb_data_version');")
     st['counts'] = json.loads(php("global $wpdb; echo json_encode(['posts'=>(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type IN ('pronb_note_page','pronb_template')\"), 'members'=>(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$wpdb->prefix}pronb_workspace_members\"), 'workspaces'=>(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$wpdb->prefix}pronb_workspaces\")]);"))
+    # Older versions could store the same person twice in a workspace: add a weaker duplicate row
+    # for the client (data version 4 keeps one row per person, the strongest role).
+    php("global $wpdb; $wpdb->insert($wpdb->prefix.'pronb_workspace_members', ['workspace_id'=>" + str(st['biz']) + ", 'user_id'=>" + str(C['client']['id']) + ", 'app_role'=>'viewer']);")
     json.dump(st, open(STATE, 'w'))
     print('seeded 0.1.0 data:', st)
 
@@ -61,7 +64,13 @@ def check():
     chk('the old site was on data version 1', st['version'] == '1', st['version'])
     # First request after the files change: WordPress runs no activation hook on an update.
     r = requests.get(U + '/'); chk('the site loads after the update', r.ok, r.status_code)
-    chk('data version is now 3', php("echo get_option('pronb_data_version');") == '3')
+    chk('data version is now the current one', php("echo get_option('pronb_data_version') . '/' . PRONB_DATA_VERSION;") in ('4/4',), php("echo get_option('pronb_data_version');"))
+    dup = php("global $wpdb; echo json_encode($wpdb->get_col($wpdb->prepare(\"SELECT app_role FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id=%d AND user_id=%d\", " + str(st['biz']) + ", " + str(C['client']['id']) + ")));")
+    chk('the duplicate members row is gone and the stronger role kept', dup == '["user"]', dup)
+    idx = php("global $wpdb; echo implode(',', $wpdb->get_col(\"SELECT name FROM pragma_index_list('{$wpdb->prefix}pronb_workspace_members')\"));")
+    chk('the members table has the workspace + person and person indexes', 'workspace_user' in idx and 'user_id' in idx, idx)
+    r = php("global $wpdb; $wpdb->suppress_errors(true); echo $wpdb->insert($wpdb->prefix.'pronb_workspace_members', ['workspace_id'=>" + str(st['biz']) + ", 'user_id'=>" + str(C['client']['id']) + ", 'app_role'=>'viewer']) ? 'added' : 'refused';")
+    chk('a second row for the same person is refused', r == 'refused', r)
     cols = php("global $wpdb; echo implode(',', $wpdb->get_col(\"SELECT name FROM pragma_table_info('{$wpdb->prefix}pronb_workspaces')\"));").split(',')
     chk('workspaces table gained kind, logo, cover, contact and archived columns', all(c in cols for c in ['kind', 'logo_id', 'cover_id', 'contact', 'archived']), cols)
     chk('invitations table created', php("global $wpdb; echo $wpdb->get_var(\"SELECT name FROM sqlite_master WHERE name='{$wpdb->prefix}pronb_invites'\");").endswith('pronb_invites'))
