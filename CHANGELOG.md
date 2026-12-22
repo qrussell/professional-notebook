@@ -4,6 +4,26 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
+## 1.0.0-beta.6 (2026-12-22)
+
+The sixth beta of 1.0.0: nothing is lost by mistake any more. Deleted notes and workspaces go to a trash, notes keep their history, backups carry everything, and the plugin can be translated. Like the earlier betas, it is published on GitLab and GitHub only. Install it from the zip: sites on a beta are not offered later betas automatically.
+
+### New
+
+- **Trash for notes and workspaces.** Deleting a note or a whole workspace moves it to the trash for 30 days. Restore it from **Trash** in the workspace menu, or from **Recently deleted** on the workspace list. After 30 days it is deleted for good, or sooner with **Delete forever**.
+- **Note history.** Every note keeps its last 20 versions. Open **Note history** from the workspace menu while a note is open (or **History** on a note in the list), preview an older version and restore it. Restoring keeps the current version in the history too.
+- **Full backups.** A workspace backup now keeps whether the workspace is shared, its logo, cover and contact card, comments, and, if you tick them, its photos and files and the notebook's settings. Restoring a shared workspace gives it back to the notebook owner.
+- **Site Health checks.** Tools > Site Health warns when the site can't send email (invitations would not arrive), when the plugin's daily jobs are late, and suggests two-factor sign-in for the owner and staff.
+- **Ready for translation.** The plugin ships a translation template (`languages/professional-notebook.pot`) and loads translations from `wp-content/languages/plugins` or from its own `languages` folder.
+
+### Fixes
+
+- **Multisite networks.** The plugin can't be network-activated any more (each site is its own business and needs its own activation). Deleting it removes its data on every site of the network where you asked for that.
+
+### Upgrading
+
+- Install this beta from its zip, as before. Nothing to do: the trash and note history start with the next note you change or delete.
+
 ## 1.0.0-beta.5 (2026-12-22)
 
 The fifth beta of 1.0.0: hardening. Sign-in protection plugins work on the app's sign-in card, clients' own workspaces have limits, deleting the plugin no longer deletes the notebook, and a few quieter security fixes. Like the earlier betas, it is published on GitLab and GitHub only.
