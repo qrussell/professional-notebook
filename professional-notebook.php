@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name:       Professional Notebook
- * Plugin URI:        https://professional-notebook.cielocloud.org/
+ * Plugin URI:        https://pro-notebook.cielocloud.org/
  * Description:       A branded, private notebook a business hosts on its own website for its clients: shared workspaces, notes, checklists and an installable app.
- * Version:           1.0.0-beta.3
+ * Version:           1.0.0-beta.5
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Cielo Cloud Plugins
@@ -12,7 +12,7 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       professional-notebook
  * Domain Path:       /languages
- * Update URI:        https://professional-notebook.cielocloud.org/
+ * Update URI:        https://pro-notebook.cielocloud.org/
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

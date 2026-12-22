@@ -27,7 +27,7 @@ const U = 'http://localhost:8099';
   const n = await api('/notes/create', { workspace_id: ws.id, title: 'Docs', parent_id: f.id });
   await api(`/notes/${n.id}`, { title: 'Docs', content: { tabs: [{ id: 't1', title: 'Main', blocks: [{ id: 'f1', type: 'files', title: '', items: [] }, { id: 'p1', type: 'photos', title: '', items: [] }] }] } }, 'PUT');
   check('saving with the switch off keeps it off', (await setStorage(a, false)) === false);
-  await p.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`); await p.waitForTimeout(2500);
+  await p.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`); await p.getByText('turned off on this site').first().waitFor({ timeout: 20000 }).catch(() => {});
   check('no Add Files or Add Photos buttons', await p.getByRole('button', { name: '+ Add Files' }).count() === 0 && await p.getByRole('button', { name: '+ Add Photos' }).count() === 0);
   check('blocks say adding is turned off', (await p.locator('body').innerText()).includes('turned off on this site'));
   check('album links still offered', await p.getByRole('button', { name: '+ Album Link' }).count() === 1);

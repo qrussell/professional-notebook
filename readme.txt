@@ -4,7 +4,7 @@ Tags: client portal, notes, checklist, collaboration, workspace
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0-beta.3
+Stable tag: 1.0.0-beta.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,17 @@ No. Each site has one notebook owner and one brand, so clients always know whose
 Yes. The translation template is languages/professional-notebook.pot. Put professional-notebook-LOCALE.mo (and the JSON files WP-CLI's i18n make-json writes, for the app's texts) in wp-content/languages/plugins/.
 
 == Changelog ==
+
+= 1.0.0-beta.5 =
+* Fifth beta of 1.0.0. Not on WordPress.org.
+* Feature: CAPTCHA and sign-in protection plugins work on the app's sign-in card; limits for clients' own workspaces; works behind Cloudflare and other proxies; deleting the plugin keeps the notebook unless you choose otherwise.
+* Security: no framing by other sites, private files no longer cached, failed invitation emails shown, invitations to shared workspaces only for the invited person.
+
+= 1.0.0-beta.4 =
+* Fourth beta of 1.0.0. Not on WordPress.org.
+* Feature: phone tab bar, workspace tiles with who they are from, card header for shared workspaces, install the app once.
+* Security: access follows role and owner changes, archived shared workspaces are read only, clients no longer see other people's email addresses.
+* Fix: the app loads on WordPress 6.2 to 6.5.
 
 = 1.0.0-beta.3 =
 * Third beta of 1.0.0. Not on WordPress.org.
