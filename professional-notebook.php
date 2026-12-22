@@ -986,7 +986,7 @@ function pronb_api_add_workspace_user($request) {
     if ( ! pronb_user_can_manage_workspace( $ws ) ) return pronb_forbidden( __('Only owners and organizers can invite people.', 'professional-notebook') );
 
     $params = $request->get_json_params();
-    $requested_role = isset($params['role']) ? sanitize_text_field($params['role']) : 'viewer';
+    $requested_role = isset($params['role']) ? sanitize_text_field($params['role']) : pronb_default_invite_role( $ws );
     if ( ! in_array( $requested_role, pronb_allowed_roles(), true ) ) return new WP_Error('invalid', __('Invalid role', 'professional-notebook'), ['status' => 400]);
     if ( 'owner' === $requested_role && 'owner' !== pronb_get_workspace_role( $ws ) ) return pronb_forbidden( __('Only an owner can add another owner.', 'professional-notebook') );
     

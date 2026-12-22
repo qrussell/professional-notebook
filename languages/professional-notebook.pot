@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T10:21:35+00:00\n"
+"POT-Creation-Date: 2026-12-22T12:21:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: professional-notebook\n"
@@ -57,7 +57,7 @@ msgstr ""
 
 #: includes/announcements.php:20
 #: build/index.js:1
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Announcements"
 msgstr ""
 
@@ -156,7 +156,7 @@ msgstr ""
 #: includes/app-screen.php:36
 #: includes/app-screen.php:37
 #: build/index.js:2
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Website"
 msgstr ""
 
@@ -499,10 +499,10 @@ msgstr ""
 #: build/index.js:17
 #: build/index.js:19
 #: build/note-editor.1df93735.js:1
-#: build/portal.c2f8b8d6.js:2
-#: build/portal.c2f8b8d6.js:3
-#: build/portal.c2f8b8d6.js:5
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:2
+#: build/portal.aedd56ef.js:3
+#: build/portal.aedd56ef.js:5
+#: build/portal.aedd56ef.js:7
 msgid "Cancel"
 msgstr ""
 
@@ -769,7 +769,7 @@ msgid "Professional Notebook is up to date (version %s)."
 msgstr ""
 
 #: includes/invite-links.php:98
-#: includes/invites.php:301
+#: includes/invites.php:310
 msgid "The notebook owner cannot join members' own workspaces."
 msgstr ""
 
@@ -785,49 +785,49 @@ msgstr ""
 msgid "No workspace has that code, or its invite link is off. Check it with the person who shared it."
 msgstr ""
 
-#: includes/invites.php:63
+#: includes/invites.php:72
 msgid "Too many requests. Please try again later."
 msgstr ""
 
-#: includes/invites.php:133
+#: includes/invites.php:142
 msgid "The invitation could not be saved."
 msgstr ""
 
 #. translators: 1: inviter's name, 2: workspace name, 3: app name
-#: includes/invites.php:148
+#: includes/invites.php:157
 #, php-format
 msgid "%1$s invited you to %2$s in %3$s."
 msgstr ""
 
 #. translators: 1: workspace name, 2: app name
-#: includes/invites.php:150
+#: includes/invites.php:159
 #, php-format
 msgid "You are invited to %1$s in %2$s."
 msgstr ""
 
-#: includes/invites.php:165
+#: includes/invites.php:174
 msgid "Accept invitation"
 msgstr ""
 
 #. translators: %s: date
-#: includes/invites.php:167
+#: includes/invites.php:176
 #, php-format
 msgid "This link works once and expires on %s. If you weren't expecting it, you can ignore this email."
 msgstr ""
 
 #. translators: 1: workspace name, 2: app name
-#: includes/invites.php:171
+#: includes/invites.php:180
 #, php-format
 msgid "Invitation: %1$s (%2$s)"
 msgstr ""
 
 #. translators: %s: app name
-#: includes/invites.php:176
+#: includes/invites.php:185
 #, php-format
 msgid "You are invited to %s"
 msgstr ""
 
-#: includes/invites.php:200
+#: includes/invites.php:209
 #: includes/portal.php:416
 #: includes/template-packs.php:132
 #: professional-notebook.php:998
@@ -836,196 +836,196 @@ msgstr ""
 
 #. translators: %s: the person's display name
 #. translators: %s: person's name
-#: includes/invites.php:271
+#: includes/invites.php:280
 #: includes/owner-handoff.php:165
 #, php-format
 msgid "Hi %s,"
 msgstr ""
 
 #. translators: %s: workspace name
-#: includes/invites.php:273
+#: includes/invites.php:282
 #, php-format
 msgid "You have been granted access to the workspace %s."
 msgstr ""
 
-#: includes/invites.php:274
+#: includes/invites.php:283
 msgid "You've been added to a new workspace!"
 msgstr ""
 
-#: includes/invites.php:274
+#: includes/invites.php:283
 msgid "Access Your Workspace"
 msgstr ""
 
 #. translators: %s: workspace name
-#: includes/invites.php:276
+#: includes/invites.php:285
 #, php-format
 msgid "Update: Access granted to %s"
 msgstr ""
 
 #. translators: %s: app name
-#: includes/invites.php:279
+#: includes/invites.php:288
 #, php-format
 msgid "You were added to a workspace in %s"
 msgstr ""
 
-#: includes/invites.php:293
-#: includes/invites.php:313
-#: includes/invites.php:522
-#: includes/invites.php:539
+#: includes/invites.php:302
+#: includes/invites.php:322
+#: includes/invites.php:531
+#: includes/invites.php:548
 #: build/index.js:17
 msgid "This invitation has already been used."
 msgstr ""
 
-#: includes/invites.php:293
+#: includes/invites.php:302
 msgid "This invitation has expired. Ask for a new one."
 msgstr ""
 
-#: includes/invites.php:297
+#: includes/invites.php:306
 msgid "The workspace for this invitation no longer exists."
 msgstr ""
 
 #. translators: %s: the email the invitation was sent to
-#: includes/invites.php:308
+#: includes/invites.php:317
 #, php-format
 msgid "This invitation was sent to %s. Sign in with that email, or ask for an invitation to your own email."
 msgstr ""
 
-#: includes/invites.php:461
-#: build/portal.c2f8b8d6.js:7
+#: includes/invites.php:470
+#: build/portal.aedd56ef.js:7
 msgid "Please enter at least one valid email address."
 msgstr ""
 
-#: includes/invites.php:464
+#: includes/invites.php:473
 msgid "Invite at most 50 people at a time."
 msgstr ""
 
-#: includes/invites.php:467
+#: includes/invites.php:476
 msgid "Choose a shared workspace."
 msgstr ""
 
-#: includes/invites.php:471
+#: includes/invites.php:480
 #: includes/portal.php:550
 #: professional-notebook.php:990
 #: professional-notebook.php:1034
 msgid "Invalid role"
 msgstr ""
 
-#: includes/invites.php:475
+#: includes/invites.php:484
 msgid "You can only invite people to shared workspaces you manage."
 msgstr ""
 
-#: includes/invites.php:479
+#: includes/invites.php:488
 #: professional-notebook.php:1013
 msgid "You have sent a lot of invitations. Please try again in an hour."
 msgstr ""
 
-#: includes/invites.php:514
-#: includes/invites.php:573
+#: includes/invites.php:523
+#: includes/invites.php:582
 msgid "Invitation not found."
 msgstr ""
 
-#: includes/invites.php:597
-#: includes/invites.php:608
-#: includes/invites.php:649
+#: includes/invites.php:606
+#: includes/invites.php:617
+#: includes/invites.php:658
 #: build/index.js:17
 msgid "This invitation link is not valid."
 msgstr ""
 
-#: includes/invites.php:647
+#: includes/invites.php:656
 msgid "This invitation has already been used. Sign in to open your notebook."
 msgstr ""
 
-#: includes/invites.php:648
+#: includes/invites.php:657
 #: build/index.js:17
 msgid "This invitation has expired. Ask the person who invited you for a new one."
 msgstr ""
 
-#: includes/invites.php:652
+#: includes/invites.php:661
 #: includes/owner-handoff.php:328
 msgid "Go to sign in"
 msgstr ""
 
 #. translators: %s: workspace name
-#: includes/invites.php:658
+#: includes/invites.php:667
 #: build/index.js:18
 #, php-format,js-format
 msgid "You are invited to %s."
 msgstr ""
 
-#: includes/invites.php:663
-#: build/portal.c2f8b8d6.js:7
+#: includes/invites.php:672
+#: build/portal.aedd56ef.js:7
 msgid "Please enter your name."
 msgstr ""
 
-#: includes/invites.php:664
+#: includes/invites.php:673
 #: includes/owner-handoff.php:334
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Please choose a password of at least 8 characters."
 msgstr ""
 
-#: includes/invites.php:665
+#: includes/invites.php:674
 msgid "Too many attempts. Please try again later."
 msgstr ""
 
-#: includes/invites.php:666
+#: includes/invites.php:675
 msgid "Your account could not be created. Please try again."
 msgstr ""
 
-#: includes/invites.php:674
+#: includes/invites.php:683
 msgid "You already have an account. Sign in to accept."
 msgstr ""
 
-#: includes/invites.php:676
+#: includes/invites.php:685
 msgid "Email or Username"
 msgstr ""
 
-#: includes/invites.php:677
+#: includes/invites.php:686
 #: professional-notebook.php:1799
 msgid "Password"
 msgstr ""
 
-#: includes/invites.php:681
+#: includes/invites.php:690
 msgid "Sign in and accept"
 msgstr ""
 
-#: includes/invites.php:682
+#: includes/invites.php:691
 msgid "Forgot Password?"
 msgstr ""
 
-#: includes/invites.php:691
+#: includes/invites.php:700
 #: includes/owner-handoff.php:236
 #: includes/owner-handoff.php:342
 #: professional-notebook.php:1795
 #: build/index.js:2
 #: build/note-editor.1df93735.js:1
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Email"
 msgstr ""
 
-#: includes/invites.php:692
-#: build/portal.c2f8b8d6.js:7
+#: includes/invites.php:701
+#: build/portal.aedd56ef.js:7
 msgid "Your name"
 msgstr ""
 
-#: includes/invites.php:693
+#: includes/invites.php:702
 #: includes/owner-handoff.php:343
 msgid "Choose a password"
 msgstr ""
 
-#: includes/invites.php:696
+#: includes/invites.php:705
 msgid "Create account and join"
 msgstr ""
 
-#: includes/invites.php:698
+#: includes/invites.php:707
 msgid "I already have an account"
 msgstr ""
 
-#: includes/invites.php:800
+#: includes/invites.php:809
 msgid "Open your notebook"
 msgstr ""
 
 #. translators: %s: app name
-#: includes/invites.php:802
+#: includes/invites.php:811
 #: build/index.js:18
 #, php-format,js-format
 msgid "Welcome to %s"
@@ -1180,7 +1180,7 @@ msgstr ""
 
 #: includes/note-templates.php:136
 #: build/index.js:14
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Home"
 msgstr ""
 
@@ -1217,7 +1217,7 @@ msgstr ""
 
 #: includes/note-templates.php:142
 #: includes/portal.php:366
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Clients"
 msgstr ""
 
@@ -1239,7 +1239,7 @@ msgstr ""
 
 #: includes/note-templates.php:153
 #: build/index.js:21
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Portal"
 msgstr ""
 
@@ -1532,7 +1532,7 @@ msgstr ""
 
 #: includes/note-templates.php:247
 #: build/note-editor.1df93735.js:1
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Phone"
 msgstr ""
 
@@ -2095,7 +2095,7 @@ msgstr ""
 #: includes/owner-handoff.php:234
 #: build/index.js:18
 #: build/note-editor.1df93735.js:1
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "Name"
 msgstr ""
 
@@ -2157,7 +2157,7 @@ msgid "Unknown setup step."
 msgstr ""
 
 #: includes/portal.php:365
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "Shared workspaces"
 msgstr ""
 
@@ -2211,7 +2211,7 @@ msgstr ""
 
 #: includes/portal.php:732
 #: includes/portal.php:756
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Workspace"
 msgstr ""
 
@@ -3044,7 +3044,7 @@ msgstr ""
 #: build/index.js:1
 #: build/index.js:2
 #: build/note-editor.1df93735.js:1
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Delete"
 msgstr ""
 
@@ -3054,8 +3054,8 @@ msgstr ""
 #: build/index.js:1
 #: build/index.js:15
 #: build/note-editor.1df93735.js:1
-#: build/portal.c2f8b8d6.js:2
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:2
+#: build/portal.aedd56ef.js:7
 msgid "Save"
 msgstr ""
 
@@ -3117,8 +3117,8 @@ msgstr ""
 #: build/index.js:1
 #: build/index.js:2
 #: build/note-editor.1df93735.js:1
-#: build/portal.c2f8b8d6.js:2
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:2
+#: build/portal.aedd56ef.js:7
 msgid "Edit"
 msgstr ""
 
@@ -3427,7 +3427,7 @@ msgstr ""
 #: build/bookmark-import.9831c295.js:1
 #: build/index.js:2
 #: build/index.js:18
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Back"
 msgstr ""
 
@@ -3502,7 +3502,7 @@ msgid "Add Date"
 msgstr ""
 
 #: build/index.js:1
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 #, js-format
 msgid "Delete \"%s\"?"
 msgstr ""
@@ -3544,7 +3544,7 @@ msgid "You are offline. Photos and files can be added when you are back online."
 msgstr ""
 
 #: build/index.js:1
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Photos and files"
 msgstr ""
 
@@ -3688,7 +3688,7 @@ msgstr ""
 #: build/index.js:2
 #: build/index.js:17
 #: build/note-editor.1df93735.js:1
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 msgid "Remove"
 msgstr ""
 
@@ -3719,7 +3719,7 @@ msgstr ""
 #: build/index.js:2
 #: build/index.js:14
 #: build/note-editor.1df93735.js:1
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Saving..."
 msgstr ""
 
@@ -3810,12 +3810,12 @@ msgid "Install the app"
 msgstr ""
 
 #: build/index.js:2
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Could not save. Please try again."
 msgstr ""
 
 #: build/index.js:2
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "News by email"
 msgstr ""
 
@@ -3829,14 +3829,14 @@ msgid "A small line naming %s at the bottom of your workspaces."
 msgstr ""
 
 #: build/index.js:2
-#: build/portal.c2f8b8d6.js:2
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:2
+#: build/portal.aedd56ef.js:7
 msgid "Start from"
 msgstr ""
 
 #: build/index.js:2
-#: build/portal.c2f8b8d6.js:2
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:2
+#: build/portal.aedd56ef.js:7
 msgid "Blank"
 msgstr ""
 
@@ -3854,7 +3854,7 @@ msgstr ""
 
 #: build/index.js:2
 #: build/index.js:14
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Could not save."
 msgstr ""
 
@@ -3988,7 +3988,7 @@ msgstr ""
 
 #: build/index.js:2
 #: build/index.js:18
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Logo"
 msgstr ""
 
@@ -4054,7 +4054,7 @@ msgid "Workspace card"
 msgstr ""
 
 #: build/index.js:2
-#: build/portal.c2f8b8d6.js:3
+#: build/portal.aedd56ef.js:3
 msgid "Members"
 msgstr ""
 
@@ -4265,7 +4265,7 @@ msgid "Updated %s"
 msgstr ""
 
 #: build/index.js:14
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "New shared workspace"
 msgstr ""
 
@@ -4739,12 +4739,12 @@ msgstr ""
 
 #: build/index.js:17
 #: build/index.js:18
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "Invite"
 msgstr ""
 
 #: build/index.js:17
-#: build/portal.c2f8b8d6.js:3
+#: build/portal.aedd56ef.js:3
 msgid "Invitations"
 msgstr ""
 
@@ -4757,7 +4757,7 @@ msgid "Waiting for a reply"
 msgstr ""
 
 #: build/index.js:17
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 msgid "Cancel this invitation? The link in the email will stop working."
 msgstr ""
 
@@ -4861,7 +4861,7 @@ msgid "The Smith Family"
 msgstr ""
 
 #: build/index.js:18
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "Colour"
 msgstr ""
 
@@ -5074,7 +5074,7 @@ msgid "Web address"
 msgstr ""
 
 #: build/note-editor.1df93735.js:1
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Title"
 msgstr ""
 
@@ -6017,756 +6017,759 @@ msgstr ""
 msgid "Everyone who can edit this workspace can start a note from it. Ticked items are saved unticked."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Set your password"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Add your business name, logo and colour"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Fill in your contact card"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Create your first shared workspace"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Invite your first clients"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Your password"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Your business"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Your contact card"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "First shared workspace"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Invite clients"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "All set"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Who can comment in shared workspaces"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Contributors and up (Viewers only read)"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Everyone, Viewers too"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:1
+#: build/portal.aedd56ef.js:7
 msgid "Saved."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "In people's own workspaces, every member can comment."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Inviting someone who already has an account"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Email them a link to accept (recommended)"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Add them at once"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "With a link, people agree before they join, and whoever invites can't tell if an email has an account here. Applies to every workspace on the site."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Clients' own workspaces"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Clients can run workspaces of their own and invite family or colleagues. These limits keep that from filling your server or sending mail in your name. Use 0 for no limit. You and your staff are never limited."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Clients may invite people to their own workspaces"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Own workspaces per client:"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Invitations per client a day:"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Storage per client (MB, all own workspaces):"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Storage for the whole site (MB):"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Your brand"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Settings"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:1
+#: build/portal.aedd56ef.js:1
 msgid "Finish setting up"
 msgstr ""
 
 #. translators: 1: steps done, 2: all steps
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 #, js-format
 msgid "%1$d of %2$d done"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "Done:"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "skipped"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "Continue setup"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "Show archived"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "No shared workspaces yet."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "archived"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 #, js-format
 msgid "%1$d people · %2$d pending invitations"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "Open"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "Archive this workspace? Clients will no longer see it. You can unarchive it later."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "Unarchive"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "Archive"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "Create"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 msgid "Edit workspace"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:2
+#: build/portal.aedd56ef.js:2
 #, js-format
 msgid "Invite clients to %s"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:3
+#: build/portal.aedd56ef.js:3
 #, js-format
 msgid "%1$d invitation(s) sent, %2$d added at once."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:3
+#: build/portal.aedd56ef.js:3
 #, js-format
 msgid "%d invitation(s) sent."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:3
+#: build/portal.aedd56ef.js:3
 msgid "This site could not send these emails; send each person their link yourself:"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:3
+#: build/portal.aedd56ef.js:3
 msgid "Emails, one per line"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:3
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:3
+#: build/portal.aedd56ef.js:7
 msgid "They can"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:3
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:3
+#: build/portal.aedd56ef.js:7
 msgid "View only (Viewer)"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:3
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:3
 msgid "View and tick checklists (Contributor)"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:3
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:3
+#: build/portal.aedd56ef.js:7
 msgid "Send invitations"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:3
+#: build/portal.aedd56ef.js:3
 msgid "expired"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:3
+#: build/portal.aedd56ef.js:3
 msgid "email not sent: Resend"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:3
+#: build/portal.aedd56ef.js:3
 #, js-format
 msgid "sent %s"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:4
+#: build/portal.aedd56ef.js:4
 #, js-format
 msgid "This site could not send the email to %1$s. Send them this link yourself: %2$s"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 #, js-format
 msgid "Invitation sent again to %s."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 msgid "Resend"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 msgid "People"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 msgid "Nobody yet. Invite clients from Shared workspaces."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 msgid "Owner"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 msgid "Staff"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 msgid "Administrator"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 msgid "Client"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 #, js-format
 msgid "last seen %s"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 #, js-format
 msgid "joined %s"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 #, js-format
 msgid "Role in %s"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 msgid "Who takes over their workspaces"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 msgid "Their workspaces stay with you"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:5
+#: build/portal.aedd56ef.js:5
 #, js-format
 msgid "Hand them to %s"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:6
+#: build/portal.aedd56ef.js:6
 #, js-format
 msgid "Remove %1$s from the staff? They leave every shared workspace, and %2$s manages the ones they managed. Their account and their own workspaces stay theirs."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 #, js-format
 msgid "Remove %s from the staff? They leave every shared workspace; you keep owning them all. Their account and their own workspaces stay theirs."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Remove staff member"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Add to workspace"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Add to a workspace…"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Add"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 #, js-format
 msgid "Remove %s from the notebook? They leave every shared workspace. Their account and their own workspaces stay theirs."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Remove from notebook"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Everyone"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Short news cards on your members' home screen. Each member can dismiss them."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "New announcement"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "No announcements yet."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Showing"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Scheduled"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Ended"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Draft"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 #, js-format
 msgid "from %s"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 #, js-format
 msgid "until %s"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Edit announcement"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Message"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Link (optional)"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Who sees it"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 #, js-format
 msgid "Members of %s"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Show from"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Stop showing on"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Save as draft (not shown to anyone)"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Branding"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "App name"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Short name (under the icon on phones)"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "App icon"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Square, at least 512 by 512 pixels. People who installed the app may need to reinstall it to see a new icon."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Accent colour"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Sign-in page welcome"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Sign-in page background"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Business profile"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Business name"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Photo"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Address"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Licence number"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 #, js-format
 msgid "Test invitation sent to %s."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "The site could not send the email. Ask the person who set up your site to check its email settings."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Sender name"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "e.g. Sam at Smith Realty"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Replies go to"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Invitation subject"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Leave empty for the standard subject"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Invitation message"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Leave empty for the standard message. The Accept button is added below your text."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Welcome email after someone creates their account"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Leave empty to send none."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Email alerts"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Mentions, comments, date reminders and an optional weekly summary. Each person picks which ones they get in the app (workspace menu, Email Alerts)."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 #, js-format
 msgid "You can use %s."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Save and send me a test"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Blocks and storage"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Could not load the settings."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Blocks people can add"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Unticked blocks leave the Add Block sheet and the template gallery. Blocks already in notes stay and keep working. Text is always on."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "(set by your developer)"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 #, js-format
 msgid "Files are private to each workspace's members. Each workspace can store %1$d MB, and each file can be up to %2$d MB (your developer sets these limits)."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "People can upload photos and files"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "When this is off, photos and files already added can still be opened."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Stay in touch"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Members choose this themselves: an unticked box when they sign up and in their account settings. Only people who opted in are listed and exported."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Wording next to the box"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Each person's record keeps the wording they agreed to. Leave empty for the default."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Save wording"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 #, js-format
 msgid "Opted in (%d)"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Could not download the list."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Download CSV"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Nobody has opted in yet."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "\"Provided by\" line"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 #, js-format
 msgid "Members see \"Provided by %s\" at the bottom of their workspace list and their own workspaces."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Let members hide it in their account settings"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Setup"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 #, js-format
 msgid "%s Notebook"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Save and continue"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Skip for now"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Your password is set. You can change it here any time later."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Continue"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Choose a password you will use to sign in to your notebook."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "New password"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Please enter your business name."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "e.g. Smith Realty"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Shown on your clients' phones under the app icon and at the top of the notebook."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Also used, cropped square, as the app icon until you choose one in Branding."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Clients see this card at the top of every workspace you share with them."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "e.g. Real estate agent"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Please name the workspace."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "A shared workspace holds what you share with a client: lists, key dates, documents and recommendations. Clients can view it; only you and your staff change it."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "An empty workspace you fill in yourself."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Workspace name"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "e.g. Smith home search"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Create workspace"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Invitations sent:"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "email not sent; send them this link yourself:"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "invited"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "added"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "already a member"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Create a shared workspace first, or skip this step."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "You have no shared workspace yet. Go back to create one, or skip this step."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Client emails, one per line"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
+msgid "Tick checklists and comment (Contributor)"
+msgstr ""
+
+#: build/portal.aedd56ef.js:7
 msgid "Each person gets an email with a link that works once and expires in 14 days."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Your notebook is ready."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "You skipped these steps. They stay on your portal home until you finish them:"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Go to portal home"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Setup steps"
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "The portal is for the notebook owner and staff."
 msgstr ""
 
-#: build/portal.c2f8b8d6.js:7
+#: build/portal.aedd56ef.js:7
 msgid "Back to the notebook"
 msgstr ""

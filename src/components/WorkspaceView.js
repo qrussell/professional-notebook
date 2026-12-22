@@ -88,7 +88,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
     const [isManagingUsers, setIsManagingUsers] = useState(false);
     const [workspaceUsers, setWorkspaceUsers] = useState([]);
     const [inviteEmail, setInviteEmail] = useState('');
-    const [inviteRole, setInviteRole] = useState('viewer');
+    const [inviteRole, setInviteRole] = useState(workspace.kind === 'shared' ? 'contributor' : 'viewer');
     const [isInviting, setIsInviting] = useState(false);
     const [pendingInvites, setPendingInvites] = useState([]);
     

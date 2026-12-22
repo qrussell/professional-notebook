@@ -191,7 +191,7 @@ const MembersPage = ({ me }) => {
                                             <option value="">{__('Add to a workspace…', 'professional-notebook')}</option>
                                             {notIn.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
                                         </select>
-                                        <button type="button" className="pn-btn" style={{ minHeight: '34px', padding: '4px 10px' }} disabled={!adding[p.id]} onClick={() => setAccess(p.id, Number(adding[p.id]), 'viewer')}>{__('Add', 'professional-notebook')}</button>
+                                        <button type="button" className="pn-btn" style={{ minHeight: '34px', padding: '4px 10px' }} disabled={!adding[p.id]} onClick={() => setAccess(p.id, Number(adding[p.id]), 'contributor')}>{__('Add', 'professional-notebook')}</button>
                                     </>}
                                     {isOwner && <button type="button" className="pn-btn pn-btn-danger" style={{ minHeight: '34px', padding: '4px 10px' }} onClick={() => remove(p)}>{__('Remove from notebook', 'professional-notebook')}</button>}
                                 </div>

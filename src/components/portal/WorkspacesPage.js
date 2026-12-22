@@ -67,7 +67,7 @@ const WorkspacesPage = ({ me, reloadMe }) => {
                         </div>
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                             {!w.archived && <button type="button" className="pn-btn" onClick={() => navigate({ ws: String(w.id) })}>{__('Open', 'professional-notebook')}</button>}
-                            {!w.archived && <button type="button" className="pn-btn" onClick={() => setInviting({ id: w.id, name: w.name, emails: '', role: 'viewer' })}>{__('Invite', 'professional-notebook')}</button>}
+                            {!w.archived && <button type="button" className="pn-btn" onClick={() => setInviting({ id: w.id, name: w.name, emails: '', role: 'contributor' })}>{__('Invite', 'professional-notebook')}</button>}
                             <button type="button" className="pn-btn" onClick={() => setEditing({ id: w.id, name: w.name, color: w.color })}>{__('Edit', 'professional-notebook')}</button>
                             <button type="button" className="pn-btn" onClick={() => archive(w)}>{w.archived ? __('Unarchive', 'professional-notebook') : __('Archive', 'professional-notebook')}</button>
                         </div>
