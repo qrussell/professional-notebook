@@ -55,15 +55,21 @@ photo = X.post(B + '/media', data={'workspace_id': lone, 'note_id': lnote, 'kind
 
 # Download my data.
 r = X.get(B + '/me/export')
-ok_zip = r.ok and r.headers.get('Content-Type', '').startswith('application/zip')
-check('Download my data gives a zip', ok_zip and 'my-notebook-data-' in r.headers.get('Content-Disposition', ''), (r.status_code, r.headers.get('Content-Type'), r.text[:200]))
+has_zip = php("echo (int) class_exists('ZipArchive');") == '1'   # PHP without the zip extension gets data.json alone
+ctype = r.headers.get('Content-Type', '')
+ok_zip = r.ok and ctype.startswith('application/zip')
+ok_json = r.ok and ctype.startswith('application/json') and not has_zip
+check('Download my data gives a zip (or data.json alone without ZipArchive)', (ok_zip or ok_json) and 'my-notebook-data-' in r.headers.get('Content-Disposition', ''), (r.status_code, ctype, r.headers.get('Content-Disposition'), r.text[:200]))
 z = zipfile.ZipFile(io.BytesIO(r.content)) if ok_zip else None
-data = json.loads(z.read('data.json')) if z else {}
+data = json.loads(z.read('data.json')) if z else (r.json() if ok_json else {})
 check('data.json has the profile and memberships', data.get('profile', {}).get('email') == X.auth[0] + '@example.test' and {m['workspace'] for m in data.get('memberships', [])} >= {'Lone ' + stamp, 'Biz ' + stamp}, data.get('memberships'))
 check('it has the notes of their own workspaces', any(n['title'] == 'My diary' for w in data.get('workspaces', []) for n in w['notes']), data.get('workspaces'))
 check('and their comments, but not the business\'s notes or anyone else\'s comments', [c['text'] for c in data.get('comments', [])] == ['Hello from X'] and 'Z private words' not in json.dumps(data) and not any(n['title'] == 'Welcome' for w in data.get('workspaces', []) for n in w['notes']), data.get('comments'))
 check('the plugin\'s other exporters are included (news consent, activity)', any('activity' in k.lower() for k in data.get('details', {})) or any('consent' in k.lower() or 'news' in k.lower() for k in data.get('details', {})), list(data.get('details', {})))
-check('their uploaded file is in the zip', photo.ok and z is not None and any(n.startswith('files/') and n.endswith('receipt.pdf') for n in z.namelist()), (photo.status_code, photo.text[:200], z.namelist() if z else None))
+if has_zip:
+    check('their uploaded file is in the zip', photo.ok and z is not None and any(n.startswith('files/') and n.endswith('receipt.pdf') for n in z.namelist()), (photo.status_code, photo.text[:200], z.namelist() if z else None))
+else:
+    print('SKIP their uploaded file is in the zip (this PHP has no ZipArchive)')
 for _ in range(5):
     r = X.get(B + '/me/export')
 check('downloads are limited to 5 an hour', r.status_code == 429, r.status_code)
