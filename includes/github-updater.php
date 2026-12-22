@@ -73,7 +73,7 @@ function pronb_add_no_update_entry( $transient, $version = null ) {
         'slug'        => dirname( $plugin_file ),
         'plugin'      => $plugin_file,
         'new_version' => $version,
-        'url'         => 'https://professional-notebook.cielocloud.org/',
+        'url'         => 'https://pro-notebook.cielocloud.org/',
         'package'     => '',
         'icons'       => PRONB_Update_Details::icons(),
     );
@@ -128,7 +128,7 @@ function pronb_github_plugin_info( $res, $action, $args ) {
     $res->version        = $version;
     $res->author         = '<a href="https://cielocloud.org/">Cielo Cloud Plugins</a>';
     $res->author_profile = 'https://cielocloud.org/';
-    $res->homepage       = 'https://professional-notebook.cielocloud.org/';
+    $res->homepage       = 'https://pro-notebook.cielocloud.org/';
     $res->requires       = $header['requires'];
     $res->requires_php   = $header['requires_php'];
     // Like WordPress.org, "Tested up to: 7.1" covers every 7.1.x release.
@@ -151,7 +151,7 @@ function pronb_github_plugin_info( $res, $action, $args ) {
     $res->icons          = array( '1x' => PRONB_PLUGIN_URL . 'assets/icon-192.png', '2x' => PRONB_PLUGIN_URL . 'assets/icon-512.png' );
     $res->sections       = array(
         'description' => '<p>' . esc_html__( 'A branded, private notebook a business hosts on its own website for its clients: workspaces, folders, notes, checklists, chore charts and recipes in an app your family can install on their phones.', 'professional-notebook' ) . '</p>'
-            . '<p><a href="https://professional-notebook.cielocloud.org/">professional-notebook.cielocloud.org</a> &middot; <a href="https://professional-notebook.cielocloud.org/guide/">' . esc_html__( 'User Guide', 'professional-notebook' ) . '</a> &middot; <a href="https://cielocloud.org/">cielocloud.org</a></p>',
+            . '<p><a href="https://pro-notebook.cielocloud.org/">pro-notebook.cielocloud.org</a> &middot; <a href="https://pro-notebook.cielocloud.org/guide/">' . esc_html__( 'User Guide', 'professional-notebook' ) . '</a> &middot; <a href="https://cielocloud.org/">cielocloud.org</a></p>',
         /* translators: %s: version number */
         'changelog'   => '<h4>' . esc_html( sprintf( __( 'Version %s', 'professional-notebook' ), $version ) ) . '</h4>' . pronb_release_notes_html( (string) $release_data->body ),
     );

@@ -22,7 +22,7 @@ Worked example: a real estate agent creates a "Smith home search" workspace from
 - GitHub updater reads `qrussell/professional-notebook` releases.
 - Family Notebook's pre-1.2 `fn_` migration, `fn_join` links and `fn_` uninstall cleanup were removed, because they would touch Family Notebook data.
 - Inherited and unchanged: workspaces with Owner/Organizer/User/Viewer roles, folders, notes with pages (tabs), Text (OneNote-style editor), Checklist, Chore Chart and Recipe blocks, templates, folder export/import, starter-kit workspace, email invites with join codes, offline mode, installable app, admin-set app name and icon, toolbar settings, GitHub updater, WordPress.org build.
-- Still Family Notebook content: bundled app icon (`assets/icon-*.png`), `starter-kit.json` (family lists), Plugin URI `https://professional-notebook.cielocloud.org/` (site does not exist yet).
+- Still Family Notebook content: bundled app icon (`assets/icon-*.png`), `starter-kit.json` (family lists), Plugin URI `https://pro-notebook.cielocloud.org/` (site does not exist yet).
 
 ## 3. People and roles
 
@@ -270,5 +270,5 @@ See CLAUDE.md, "Carrying changes over from Family Notebook". In short: a shared 
 - Can members invite anyone into their own workspaces, or can the owner limit or turn that off?
 - Release 0.1.0 as a tag, or go straight to 1.0.0 / 1.0.0-beta.1?
 - Final name and WordPress.org slug (`professional-notebook` to be checked).
-- Plugin URI site (`professional-notebook.cielocloud.org` not live yet), product icon and banner.
+- Plugin URI site (`pro-notebook.cielocloud.org` not live yet), product icon and banner.
 - Is a paid tier planned?
