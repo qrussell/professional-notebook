@@ -342,6 +342,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/note-templates.php';
 require_once PRONB_PLUGIN_DIR . 'includes/dates.php';
 require_once PRONB_PLUGIN_DIR . 'includes/comments.php';
 require_once PRONB_PLUGIN_DIR . 'includes/comment-settings.php';
+require_once PRONB_PLUGIN_DIR . 'includes/portal-settings.php';
 require_once PRONB_PLUGIN_DIR . 'includes/email-alerts.php';
 require_once PRONB_PLUGIN_DIR . 'includes/invite-links.php';
 require_once PRONB_PLUGIN_DIR . 'includes/workspace-card.php';
