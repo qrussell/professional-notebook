@@ -102,19 +102,10 @@ function pronb_github_plugin_info( $res, $action, $args ) {
         return $res;
     }
 
-    $github_api_url = 'https://api.github.com/repos/' . PRONB_GITHUB_REPO . '/releases/latest';
-    $response = wp_remote_get( $github_api_url, array(
-        'headers' => array(
-            'Accept' => 'application/vnd.github.v3+json',
-            'User-Agent' => 'WordPress/' . get_bloginfo( 'version' ) . '; ' . home_url()
-        )
-    ) );
-
-    if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) !== 200 ) {
+    $release_data = pronb_github_release_for_details();
+    if ( ! $release_data ) {
         return $res;
     }
-
-    $release_data = json_decode( wp_remote_retrieve_body( $response ) );
 
     $header  = get_file_data( PRONB_PLUGIN_FILE, array( 'requires' => 'Requires at least', 'requires_php' => 'Requires PHP' ) );
     $readme  = get_file_data( PRONB_PLUGIN_DIR . 'readme.txt', array( 'tested' => 'Tested up to' ) );
@@ -153,10 +144,55 @@ function pronb_github_plugin_info( $res, $action, $args ) {
         'description' => '<p>' . esc_html__( 'A branded, private notebook a business hosts on its own website for its clients: workspaces, folders, notes, checklists, chore charts and recipes in an app your family can install on their phones.', 'professional-notebook' ) . '</p>'
             . '<p><a href="https://pro-notebook.cielocloud.org/">pro-notebook.cielocloud.org</a> &middot; <a href="https://pro-notebook.cielocloud.org/guide/">' . esc_html__( 'User Guide', 'professional-notebook' ) . '</a> &middot; <a href="https://cielocloud.org/">cielocloud.org</a></p>',
         /* translators: %s: version number */
-        'changelog'   => '<h4>' . esc_html( sprintf( __( 'Version %s', 'professional-notebook' ), $version ) ) . '</h4>' . pronb_release_notes_html( (string) $release_data->body ),
+        'changelog'   => '<h4>' . esc_html( sprintf( __( 'Version %s', 'professional-notebook' ), $version ) ) . '</h4>' . pronb_release_notes_html( isset( $release_data->body ) ? (string) $release_data->body : '' ),
     );
 
     return $res;
+}
+
+/**
+ * The GitHub release the "View details" popup describes: the version the license server
+ * offers (a beta too, when the store sends betas to this site), else the newest full
+ * release, else (only betas published so far) the newest beta. Null when GitHub can't
+ * be reached.
+ */
+function pronb_github_release_for_details() {
+    $base    = 'https://api.github.com/repos/' . PRONB_GITHUB_REPO . '/releases';
+    $updates = get_site_transient( 'update_plugins' );
+    $offered = ( is_object( $updates ) && isset( $updates->response[ plugin_basename( PRONB_PLUGIN_FILE ) ]->new_version ) ) ? (string) $updates->response[ plugin_basename( PRONB_PLUGIN_FILE ) ]->new_version : '';
+    $urls    = array();
+    if ( '' !== $offered && preg_match( '/^[0-9A-Za-z.\-]+$/', $offered ) ) {
+        $urls[] = $base . '/tags/v' . $offered;
+    }
+    $urls[] = $base . '/latest';
+    $urls[] = $base . '?per_page=10';
+    foreach ( $urls as $url ) {
+        $response = wp_remote_get( $url, array(
+            'headers' => array(
+                'Accept'     => 'application/vnd.github.v3+json',
+                'User-Agent' => 'WordPress/' . get_bloginfo( 'version' ) . '; ' . home_url(),
+            ),
+        ) );
+        if ( is_wp_error( $response ) ) {
+            return null; // GitHub can't be reached: the other addresses won't answer either.
+        }
+        if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
+            continue;
+        }
+        $data = json_decode( wp_remote_retrieve_body( $response ) );
+        if ( is_array( $data ) ) {
+            foreach ( $data as $release ) {
+                if ( is_object( $release ) && empty( $release->draft ) && ! empty( $release->tag_name ) ) {
+                    return $release;
+                }
+            }
+            continue;
+        }
+        if ( is_object( $data ) && ! empty( $data->tag_name ) ) {
+            return $data;
+        }
+    }
+    return null;
 }
 
 /**
