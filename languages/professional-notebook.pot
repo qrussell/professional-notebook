@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T17:07:18+00:00\n"
+"POT-Creation-Date: 2026-12-22T20:03:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: professional-notebook\n"
@@ -19,9 +19,9 @@ msgstr ""
 #: includes/email-alerts.php:109
 #: includes/site-health.php:52
 #: includes/site-health.php:89
-#: professional-notebook.php:1119
-#: professional-notebook.php:1178
-#: professional-notebook.php:1523
+#: professional-notebook.php:1123
+#: professional-notebook.php:1182
+#: professional-notebook.php:1510
 #: build/index.js:21
 #: build/index.js:22
 msgid "Professional Notebook"
@@ -129,7 +129,7 @@ msgid "You do not have permission to do this."
 msgstr ""
 
 #: includes/app-page.php:134
-#: professional-notebook.php:1530
+#: professional-notebook.php:1517
 msgid "Notebook"
 msgstr ""
 
@@ -146,7 +146,7 @@ msgid "App screen (recommended): only the notebook, full width, with a small lin
 msgstr ""
 
 #: includes/app-page.php:233
-msgid "Inside my theme: your site's menu, page title and footer around the notebook"
+msgid "Inside my theme: your site's menu, page title and footer around the notebook (the installed app still shows only the notebook)"
 msgstr ""
 
 #: includes/app-page.php:236
@@ -330,7 +330,7 @@ msgstr ""
 
 #: includes/blocks.php:845
 #: includes/blocks.php:846
-#: professional-notebook.php:1264
+#: professional-notebook.php:1268
 #: build/note-editor.1df93735.js:1
 msgid "Photos and Files"
 msgstr ""
@@ -830,7 +830,7 @@ msgstr ""
 #: includes/invites.php:209
 #: includes/portal.php:416
 #: includes/template-packs.php:132
-#: professional-notebook.php:1022
+#: professional-notebook.php:1026
 msgid "Workspace not found."
 msgstr ""
 
@@ -905,8 +905,8 @@ msgstr ""
 
 #: includes/invites.php:480
 #: includes/portal.php:550
-#: professional-notebook.php:1014
-#: professional-notebook.php:1058
+#: professional-notebook.php:1018
+#: professional-notebook.php:1062
 msgid "Invalid role"
 msgstr ""
 
@@ -915,7 +915,7 @@ msgid "You can only invite people to shared workspaces you manage."
 msgstr ""
 
 #: includes/invites.php:488
-#: professional-notebook.php:1037
+#: professional-notebook.php:1041
 msgid "You have sent a lot of invitations. Please try again in an hour."
 msgstr ""
 
@@ -980,7 +980,7 @@ msgid "Email or Username"
 msgstr ""
 
 #: includes/invites.php:686
-#: professional-notebook.php:1823
+#: professional-notebook.php:1810
 msgid "Password"
 msgstr ""
 
@@ -995,7 +995,7 @@ msgstr ""
 #: includes/invites.php:700
 #: includes/owner-handoff.php:236
 #: includes/owner-handoff.php:342
-#: professional-notebook.php:1819
+#: professional-notebook.php:1806
 #: build/index.js:2
 #: build/note-editor.1df93735.js:1
 #: build/portal.aedd56ef.js:7
@@ -2010,7 +2010,7 @@ msgid "Freezer"
 msgstr ""
 
 #: includes/owner-handoff.php:30
-#: professional-notebook.php:1018
+#: professional-notebook.php:1022
 msgid "Please enter a valid email address."
 msgstr ""
 
@@ -2166,7 +2166,7 @@ msgid "Pending invitations"
 msgstr ""
 
 #: includes/portal.php:423
-#: professional-notebook.php:525
+#: professional-notebook.php:529
 msgid "Please enter a workspace name."
 msgstr ""
 
@@ -2335,7 +2335,7 @@ msgid "Page 1"
 msgstr ""
 
 #: includes/template-packs.php:129
-#: professional-notebook.php:536
+#: professional-notebook.php:540
 msgid "That template was not found."
 msgstr ""
 
@@ -2439,486 +2439,486 @@ msgstr ""
 msgid "That picture could not be used. Try a PNG, JPEG or WebP image."
 msgstr ""
 
-#: professional-notebook.php:50
+#: professional-notebook.php:51
 msgid "Administrators"
 msgstr ""
 
-#: professional-notebook.php:51
+#: professional-notebook.php:52
 msgid "Editors"
 msgstr ""
 
-#: professional-notebook.php:52
+#: professional-notebook.php:53
 msgid "Authors"
 msgstr ""
 
-#: professional-notebook.php:53
+#: professional-notebook.php:54
 msgid "Contributors"
 msgstr ""
 
-#: professional-notebook.php:59
+#: professional-notebook.php:60
 msgid "Show"
 msgstr ""
 
-#: professional-notebook.php:60
+#: professional-notebook.php:61
 msgid "Show on desktop only (hidden on phones)"
 msgstr ""
 
-#: professional-notebook.php:61
+#: professional-notebook.php:62
 msgid "Hide"
 msgstr ""
 
-#: professional-notebook.php:150
+#: professional-notebook.php:154
 msgid "Note Pages"
 msgstr ""
 
-#: professional-notebook.php:151
+#: professional-notebook.php:155
 msgid "Note Page"
 msgstr ""
 
-#: professional-notebook.php:168
+#: professional-notebook.php:172
 #: build/note-editor.1df93735.js:1
 msgid "Templates"
 msgstr ""
 
-#: professional-notebook.php:360
-#: professional-notebook.php:643
-#: professional-notebook.php:978
-#: professional-notebook.php:1695
-#: professional-notebook.php:2147
-#: professional-notebook.php:2213
+#: professional-notebook.php:364
+#: professional-notebook.php:647
+#: professional-notebook.php:982
+#: professional-notebook.php:1682
+#: professional-notebook.php:2141
+#: professional-notebook.php:2207
 msgid "Unauthorized"
 msgstr ""
 
-#: professional-notebook.php:529
+#: professional-notebook.php:533
 msgid "Only the notebook owner and staff can create shared workspaces."
 msgstr ""
 
-#: professional-notebook.php:624
+#: professional-notebook.php:628
 msgid "You do not have permission to remove users."
 msgstr ""
 
-#: professional-notebook.php:628
-#: professional-notebook.php:1068
+#: professional-notebook.php:632
+#: professional-notebook.php:1072
 msgid "That user is not a member of this workspace."
 msgstr ""
 
-#: professional-notebook.php:631
+#: professional-notebook.php:635
 msgid "Only an owner can remove an owner."
 msgstr ""
 
-#: professional-notebook.php:634
-#: professional-notebook.php:1074
+#: professional-notebook.php:638
+#: professional-notebook.php:1078
 msgid "A workspace must keep at least one owner."
 msgstr ""
 
-#: professional-notebook.php:655
-#: professional-notebook.php:731
-#: professional-notebook.php:757
+#: professional-notebook.php:659
+#: professional-notebook.php:735
+#: professional-notebook.php:761
 msgid "Invalid folder."
 msgstr ""
 
-#: professional-notebook.php:710
+#: professional-notebook.php:714
 msgid "Another user has updated this note since you opened it."
 msgstr ""
 
-#: professional-notebook.php:741
+#: professional-notebook.php:745
 msgid "Success"
 msgstr ""
 
-#: professional-notebook.php:760
+#: professional-notebook.php:764
 msgid "Note not found"
 msgstr ""
 
-#: professional-notebook.php:763
-#: professional-notebook.php:776
+#: professional-notebook.php:767
+#: professional-notebook.php:780
 #: build/note-editor.1df93735.js:1
 msgid "(Copy)"
 msgstr ""
 
-#: professional-notebook.php:856
+#: professional-notebook.php:860
 msgid "A text template needs a name and some text."
 msgstr ""
 
-#: professional-notebook.php:865
-#: professional-notebook.php:908
+#: professional-notebook.php:869
+#: professional-notebook.php:912
 msgid "Template saved."
 msgstr ""
 
-#: professional-notebook.php:868
+#: professional-notebook.php:872
 msgid "A template needs a name."
 msgstr ""
 
-#: professional-notebook.php:872
+#: professional-notebook.php:876
 msgid "A page template needs a page."
 msgstr ""
 
-#: professional-notebook.php:915
+#: professional-notebook.php:919
 msgid "Template not found."
 msgstr ""
 
-#: professional-notebook.php:941
+#: professional-notebook.php:945
 msgid "Invalid template file."
 msgstr ""
 
-#: professional-notebook.php:943
-#: professional-notebook.php:945
+#: professional-notebook.php:947
+#: professional-notebook.php:949
 msgid "(Imported)"
 msgstr ""
 
-#: professional-notebook.php:1010
+#: professional-notebook.php:1014
 msgid "Only owners and organizers can invite people."
 msgstr ""
 
-#: professional-notebook.php:1015
+#: professional-notebook.php:1019
 msgid "Only an owner can add another owner."
 msgstr ""
 
-#: professional-notebook.php:1025
+#: professional-notebook.php:1029
 msgid "The notebook owner cannot be added to members' own workspaces."
 msgstr ""
 
-#: professional-notebook.php:1064
+#: professional-notebook.php:1068
 msgid "You do not have permission to change roles."
 msgstr ""
 
-#: professional-notebook.php:1071
+#: professional-notebook.php:1075
 msgid "Only an owner can change owner access."
 msgstr ""
 
-#: professional-notebook.php:1092
+#: professional-notebook.php:1096
 msgid "Only owners can edit workspaces."
 msgstr ""
 
-#: professional-notebook.php:1109
+#: professional-notebook.php:1113
 msgid "Only owners can delete workspaces."
 msgstr ""
 
-#: professional-notebook.php:1119
+#: professional-notebook.php:1123
 msgid "Professional Notebook Settings"
 msgstr ""
 
-#: professional-notebook.php:1131
+#: professional-notebook.php:1135
 msgid "Choose app icon"
 msgstr ""
 
-#: professional-notebook.php:1132
+#: professional-notebook.php:1136
 msgid "Use this icon"
 msgstr ""
 
-#: professional-notebook.php:1162
+#: professional-notebook.php:1166
 msgid "Professional Notebook Administration"
 msgstr ""
 
-#: professional-notebook.php:1163
+#: professional-notebook.php:1167
 msgid "Global settings management for the Professional Notebook application."
 msgstr ""
 
-#: professional-notebook.php:1176
+#: professional-notebook.php:1180
 msgid "App Name"
 msgstr ""
 
-#: professional-notebook.php:1179
+#: professional-notebook.php:1183
 msgid "Shown at the top of the notebook, in the browser tab and under the icon when someone installs the app. Leave empty for \"Professional Notebook\". A short name fits best on a phone home screen."
 msgstr ""
 
-#: professional-notebook.php:1179
+#: professional-notebook.php:1183
 msgid "Set by the notebook owner in the portal; change it here only to help them."
 msgstr ""
 
-#: professional-notebook.php:1183
+#: professional-notebook.php:1187
 msgid "App Icon"
 msgstr ""
 
-#: professional-notebook.php:1189
+#: professional-notebook.php:1193
 msgid "Choose from Media Library"
 msgstr ""
 
-#: professional-notebook.php:1190
+#: professional-notebook.php:1194
 msgid "Use the default icon"
 msgstr ""
 
-#: professional-notebook.php:1192
+#: professional-notebook.php:1196
 msgid "Shown next to the app name, in the browser tab and on the home screen when someone installs the app. Use a square PNG or JPG, at least 512 by 512 pixels. People who already installed the app may need to reinstall it to see a new icon."
 msgstr ""
 
-#: professional-notebook.php:1196
+#: professional-notebook.php:1200
 msgid "App Login URL"
 msgstr ""
 
 #. translators: %s: the [professional_notebook_app] shortcode
-#: professional-notebook.php:1201
+#: professional-notebook.php:1205
 #, php-format
 msgid "The address of the page with the %s shortcode. Sign-in links, invitations and emails point here. The Notebook page box above fills it in for you."
 msgstr ""
 
-#: professional-notebook.php:1205
+#: professional-notebook.php:1209
 msgid "Starter Kit Workspace"
 msgstr ""
 
-#: professional-notebook.php:1208
+#: professional-notebook.php:1212
 msgid "-- None (Start Empty) --"
 msgstr ""
 
-#: professional-notebook.php:1215
+#: professional-notebook.php:1219
 msgid "Select a master workspace. Whenever a new workspace is created, it will automatically clone all folders and notes from this workspace as a starter kit."
 msgstr ""
 
-#: professional-notebook.php:1219
+#: professional-notebook.php:1223
 msgid "Offline Use"
 msgstr ""
 
-#: professional-notebook.php:1223
+#: professional-notebook.php:1227
 msgid "Let people use the app without a connection"
 msgstr ""
 
-#: professional-notebook.php:1225
+#: professional-notebook.php:1229
 msgid "Each person can then turn on offline use per device. The app and their notebooks are stored on that device, so it opens quickly on a weak signal and keeps working with none. Edits made offline sync when the connection returns, combined with any changes made meanwhile. The local copy is deleted when they log out or turn it off. Turning this setting off removes the local copy from each device the next time the app opens."
 msgstr ""
 
-#: professional-notebook.php:1229
+#: professional-notebook.php:1233
 #: build/index.js:14
 #: build/index.js:15
 msgid "Email Alerts"
 msgstr ""
 
-#: professional-notebook.php:1234
+#: professional-notebook.php:1238
 msgid "Send email alerts to members"
 msgstr ""
 
-#: professional-notebook.php:1236
+#: professional-notebook.php:1240
 msgid "Mentions, comments on notes they take part in, date reminders and an optional weekly summary. Each person chooses which ones they get in the app (workspace menu, Email Alerts). The notebook owner can also turn this off in the owner portal (Email). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin."
 msgstr ""
 
-#: professional-notebook.php:1240
+#: professional-notebook.php:1244
 msgid "Blocks"
 msgstr ""
 
-#: professional-notebook.php:1243
+#: professional-notebook.php:1247
 msgid "Blocks people can add to notes"
 msgstr ""
 
-#: professional-notebook.php:1245
+#: professional-notebook.php:1249
 #: build/block-table.14895ce2.js:1
 #: build/note-editor.1df93735.js:1
 msgid "Text"
 msgstr ""
 
-#: professional-notebook.php:1245
+#: professional-notebook.php:1249
 msgid "(always on)"
 msgstr ""
 
-#: professional-notebook.php:1260
+#: professional-notebook.php:1264
 msgid "Untick a block to take it out of the Add Block menu and the template gallery. Blocks of that type already in notes are kept and still work."
 msgstr ""
 
-#: professional-notebook.php:1268
+#: professional-notebook.php:1272
 msgid "Let people add photos and files (stored on this server)"
 msgstr ""
 
-#: professional-notebook.php:1269
+#: professional-notebook.php:1273
 msgid "Turn this off if the server has no room for uploads. Photos and Files leave the Add Block menu and new uploads are refused; files already added stay viewable until their notes stop using them. Album links in Photos blocks still work."
 msgstr ""
 
-#: professional-notebook.php:1270
+#: professional-notebook.php:1274
 msgid "Storage per workspace (MB):"
 msgstr ""
 
-#: professional-notebook.php:1272
+#: professional-notebook.php:1276
 msgid "Largest file (MB):"
 msgstr ""
 
-#: professional-notebook.php:1274
+#: professional-notebook.php:1278
 msgid "Photos are shrunk on the person's device before upload. Files are stored in a private folder in uploads, never in the Media Library, and are shown only to members of their workspace. Use 0 for no storage limit. Files that no note uses any more are deleted after 30 days."
 msgstr ""
 
-#: professional-notebook.php:1278
+#: professional-notebook.php:1282
 msgid "When the plugin is deleted"
 msgstr ""
 
-#: professional-notebook.php:1282
+#: professional-notebook.php:1286
 msgid "Delete all notebook data too"
 msgstr ""
 
-#: professional-notebook.php:1283
+#: professional-notebook.php:1287
 msgid "Off (recommended): deleting the plugin keeps every workspace, note, photo, file, setting, role and the license, so installing it again brings everything back. On: deleting the plugin removes all of it for good, and frees the license for another site. People keep their WordPress accounts either way. Export what you need first."
 msgstr ""
 
-#: professional-notebook.php:1287
+#: professional-notebook.php:1291
 msgid "Visitor address"
 msgstr ""
 
-#: professional-notebook.php:1290
+#: professional-notebook.php:1294
 msgid "As the web server sees it (default)"
 msgstr ""
 
-#: professional-notebook.php:1291
+#: professional-notebook.php:1295
 msgid "The site is behind Cloudflare (CF-Connecting-IP)"
 msgstr ""
 
-#: professional-notebook.php:1292
+#: professional-notebook.php:1296
 msgid "The site is behind another proxy (last X-Forwarded-For entry)"
 msgstr ""
 
-#: professional-notebook.php:1294
+#: professional-notebook.php:1298
 msgid "Used for the limits on sign-ups and wrong links. Behind a proxy every visitor seems to come from the proxy's address, so one busy visitor could lock everyone out. Pick a proxy only if the site really sits behind it: otherwise visitors could fake their address."
 msgstr ""
 
-#: professional-notebook.php:1298
+#: professional-notebook.php:1302
 msgid "Offline Notice"
 msgstr ""
 
-#: professional-notebook.php:1301
+#: professional-notebook.php:1305
 msgid "Shown before someone turns on offline use, telling them their data will be stored locally on the device. Leave empty for the default text shown above."
 msgstr ""
 
-#: professional-notebook.php:1305
+#: professional-notebook.php:1309
 msgid "WordPress Toolbar"
 msgstr ""
 
-#: professional-notebook.php:1308
+#: professional-notebook.php:1312
 msgid "WordPress toolbar on the notebook page"
 msgstr ""
 
-#: professional-notebook.php:1321
+#: professional-notebook.php:1325
 msgid "How the WordPress toolbar behaves on the notebook page for each role. Subscribers and other roles never see it there. The rest of your site is not affected."
 msgstr ""
 
-#: professional-notebook.php:1330
+#: professional-notebook.php:1334
 msgid "Data Management & Backups"
 msgstr ""
 
 #. translators: %s: a note about other migration plugins
-#: professional-notebook.php:1333
+#: professional-notebook.php:1337
 #, php-format
 msgid "Use these tools to backup your Professional Notebook data or migrate it to a completely different WordPress website. %s"
 msgstr ""
 
 #. translators: %s: a note about other migration plugins
-#: professional-notebook.php:1333
+#: professional-notebook.php:1337
 msgid "Note: Standard WordPress migration plugins (like UpdraftPlus) will already include this data automatically."
 msgstr ""
 
-#: professional-notebook.php:1336
+#: professional-notebook.php:1340
 msgid "Success!"
 msgstr ""
 
-#: professional-notebook.php:1336
+#: professional-notebook.php:1340
 msgid "App data imported. People whose email has an account on this site keep their places; shared workspaces belong to the notebook owner, the others to their owner from the backup or to you."
 msgstr ""
 
-#: professional-notebook.php:1341
+#: professional-notebook.php:1345
 msgid "Export Backup"
 msgstr ""
 
-#: professional-notebook.php:1347
+#: professional-notebook.php:1351
 msgid "Select Workspaces to Export:"
 msgstr ""
 
-#: professional-notebook.php:1351
+#: professional-notebook.php:1355
 msgid "Select All"
 msgstr ""
 
-#: professional-notebook.php:1364
+#: professional-notebook.php:1368
 msgid "Include photos and files"
 msgstr ""
 
-#: professional-notebook.php:1365
+#: professional-notebook.php:1369
 msgid "Include settings (branding, business profile, email texts, limits)"
 msgstr ""
 
-#: professional-notebook.php:1368
+#: professional-notebook.php:1372
 msgid "Download Backup (.json)"
 msgstr ""
 
-#: professional-notebook.php:1370
+#: professional-notebook.php:1374
 msgid "Downloads a backup of the selected workspaces: folders, notes, templates, comments, workspace cards and pictures, and (if ticked) private photos and files and the notebook settings. With photos and files the backup can be large. It holds your clients' data: keep it somewhere safe."
 msgstr ""
 
-#: professional-notebook.php:1375
+#: professional-notebook.php:1379
 msgid "Import Data"
 msgstr ""
 
-#: professional-notebook.php:1377
+#: professional-notebook.php:1381
 msgid "WARNING: Are you sure you want to import this data? It will add new workspaces to your database."
 msgstr ""
 
-#: professional-notebook.php:1382
+#: professional-notebook.php:1386
 msgid "Also restore the settings in the backup (replaces this site's branding, business profile, email texts and limits)"
 msgstr ""
 
-#: professional-notebook.php:1383
+#: professional-notebook.php:1387
 msgid "Upload & Import"
 msgstr ""
 
 #. translators: %s: the word "Important:" in bold
-#: professional-notebook.php:1386
+#: professional-notebook.php:1390
 #, php-format
 msgid "Select a .json file previously generated by the Export tool. %s Because user accounts cannot be safely migrated between different websites, you (the current Administrator) will be assigned as the Owner of all imported workspaces. You will need to re-invite your members."
 msgstr ""
 
 #. translators: %s: the word "Important:" in bold
-#: professional-notebook.php:1386
+#: professional-notebook.php:1390
 msgid "Important:"
 msgstr ""
 
-#: professional-notebook.php:1392
+#: professional-notebook.php:1396
 msgid "Emergency Workspace Reassignment"
 msgstr ""
 
-#: professional-notebook.php:1393
+#: professional-notebook.php:1397
 msgid "If an owner is deleted from your WordPress site, use this tool to assign a workspace to a new user account."
 msgstr ""
 
-#: professional-notebook.php:1400
+#: professional-notebook.php:1404
 msgid "Select Workspace"
 msgstr ""
 
-#: professional-notebook.php:1410
+#: professional-notebook.php:1414
 msgid "New Owner Email"
 msgstr ""
 
-#: professional-notebook.php:1416
+#: professional-notebook.php:1420
 msgid "Assign New Owner"
 msgstr ""
 
-#: professional-notebook.php:1637
+#: professional-notebook.php:1624
 #: build/index.js:1
 msgid "Your notebooks will be stored locally on this device so they open quickly and keep working without a connection. Changes you make offline sync when you are back online. Only turn this on for a device you trust."
 msgstr ""
 
-#: professional-notebook.php:1703
+#: professional-notebook.php:1690
 msgid "User not found with that email."
 msgstr ""
 
-#: professional-notebook.php:1804
+#: professional-notebook.php:1791
 msgid "or login with email"
 msgstr ""
 
-#: professional-notebook.php:1814
+#: professional-notebook.php:1801
 msgid "That email or password is not right. Please try again, or use Forgot password."
 msgstr ""
 
-#: professional-notebook.php:1831
+#: professional-notebook.php:1818
 msgid "Remember me"
 msgstr ""
 
-#: professional-notebook.php:1832
+#: professional-notebook.php:1819
 msgid "Forgot password?"
 msgstr ""
 
-#: professional-notebook.php:1835
+#: professional-notebook.php:1822
 msgid "Sign in"
 msgstr ""
 
 #. translators: %s: the business that runs this notebook
 #. translators: %s: the business's name, as a link to its website
-#: professional-notebook.php:1847
+#: professional-notebook.php:1844
 #: build/index.js:2
 #, php-format,js-format
 msgid "Provided by %s"
 msgstr ""
 
-#: professional-notebook.php:1867
+#: professional-notebook.php:1861
 #: build/index.js:2
 #: build/index.js:14
 #: build/index.js:18
@@ -2926,69 +2926,69 @@ msgstr ""
 msgid "Loading..."
 msgstr ""
 
-#: professional-notebook.php:1923
+#: professional-notebook.php:1917
 msgid "Professional Notebook runs one notebook per site, with its own owner and brand. Activate it on each site that needs it (Sites > the site > Plugins), not for the whole network."
 msgstr ""
 
-#: professional-notebook.php:1924
+#: professional-notebook.php:1918
 msgid "Activate per site"
 msgstr ""
 
-#: professional-notebook.php:2154
+#: professional-notebook.php:2148
 msgid "Please select at least one workspace to export."
 msgstr ""
 
-#: professional-notebook.php:2218
+#: professional-notebook.php:2212
 msgid "No file uploaded."
 msgstr ""
 
-#: professional-notebook.php:2222
+#: professional-notebook.php:2216
 msgid "Invalid Backup File."
 msgstr ""
 
-#: professional-notebook.php:2305
+#: professional-notebook.php:2299
 msgid "Template Scope"
 msgstr ""
 
-#: professional-notebook.php:2315
+#: professional-notebook.php:2309
 msgid "Assign to Workspace:"
 msgstr ""
 
-#: professional-notebook.php:2317
+#: professional-notebook.php:2311
 msgid "Global (All Workspaces)"
 msgstr ""
 
-#: professional-notebook.php:2323
+#: professional-notebook.php:2317
 msgid "Global templates are available to everyone. Workspace templates are only visible inside the selected family/group."
 msgstr ""
 
-#: professional-notebook.php:2340
+#: professional-notebook.php:2334
 msgid "Workspace Scope"
 msgstr ""
 
-#: professional-notebook.php:2349
+#: professional-notebook.php:2343
 msgid "Global"
 msgstr ""
 
-#: professional-notebook.php:2353
+#: professional-notebook.php:2347
 msgid "Unknown Workspace"
 msgstr ""
 
-#: professional-notebook.php:2371
+#: professional-notebook.php:2365
 msgid "Please enter a valid http or https URL."
 msgstr ""
 
-#: professional-notebook.php:2382
+#: professional-notebook.php:2376
 msgid "Could not reach that page."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: professional-notebook.php:2387
+#: professional-notebook.php:2381
 #, php-format
 msgid "The page returned an error (HTTP %d)."
 msgstr ""
 
-#: professional-notebook.php:2404
+#: professional-notebook.php:2398
 msgid "Imported Recipe"
 msgstr ""
 
@@ -5031,6 +5031,18 @@ msgstr ""
 
 #: build/index.js:22
 msgid "Install this application on your home screen for a full-screen, native app experience."
+msgstr ""
+
+#: build/index.js:22
+msgid "Tap the menu button (⋮) of your browser."
+msgstr ""
+
+#: build/index.js:22
+msgid "Tap Add to Home screen or Install app, then Install."
+msgstr ""
+
+#: build/index.js:22
+msgid "Already installed? Open it from your home screen or your list of apps."
 msgstr ""
 
 #: build/index.js:22

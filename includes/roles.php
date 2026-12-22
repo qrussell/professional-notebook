@@ -115,6 +115,14 @@ function pronb_user_is_notebook_only( $user ) {
 /** The notebook app page (admin setting App Login URL), or the home page. */
 function pronb_app_url() {
 	$url = (string) get_option( 'pronb_app_login_url', '' );
+	// Not set, or the site's front page (what the settings form used to fill in): use the page
+	// that really shows the notebook when there is one.
+	if ( '' === $url || in_array( pronb_app_page_url_key( $url ), array( pronb_app_page_url_key( home_url() ), pronb_app_page_url_key( site_url() ) ), true ) ) {
+		$page = pronb_find_app_page();
+		if ( $page ) {
+			return (string) get_permalink( $page );
+		}
+	}
 	return '' !== $url ? $url : home_url( '/' );
 }
 
