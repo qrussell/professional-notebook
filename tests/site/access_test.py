@@ -145,7 +145,16 @@ $wpdb->insert($m, ['workspace_id'=>{ws},'user_id'=>999999,'app_role'=>'viewer'])
 php("pronb_cleanup_access_rows();")
 check('the upgrade step removes owner rows of non-staff and rows of deleted accounts', role_of(ws, OUT.uid) == '' and role_of(ws, 999999) == '')
 check('and keeps the real owner and Manager', role_of(ws, own_id) == 'owner' and role_of(ws, ST2.uid) == 'organizer')
-check('data version is 3', php("echo get_option('pronb_data_version');") == '3')
+# Roles are cached for the request; any write to the members table clears the cache.
+out = php(f"""$m=$wpdb->prefix.'pronb_workspace_members';
+$a = pronb_get_workspace_role({ws}, {ST2.uid});
+$wpdb->update($m, ['app_role'=>'viewer'], ['workspace_id'=>{ws},'user_id'=>{ST2.uid}]);
+$b = pronb_get_stored_workspace_role({ws}, {ST2.uid});
+$wpdb->update($m, ['app_role'=>'organizer'], ['workspace_id'=>{ws},'user_id'=>{ST2.uid}]);
+$c = pronb_get_stored_workspace_role({ws}, {ST2.uid});
+echo "$a,$b,$c";""")
+check('a role change is seen at once in the same request (role cache cleared)', out == 'organizer,viewer,organizer', out)
+check('data version is current', php("echo get_option('pronb_data_version') == PRONB_DATA_VERSION ? 'y' : 'n';") == 'y')
 
 # Clean up
 php(f"""require_once ABSPATH.'wp-admin/includes/user.php';
