@@ -4,7 +4,7 @@ Tags: client portal, notes, checklist, collaboration, workspace
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0-rc.1
+Stable tag: 1.0.0-rc.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,11 @@ No. Each site has one notebook owner and one brand, so clients always know whose
 Yes. The translation template is languages/professional-notebook.pot. Put professional-notebook-LOCALE.mo (and the JSON files WP-CLI's i18n make-json writes, for the app's texts) in wp-content/languages/plugins/.
 
 == Changelog ==
+
+= 1.0.0-rc.2 =
+* Second release candidate of 1.0.0. Not on WordPress.org.
+* Fix: the installed app opens the notebook on its own screen, without the website's header and footer.
+* Fix: Install is always offered on Android phones.
 
 = 1.0.0-rc.1 =
 * First release candidate of 1.0.0, same features as 1.0.0-beta.7. Not on WordPress.org.

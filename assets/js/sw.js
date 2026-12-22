@@ -19,6 +19,14 @@ async function pnRefresh(name, key, res) {
     if (await caches.has(name)) await (await caches.open(name)).put(key, res);
 }
 
+// The installed app opens the page with ?pronb_app=1, a browser tab without it. Either stored copy will do.
+function pnOtherAddress(address) {
+    const url = new URL(address);
+    if (url.searchParams.has('pronb_app')) url.searchParams.delete('pronb_app');
+    else url.searchParams.set('pronb_app', '1');
+    return url.href;
+}
+
 async function pnFromShell(request) {
     for (const name of await pnShellCaches()) {
         const hit = await (await caches.open(name)).match(request, { ignoreVary: true });
@@ -42,7 +50,7 @@ self.addEventListener('fetch', (e) => {
     if (req.mode === 'navigate') {
         e.respondWith((async () => {
             const network = fetch(req);
-            const stored = await pnFromShell(req);
+            const stored = await pnFromShell(req) || await pnFromShell(pnOtherAddress(req.url));
             if (!stored) return network;
             // Network first; a missing or slow network gets the stored copy.
             const timeout = new Promise((resolve) => setTimeout(() => resolve(null), NAV_WAIT_MS));
