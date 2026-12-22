@@ -29,7 +29,7 @@ Both run `bin/build-zip.sh`, so the zips have the same contents.
    git push origin v0.1.0
    ```
 
-The build fails if the tag doesn't match the `Version:` header.
+The build fails if the tag doesn't match the `Version:` header. It also fails if the GitHub/GitLab zip would leave out the updater (`includes/github-updater.php`, `license.php` and their classes): every release must keep the **Check for updates** and **View details** links on the Plugins row. After a release, open the Plugins screen on a test site with the new zip and check that **Check for updates** is there.
 
 To build a zip locally, run `bin/build-zip.sh` on Linux, macOS or Git Bash, or `build-zip.ps1` on Windows.
 
