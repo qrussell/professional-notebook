@@ -3,7 +3,7 @@
  * Plugin Name:       Professional Notebook
  * Plugin URI:        https://pro-notebook.cielocloud.org/
  * Description:       A branded, private notebook a business hosts on its own website for its clients: shared workspaces, notes, checklists and an installable app.
- * Version:           1.0.0-rc.1
+ * Version:           1.0.0-rc.2
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Cielo Cloud Plugins
@@ -34,6 +34,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/consent.php';
 require_once PRONB_PLUGIN_DIR . 'includes/usage.php';
 require_once PRONB_PLUGIN_DIR . 'includes/owner-handoff.php';
 require_once PRONB_PLUGIN_DIR . 'includes/app-page.php';
+require_once PRONB_PLUGIN_DIR . 'includes/installed-app.php';
 require_once PRONB_PLUGIN_DIR . 'includes/portal.php';
 require_once PRONB_PLUGIN_DIR . 'includes/app-data.php';
 
@@ -115,6 +116,9 @@ add_filter( 'show_admin_bar', 'pronb_hide_admin_bar' );
 function pronb_hide_admin_bar( $show ) {
     if ( ! $show || is_admin() || ! is_user_logged_in() || ! pronb_is_app_page() ) {
         return $show;
+    }
+    if ( pronb_is_installed_view() ) {
+        return false; // The installed app looks like an app, not a website.
     }
     return 'hide' === pronb_toolbar_mode() ? false : $show;
 }
@@ -1199,7 +1203,7 @@ function pronb_render_admin_settings() {
                 <tr valign="top">
                     <th scope="row"><?php esc_html_e('App Login URL', 'professional-notebook'); ?></th>
                     <td>
-                        <input type="url" name="pronb_app_login_url" value="<?php echo esc_attr( get_option('pronb_app_login_url', site_url()) ); ?>" style="width: 100%; max-width: 400px;" />
+                        <input type="url" name="pronb_app_login_url" value="<?php echo esc_attr( pronb_app_url() ); ?>" style="width: 100%; max-width: 400px;" />
                         <p class="description"><?php
                         /* translators: %s: the [professional_notebook_app] shortcode */
                         echo sprintf(esc_html__('The address of the page with the %s shortcode. Sign-in links, invitations and emails point here. The Notebook page box above fills it in for you.', 'professional-notebook'), '<code>[professional_notebook_app]</code>'); ?></p>
@@ -1429,24 +1433,7 @@ function pronb_serve_pwa_assets() {
 
     if (strpos($request_uri, 'pronb-manifest.json') !== false) {
         header('Content-Type: application/json');
-        $app_url = get_option('pronb_app_login_url', site_url());
-        $app_path = wp_parse_url($app_url, PHP_URL_PATH);
-        if (!$app_path) $app_path = '/';
-
-        echo wp_json_encode([
-            "id" => "professional-notebook-app-v1", 
-            "name" => pronb_app_name(),
-            "short_name" => pronb_app_short_name(),
-            "start_url" => $app_url,         
-            "scope" => $app_path,            
-            "display" => "standalone",
-            "background_color" => "#f1f5f9",
-            "theme_color" => "#0f172a",
-            "icons" => array_map( function ( $size ) {
-                $icon = pronb_app_icon( $size );
-                return [ "src" => $icon[0], "sizes" => $icon[1] . "x" . $icon[2], "type" => $icon[3] ];
-            }, [ 192, 512 ] )
-        ]);
+        echo wp_json_encode( pronb_manifest() );
         exit;
     }
 
@@ -1775,7 +1762,7 @@ function pronb_render_app_shortcode() {
         ?>
         <div class="pn-login<?php echo $bg ? ' has-bg' : ''; ?>" style="--pn-login-accent: <?php echo esc_attr( $accent ); ?>; --pn-login-on: <?php echo esc_attr( $on_text ); ?>;<?php echo $bg ? ' --pn-login-bg: url(' . esc_url( $bg ) . ');' : ''; ?>">
             <style>
-                .pn-login { box-sizing: border-box; padding: 40px 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: linear-gradient(var(--pn-login-accent) 0 170px, transparent 170px); border-radius: 12px; }
+                .pn-login { box-sizing: border-box; padding: 40px 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: linear-gradient(var(--pn-login-accent) 0 calc(170px + env(safe-area-inset-top, 0px)), transparent calc(170px + env(safe-area-inset-top, 0px))); border-radius: 12px; }
                 .pn-login.has-bg { background: linear-gradient(rgba(15, 23, 42, .35), rgba(15, 23, 42, .35)), var(--pn-login-bg) center / cover no-repeat; }
                 .pn-login *, .pn-login *::before, .pn-login *::after { box-sizing: border-box; }
                 .pn-login-head { text-align: center; color: var(--pn-login-on); margin: 0 auto 18px; max-width: 400px; }
@@ -1844,8 +1831,18 @@ function pronb_render_app_shortcode() {
                 </p>
                 <p style="margin: 0;">
                     <input type="submit" name="wp-submit" id="wp-submit" value="<?php esc_attr_e( 'Sign in', 'professional-notebook' ); ?>" />
-                    <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a join code from an invite link, kept so the Join card shows after signing in. ?>
-                    <input type="hidden" name="redirect_to" value="<?php echo esc_url( empty( $_GET['pronb_join'] ) ? get_permalink() : add_query_arg( 'pronb_join', pronb_clean_join_code( sanitize_text_field( wp_unslash( $_GET['pronb_join'] ) ) ), get_permalink() ) ); ?>" />
+                    <?php
+                    $back = get_permalink();
+                    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- a join code from an invite link, kept so the Join card shows after signing in.
+                    if ( ! empty( $_GET['pronb_join'] ) ) {
+                        $back = add_query_arg( 'pronb_join', pronb_clean_join_code( sanitize_text_field( wp_unslash( $_GET['pronb_join'] ) ) ), $back );
+                    }
+                    // phpcs:enable
+                    if ( pronb_is_installed_view() ) {
+                        $back = add_query_arg( 'pronb_app', '1', $back );
+                    }
+                    ?>
+                    <input type="hidden" name="redirect_to" value="<?php echo esc_url( $back ); ?>" />
                 </p>
             </form>
             <?php endif; ?>
@@ -1872,10 +1869,7 @@ function pronb_render_app_shortcode() {
     }
     
     return '
-        <div class="pn-native-app-header">
-            ' . ( pronb_app_icon_id() ? '<img class="pn-native-app-icon" src="' . esc_url( pronb_app_icon( 192 )[0] ) . '" alt="" width="28" height="28">' : '' ) . '
-            <h1>' . esc_html( pronb_app_name() ) . '</h1>
-        </div>
+        <div class="pn-status-strip" aria-hidden="true"' . ( '#ffffff' === pronb_text_on( pronb_app_bar_color() ) ? ' style="background-color: ' . esc_attr( pronb_app_bar_color() ) . '"' : '' ) . '></div>
         <div id="professional-notebook-root">' . esc_html__('Loading...', 'professional-notebook') . '</div>
     ';
 }

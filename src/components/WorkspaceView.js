@@ -188,13 +188,6 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
     }, [isManagingUsers, workspace.id]);
     
     useEffect(() => {
-        if (!document.querySelector('link[rel="manifest"]')) {
-            const manifestLink = document.createElement('link');
-            manifestLink.rel = 'manifest';
-            manifestLink.href = '/pronb-manifest.json';
-            document.head.appendChild(manifestLink);
-        }
-
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/pronb-sw.js', { scope: window.location.pathname }).catch(err => console.log('SW Reg Failed:', err));
         }
