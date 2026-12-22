@@ -200,7 +200,7 @@ function pronb_page_layout() {
 add_filter( 'template_include', 'pronb_app_screen_template', 99 );
 /** Serves the notebook page with the plugin's own screen when the layout is 'app'. */
 function pronb_app_screen_template( $template ) {
-	if ( function_exists( 'pronb_is_app_page' ) && pronb_is_app_page() && 'app' === pronb_page_layout() ) {
+	if ( function_exists( 'pronb_is_app_page' ) && pronb_is_app_page() && ( 'app' === pronb_page_layout() || pronb_is_installed_view() ) ) {
 		return PRONB_PLUGIN_DIR . 'includes/app-screen.php';
 	}
 	return $template;
@@ -208,7 +208,7 @@ function pronb_app_screen_template( $template ) {
 
 add_filter( 'body_class', 'pronb_app_screen_body_class' );
 function pronb_app_screen_body_class( $classes ) {
-	if ( function_exists( 'pronb_is_app_page' ) && pronb_is_app_page() && 'app' === pronb_page_layout() ) {
+	if ( function_exists( 'pronb_is_app_page' ) && pronb_is_app_page() && ( 'app' === pronb_page_layout() || pronb_is_installed_view() ) ) {
 		$classes[] = 'pronb-app-screen';
 	}
 	return $classes;
@@ -230,7 +230,7 @@ function pronb_render_page_layout_form() {
 			</label>
 			<label style="display: block; margin-bottom: 6px;">
 				<input type="radio" name="pronb_page_layout" value="theme" <?php checked( 'theme', $layout ); ?> />
-				<?php esc_html_e( 'Inside my theme: your site\'s menu, page title and footer around the notebook', 'professional-notebook' ); ?>
+				<?php esc_html_e( 'Inside my theme: your site\'s menu, page title and footer around the notebook (the installed app still shows only the notebook)', 'professional-notebook' ); ?>
 			</label>
 		</fieldset>
 		<?php submit_button( __( 'Save layout', 'professional-notebook' ), 'secondary', 'submit', false ); ?>
