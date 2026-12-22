@@ -6,7 +6,7 @@ Professional Notebook started as a fork of [Family Notebook](https://github.com/
 
 ## 1.0.0-beta.6 (2026-12-22)
 
-The sixth beta of 1.0.0: nothing is lost by mistake any more. Deleted notes and workspaces go to a trash, notes keep their history, backups carry everything, and the plugin can be translated. Like the betas, it is published on GitLab and GitHub only. Install it from the zip: sites on a beta are not offered later betas automatically.
+The sixth beta of 1.0.0: nothing is lost by mistake any more. Deleted notes and workspaces go to a trash, notes keep their history, backups carry everything, and the plugin can be translated. Like the earlier betas, it is published on GitLab and GitHub only. Install it from the zip: sites on a beta are not offered later betas automatically.
 
 ### New
 
