@@ -375,6 +375,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/trash.php';
 require_once PRONB_PLUGIN_DIR . 'includes/backup.php';
 require_once PRONB_PLUGIN_DIR . 'includes/site-health.php';
 require_once PRONB_PLUGIN_DIR . 'includes/activity.php';
+require_once PRONB_PLUGIN_DIR . 'includes/privacy.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -1746,7 +1747,9 @@ if ( file_exists( PRONB_PLUGIN_DIR . 'includes/github-updater.php' ) ) {
 
 add_shortcode( 'professional_notebook_app', 'pronb_render_app_shortcode' );
 function pronb_render_app_shortcode() {
-    
+    // A "Delete my account" confirmation link, or the note after a deletion.
+    $delete_card = pronb_render_delete_card();
+    if ( '' !== $delete_card ) return $delete_card;
 
     if ( ! is_user_logged_in() ) {
         // A visitor following an invitation link: create an account or sign in to accept.

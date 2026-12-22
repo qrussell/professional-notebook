@@ -769,7 +769,7 @@ function pronb_privacy_erase_profile( $email, $page = 1 ) {
 	$kept    = false;
 	$msgs    = array();
 	if ( $user ) {
-		foreach ( array( 'pronb_setup_token', 'pronb_setup_done' ) as $meta ) {
+		foreach ( array( 'pronb_setup_token', 'pronb_setup_done', 'pronb_delete_token' ) as $meta ) {
 			$removed = delete_user_meta( $user->ID, $meta ) || $removed;
 		}
 		if ( pronb_is_notebook_owner( $user->ID ) ) {
