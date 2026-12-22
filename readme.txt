@@ -4,7 +4,7 @@ Tags: client portal, notes, checklist, collaboration, workspace
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0-beta.6
+Stable tag: 1.0.0-beta.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,12 @@ No. Each site has one notebook owner and one brand, so clients always know whose
 Yes. The translation template is languages/professional-notebook.pot. Put professional-notebook-LOCALE.mo (and the JSON files WP-CLI's i18n make-json writes, for the app's texts) in wp-content/languages/plugins/.
 
 == Changelog ==
+
+= 1.0.0-beta.7 =
+* Seventh beta of 1.0.0. Not on WordPress.org.
+* Feature: clients join shared workspaces as Contributors by default; Blocks and storage page in the portal.
+* Fix: View details shows the offered version, betas included.
+* Faster access checks; duplicate member rows removed.
 
 = 1.0.0-beta.6 =
 * Sixth beta of 1.0.0. Not on WordPress.org.

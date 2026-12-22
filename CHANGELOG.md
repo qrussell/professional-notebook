@@ -4,6 +4,27 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
+## 1.0.0-beta.7 (2026-12-22)
+
+The seventh beta of 1.0.0: the last items before the release candidate. Clients join as Contributors, the owner chooses blocks and photo storage in the portal, and the notebook checks access faster. Like the earlier betas, it is published on GitLab and GitHub only. Install it from the zip: sites on a beta are not offered later betas automatically.
+
+### New
+
+- **Clients join shared workspaces as Contributors.** Invitations and invite links to shared workspaces now let clients tick checklists and comment, which gives them a reason to come back. You can still pick Viewer for each invitation, people's own workspaces still start with Viewer, and existing members keep their role.
+- **Blocks and storage in the portal.** A new **Blocks and storage** page under Settings in the portal lets the notebook owner choose which blocks people can add and turn photo and file uploads on or off, without going to WordPress admin. Changes show at once. Limits your developer set in WordPress admin stay as they are.
+
+### Fixes
+
+- **View details shows the right version.** On the Plugins screen, View details now describes the version you are offered, a beta too, and works while only betas have been published.
+
+### Under the hood
+
+- **Faster access checks.** The notebook remembers each person's role during a page load and the member list has proper indexes, so large notebooks open and save faster. The update removes any duplicate member rows older versions left behind (the stronger role is kept).
+
+### Upgrading
+
+- Install this beta from its zip, as before. The database update runs on the first page load after the update.
+
 ## 1.0.0-beta.6 (2026-12-22)
 
 The sixth beta of 1.0.0: nothing is lost by mistake any more. Deleted notes and workspaces go to a trash, notes keep their history, backups carry everything, and the plugin can be translated. Like the earlier betas, it is published on GitLab and GitHub only. Install it from the zip: sites on a beta are not offered later betas automatically.
