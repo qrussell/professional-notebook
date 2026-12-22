@@ -66,6 +66,7 @@ check('it links to the key page and to GitHub issues', 'pro-notebook.cielocloud.
 check('it says which site address is sent', 'localhost:8099' in page, '')
 check('it shows the license terms (sole discretion, a year\'s notice)', 'sole discretion' in page and 'one year' in page.replace('&#039;', "'"), '')
 check('the Plugins row offers "Add license for updates"', 'Add license for updates' in admin.get(SITE + '/wp-admin/plugins.php').text, '')
+check('the Plugins row has "Check for updates" before a license is added', 'pronb_check_for_updates=1' in admin.get(SITE + '/wp-admin/plugins.php').text, '')
 check('the plugin header names its own update address', 'Update URI:        https://pro-notebook.cielocloud.org/' in open(ROOT + '/site/wp-content/plugins/professional-notebook/professional-notebook.php').read(), '')
 # Without a license: only a keyless update call, and the store decides what such sites get.
 KEYLESS = lambda e: e['_action'] == 'update' and e['license_key'] == '' and e['email'] == '' and set(e) - {'_action', '_type', '_host'} == {'license_key', 'email', 'domain', 'plugin', 'version'}
@@ -153,6 +154,7 @@ check('the box shows Active, the plan and the end date', 'Active on this site' i
 check('the key is not shown in the page', KEY not in page, '')
 check('the license includes updates and templates', php("echo pronb_license_includes('updates') && pronb_license_includes('templates') ? 'yes' : 'no';") == 'yes', '')
 check('the Plugins row no longer asks for a license', 'Add license for updates' not in admin.get(SITE + '/wp-admin/plugins.php').text, '')
+check('and still has "Check for updates" with a license', 'pronb_check_for_updates=1' in admin.get(SITE + '/wp-admin/plugins.php').text, '')
 
 loc = check_updates(admin)
 check('with a license the update can be installed', 'pronb_update_check=update' in loc and package() == 'UPD:' + PKG, (loc, package()))

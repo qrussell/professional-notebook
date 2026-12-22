@@ -63,6 +63,15 @@ if [ "$WPORG" = 1 ]; then
     [ -n "$(ls -A "$STAGE/includes")" ] || rmdir "$STAGE/includes"
 else
     [ -f readme.md ] && cp readme.md "$STAGE/"
+    # Every GitHub/GitLab release must keep the updater: it puts "Check for updates"
+    # and "View details" on the Plugins row (Quentin, 2026-12-22).
+    for f in github-updater.php class-pronb-update-details.php license.php class-pronb-license-client.php; do
+        if [ ! -f "$STAGE/includes/$f" ]; then
+            echo "includes/$f is missing: the release would lose Check for updates" >&2
+            exit 1
+        fi
+    done
+    grep -q "'Check for updates'" "$STAGE/includes/github-updater.php" || { echo "Check for updates link is missing from github-updater.php" >&2; exit 1; }
 fi
 
 ( cd "$OUT/stage" && zip -qr "../$SLUG.zip" "$SLUG" )
