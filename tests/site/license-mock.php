@@ -82,7 +82,15 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 		return array( 'headers' => array(), 'body' => is_string( $body ) ? $body : wp_json_encode( $body ), 'response' => array( 'code' => $code, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
 	};
 	if ( false !== strpos( $url, 'api.github.com/repos/qrussell/professional-notebook/releases/latest' ) ) {
+		if ( ! empty( $state['no_full_release'] ) ) {
+			return $reply( array( 'message' => 'Not Found' ), 404 );
+		}
 		return $reply( array( 'tag_name' => 'v' . $state['github_version'], 'html_url' => 'https://github.com/qrussell/professional-notebook/releases', 'body' => '## New', 'published_at' => '2027-02-01T00:00:00Z' ) );
+	}
+	if ( preg_match( '#api\.github\.com/repos/qrussell/professional-notebook/releases/tags/v([0-9A-Za-z.\-]+)$#', $url, $m ) ) {
+		return '99.1.0-beta.1' === $m[1]
+			? $reply( array( 'tag_name' => 'v99.1.0-beta.1', 'prerelease' => true, 'body' => '## Beta notes', 'published_at' => '2027-02-02T00:00:00Z' ) )
+			: $reply( array( 'message' => 'Not Found' ), 404 );
 	}
 	$zip_sha = hash( 'sha256', PRONB_MOCK_ZIP );
 	if ( 0 === strpos( $url, 'https://api.github.com/repos/qrussell/professional-notebook/releases?' ) ) {

@@ -102,19 +102,10 @@ function pronb_github_plugin_info( $res, $action, $args ) {
         return $res;
     }
 
-    $github_api_url = 'https://api.github.com/repos/' . PRONB_GITHUB_REPO . '/releases/latest';
-    $response = wp_remote_get( $github_api_url, array(
-        'headers' => array(
-            'Accept' => 'application/vnd.github.v3+json',
-            'User-Agent' => 'WordPress/' . get_bloginfo( 'version' ) . '; ' . home_url()
-        )
-    ) );
-
-    if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) !== 200 ) {
+    $release_data = pronb_github_release_for_details();
+    if ( ! $release_data ) {
         return $res;
     }
-
-    $release_data = json_decode( wp_remote_retrieve_body( $response ) );
 
     $header  = get_file_data( PRONB_PLUGIN_FILE, array( 'requires' => 'Requires at least', 'requires_php' => 'Requires PHP' ) );
     $readme  = get_file_data( PRONB_PLUGIN_DIR . 'readme.txt', array( 'tested' => 'Tested up to' ) );
@@ -157,6 +148,51 @@ function pronb_github_plugin_info( $res, $action, $args ) {
     );
 
     return $res;
+}
+
+/**
+ * The GitHub release the "View details" popup describes: the version the license server
+ * offers (a beta too, when the store sends betas to this site), else the newest full
+ * release, else (only betas published so far) the newest beta. Null when GitHub can't
+ * be reached.
+ */
+function pronb_github_release_for_details() {
+    $base    = 'https://api.github.com/repos/' . PRONB_GITHUB_REPO . '/releases';
+    $updates = get_site_transient( 'update_plugins' );
+    $offered = ( is_object( $updates ) && isset( $updates->response[ plugin_basename( PRONB_PLUGIN_FILE ) ]->new_version ) ) ? (string) $updates->response[ plugin_basename( PRONB_PLUGIN_FILE ) ]->new_version : '';
+    $urls    = array();
+    if ( '' !== $offered && preg_match( '/^[0-9A-Za-z.\-]+$/', $offered ) ) {
+        $urls[] = $base . '/tags/v' . $offered;
+    }
+    $urls[] = $base . '/latest';
+    $urls[] = $base . '?per_page=10';
+    foreach ( $urls as $url ) {
+        $response = wp_remote_get( $url, array(
+            'headers' => array(
+                'Accept'     => 'application/vnd.github.v3+json',
+                'User-Agent' => 'WordPress/' . get_bloginfo( 'version' ) . '; ' . home_url(),
+            ),
+        ) );
+        if ( is_wp_error( $response ) ) {
+            return null; // GitHub can't be reached: the other addresses won't answer either.
+        }
+        if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
+            continue;
+        }
+        $data = json_decode( wp_remote_retrieve_body( $response ) );
+        if ( is_array( $data ) ) {
+            foreach ( $data as $release ) {
+                if ( is_object( $release ) && empty( $release->draft ) && ! empty( $release->tag_name ) ) {
+                    return $release;
+                }
+            }
+            continue;
+        }
+        if ( is_object( $data ) && ! empty( $data->tag_name ) ) {
+            return $data;
+        }
+    }
+    return null;
 }
 
 /**

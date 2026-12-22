@@ -261,6 +261,23 @@ staff = login('staff', 'staff-pass-123')
 r = staff.post(SITE + '/wp-admin/admin-post.php', data={'action': 'pronb_license', 'do': 'deactivate', 'pronb_license_nonce': 'x'}, allow_redirects=False)
 check('people who are not administrators cannot change the license', r.status_code in (302, 403) and php("echo get_option('pronb_license') ? 'kept' : 'gone';") == 'kept', r.status_code)
 
+# "View details" (#7): the popup describes the version offered, a beta too, and works while only betas exist.
+def details(offered):
+    code = "delete_site_transient('update_plugins');"
+    if offered:
+        code = "$u = new stdClass(); $u->response = [plugin_basename(PRONB_PLUGIN_FILE) => (object) ['new_version' => '%s', 'package' => '']]; set_site_transient('update_plugins', $u);" % offered
+    return json.loads(php(code + " require_once ABSPATH.'wp-admin/includes/plugin-install.php'; $r = apply_filters('plugins_api', false, 'plugin_information', (object) ['slug' => 'professional-notebook']); echo wp_json_encode($r ? ['version' => $r->version, 'changelog' => $r->sections['changelog']] : null);") or 'null')
+switch(no_full_release=None)
+d = details('')
+check('View details shows the newest full release', d and d['version'] == '99.0.0', d)
+d = details('99.1.0-beta.1')
+check('View details shows the beta the store offers', d and d['version'] == '99.1.0-beta.1' and d['changelog'], d)
+switch(no_full_release=True)
+d = details('')
+check('with only betas published, View details shows the newest beta (not an error)', d and d['version'] == '99.1.0-beta.1', d)
+switch(no_full_release=None)
+php("delete_site_transient('update_plugins');")
+
 # cielo-license.json: the store fills in this product from the repo (server 1.5.0+).
 spec = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'cielo-license.json')))
 check('cielo-license.json names the same product slug as the plugin', spec.get('slug') == php("echo PRONB_LICENSE_PRODUCT;"), spec.get('slug'))
