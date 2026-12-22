@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T23:29:21+00:00\n"
+"POT-Creation-Date: 2026-12-22T23:33:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: professional-notebook\n"
@@ -3763,6 +3763,7 @@ msgstr ""
 
 #: build/index.js:1
 #: build/index.js:18
+#: build/index.js:21
 msgid "Close"
 msgstr ""
 
@@ -5017,6 +5018,38 @@ msgstr ""
 #: build/index.js:21
 #, js-format
 msgid "Offline changes conflict with someone else's edits in: %s. Open the note to choose what to keep."
+msgstr ""
+
+#: build/index.js:21
+msgid "Installing the app…"
+msgstr ""
+
+#: build/index.js:21
+msgid "Your phone is still setting it up. This can take a minute or two. You can keep using the notebook."
+msgstr ""
+
+#: build/index.js:21
+msgid "This can take a moment. You can keep using the notebook."
+msgstr ""
+
+#: build/index.js:21
+msgid "The app is installed"
+msgstr ""
+
+#: build/index.js:21
+msgid "Open it from your home screen or your list of apps."
+msgstr ""
+
+#: build/index.js:21
+msgid "Open it from your computer's list of apps."
+msgstr ""
+
+#: build/index.js:21
+msgid "The app should be ready soon"
+msgstr ""
+
+#: build/index.js:21
+msgid "Look for it in your list of apps. If it is not there after a few minutes, install it again from Account."
 msgstr ""
 
 #: build/index.js:21

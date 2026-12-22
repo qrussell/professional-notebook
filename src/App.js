@@ -14,8 +14,9 @@ import * as offline from './offline';
 import { useNav, navigate } from './nav';
 import { uiStyles, noteToolbarStyles, Icon } from './components/ui';
 import { AccountSheet, stayInTouchStyles, portalStyles, loadHome } from './components/StayInTouch';
-import { useInstall, runInstallPrompt, wasInstallSeen, markInstallSeen, isStandalone } from './install';
+import { useInstall, useInstallProgress, runInstallPrompt, wasInstallSeen, markInstallSeen, isStandalone } from './install';
 import { phoneStyles } from './components/PhoneTabs';
+import InstallProgress, { installProgressStyles } from './components/InstallProgress';
 
 // The owner portal loads on demand (its own file in build/).
 const loadPortal = () => import(/* webpackChunkName: "portal" */ './components/portal/Portal');
@@ -63,6 +64,9 @@ const App = () => {
     // prominent on the first visit only; after that it is in the Account sheet.
     const [showInstallModal, setShowInstallModal] = useState(false);
     const install = useInstall();
+    const [installProgress] = useInstallProgress();
+    // No second Install while one is running or just finished.
+    const offerInstall = install && installProgress !== 'installing' && installProgress !== 'done';
     const [installFirstVisit] = useState(() => !wasInstallSeen());
     useEffect(() => { if (install) markInstallSeen(); }, [install]);
     const startInstall = () => {
@@ -256,6 +260,7 @@ const App = () => {
                 ${stayInTouchStyles}
                 ${portalStyles}
                 ${phoneStyles}
+                ${installProgressStyles}
                 @keyframes slideUp {
                     from { transform: translateY(100%); opacity: 0; }
                     to { transform: translateY(0); opacity: 1; }
@@ -278,7 +283,7 @@ const App = () => {
                             <OfflineToggleButton onClick={() => setShowOfflineDialog(true)} />
                             <button type="button" className="pn-icon-btn" onClick={() => setShowAccount(true)}
                                 title={__('Account', 'professional-notebook')} aria-label={__('Account', 'professional-notebook')}>{Icon.user(20)}</button>
-                            {install && installFirstVisit && (
+                            {offerInstall && installFirstVisit && (
                                 <button type="button" className="pn-ios-install-btn" onClick={startInstall}>
                                     📱 {__('Install App', 'professional-notebook')}
                                 </button>
@@ -345,7 +350,9 @@ const App = () => {
             {showOfflineDialog && <OfflineDialog onClose={() => setShowOfflineDialog(false)} />}
             {showAccount && <AccountSheet onClose={() => setShowAccount(false)}
                 onPortal={me && me.can && me.can.manage_workspaces ? () => { setShowAccount(false); navigate({ portal: 'home' }); } : null}
-                onInstall={install ? () => { setShowAccount(false); startInstall(); } : null} />}
+                onInstall={offerInstall ? () => { setShowAccount(false); startInstall(); } : null} />}
+
+            <InstallProgress />
 
             {/* How to install when the browser has no prompt: iPhones, Android phones, computers */}
             {showInstallModal && (
