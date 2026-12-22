@@ -67,6 +67,9 @@ No. Each site has one notebook owner and one brand, so clients always know whose
 
 Yes. The translation template is languages/professional-notebook.pot. Put professional-notebook-LOCALE.mo (and the JSON files WP-CLI's i18n make-json writes, for the app's texts) in wp-content/languages/plugins/.
 
+= How do I keep sign-ins safe? =
+Turn on two-factor sign-in for the notebook owner, staff and administrators with a two-factor plugin such as Two Factor, WP 2FA or Wordfence; the notebook's sign-in card shows that plugin's steps, and Tools > Site Health reminds you while it is off. People who forget their password reset it from the notebook's own sign-in card, in your brand; afterwards they are signed out everywhere else. Anyone can end their sessions on other devices under Account > Signed in elsewhere.
+
 == Changelog ==
 
 = 1.0.0-rc.1 =

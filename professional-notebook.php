@@ -377,6 +377,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/site-health.php';
 require_once PRONB_PLUGIN_DIR . 'includes/activity.php';
 require_once PRONB_PLUGIN_DIR . 'includes/privacy.php';
 require_once PRONB_PLUGIN_DIR . 'includes/staff-tools.php';
+require_once PRONB_PLUGIN_DIR . 'includes/sign-in.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -1801,7 +1802,12 @@ function pronb_render_app_shortcode() {
                 <?php if ( '' !== $welcome ) : ?><p class="pn-login-welcome"><?php echo esc_html( $welcome ); ?></p><?php endif; ?>
             </div>
             <div class="pn-login-box">
-            <?php 
+            <?php
+            // "Forgot password?" and the reset link open in this card (includes/sign-in.php).
+            $pronb_pw_body = function_exists( 'pronb_password_card_body' ) ? pronb_password_card_body() : '';
+            if ( '' !== $pronb_pw_body ) :
+                echo $pronb_pw_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
+            else :
             if ( shortcode_exists( 'nextend_social_login' ) ) {
                 echo '<div style="display: flex; justify-content: center; margin-bottom: 25px;">' . do_shortcode( '[nextend_social_login provider="google"]' ) . '</div>';
                 echo '<div style="display: flex; align-items: center; text-align: center; color: #94a3b8; font-size: 14px; margin-bottom: 20px;">
@@ -1834,7 +1840,7 @@ function pronb_render_app_shortcode() {
                 ?>
                 <p class="pn-login-row">
                     <label><input name="rememberme" type="checkbox" id="rememberme" value="forever" /> <?php esc_html_e( 'Remember me', 'professional-notebook' ); ?></label>
-                    <a href="<?php echo esc_url( wp_lostpassword_url() ); ?>"><?php esc_html_e( 'Forgot password?', 'professional-notebook' ); ?></a>
+                    <a href="<?php echo esc_url( function_exists( 'pronb_lost_password_url' ) ? add_query_arg( 'pronb_lost', '1', get_permalink() ) : wp_lostpassword_url() ); ?>"><?php esc_html_e( 'Forgot password?', 'professional-notebook' ); ?></a>
                 </p>
                 <p style="margin: 0;">
                     <input type="submit" name="wp-submit" id="wp-submit" value="<?php esc_attr_e( 'Sign in', 'professional-notebook' ); ?>" />
@@ -1842,6 +1848,7 @@ function pronb_render_app_shortcode() {
                     <input type="hidden" name="redirect_to" value="<?php echo esc_url( empty( $_GET['pronb_join'] ) ? get_permalink() : add_query_arg( 'pronb_join', pronb_clean_join_code( sanitize_text_field( wp_unslash( $_GET['pronb_join'] ) ) ), get_permalink() ) ); ?>" />
                 </p>
             </form>
+            <?php endif; ?>
             </div>
             <?php if ( '' !== $biz_name ) : ?>
                 <p class="pn-login-by">

@@ -688,7 +688,7 @@ function pronb_render_invite_card() {
 		do_action( 'login_form' );
 		echo '<input type="hidden" name="redirect_to" value="' . esc_url( $here ) . '">';
 		echo '<p><input type="submit" value="' . esc_attr__( 'Sign in and accept', 'professional-notebook' ) . '" style="' . esc_attr( $button ) . '"></p>';
-		echo '<p style="text-align: center;"><a href="' . esc_url( wp_lostpassword_url( $here ) ) . '" style="font-size: 14px;">' . esc_html__( 'Forgot Password?', 'professional-notebook' ) . '</a></p>';
+		echo '<p style="text-align: center;"><a href="' . esc_url( pronb_lost_password_url() ) . '" style="font-size: 14px;">' . esc_html__( 'Forgot Password?', 'professional-notebook' ) . '</a></p>';
 		echo '</form></div>';
 		return ob_get_clean();
 	}
