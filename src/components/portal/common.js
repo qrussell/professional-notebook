@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
+import { contrastText } from '../ui';
 
 export const api = (path, method = 'GET', data) => apiFetch({ path: '/professional-notebook/v1' + path, method, ...(data !== undefined ? { data } : {}) });
 
@@ -38,7 +39,7 @@ export const ImageField = ({ label, value, onChange, round = false, help }) => {
                 </label>
                 {value && value.id ? <button type="button" className="pn-btn" onClick={() => onChange({ id: 0, url: '' })}>{__('Remove', 'professional-notebook')}</button> : null}
             </div>
-            {help && <div style={{ fontSize: '13px', color: '#64748b', marginTop: '6px' }}>{help}</div>}
+            {help && <div style={{ fontSize: '13px', color: '#475569', marginTop: '6px' }}>{help}</div>}
             {error && <div role="alert" style={{ fontSize: '13px', color: '#b91c1c', marginTop: '6px' }}>{error}</div>}
         </div>
     );
@@ -50,17 +51,12 @@ export const TextField = ({ id, label, value, onChange, type = 'text', required 
         {type === 'textarea'
             ? <textarea id={id} className="pn-input" rows={3} value={value || ''} onChange={e => onChange(e.target.value)} placeholder={placeholder} required={required} />
             : <input id={id} className="pn-input" type={type} value={value || ''} onChange={e => onChange(e.target.value)} placeholder={placeholder} required={required} autoFocus={autoFocus} />}
-        {help && <div style={{ fontSize: '13px', color: '#64748b', marginTop: '6px' }}>{help}</div>}
+        {help && <div style={{ fontSize: '13px', color: '#475569', marginTop: '6px' }}>{help}</div>}
     </div>
 );
 
 /** Black or white text, whichever reads better on a colour. */
-export const textOn = (hex) => {
-    const h = (hex || '#0284c7').replace('#', '');
-    if (h.length !== 6) return '#fff';
-    const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
-    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? '#0f172a' : '#fff';
-};
+export const textOn = (hex) => contrastText(hex || '#0369a1');
 
 /** The owner's contact card as clients see it. */
 export const ContactCard = ({ card, accent }) => {
@@ -68,7 +64,7 @@ export const ContactCard = ({ card, accent }) => {
     return (
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', padding: '10px', border: '1px solid #e2e8f0', borderRadius: '10px', background: '#fff' }}>
             {card.photo ? <img src={card.photo} alt="" width="40" height="40" style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
-                : <div aria-hidden="true" style={{ width: 40, height: 40, borderRadius: '50%', background: accent || '#0284c7', color: textOn(accent), display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, flexShrink: 0 }}>{(card.person_name || card.business_name || '?').slice(0, 1).toUpperCase()}</div>}
+                : <div aria-hidden="true" style={{ width: 40, height: 40, borderRadius: '50%', background: accent || '#0369a1', color: textOn(accent), display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, flexShrink: 0 }}>{(card.person_name || card.business_name || '?').slice(0, 1).toUpperCase()}</div>}
             <div style={{ minWidth: 0, fontSize: '12px', color: '#475569', lineHeight: 1.4 }}>
                 <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '13px' }}>{card.person_name || card.business_name}</div>
                 {(card.title || card.business_name) && <div>{[card.title, card.person_name ? card.business_name : ''].filter(Boolean).join(', ')}</div>}
@@ -82,17 +78,17 @@ export const ContactCard = ({ card, accent }) => {
 /** A phone-sized preview of what clients will see. */
 export const PhonePreview = ({ appName, logo, accent, card, workspaceName }) => (
     <div aria-label={__('Preview', 'professional-notebook')} style={{ width: '240px', maxWidth: '100%', margin: '0 auto', border: '8px solid #0f172a', borderRadius: '28px', overflow: 'hidden', background: '#f8fafc', boxShadow: '0 10px 30px -12px rgba(15,23,42,.5)' }}>
-        <div style={{ background: accent || '#0284c7', color: textOn(accent), padding: '14px 12px', display: 'flex', alignItems: 'center', gap: '8px', minHeight: '28px' }}>
+        <div style={{ background: accent || '#0369a1', color: textOn(accent), padding: '14px 12px', display: 'flex', alignItems: 'center', gap: '8px', minHeight: '28px' }}>
             {logo && <img src={logo} alt="" style={{ height: '28px', maxWidth: '70px', objectFit: 'contain', background: '#fff', borderRadius: '6px', padding: '2px' }} />}
             <strong style={{ fontSize: '14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{appName || __('Your notebook', 'professional-notebook')}</strong>
         </div>
         <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px', minHeight: '300px' }}>
             <ContactCard card={card} accent={accent} />
-            <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>{__('Shared with you', 'professional-notebook')}</div>
-            <div style={{ background: accent || '#0284c7', color: textOn(accent), borderRadius: '10px', padding: '12px', minHeight: '56px', display: 'flex', alignItems: 'flex-end', fontWeight: 700, fontSize: '13px' }}>
+            <div style={{ fontSize: '11px', color: '#475569', fontWeight: 600 }}>{__('Shared with you', 'professional-notebook')}</div>
+            <div style={{ background: accent || '#0369a1', color: textOn(accent), borderRadius: '10px', padding: '12px', minHeight: '56px', display: 'flex', alignItems: 'flex-end', fontWeight: 700, fontSize: '13px' }}>
                 {workspaceName || __('Smith home search', 'professional-notebook')}
             </div>
-            <div style={{ border: '2px dashed #cbd5e1', borderRadius: '10px', padding: '12px', color: '#64748b', fontSize: '12px', textAlign: 'center' }}>{__('+ Their own workspaces', 'professional-notebook')}</div>
+            <div style={{ border: '2px dashed #cbd5e1', borderRadius: '10px', padding: '12px', color: '#475569', fontSize: '12px', textAlign: 'center' }}>{__('+ Their own workspaces', 'professional-notebook')}</div>
         </div>
     </div>
 );

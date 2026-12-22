@@ -246,16 +246,16 @@ export const textInsertStyles = `
 .pn-rte-content pre { margin: .6em 0; padding: 10px 14px; border-radius: 8px; background: #0f172a; color: #e2e8f0; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pn-rte-content pre code { font: inherit; background: none; color: inherit; padding: 0; }
 .pn-rte-content :not(pre) > code { font: .92em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
-.pn-rte-content a.pn-note-link { text-decoration: none; background: color-mix(in srgb, var(--pn-accent, #0284c7) 10%, white); border-radius: 6px; padding: 1px 6px; }
+.pn-rte-content a.pn-note-link { text-decoration: none; background: color-mix(in srgb, var(--pn-accent, #0369a1) 10%, white); border-radius: 6px; padding: 1px 6px; }
 .pn-rte-content a.pn-note-link::before { content: '📝 '; }
 .pn-rte-content time.pn-date { display: inline-block; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0 6px; font-size: .95em; white-space: nowrap; }
 .pn-rte-content time.pn-date::before { content: '📅 '; }
-.pn-rte-content time.pn-date[data-rel]:not([data-rel=""])::after { content: ' · ' attr(data-rel); color: #64748b; font-size: .9em; }
+.pn-rte-content time.pn-date[data-rel]:not([data-rel=""])::after { content: ' · ' attr(data-rel); color: #475569; font-size: .9em; }
 .pn-slash { position: absolute; z-index: 45; width: 270px; max-height: 300px; overflow-y: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 16px 36px -12px rgba(15,23,42,.35); padding: 6px; }
 .pn-slash-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: none; background: none; border-radius: 8px; cursor: pointer; color: #0f172a; font: inherit; font-size: 15px; text-align: left; }
 .pn-slash-item.is-active, .pn-slash-item:hover { background: #f1f5f9; }
 .pn-slash-icon { flex: 0 0 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #e2e8f0; border-radius: 7px; background: #fff; font-size: 13px; font-weight: 700; color: #475569; }
-.pn-slash-empty { padding: 8px; color: #64748b; font-size: 14px; }
+.pn-slash-empty { padding: 8px; color: #475569; font-size: 14px; }
 .pn-rte-toolbar.is-phone ~ .pn-slash, .pn-slash.is-phone { position: fixed; left: 8px; right: 8px; width: auto; }
 @media print { .pn-rte-content details { border: none; padding: 0; } .pn-rte-content pre { background: #f1f5f9; color: #0f172a; } }
 `;

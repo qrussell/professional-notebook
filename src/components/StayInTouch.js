@@ -282,7 +282,7 @@ export const stayInTouchStyles = `
 .pn-provided-by a { color: inherit; font-weight: 600; }
 .pn-check-row { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .pn-check-row input { margin-top: 4px; transform: scale(1.15); }
-.pn-check-help { font-size: 13px; color: #64748b; }
+.pn-check-help { font-size: 13px; color: #475569; }
 .pn-alert { padding: 10px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; margin: 0; }
 `;
 

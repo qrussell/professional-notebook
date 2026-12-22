@@ -5,7 +5,7 @@ import { useNav, navigate, goBack, getDirection, level as navLevel, setPendingPa
 import SearchSheet, { SearchButton } from './SearchSheet';
 import UpcomingSheet, { UpcomingButton, useSoonCount, fetchUpcoming } from './UpcomingSheet';
 import { relativeDay } from './TextInserts';
-import { Sheet, ActionMenu, Icon, useIsMobile, roleLabel } from './ui';
+import { Sheet, ActionMenu, Icon, useIsMobile, roleLabel, contrastText, accentVars } from './ui';
 import { ProvidedBy } from './StayInTouch';
 import { TemplateField } from './templateUtils';
 import { lazyComponent } from '../lazy';
@@ -34,14 +34,7 @@ const formatColorForPicker = (hexColor) => {
 };
 
 // Helper function to calculate accessibility contrast dynamically
-const getContrastTextColor = (hexColor) => {
-    const safeHex = formatColorForPicker(hexColor);
-    const r = parseInt(safeHex.slice(1, 3), 16);
-    const g = parseInt(safeHex.slice(3, 5), 16);
-    const b = parseInt(safeHex.slice(5, 7), 16);
-    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return luminance > 0.5 ? '#0f172a' : '#ffffff';
-};
+const getContrastTextColor = (hexColor) => contrastText(formatColorForPicker(hexColor));
 
 // "changed today", "changed 3 days ago" from an ISO time.
 const changedAgo = (iso) => {
@@ -475,7 +468,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
     
     // --- DERIVED UI BITS ---
     const isLightHeader = headerTextColor !== '#ffffff';
-    const themeVars = { '--pn-accent': displayColor, '--pn-accent-text': headerTextColor };
+    const themeVars = accentVars(displayColor);
     const noteCount = (folderId) => items.filter(i => i.parent_id === folderId).length;
     const countLabel = (n) => sprintf(_n('%d note', '%d notes', n, 'professional-notebook'), n);
     const activeNote = activeNoteId ? items.find(i => Number(i.id) === activeNoteId) : null;
@@ -949,7 +942,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
                                     <li key={inv.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '10px 0', borderBottom: '1px solid #f1f5f9' }}>
                                         <div style={{ minWidth: 0 }}>
                                             <div style={{ fontWeight: 600, color: '#334155', wordBreak: 'break-all' }}>{inv.email}</div>
-                                            <div style={{ fontSize: '13px', color: '#64748b' }}>
+                                            <div style={{ fontSize: '13px', color: '#475569' }}>
                                                 {roleLabel(inv.role)} · {inv.status === 'expired' ? __('Expired', 'professional-notebook') : __('Waiting for a reply', 'professional-notebook')}
                                             </div>
                                         </div>
@@ -969,7 +962,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
                                         {user.name}
                                         {user.is_owner && <span style={{ fontSize: '11px', backgroundColor: '#e2e8f0', padding: '2px 8px', borderRadius: '10px', marginLeft: '8px' }}>{roleLabel('owner')}</span>}
                                     </div>
-                                    {user.email && <div style={{ fontSize: '13px', color: '#64748b', wordBreak: 'break-all' }}>{user.email}</div>}
+                                    {user.email && <div style={{ fontSize: '13px', color: '#475569', wordBreak: 'break-all' }}>{user.email}</div>}
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     {canManageUsers ? (
@@ -981,7 +974,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
                                             {['organizer', 'user', 'contributor', 'viewer'].map(r => <option key={r} value={r}>{roleLabel(r)}</option>)}
                                         </select>
                                     ) : (
-                                        <span style={{ fontSize: '12px', backgroundColor: '#e2e8f0', padding: '4px 10px', borderRadius: '999px', color: '#64748b' }}>{roleLabel(user.role)}</span>
+                                        <span style={{ fontSize: '12px', backgroundColor: '#e2e8f0', padding: '4px 10px', borderRadius: '999px', color: '#475569' }}>{roleLabel(user.role)}</span>
                                     )}
                                     {canManageUsers && !user.is_owner && (
                                         <button onClick={() => handleRemoveUser(user.id, user.name)} className="pn-btn pn-btn-danger" style={{ minHeight: '38px', padding: '6px 12px' }}>{__('Remove', 'professional-notebook')}</button>
@@ -997,7 +990,7 @@ const WorkspaceView = ({ workspace, workspaces = [], appName = '', onBack, onWor
             {/* MOVE / COPY NOTE */}
             {actionNote && (
                 <Sheet title={actionNote.type === 'copy' ? __('Copy Note', 'professional-notebook') : __('Move Note', 'professional-notebook')} onClose={() => setActionNote(null)}>
-                    <p style={{ margin: '0 0 12px', color: '#64748b', fontSize: '14px' }}>{__('Select destination folder:', 'professional-notebook')}</p>
+                    <p style={{ margin: '0 0 12px', color: '#475569', fontSize: '14px' }}>{__('Select destination folder:', 'professional-notebook')}</p>
                     <div className="pn-list" style={{ maxHeight: '50vh', overflowY: 'auto', gap: '8px' }}>
                         {folders.filter(f => actionNote.type === 'copy' || f.id !== selectedFolder?.id).map(f => (
                             <button type="button" key={f.id} className="pn-row" style={{ minHeight: '54px' }} onClick={() => submitNoteAction(f.id)}>

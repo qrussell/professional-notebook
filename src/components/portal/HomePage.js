@@ -27,7 +27,7 @@ const HomePage = ({ me }) => {
                 <div className="pn-setup-box" style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px', marginBottom: '18px', background: '#fff' }}>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', flexWrap: 'wrap', marginBottom: '8px' }}>
                         <h3 style={{ margin: 0 }}>{__('Finish setting up', 'professional-notebook')}</h3>
-                        <span className="pn-setup-count" style={{ fontSize: '14px', color: '#64748b' }}>{sprintf(
+                        <span className="pn-setup-count" style={{ fontSize: '14px', color: '#475569' }}>{sprintf(
                             /* translators: 1: steps done, 2: all steps */
                             __('%1$d of %2$d done', 'professional-notebook'), done, steps.length)}</span>
                     </div>
@@ -37,7 +37,7 @@ const HomePage = ({ me }) => {
                                 <span aria-hidden="true" style={{ width: '20px', height: '20px', borderRadius: '50%', flex: 'none', display: 'grid', placeItems: 'center', fontSize: '12px', fontWeight: 700,
                                     background: v === 'done' ? 'var(--pn-accent)' : '#fff', color: 'var(--pn-accent-text)', border: v === 'done' ? 'none' : '2px solid #cbd5e1' }}>{v === 'done' ? '✓' : ''}</span>
                                 {v === 'done' ? (
-                                    <span style={{ color: '#64748b' }}><span className="screen-reader-text pn-sr">{__('Done:', 'professional-notebook')} </span>{stepLabel(s)}</span>
+                                    <span style={{ color: '#475569' }}><span className="screen-reader-text pn-sr">{__('Done:', 'professional-notebook')} </span>{stepLabel(s)}</span>
                                 ) : (
                                     <button type="button" className="pn-link-btn" onClick={() => navigate({ portal: stepPage[s] })}
                                         style={{ background: 'none', border: 0, padding: 0, color: 'var(--pn-accent)', fontWeight: 600, cursor: 'pointer', textAlign: 'left', font: 'inherit' }}>
@@ -54,7 +54,7 @@ const HomePage = ({ me }) => {
                 {(summary ? summary.counts : [0, 1, 2]).map((c, i) => summary ? (
                     <div key={c.key || i} style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '14px', background: '#fff' }}>
                         <div style={{ fontSize: '28px', fontWeight: 800, color: '#0f172a' }}>{c.value}</div>
-                        <div style={{ fontSize: '13px', color: '#64748b' }}>{c.label}</div>
+                        <div style={{ fontSize: '13px', color: '#475569' }}>{c.label}</div>
                     </div>
                 ) : <div key={i} className="pn-skeleton" style={{ height: '84px' }} />)}
             </div>

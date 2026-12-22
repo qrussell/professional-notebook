@@ -64,7 +64,7 @@ export const OfflineDialog = ({ onClose }) => {
                     <span aria-hidden="true">📱</span>
                     <p style={{ margin: 0 }}>{offline.noticeText()}</p>
                 </div>
-                <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.5 }}>
+                <p style={{ fontSize: '13px', color: '#475569', lineHeight: 1.5 }}>
                     {__('The local copy is deleted when you log out or turn this off. Changes that have not synced yet are lost if you log out while offline.', 'professional-notebook')}
                 </p>
                 {status.active ? (
@@ -141,7 +141,7 @@ export const offlineStyles = `
     .pronb-offline-btn { background: #e2e8f0; color: #0f172a; border: none; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: bold; }
     .pronb-offline-card { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; color: #0c4a6e; }
     .pronb-offline-card p { margin: 6px 0 10px; font-size: 14px; line-height: 1.5; }
-    .pronb-offline-primary { background: #0284c7; color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-weight: bold; cursor: pointer; }
+    .pronb-offline-primary { background: #0369a1; color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-weight: bold; cursor: pointer; }
     .pronb-offline-secondary { background: #fff; color: #475569; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
     .pronb-offline-primary:disabled, .pronb-offline-secondary:disabled { opacity: .6; cursor: default; }
     .pronb-offline-notice { display: flex; gap: 10px; align-items: flex-start; background: #fffbeb; border: 1px solid #fde68a; color: #78350f; border-radius: 8px; padding: 12px; font-size: 14px; line-height: 1.5; }

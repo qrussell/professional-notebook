@@ -13,7 +13,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { InviteLink, JoinWithCode } from './Invite';
 import { WorkspaceLogo, MAX_PINNED } from './WorkspaceCard';
 
-const COLORS = ['#0284c7', '#0f766e', '#7c3aed', '#db2777', '#ea580c', '#334155'];
+const COLORS = ['#0369a1', '#0f766e', '#7c3aed', '#db2777', '#ea580c', '#334155'];
 const EMOJI = ['🏠', '👨‍👩‍👧‍👦', '💼', '❤️', '⭐', '🌳', '📚', '✈️'];
 // Ticked at the start: the notes most households want first.
 const SUGGESTED = ['builtin-emergency-info', 'builtin-wifi-utilities', 'builtin-grocery-list'];
