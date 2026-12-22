@@ -47,7 +47,7 @@ Full steps: [docs/RELEASING.md](docs/RELEASING.md). Summary:
 - Version numbers: patch (`1.0.x`) for fix-mostly releases and small features, minor (`1.x.0`) for real feature releases. Ask Quentin if unsure.
 - WordPress.org: `bin/build-zip.sh --wporg` builds `dist/wporg/professional-notebook.zip` without the GitHub updater. Run Plugin Check on it (0 errors expected). Not submitted yet; Quentin uploads it himself at wordpress.org/plugins/developers/add/. Once listed, keep GitHub and WordPress.org versions in sync.
 
-Plugin header conventions (Quentin's standard): `Author: Cielo Cloud Plugins` (two words), `Author URI: https://cielocloud.org/`, `Plugin URI:` the plugin's own site (currently `https://professional-notebook.cielocloud.org/`, not live yet); keep the two URIs different. `Contributors: qrussell` in readme.txt. Prefix must stay 4+ characters (`pronb_`).
+Plugin header conventions (Quentin's standard): `Author: Cielo Cloud Plugins` (two words), `Author URI: https://cielocloud.org/`, `Plugin URI:` the plugin's own site (currently `https://pro-notebook.cielocloud.org/`, not live yet); keep the two URIs different. `Contributors: qrussell` in readme.txt. Prefix must stay 4+ characters (`pronb_`).
 
 ## Code map
 
@@ -99,7 +99,7 @@ Plugin header conventions (Quentin's standard): `Author: Cielo Cloud Plugins` (t
 | `starter-kit.json` | Folders, notes and templates cloned into new workspaces (still Family Notebook's family content). |
 | `bin/build-zip.sh`, `build-zip.ps1` | Release zip (Linux / Windows). `bin/release-notes.sh` prints a CHANGELOG section. |
 | `tests/site/` | Throwaway WordPress and tests (below). Not shipped. |
-| `docs/index.html` | Showcase site on GitHub Pages (`main` /docs, domain in `docs/CNAME`: professional-notebook.cielocloud.org), built to the github-pages-showcase skill: one self-contained page, class prefix `pns-`, theme key `pns-theme`. The version is `<html data-version>`; `bin/check-docs-version.sh` (CI job `docs-version`) fails when it names an untagged version and warns when a newer tag exists. Update it in its own MR after each tag. The license key page link is `<html data-license-url>` plus the plain `href` of each `.js-license-link` (change all three together; not final until the license server is live). Everything in `docs/` is public once Pages is on. |
+| `docs/index.html` | Showcase site on GitHub Pages (`main` /docs, domain in `docs/CNAME`: pro-notebook.cielocloud.org), built to the github-pages-showcase skill: one self-contained page, class prefix `pns-`, theme key `pns-theme`. The version is `<html data-version>`; `bin/check-docs-version.sh` (CI job `docs-version`) fails when it names an untagged version and warns when a newer tag exists. Update it in its own MR after each tag. The license key page link is `<html data-license-url>` plus the plain `href` of each `.js-license-link` (change all three together; not final until the license server is live). Everything in `docs/` is public once Pages is on. |
 
 ### Data (data version 2)
 
