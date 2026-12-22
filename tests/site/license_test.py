@@ -62,11 +62,11 @@ php("delete_option('pronb_license'); delete_site_transient('update_plugins'); de
 admin = login('admin', 'admin-pass-123')
 page = admin.get(SETTINGS).text
 check('the settings page has the License box', 'id="pronb-license"' in page and 'License key' in page, '')
-check('it links to the key page and to GitHub issues', 'professional-notebook.cielocloud.org/#license' in page and 'github.com/qrussell/professional-notebook/issues' in page, '')
+check('it links to the key page and to GitHub issues', 'pro-notebook.cielocloud.org/#license' in page and 'github.com/qrussell/professional-notebook/issues' in page, '')
 check('it says which site address is sent', 'localhost:8099' in page, '')
 check('it shows the license terms (sole discretion, a year\'s notice)', 'sole discretion' in page and 'one year' in page.replace('&#039;', "'"), '')
 check('the Plugins row offers "Add license for updates"', 'Add license for updates' in admin.get(SITE + '/wp-admin/plugins.php').text, '')
-check('the plugin header names its own update address', 'Update URI:        https://professional-notebook.cielocloud.org/' in open(ROOT + '/site/wp-content/plugins/professional-notebook/professional-notebook.php').read(), '')
+check('the plugin header names its own update address', 'Update URI:        https://pro-notebook.cielocloud.org/' in open(ROOT + '/site/wp-content/plugins/professional-notebook/professional-notebook.php').read(), '')
 # Without a license: only a keyless update call, and the store decides what such sites get.
 KEYLESS = lambda e: e['_action'] == 'update' and e['license_key'] == '' and e['email'] == '' and set(e) - {'_action', '_type', '_host'} == {'license_key', 'email', 'domain', 'plugin', 'version'}
 # WordPress's own update check may run while wp-admin pages load (when api.wordpress.org answers).
