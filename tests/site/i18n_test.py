@@ -27,11 +27,29 @@ check('Domain Path header', php("echo get_plugin_data(WP_PLUGIN_DIR.'/profession
 
 mo = PLUGIN + '/languages/professional-notebook-fr_FR.l10n.php'
 open(mo, 'w').write("<?php return ['messages' => ['Trash' => 'Corbeille'], 'domain' => 'professional-notebook', 'language' => 'fr_FR'];")
+# WordPress before 6.5 reads only .mo files: write the same translation as a tiny .mo too.
+mo2 = PLUGIN + '/languages/professional-notebook-fr_FR.mo'
+def write_mo(path, pairs):
+    import struct
+    keys = sorted(pairs)
+    ids = b''.join(k.encode() + b'\0' for k in keys)
+    strs = b''.join(pairs[k].encode() + b'\0' for k in keys)
+    n = len(keys); ko = 28; vo = ko + n * 8; data = vo + n * 8
+    kt, vt, off = [], [], 0
+    for k in keys:
+        kt.append((len(k.encode()), data + off)); off += len(k.encode()) + 1
+    for k in keys:
+        vt.append((len(pairs[k].encode()), data + off)); off += len(pairs[k].encode()) + 1
+    out = struct.pack('<7I', 0x950412de, 0, n, ko, vo, 0, data)  # empty hash table right after the tables (WordPress checks its address)
+    out += b''.join(struct.pack('<2I', *t) for t in kt) + b''.join(struct.pack('<2I', *t) for t in vt) + ids + strs
+    open(path, 'wb').write(out)
+write_mo(mo2, {'Trash': 'Corbeille'})
 try:
     out = php("unload_textdomain('professional-notebook'); add_filter('locale', function(){ return 'fr_FR'; }); pronb_load_textdomain(); echo __('Trash', 'professional-notebook');")
     check('a translation in the plugin\'s languages folder is used', out == 'Corbeille', out)
 finally:
     os.remove(mo)
+    os.remove(mo2)
 
 src = open(REPO + '/professional-notebook.php').read()
 check('network activation is refused on Multisite', "is_multisite() && $network_wide" in src and 'wp_die' in src[src.index('function pronb_plugin_activation'):src.index('function pronb_plugin_activation') + 900])
