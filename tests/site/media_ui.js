@@ -43,7 +43,7 @@ const png = (w, h) => {
   check('the lightbox opens', await p.locator('.pn-lightbox-stage img').count() === 1);
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   await p.getByRole('button', { name: '+ Add Block' }).click(); await p.locator('.pn-add-tile', { hasText: 'Files' }).click();
-  await p.locator('.pn-org-block input[type="file"]:not([accept="image/*"])').last().setInputFiles('/tmp/pn-doc.pdf'); await p.waitForTimeout(3000);
+  await p.locator('.pn-org-block input[type="file"]:not([accept="image/*"])').last().setInputFiles('/tmp/pn-doc.pdf'); await p.locator('.pn-file', { hasText: 'pn-doc.pdf' }).first().waitFor({ timeout: 20000 }).catch(() => {});
   check('the PDF shows in the Files block', (await p.locator('.pn-file').allInnerTexts()).some(t => t.includes('pn-doc.pdf')));
   await p.waitForTimeout(2500);
   const usage = await api(`/media/usage?workspace_id=${ws.id}`);
