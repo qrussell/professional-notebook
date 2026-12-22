@@ -145,13 +145,13 @@ const App = () => {
         if (!loading && nav.ws && !activeWorkspace) navigate({}, { replace: true });
     }, [loading, nav.ws, activeWorkspace]);
 
-    // Keep the sticky app bar below the WordPress admin bar / installed-app header.
+    // Keep the sticky app bar below the WordPress admin bar / the installed app's status bar.
     useEffect(() => {
         const update = () => {
             let top = 0;
             const bar = document.getElementById('wpadminbar');
             if (bar && window.getComputedStyle(bar).position === 'fixed') top += bar.offsetHeight;
-            const native = document.querySelector('.pn-native-app-header');
+            const native = document.querySelector('.pn-status-strip');
             if (native) {
                 const cs = window.getComputedStyle(native);
                 if (cs.display !== 'none' && (cs.position === 'sticky' || cs.position === 'fixed')) top += native.offsetHeight;
@@ -172,6 +172,16 @@ const App = () => {
         return () => window.removeEventListener('resize', update);
     }, []);
 
+    // The phone's status bar takes the colour of the bar below it: the workspace's or the brand's.
+    const barColor = (activeWorkspace && activeWorkspace.color) || (me && me.brand && me.brand.accent) || '#0f172a';
+    useEffect(() => {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = barColor;
+        // iPhones write the time and battery in white over the strip, so keep it dark under a light bar.
+        const strip = document.querySelector('.pn-status-strip');
+        if (strip) strip.style.backgroundColor = textOn(barColor) === '#fff' ? barColor : '#0f172a';
+    }, [barColor]);
+
     const handleCreateWorkspace = (name, color, kind = 'personal', extra = {}) => {
         return apiFetch({
             path: '/professional-notebook/v1/workspaces/create',
@@ -186,7 +196,7 @@ const App = () => {
     };
 
     return (
-        <div className="pn-app-container" ref={containerRef} style={me && me.brand && me.brand.accent ? { '--pn-accent': me.brand.accent, '--pn-accent-text': textOn(me.brand.accent) } : undefined}>
+        <div className="pn-app-container" ref={containerRef} style={{ '--pn-bar': barColor, '--pn-bar-text': textOn(barColor), ...(me && me.brand && me.brand.accent ? { '--pn-accent': me.brand.accent, '--pn-accent-text': textOn(me.brand.accent) } : {}) }}>
             {/* RESPONSIVE CSS ENGINE: Maximize space up to 1080px */}
             <style>{`
                 .pn-app-container {
