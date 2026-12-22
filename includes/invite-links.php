@@ -136,7 +136,7 @@ function pronb_api_get_invite( $request ) {
 	}
 	$role = pronb_join_role( $ws );
 	if ( '' === $role ) {
-		return rest_ensure_response( array( 'enabled' => false, 'code' => '', 'link' => '', 'role' => 'viewer' ) );
+		return rest_ensure_response( array( 'enabled' => false, 'code' => '', 'link' => '', 'role' => pronb_default_invite_role( $ws ) ) );
 	}
 	$code = pronb_workspace_join_code( $ws );
 	return rest_ensure_response(
@@ -166,8 +166,8 @@ function pronb_api_save_invite( $request ) {
 		if ( $limit ) {
 			return $limit;
 		}
-		$role         = $params['role'] ?? ( $was_on ? $links[ $ws ] : 'viewer' );
-		$links[ $ws ] = in_array( $role, pronb_join_roles_allowed(), true ) ? $role : 'viewer';
+		$role         = $params['role'] ?? ( $was_on ? $links[ $ws ] : pronb_default_invite_role( $ws ) );
+		$links[ $ws ] = in_array( $role, pronb_join_roles_allowed(), true ) ? $role : pronb_default_invite_role( $ws );
 		if ( ! $was_on ) {
 			pronb_new_join_code( $ws );
 		}

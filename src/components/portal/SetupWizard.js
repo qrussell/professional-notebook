@@ -38,7 +38,7 @@ const SetupWizard = ({ me, onChanged }) => {
     const [workspaces, setWorkspaces] = useState([]);
     const [inviteWs, setInviteWs] = useState('');
     const [emails, setEmails] = useState('');
-    const [inviteRole, setInviteRole] = useState('viewer');
+    const [inviteRole, setInviteRole] = useState('contributor');
     const [inviteResult, setInviteResult] = useState(null);
 
     useEffect(() => {
@@ -203,7 +203,7 @@ const SetupWizard = ({ me, onChanged }) => {
                     <label className="pn-label" htmlFor="pn-wiz-role">{__('They can', 'professional-notebook')}</label>
                     <select id="pn-wiz-role" className="pn-input" value={inviteRole} onChange={e => setInviteRole(e.target.value)}>
                         <option value="viewer">{__('View only (Viewer)', 'professional-notebook')}</option>
-                        <option value="contributor">{__('View and tick checklists (Contributor)', 'professional-notebook')}</option>
+                        <option value="contributor">{__('Tick checklists and comment (Contributor)', 'professional-notebook')}</option>
                     </select>
                 </div>
                 <p style={{ fontSize: '13px', color: '#64748b' }}>{__('Each person gets an email with a link that works once and expires in 14 days.', 'professional-notebook')}</p>

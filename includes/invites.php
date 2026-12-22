@@ -22,6 +22,15 @@ function pronb_invite_roles() {
 	return array( 'organizer', 'user', 'contributor', 'viewer' );
 }
 
+/**
+ * The role an invitation or invite link gives when none is chosen: Contributor in shared
+ * workspaces (clients can tick and comment, a reason to come back), Viewer elsewhere.
+ */
+function pronb_default_invite_role( $workspace_id ) {
+	$state = pronb_workspace_state( $workspace_id );
+	return ( $state && 'shared' === $state['kind'] ) ? 'contributor' : 'viewer';
+}
+
 function pronb_invites_table() {
 	global $wpdb;
 	return $wpdb->prefix . 'pronb_invites';
@@ -455,7 +464,7 @@ function pronb_api_portal_create_invites( $request ) {
 	$p      = $request->get_json_params();
 	$emails = pronb_parse_emails( $p['emails'] ?? array() );
 	$ws_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) ( $p['workspace_ids'] ?? array() ) ) ) ) );
-	$role   = sanitize_key( $p['role'] ?? 'viewer' );
+	$role   = sanitize_key( $p['role'] ?? 'contributor' ); // Clients join shared workspaces as Contributors unless the owner picks Viewer.
 
 	if ( ! $emails ) {
 		return new WP_Error( 'invalid', __( 'Please enter at least one valid email address.', 'professional-notebook' ), array( 'status' => 400 ) );
