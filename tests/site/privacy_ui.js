@@ -21,7 +21,8 @@ const php = (code) => { fs.writeFileSync('/tmp/pronb-privacy-ui.php', `<?php $_S
   check('Account shows Your data with both buttons', await c.getByRole('button', { name: 'Download my data' }).count() === 1 && await c.getByRole('button', { name: 'Delete my account' }).count() === 1);
   const [dl] = await Promise.all([c.waitForEvent('download', { timeout: 20000 }), c.getByRole('button', { name: 'Download my data' }).click()]);
   const head = fs.readFileSync(await dl.path()).subarray(0, 2).toString();
-  check('Download my data saves a zip', /^my-notebook-data-.*\.zip$/.test(dl.suggestedFilename()) && head === 'PK');
+  // Where PHP has no zip extension (CI's images) the download is data.json alone.
+  check('Download my data saves a zip (or data.json without ZipArchive)', (/^my-notebook-data-.*\.zip$/.test(dl.suggestedFilename()) && head === 'PK') || (/^my-notebook-data-.*\.json$/.test(dl.suggestedFilename()) && head.startsWith('{')));
   await c.getByRole('button', { name: 'Delete my account' }).click();
   check('Delete my account explains the email step first', await c.getByText('Your account is deleted only after you open it and confirm', { exact: false }).count() === 1);
   await c.getByRole('button', { name: 'Email me the link' }).click();

@@ -427,7 +427,7 @@ function pronb_api_portal_activity( $request ) {
 		global $wpdb;
 		$ids = array_keys( $workspaces );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the plugin's own table; placeholders only.
-		$uids = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT user_id FROM ' . pronb_activity_table() . ' WHERE workspace_id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', $ids ) );
+		$uids = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT user_id FROM %i WHERE workspace_id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', array_merge( array( pronb_activity_table() ), $ids ) ) );
 		foreach ( $uids as $uid ) {
 			$name = pronb_activity_person( $uid );
 			if ( '' !== $name ) {
