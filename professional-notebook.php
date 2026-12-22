@@ -346,6 +346,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/invite-links.php';
 require_once PRONB_PLUGIN_DIR . 'includes/workspace-card.php';
 require_once PRONB_PLUGIN_DIR . 'includes/media.php';
 require_once PRONB_PLUGIN_DIR . 'includes/trash.php';
+require_once PRONB_PLUGIN_DIR . 'includes/backup.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -1127,7 +1128,7 @@ function pronb_render_admin_settings() {
     if ( ! current_user_can( 'manage_options' ) ) return;
     
     global $wpdb;
-    $workspaces = $wpdb->get_results("SELECT id, workspace_name FROM {$wpdb->prefix}pronb_workspaces ORDER BY workspace_name ASC");
+    $workspaces = $wpdb->get_results("SELECT id, workspace_name FROM {$wpdb->prefix}pronb_workspaces WHERE kind <> 'trash' ORDER BY workspace_name ASC");
     $starter_ws = get_option('pronb_starter_workspace_id', 0);
     ?>
     <div class="wrap">
@@ -1305,7 +1306,7 @@ function pronb_render_admin_settings() {
         echo sprintf(esc_html__('Use these tools to backup your Professional Notebook data or migrate it to a completely different WordPress website. %s', 'professional-notebook'), '<em>' . esc_html__('Note: Standard WordPress migration plugins (like UpdraftPlus) will already include this data automatically.', 'professional-notebook') . '</em>'); ?></p>
         
         <?php if (isset($_GET['import']) && $_GET['import'] === 'success'): // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks which notice to show. ?>
-            <div class="notice notice-success is-dismissible"><p><strong><?php esc_html_e('Success!', 'professional-notebook'); ?></strong> <?php esc_html_e('App data successfully imported. You are now the Owner of all imported workspaces.', 'professional-notebook'); ?></p></div>
+            <div class="notice notice-success is-dismissible"><p><strong><?php esc_html_e('Success!', 'professional-notebook'); ?></strong> <?php esc_html_e('App data imported. People whose email has an account on this site keep their places; shared workspaces belong to the notebook owner, the others to their owner from the backup or to you.', 'professional-notebook'); ?></p></div>
         <?php endif; ?>
 
         <table class="form-table">
@@ -1333,10 +1334,13 @@ function pronb_render_admin_settings() {
                         </div>
 
 
+                        <label style="display:block; margin-bottom:5px;"><input type="checkbox" name="pronb_export_files" value="1" checked> <?php esc_html_e('Include photos and files', 'professional-notebook'); ?></label>
+                        <label style="display:block; margin-bottom:15px;"><input type="checkbox" name="pronb_export_settings" value="1" checked> <?php esc_html_e('Include settings (branding, business profile, email texts, limits)', 'professional-notebook'); ?></label>
+
                         <button type="submit" class="button button-primary" style="background: #10b981; border-color: #059669;">
                             <?php esc_html_e('Download Backup (.json)', 'professional-notebook'); ?>
                         </button>
-                        <p class="description"><?php esc_html_e('Downloads a backup of the selected Workspaces, including their Folders, Notes, and Templates.', 'professional-notebook'); ?></p>
+                        <p class="description"><?php esc_html_e('Downloads a backup of the selected workspaces: folders, notes, templates, comments, workspace cards and pictures, and (if ticked) private photos and files and the notebook settings. With photos and files the backup can be large. It holds your clients\' data: keep it somewhere safe.', 'professional-notebook'); ?></p>
                     </form>
                     </td>
             </tr>
@@ -1348,6 +1352,7 @@ function pronb_render_admin_settings() {
                         <?php wp_nonce_field('pronb_import_nonce'); ?>
                         
                         <input type="file" name="pronb_import_file" accept=".json" required />
+                        <label style="display:block; margin:8px 0;"><input type="checkbox" name="pronb_import_settings" value="1"> <?php esc_html_e('Also restore the settings in the backup (replaces this site\'s branding, business profile, email texts and limits)', 'professional-notebook'); ?></label>
                         <button type="submit" class="button button-secondary"><?php esc_html_e('Upload & Import', 'professional-notebook'); ?></button>
                         <p class="description"><?php
                         /* translators: %s: the word "Important:" in bold */
@@ -2077,7 +2082,7 @@ function pronb_export_app_data() {
         'version' => '1.0.0',
         'export_date' => current_time('mysql'),
         // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $ws_placeholders is a list of %d placeholders.
-        'workspaces' => $wpdb->get_results($wpdb->prepare("SELECT id, workspace_name, theme_color, join_code FROM {$wpdb->prefix}pronb_workspaces WHERE id IN ($ws_placeholders)", ...$selected_ws), ARRAY_A),
+        'workspaces' => $wpdb->get_results($wpdb->prepare("SELECT id, workspace_name, theme_color FROM {$wpdb->prefix}pronb_workspaces WHERE kind <> 'trash' AND id IN ($ws_placeholders)", ...$selected_ws), ARRAY_A),
         'members' => $wpdb->get_results($wpdb->prepare("SELECT m.workspace_id, m.app_role, u.user_email FROM {$wpdb->prefix}pronb_workspace_members m INNER JOIN {$wpdb->users} u ON m.user_id = u.ID WHERE m.workspace_id IN ($ws_placeholders)", ...$selected_ws), ARRAY_A),
         // phpcs:enable
         'cards' => [],
@@ -2116,6 +2121,10 @@ function pronb_export_app_data() {
         $data['templates'][] = ['title' => $t->post_title, 'kind' => pronb_template_kind( $t->ID ), 'info' => pronb_template_info( $t->ID ), 'content' => $t->post_content, 'workspace_id' => get_post_meta($t->ID, '_pronb_workspace_id', true)];
     }
 
+    // Version 2 (includes/backup.php): kind, archived, pictures, comments, files, settings.
+    $data = pronb_backup_export_extras( $data, $selected_ws, ! empty( $_POST['pronb_export_files'] ), ! empty( $_POST['pronb_export_settings'] ) );
+
+    nocache_headers();
     header('Content-Type: application/json');
     header('Content-Disposition: attachment; filename="professional-notebook-backup-' . gmdate('Y-m-d') . '.json"');
     echo wp_json_encode($data);
@@ -2146,7 +2155,7 @@ function pronb_import_app_data() {
                 'theme_color'    => sanitize_text_field($ws['theme_color']),
                 'join_code'      => pronb_generate_join_code(),
                 'created_by'     => $current_user_id
-            ]);
+            ] + pronb_backup_workspace_columns( $ws ));
             $workspace_map[$ws['id']] = $wpdb->insert_id;
         }
     }
@@ -2169,7 +2178,10 @@ function pronb_import_app_data() {
     foreach($workspace_map as $old_id => $new_id) {
         $has_owner = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id = %d AND app_role = 'owner'", $new_id));
         if ($has_owner == 0) {
-            $wpdb->insert($wpdb->prefix . 'pronb_workspace_members', ['workspace_id' => $new_id, 'user_id' => $current_user_id, 'app_role' => 'owner']);
+            // Shared workspaces belong to the notebook owner (when there is one); others to whoever imports.
+            $row = pronb_get_workspace_row( $new_id );
+            $owner_id = ( $row && 'shared' === $row->kind && pronb_notebook_owner_id() ) ? pronb_notebook_owner_id() : $current_user_id;
+            $wpdb->insert($wpdb->prefix . 'pronb_workspace_members', ['workspace_id' => $new_id, 'user_id' => $owner_id, 'app_role' => 'owner']);
         }
     }
 
@@ -2205,7 +2217,9 @@ function pronb_import_app_data() {
         }
     }
 
-    wp_safe_redirect(admin_url('admin.php?page=professional-notebook&import=success')); exit;
+    $extras = pronb_backup_import_extras( $data, $workspace_map, $note_map, ! empty( $_POST['pronb_import_settings'] ) );
+
+    wp_safe_redirect(admin_url('admin.php?page=professional-notebook&import=success&files=' . (int) $extras['media'] . '&comments=' . (int) $extras['comments'])); exit;
 }
 
 
@@ -2219,7 +2233,7 @@ function pronb_template_meta_box_html($post) {
     $current_ws = get_post_meta($post->ID, '_pronb_workspace_id', true);
     if ($current_ws === '') $current_ws = 0; 
     
-    $workspaces = $wpdb->get_results("SELECT id, workspace_name FROM {$wpdb->prefix}pronb_workspaces ORDER BY workspace_name ASC");
+    $workspaces = $wpdb->get_results("SELECT id, workspace_name FROM {$wpdb->prefix}pronb_workspaces WHERE kind <> 'trash' ORDER BY workspace_name ASC");
 
     echo '<label for="pronb_workspace_id" style="font-weight:bold;">' . esc_html__('Assign to Workspace:', 'professional-notebook') . '</label>';
     echo '<select name="pronb_workspace_id" id="pronb_workspace_id" style="width:100%; margin-top:10px;">';
