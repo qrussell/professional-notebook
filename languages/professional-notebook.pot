@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T20:07:18+00:00\n"
+"POT-Creation-Date: 2026-12-22T23:29:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: professional-notebook\n"
@@ -3810,6 +3810,14 @@ msgid "Install the app"
 msgstr ""
 
 #: build/index.js:2
+msgid "You are using the installed app."
+msgstr ""
+
+#: build/index.js:2
+msgid "No icon on your home screen? Find the app in your phone's list of apps, then press and hold it and drag it to the home screen."
+msgstr ""
+
+#: build/index.js:2
 #: build/portal.aedd56ef.js:7
 msgid "Could not save. Please try again."
 msgstr ""
@@ -5030,7 +5038,7 @@ msgid "Install %s"
 msgstr ""
 
 #: build/index.js:22
-msgid "Install this application on your home screen for a full-screen, native app experience."
+msgid "Install this application to open it like any other app, in its own window without the browser around it."
 msgstr ""
 
 #: build/index.js:22
@@ -5043,6 +5051,22 @@ msgstr ""
 
 #: build/index.js:22
 msgid "Already installed? Open it from your home screen or your list of apps."
+msgstr ""
+
+#: build/index.js:22
+msgid "In Safari, open the File menu and choose Add to Dock."
+msgstr ""
+
+#: build/index.js:22
+msgid "Click the install icon at the right end of the address bar."
+msgstr ""
+
+#: build/index.js:22
+msgid "No icon? Open the browser's menu (⋮ or …) and look for Install. In Chrome it is under Cast, save, and share."
+msgstr ""
+
+#: build/index.js:22
+msgid "Already installed? Open it from your computer's list of apps."
 msgstr ""
 
 #: build/index.js:22

@@ -3,9 +3,10 @@
  *
  * Chrome and Edge offer an install prompt (beforeinstallprompt), caught here as soon as the
  * app loads so it is not missed. iPhones and iPads have no prompt: the app shows how to use
- * Share > Add to Home Screen instead. Android phones can always install from the browser's
- * menu, so when no prompt came (Chrome holds it back after a dismissal, other browsers have
- * none) the app shows those steps.
+ * Share > Add to Home Screen instead. Android phones and computers can install from the
+ * browser's own menu, so when no prompt came (Chrome holds it back after a dismissal or while
+ * the app is installed, other browsers have none) the app shows those steps. Install is never
+ * silently missing: only the installed app itself has no button, and Account says so.
  *
  * The Install button is shown prominently on the first visit only; after that it lives in
  * the Account sheet.
@@ -32,10 +33,13 @@ export const isIos = () => /iphone|ipad|ipod/.test(window.navigator.userAgent.to
 
 export const isAndroid = () => /android/i.test(window.navigator.userAgent);
 
+// Safari on a Mac (Chrome, Edge and Firefox name themselves too).
+export const isSafari = () => /macintosh.*safari/i.test(window.navigator.userAgent) && !/chrom|edg|firefox/i.test(window.navigator.userAgent);
+
 export const isStandalone = () => !!(window.navigator.standalone)
     || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 
-/** 'prompt' (the browser can install), 'ios' or 'android' (show the steps) or '' (nothing to offer). */
+/** 'prompt' (the browser can install), 'ios', 'android', 'safari' or 'desktop' (show the steps) or '' (this is the installed app). */
 export const useInstall = () => {
     const [prompt, setPrompt] = useState(deferred);
     useEffect(() => {
@@ -46,7 +50,8 @@ export const useInstall = () => {
     if (isStandalone()) return '';
     if (prompt) return 'prompt';
     if (isIos()) return 'ios';
-    return isAndroid() ? 'android' : '';
+    if (isAndroid()) return 'android';
+    return isSafari() ? 'safari' : 'desktop';
 };
 
 /** Shows the browser's install prompt. Resolves true when the person installed the app. */
