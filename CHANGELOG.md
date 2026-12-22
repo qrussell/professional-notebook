@@ -4,6 +4,34 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
+## 1.0.0-beta.5 (2026-12-22)
+
+The fifth beta of 1.0.0: hardening. Sign-in protection plugins work on the app's sign-in card, clients' own workspaces have limits, deleting the plugin no longer deletes the notebook, and a few quieter security fixes. Like the earlier betas, it is published on GitLab and GitHub only.
+
+### New
+
+- **CAPTCHA and sign-in protection plugins work on the app's sign-in card.** Plugins such as Simple Cloudflare Turnstile, Advanced Google reCAPTCHA and limit-login plugins now add their box and checks to the notebook's own sign-in card, not only to wp-login.php. A wrong password brings people back to the card with a message.
+- **Limits for clients' own workspaces.** On the portal Members page the owner can set how many workspaces each client may create (10), how many invitations they may send a day (50), how much storage their workspaces may use (1 GB), or turn their invitations off. The business's own staff are never limited.
+- **Works behind Cloudflare and other proxies.** A new setting tells the plugin which visitor address to trust, so sign-in and invitation limits count each person, not the proxy.
+- **Deleting the plugin keeps the notebook.** Deleting Professional Notebook from the Plugins screen now keeps every workspace, note and file, so a reinstall loses nothing. To remove everything, tick **Delete all notebook data too** in Settings first.
+
+### Security
+
+- **The notebook can't be shown inside another site's frame.** The app page refuses to be embedded by other websites (clickjacking).
+- **Private files are checked every time.** Photos and files are no longer kept in the browser's cache for 7 days, so someone removed from a workspace can't keep opening them.
+- **Invitations that could not be emailed say so.** When the site can't send email, the invitation shows its link to copy and send yourself, instead of looking sent.
+- **Only the invited person can accept an invitation to a shared workspace.** A forwarded invitation no longer lets someone else join.
+- **Invitation emails for clients' own workspaces have a fixed subject**, so they can't be used to send spam in the business's name.
+
+### Under the hood
+
+- **New address for the plugin's site:** https://pro-notebook.cielocloud.org/ . The plugin's links and the **Get a key** link in the License box point there.
+
+### Upgrading
+
+- Install this beta from its zip, as before. Client limits start on with the values above: check them on the portal Members page.
+- If the site is behind Cloudflare or another proxy, choose it under Settings > Professional Notebook > Visitor address.
+
 ## 1.0.0-beta.4 (2026-12-21)
 
 The fourth beta of 1.0.0: built for phones first, faster to open, and safer when people's roles change. Like the earlier betas, it is published on GitLab and GitHub only. Install it from the zip: sites on a beta are not offered later betas automatically.
