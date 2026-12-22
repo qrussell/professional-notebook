@@ -35,7 +35,7 @@ class PRONB_Update_Details {
 	const SLUG = 'professional-notebook';
 
 	/** Plugin homepage, shown as "Plugin Homepage". */
-	const HOMEPAGE = 'https://professional-notebook.cielocloud.org/';
+	const HOMEPAGE = 'https://pro-notebook.cielocloud.org/';
 
 	/** Files in .wordpress-org/ on the main branch. */
 	const BANNER_LOW  = 'banner-772x250.png';
