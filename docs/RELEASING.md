@@ -15,6 +15,7 @@ Both run `bin/build-zip.sh`, so the zips have the same contents.
    - `Version:` in `professional-notebook.php`
    - `Stable tag:` in `readme.txt`
    - `version` in `package.json`
+   - then run `bin/make-pot.sh` and commit `languages/professional-notebook.pot` (its header names the version; CI fails while it is out of date)
 2. Write the release notes in two places, with the same changes in each:
    - a `## x.y.z (YYYY-MM-DD)` section at the top of `CHANGELOG.md`. This section becomes the release notes on **both** GitLab and GitHub, word for word, so use full links (not `docs/...` paths).
    - a short `= x.y.z =` entry under `== Changelog ==` in `readme.txt`, for WordPress.

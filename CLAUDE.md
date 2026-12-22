@@ -38,7 +38,7 @@ In Quentin's cloud environment the proxy injects the GitLab token: plain `git cl
 
 Full steps: [docs/RELEASING.md](docs/RELEASING.md). Summary:
 
-- Version in three places, identical: ` * Version:` in `professional-notebook.php`, `Stable tag:` in `readme.txt`, `"version"` in `package.json` (and `package-lock.json`: `npm version X.Y.Z --no-git-tag-version`).
+- Version in three places, identical: ` * Version:` in `professional-notebook.php`, `Stable tag:` in `readme.txt`, `"version"` in `package.json` (and `package-lock.json`: `npm version X.Y.Z --no-git-tag-version`). Then run `bin/make-pot.sh`: the translation template names the version, and CI fails while it is out of date.
 - `CHANGELOG.md`: new `## X.Y.Z (YYYY-MM-DD)` section at the top, one-line summary, then `### New`, `### Fixes`, `### Security`, `### Under the hood`, `### Upgrading` as needed, bold lead phrases, written for site owners, **full URLs only**. This section is published word for word as the release notes on **both** GitLab and GitHub (`bin/release-notes.sh X.Y.Z` prints it). Never hand-edit one site's release text.
 - `readme.txt`: short matching `= X.Y.Z =` entry under `== Changelog ==`.
 - Do the bump on a `release/X.Y.Z` branch via MR. After merge, tag the merge commit: `git tag -a vX.Y.Z -m "Professional Notebook X.Y.Z" && git push origin vX.Y.Z`. The build fails if the tag differs from `Version:`.
