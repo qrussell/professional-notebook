@@ -11,7 +11,7 @@ import { switcherStyles } from './components/WorkspaceSwitcher';
 import { OfflineToggleButton, OfflinePrompt, OfflineDialog, OfflineStatusBar, offlineStyles } from './components/OfflineBar';
 import * as offline from './offline';
 import { useNav, navigate } from './nav';
-import { uiStyles, noteToolbarStyles, Icon, accentVars } from './components/ui';
+import { uiStyles, noteToolbarStyles, Icon, accentVars, contrastText } from './components/ui';
 import { AccountSheet, stayInTouchStyles, portalStyles, loadHome } from './components/StayInTouch';
 import { useInstall, runInstallPrompt, wasInstallSeen, markInstallSeen, isStandalone } from './install';
 import { phoneStyles } from './components/PhoneTabs';
@@ -58,7 +58,7 @@ const App = () => {
     const activeWorkspace = nav.ws ? (workspaces.find(w => String(w.id) === nav.ws) || null) : null;
     const containerRef = useRef(null);
     
-    // Install: the browser's prompt or, on iPhones, the Add to Home Screen steps. The button is
+    // Install: the browser's prompt or, on phones without one, the steps to do it by hand. The button is
     // prominent on the first visit only; after that it is in the Account sheet.
     const [showInstallModal, setShowInstallModal] = useState(false);
     const install = useInstall();
@@ -144,13 +144,13 @@ const App = () => {
         if (!loading && nav.ws && !activeWorkspace) navigate({}, { replace: true });
     }, [loading, nav.ws, activeWorkspace]);
 
-    // Keep the sticky app bar below the WordPress admin bar / installed-app header.
+    // Keep the sticky app bar below the WordPress admin bar / the installed app's status bar.
     useEffect(() => {
         const update = () => {
             let top = 0;
             const bar = document.getElementById('wpadminbar');
             if (bar && window.getComputedStyle(bar).position === 'fixed') top += bar.offsetHeight;
-            const native = document.querySelector('.pn-native-app-header');
+            const native = document.querySelector('.pn-status-strip');
             if (native) {
                 const cs = window.getComputedStyle(native);
                 if (cs.display !== 'none' && (cs.position === 'sticky' || cs.position === 'fixed')) top += native.offsetHeight;
@@ -171,6 +171,16 @@ const App = () => {
         return () => window.removeEventListener('resize', update);
     }, []);
 
+    // The phone's status bar takes the colour of the bar below it: the workspace's or the brand's.
+    const barColor = (activeWorkspace && activeWorkspace.color) || (me && me.brand && me.brand.accent) || '#0f172a';
+    useEffect(() => {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = barColor;
+        // iPhones write the time and battery in white over the strip, so keep it dark under a light bar.
+        const strip = document.querySelector('.pn-status-strip');
+        if (strip) strip.style.backgroundColor = contrastText(barColor) === '#ffffff' ? barColor : '#0f172a';
+    }, [barColor]);
+
     const handleCreateWorkspace = (name, color, kind = 'personal', extra = {}) => {
         return apiFetch({
             path: '/professional-notebook/v1/workspaces/create',
@@ -185,7 +195,7 @@ const App = () => {
     };
 
     return (
-        <div className="pn-app-container" ref={containerRef} style={me && me.brand && me.brand.accent ? accentVars(me.brand.accent) : undefined}>
+        <div className="pn-app-container" ref={containerRef} style={{ '--pn-bar': barColor, '--pn-bar-text': contrastText(barColor), ...(me && me.brand && me.brand.accent ? accentVars(me.brand.accent) : {}) }}>
             {/* RESPONSIVE CSS ENGINE: Maximize space up to 1080px */}
             <style>{`
                 .pn-app-container {
@@ -336,7 +346,7 @@ const App = () => {
                 onPortal={me && me.can && me.can.manage_workspaces ? () => { setShowAccount(false); navigate({ portal: 'home' }); } : null}
                 onInstall={install ? () => { setShowAccount(false); startInstall(); } : null} />}
 
-            {/* NEW: iOS Install Modal Overlay */}
+            {/* How to install when the browser has no prompt: iPhones and Android phones */}
             {showInstallModal && (
                 <div className="pn-modal-overlay" onClick={() => setShowInstallModal(false)}>
                     <div className="pn-modal-content" onClick={e => e.stopPropagation()}>
@@ -347,6 +357,13 @@ const App = () => {
                             {__('Install this application on your home screen for a full-screen, native app experience.', 'professional-notebook')}
                         </p>
                         
+                        {install === 'android' ? (
+                            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '15px', borderRadius: '8px', textAlign: 'left', marginBottom: '20px', fontSize: '15px', color: '#0f172a' }}>
+                                <p style={{ margin: '0 0 12px 0' }}><strong>1.</strong> {__('Tap the menu button (⋮) of your browser.', 'professional-notebook')}</p>
+                                <p style={{ margin: '0 0 12px 0' }}><strong>2.</strong> {__('Tap Add to Home screen or Install app, then Install.', 'professional-notebook')}</p>
+                                <p style={{ margin: 0, fontSize: '13px', color: '#475569' }}>{__('Already installed? Open it from your home screen or your list of apps.', 'professional-notebook')}</p>
+                            </div>
+                        ) : (
                         <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '15px', borderRadius: '8px', textAlign: 'left', marginBottom: '20px' }}>
                             <p style={{ margin: '0 0 12px 0', display: 'flex', alignItems: 'center', fontSize: '15px' }}>
                                 <strong style={{ marginRight: '8px' }}>1.</strong> {__('Tap the ', 'professional-notebook')} 
@@ -364,7 +381,8 @@ const App = () => {
                                 <span style={{fontSize: '18px'}}>➕</span>
                             </p>
                         </div>
-                        
+                        )}
+
                         <button 
                             onClick={() => setShowInstallModal(false)}
                             style={{ width: '100%', padding: '12px', background: '#0369a1', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px' }}
