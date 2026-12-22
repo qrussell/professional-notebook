@@ -32,6 +32,9 @@ function pronb_role_definitions() {
 			'caps' => array(
 				'read'                    => true,
 				'pronb_manage_workspaces' => true,
+				// Logos, covers and their own contact card photo (1.1.0, #51); the portal
+				// only accepts images they uploaded themselves (pronb_user_can_use_image).
+				'upload_files'            => true,
 			),
 		),
 		'pronb_member' => array(
