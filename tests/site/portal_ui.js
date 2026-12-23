@@ -1,6 +1,6 @@
 // Owner handoff and owner portal in the browser: the admin names a notebook owner in wp-admin, the
 // owner opens the setup link, chooses a password, goes through the six-step setup wizard, then uses
-// each portal page (Branding, Business profile, Email, Shared workspaces, Members). Staff see only
+// each portal page (Branding, Business profile, Email, Shared workspaces, Clients). Staff see only
 // their pages; clients get no portal. Puts the test owner back at the end.
 // cp tests/site/portal_ui.js /tmp/p.js && node /tmp/p.js
 const { chromium } = require('playwright');
@@ -121,19 +121,20 @@ const mails = (to) => fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').trim()
   await o.getByRole('button', { name: /New shared workspace/ }).click();
   await o.fill('#pn-pw-name', 'Lee rental'); await o.getByRole('button', { name: 'Create', exact: true }).click(); await o.waitForTimeout(2000);
   check('a new shared workspace is created', (await o.locator('.pn-portal-wrap').innerText()).includes('Lee rental'));
-  const row = o.locator('.pn-portal-wrap li, .pn-portal-wrap tr, .pn-portal-wrap .pn-card', { hasText: 'Lee rental' }).last();
-  await row.getByRole('button', { name: 'Edit' }).click();
-  await o.fill('#pn-pe-name', 'Lee rental 2027'); await o.getByRole('button', { name: 'Save', exact: true }).click(); await o.waitForTimeout(1500);
-  check('it can be renamed', (await o.locator('.pn-portal-wrap').innerText()).includes('Lee rental 2027'));
-  await o.locator('.pn-portal-wrap li, .pn-portal-wrap tr, .pn-portal-wrap .pn-card', { hasText: 'Lee rental 2027' }).last().getByRole('button', { name: 'Archive' }).click();
+  await o.locator('.pn-ws-row .pn-person-open', { hasText: 'Lee rental' }).click(); await o.locator('#pn-wp-name').waitFor({ timeout: 15000 });
+  await o.fill('#pn-wp-name', 'Lee rental 2027'); await o.getByRole('button', { name: 'Save', exact: true }).click(); await o.waitForTimeout(1500);
+  check('it can be renamed on its own page', (await o.locator('.pn-ws-page h3').innerText()).includes('Lee rental 2027'));
+  await o.getByRole('button', { name: 'Archive', exact: true }).click(); await o.getByRole('button', { name: 'Unarchive' }).waitFor({ timeout: 15000 });
+  await o.locator('.pn-ws-back').click(); await o.locator('.pn-ws-row').first().waitFor({ timeout: 15000 });
   await o.waitForFunction(() => !document.querySelector('.pn-portal-wrap').innerText.includes('Lee rental 2027'), null, { timeout: 15000 }).catch(() => {});
   check('archiving hides it from the list', !(await o.locator('.pn-portal-wrap').innerText()).includes('Lee rental 2027'));
   await o.getByLabel('Show archived').check(); await o.waitForTimeout(500);
-  check('Show archived brings it back with Unarchive', await o.getByRole('button', { name: 'Unarchive' }).count() >= 1);
+  check('Show archived brings it back, marked archived', (await o.locator('.pn-ws-row', { hasText: 'Lee rental 2027' }).innerText()).includes('(archived)'));
 
-  // 8. Members: pending invitation, then the client joins and the owner changes the role.
-  await o.getByRole('button', { name: /Members/ }).click(); await o.waitForTimeout(1500);
-  check('Members lists the pending invitation', (await o.locator('.pn-portal-wrap').innerText()).includes(client));
+  // 8. Clients: pending invitation, then the client joins and the owner changes the role.
+  await o.locator('.pn-portal-side').getByRole('button', { name: 'Clients', exact: true }).click(); await o.locator('.pn-client-filters').waitFor({ timeout: 15000 });
+  await o.getByRole('button', { name: /^Invited/ }).click(); await o.locator('.pn-invitation').first().waitFor({ timeout: 15000 });
+  check('Clients lists the pending invitation under Invited', (await o.locator('.pn-portal-wrap').innerText()).includes(client));
   const invite = (mails(client).pop().message.match(/https?:\/\/[^\s"'<>]*pronb_invite=[0-9a-f]+/) || [])[0];
   const c = await page();
   await c.goto(invite.replace(/&amp;/g, '&'));
@@ -143,18 +144,20 @@ const mails = (to) => fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').trim()
   check('a client gets no Portal button', await c.getByRole('button', { name: /Portal/ }).count() === 0);
   await c.goto(U + '/pro/#/portal/home'); await c.waitForTimeout(2000);
   check('a client who types the portal address is told it is for the owner and staff', (await c.locator('body').innerText()).includes('The portal is for the notebook owner and staff'));
-  await o.reload(); await o.waitForTimeout(2500);
+  await o.reload(); await o.locator('.pn-person-open').first().waitFor({ timeout: 15000 });
+  await o.getByLabel('Search by name or email').fill('Jo Jones'); await o.waitForFunction(() => document.querySelectorAll('.pn-person-open').length === 1, null, { timeout: 15000 }).catch(() => {});
+  await o.locator('.pn-person-open').click(); await o.getByLabel('Role in Jones home search').waitFor({ timeout: 15000 }).catch(() => {});
   const roleSel = o.getByLabel('Role in Jones home search');
   check('the client is listed with a role in the workspace', await roleSel.count() === 1);
   await roleSel.selectOption('contributor'); await o.waitForTimeout(1500);
   const role = php(`global $wpdb; echo $wpdb->get_var($wpdb->prepare("SELECT m.app_role FROM {$wpdb->prefix}pronb_workspace_members m JOIN {$wpdb->prefix}pronb_workspaces w ON w.id=m.workspace_id JOIN {$wpdb->users} u ON u.ID=m.user_id WHERE w.workspace_name=%s AND u.user_email=%s", 'Jones home search', '${client}'));`);
-  check('changing the role in Members saves it', role === 'contributor', role);
+  check('changing the role in the side sheet saves it', role === 'contributor', role);
 
   // 9. Staff see only the pages they may use.
   const s = await login('staff', 'staff-pass-123');
   await s.goto(U + '/pro/#/portal/home'); await s.waitForTimeout(2500);
   const nav = await s.locator('.pn-portal-side').innerText();
-  check('staff see Home, Shared workspaces and Members only', nav.includes('Shared workspaces') && nav.includes('Members') && !nav.includes('Branding') && !nav.includes('Email') && !nav.includes('Announcements'), nav);
+  check('staff see Home, Shared workspaces and Clients only', nav.includes('Shared workspaces') && /\bClients\b/.test(nav) && !nav.includes('Client settings') && !nav.includes('Branding') && !nav.includes('Email') && !nav.includes('Announcements'), nav);
   await s.goto(U + '/pro/#/portal/branding'); await s.waitForTimeout(1500);
   check('staff opening the Branding address get the Home page instead', await s.locator('#pn-br-name').count() === 0);
 

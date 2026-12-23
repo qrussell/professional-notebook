@@ -298,7 +298,7 @@ const App = () => {
                 </div>
             ) : (
                 nav.portal ? (
-                    <Portal me={me} page={nav.portal} reloadMe={() => { loadMe(); loadWorkspaces(); }} />
+                    <Portal me={me} page={nav.portal} item={nav.item} reloadMe={() => { loadMe(); loadWorkspaces(); }} />
 ) : showWizard && !activeWorkspace ? (
                     <div className="pn-app-list-padding">
                         <FirstRunWizard

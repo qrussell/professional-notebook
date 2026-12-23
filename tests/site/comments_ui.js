@@ -29,8 +29,8 @@ const U = 'http://localhost:8099';
   check('the title counts it', (await p.locator('.pn-comments-title').innerText()).includes('1 comment'));
 
   const o = await login('owner');
-  await o.goto(`${U}/pro/#/portal/members`); await o.waitForTimeout(2500);
-  check('the portal Members page shows the comment setting', await o.locator('#pn-comments-who').count() === 1);
+  await o.goto(`${U}/pro/#/portal/client-settings`); await o.waitForTimeout(2500);
+  check('the portal\'s Client settings page shows the comment setting', await o.locator('#pn-comments-who').count() === 1);
   const before = await o.api('/portal/comments');
   await o.selectOption('#pn-comments-who', 'everyone'); await o.waitForTimeout(1200);
   const after = await o.api('/portal/comments');

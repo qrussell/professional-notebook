@@ -16,6 +16,15 @@ const portalNavStyles = `
 .pn-portal-top h2 { margin: 8px 0; }
 .pn-portal-menu-btn { display: inline-flex; align-items: center; gap: 6px; }
 .pn-portal-sheet .pn-portal-nav button { padding: 12px 10px; font-size: 16px; }
+.pn-portal-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.pn-portal-search { flex: 1; min-width: 200px; }
+.pn-client-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.pn-ws-page section { margin-top: 26px; }
+.pn-portal-main, .pn-person-sheet .pn-sheet-body { font-size: 15px; line-height: 1.5; }
+.pn-ws-page h3 { font-weight: 700; font-size: 20px; }
+.pn-ws-page h4, .pn-person-sheet h4 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+.pn-portal-main p { font-size: inherit; line-height: inherit; }
+.pn-ws-back { margin-bottom: 12px; }
 @media (max-width: 767px) { .pn-portal-layout { display: block; } }
 `;
 
@@ -47,7 +56,7 @@ const PortalNav = ({ allowed, active, onPick }) => {
 };
 
 /** The owner portal: a grouped menu of the pages this person may open, and the open page. */
-const Portal = ({ me, page, reloadMe }) => {
+const Portal = ({ me, page, item, reloadMe }) => {
     const isMobile = useIsMobile();
     const [menuOpen, setMenuOpen] = useState(false);
     if (!me) return <div className="pn-app-list-padding"><div className="pn-skeleton" style={{ height: '200px' }} /></div>;
@@ -75,7 +84,7 @@ const Portal = ({ me, page, reloadMe }) => {
             </div>
             <div className="pn-portal-layout">
                 {!isMobile && <aside className="pn-portal-side"><PortalNav allowed={allowed} active={active} onPick={pick} /></aside>}
-                <div className="pn-portal-main"><Page me={me} reloadMe={reloadMe} onChanged={reloadMe} /></div>
+                <div className="pn-portal-main"><Page key={active.id + (item || '')} item={item} me={me} reloadMe={reloadMe} onChanged={reloadMe} /></div>
             </div>
             {isMobile && menuOpen && (
                 <Sheet title={__('Portal', 'professional-notebook')} onClose={() => setMenuOpen(false)} className="pn-portal-sheet">

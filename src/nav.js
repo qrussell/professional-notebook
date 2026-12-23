@@ -5,12 +5,12 @@
  */
 import { useState, useEffect } from '@wordpress/element';
 
-const EMPTY = { ws: null, folder: null, note: null, portal: null };
+const EMPTY = { ws: null, folder: null, note: null, portal: null, item: null };
 
 export const parse = (hash = window.location.hash) => {
-    // The owner portal: #/portal/<page> (home when no page is given).
-    const pm = /^#\/portal(?:\/([a-z0-9-]+))?\/?$/.exec(hash || '');
-    if (pm) return { ...EMPTY, portal: pm[1] || 'home' };
+    // The owner portal: #/portal/<page> (home when no page is given), #/portal/workspaces/<id>.
+    const pm = /^#\/portal(?:\/([a-z0-9-]+)(?:\/(\d+))?)?\/?$/.exec(hash || '');
+    if (pm) return { ...EMPTY, portal: pm[1] || 'home', item: pm[2] ? Number(pm[2]) : null };
     const m = /^#\/w\/([^/]+)(?:\/f\/(\d+))?(?:\/n\/(\d+))?\/?$/.exec(hash || '');
     if (!m) return { ...EMPTY };
     return {
@@ -21,7 +21,7 @@ export const parse = (hash = window.location.hash) => {
 };
 
 const toHash = (s) => {
-    if (s.portal) return '#/portal/' + s.portal;
+    if (s.portal) return '#/portal/' + s.portal + (s.item ? '/' + s.item : '');
     if (!s.ws) return '';
     let h = '#/w/' + encodeURIComponent(s.ws);
     if (s.folder) {
@@ -33,7 +33,7 @@ const toHash = (s) => {
 
 const url = (s) => window.location.pathname + window.location.search + (toHash(s) || '');
 
-export const level = (s) => (s.note ? 3 : s.folder ? 2 : (s.ws || s.portal) ? 1 : 0);
+export const level = (s) => (s.note ? 3 : s.folder ? 2 : s.item ? 2 : (s.ws || s.portal) ? 1 : 0);
 
 let current = parse();
 let direction = 'none';
@@ -68,6 +68,7 @@ export const navigate = (patch, { replace = false } = {}) => {
 export const parentOf = (s) => {
     if (s.note) return { ws: s.ws, folder: s.folder };
     if (s.folder) return { ws: s.ws };
+    if (s.item) return { portal: s.portal };
     return {};
 };
 

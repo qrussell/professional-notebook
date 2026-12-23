@@ -68,10 +68,12 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   await o.waitForTimeout(800);
   await scan(o, 'Account sheet');
 
-  for (const page of ['home', 'workspaces', 'members', 'activity', 'announcements', 'branding', 'business', 'email', 'blocks', 'stay-in-touch']) {
+  for (const page of ['home', 'workspaces', `workspaces/${ws.id}`, 'members', 'client-settings', 'activity', 'announcements', 'branding', 'business', 'email', 'blocks', 'stay-in-touch']) {
     await o.goto(`${U}/pro/#/portal/${page}`); await o.reload(); await o.locator('.pn-portal-side, .pn-portal-menu-btn').first().waitFor({ timeout: 30000 }); await o.waitForTimeout(1200);
     await scan(o, `portal: ${page}`);
   }
+  await o.goto(`${U}/pro/#/portal/members`); await o.reload(); await o.locator('.pn-person-open').first().click(); await o.locator('.pn-person-sheet h4').first().waitFor({ timeout: 30000 });
+  await scan(o, 'portal: a client in the side sheet');
   const st = await login('staff');
   await st.goto(`${U}/pro/#/portal/my-card`); await st.reload(); await st.locator('#pn-mc-name').waitFor({ timeout: 30000 });
   await scan(st, 'portal: my contact card (staff)');

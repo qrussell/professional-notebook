@@ -382,6 +382,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/site-health.php';
 require_once PRONB_PLUGIN_DIR . 'includes/activity.php';
 require_once PRONB_PLUGIN_DIR . 'includes/privacy.php';
 require_once PRONB_PLUGIN_DIR . 'includes/staff-tools.php';
+require_once PRONB_PLUGIN_DIR . 'includes/workspace-copy.php';
 require_once PRONB_PLUGIN_DIR . 'includes/sign-in.php';
 
 /**

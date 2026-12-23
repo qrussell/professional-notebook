@@ -9,7 +9,7 @@
  * - at most N invitation emails a day per client, across all workspaces;
  * - storage per client (all their own workspaces together) and for the whole site.
  * "Clients" here are accounts that don't run the notebook (no pronb_manage_workspaces).
- * Option pronb_client_limits, filter pronb_client_limits; set on the portal Members page.
+ * Option pronb_client_limits, filter pronb_client_limits; set on the portal's Client settings page.
  *
  * Also the visitor address used by the rate limits behind a proxy (option pronb_proxy_header).
  */
