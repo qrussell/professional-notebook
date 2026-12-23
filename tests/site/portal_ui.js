@@ -125,7 +125,8 @@ const mails = (to) => fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').trim()
   await row.getByRole('button', { name: 'Edit' }).click();
   await o.fill('#pn-pe-name', 'Lee rental 2027'); await o.getByRole('button', { name: 'Save', exact: true }).click(); await o.waitForTimeout(1500);
   check('it can be renamed', (await o.locator('.pn-portal-wrap').innerText()).includes('Lee rental 2027'));
-  await o.locator('.pn-portal-wrap li, .pn-portal-wrap tr, .pn-portal-wrap .pn-card', { hasText: 'Lee rental 2027' }).last().getByRole('button', { name: 'Archive' }).click(); await o.waitForTimeout(1500);
+  await o.locator('.pn-portal-wrap li, .pn-portal-wrap tr, .pn-portal-wrap .pn-card', { hasText: 'Lee rental 2027' }).last().getByRole('button', { name: 'Archive' }).click();
+  await o.waitForFunction(() => !document.querySelector('.pn-portal-wrap').innerText.includes('Lee rental 2027'), null, { timeout: 15000 }).catch(() => {});
   check('archiving hides it from the list', !(await o.locator('.pn-portal-wrap').innerText()).includes('Lee rental 2027'));
   await o.getByLabel('Show archived').check(); await o.waitForTimeout(500);
   check('Show archived brings it back with Unarchive', await o.getByRole('button', { name: 'Unarchive' }).count() >= 1);

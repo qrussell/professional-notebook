@@ -4,7 +4,7 @@
  * template picker for new workspaces. Professional Notebook only.
  */
 import { isAndroid, isStandalone } from '../install';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, createInterpolateElement } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { Sheet, Icon } from './ui';
@@ -91,6 +91,33 @@ export const ProvidedBy = () => {
  * ZipArchive) and Delete my account (POST /me/delete emails a confirmation link; the team's
  * accounts are told who can delete them instead).
  */
+/** Account sheet: end the sessions of this account on other phones and computers (#53). */
+const OtherDevices = () => {
+    const [others, setOthers] = useState(null);
+    const [note, setNote] = useState('');
+    useEffect(() => { apiFetch({ path: `${NS}/me/sessions` }).then(r => setOthers(r.others)).catch(() => {}); }, []);
+    if (others === null) return null;
+    const end = () => {
+        setNote('');
+        apiFetch({ path: `${NS}/me/sessions/end`, method: 'POST' })
+            .then(r => { setOthers(r.others); setNote(__('Signed out on your other devices.', 'professional-notebook')); })
+            .catch(() => setNote(__('That did not work. Please try again.', 'professional-notebook')));
+    };
+    return (
+        <div className="pn-other-devices" style={{ marginTop: '12px' }}>
+            <p className="pn-label" style={{ margin: '0 0 6px' }}><strong>{__('Signed in elsewhere', 'professional-notebook')}</strong></p>
+            <p style={{ margin: '0 0 8px', fontSize: '14px', color: '#475569' }}>
+                {others > 0
+                    /* translators: %d: number of other browsers or devices */
+                    ? sprintf(_n('Also signed in on %d other device or browser.', 'Also signed in on %d other devices or browsers.', others, 'professional-notebook'), others)
+                    : __('Not signed in anywhere else.', 'professional-notebook')}
+            </p>
+            {others > 0 && <button type="button" className="pn-btn pn-end-sessions" onClick={end}>{__('Sign out on other devices', 'professional-notebook')}</button>}
+            {note && <p role="status" style={{ fontSize: '14px', margin: '8px 0 0' }}>{note}</p>}
+        </div>
+    );
+};
+
 const YourData = () => {
     const [info, setInfo] = useState(null);
     const [busy, setBusy] = useState('');
@@ -218,6 +245,7 @@ export const AccountSheet = ({ onClose, onPortal = null, onInstall = null }) => 
                         </span>
                     </label>
                 )}
+                <OtherDevices />
                 <YourData />
                 <div className="pn-form-actions">
                     <button type="button" className="pn-btn" onClick={onClose}>{__('Done', 'professional-notebook')}</button>

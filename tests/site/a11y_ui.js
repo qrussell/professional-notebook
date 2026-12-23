@@ -37,6 +37,8 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   const v = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   await v.goto(U + '/pro/'); await v.locator('#user_login, input[name="log"]').first().waitFor({ timeout: 30000 });
   await scan(v, 'sign-in card');
+  await v.goto(U + '/pro/?pronb_lost=1'); await v.locator('#pn-lost-form').waitFor({ timeout: 30000 });
+  await scan(v, 'forgot password card');
 
   const o = await login('owner'); const oapi = await apiOf(o);
   const ws = await oapi('/portal/workspaces', { name: 'A11y shared', color: '#0f766e' });

@@ -57,10 +57,10 @@ php_errors() {
 
 API_SUITES=(stay_in_touch_test limits_test hardening_test api_test roles_test portal_test organize_test formats_test snippets_test
   templates_test dates_test comments_test alerts_test invite_link_test card_test media_test table_test
-  board_test mealplan_test block_settings_test license_test phone_test access_test login_test trash_test backup_test site_health_test i18n_test portal_settings_test activity_test privacy_test staff_tools_test)
+  board_test mealplan_test block_settings_test license_test phone_test access_test login_test trash_test backup_test site_health_test i18n_test portal_settings_test activity_test privacy_test staff_tools_test sign_in_test)
 UI_SUITES=(browser_check portal_ui stay_in_touch_ui invite_ui notes_ui organize_ui formats_ui comments_ui
   alerts_ui invite_link_ui card_ui wizard_ui media_ui media_off_ui table_ui board_ui mealplan_ui
-  bookmarks_ui block_settings_ui app_page_ui checklist_order_ui navigation_ui phone_ui trash_ui portal_settings_ui installed_app_ui activity_ui privacy_ui staff_tools_ui a11y_ui)
+  bookmarks_ui block_settings_ui app_page_ui checklist_order_ui navigation_ui phone_ui trash_ui portal_settings_ui installed_app_ui activity_ui privacy_ui staff_tools_ui a11y_ui sign_in_ui)
 
 if [ "$WHAT" = divi ]; then
   [ -f "${DIVI_ZIP:-}" ] || { echo "Set DIVI_ZIP to a Divi theme zip"; exit 1; }

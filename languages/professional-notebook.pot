@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T02:24:23+00:00\n"
+"POT-Creation-Date: 2026-12-23T02:24:41+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: professional-notebook\n"
@@ -19,11 +19,11 @@ msgstr ""
 #: includes/email-alerts.php:109
 #: includes/site-health.php:52
 #: includes/site-health.php:89
-#: professional-notebook.php:1126
-#: professional-notebook.php:1185
-#: professional-notebook.php:1513
-#: build/index.js:27
+#: professional-notebook.php:1127
+#: professional-notebook.php:1186
+#: professional-notebook.php:1514
 #: build/index.js:28
+#: build/index.js:29
 msgid "Professional Notebook"
 msgstr ""
 
@@ -252,7 +252,7 @@ msgid "You do not have permission to do this."
 msgstr ""
 
 #: includes/app-page.php:134
-#: professional-notebook.php:1520
+#: professional-notebook.php:1521
 msgid "Notebook"
 msgstr ""
 
@@ -278,7 +278,7 @@ msgstr ""
 
 #: includes/app-screen.php:36
 #: includes/app-screen.php:37
-#: build/index.js:8
+#: build/index.js:9
 #: build/portal.2d613a30.js:11
 msgid "Website"
 msgstr ""
@@ -453,7 +453,7 @@ msgstr ""
 
 #: includes/blocks.php:845
 #: includes/blocks.php:846
-#: professional-notebook.php:1271
+#: professional-notebook.php:1272
 #: build/note-editor.77f81736.js:1
 msgid "Photos and Files"
 msgstr ""
@@ -616,11 +616,11 @@ msgstr ""
 #: build/block-table.14895ce2.js:1
 #: build/bookmark-import.9831c295.js:1
 #: build/index.js:1
-#: build/index.js:8
-#: build/index.js:20
+#: build/index.js:9
 #: build/index.js:21
-#: build/index.js:23
-#: build/index.js:25
+#: build/index.js:22
+#: build/index.js:24
+#: build/index.js:26
 #: build/note-editor.77f81736.js:1
 #: build/portal.2d613a30.js:3
 #: build/portal.2d613a30.js:5
@@ -956,7 +956,7 @@ msgstr ""
 #: includes/portal.php:416
 #: includes/staff-tools.php:184
 #: includes/template-packs.php:132
-#: professional-notebook.php:1029
+#: professional-notebook.php:1030
 msgid "Workspace not found."
 msgstr ""
 
@@ -999,7 +999,7 @@ msgstr ""
 #: includes/invites.php:322
 #: includes/invites.php:531
 #: includes/invites.php:548
-#: build/index.js:23
+#: build/index.js:24
 msgid "This invitation has already been used."
 msgstr ""
 
@@ -1032,8 +1032,8 @@ msgstr ""
 
 #: includes/invites.php:480
 #: includes/portal.php:550
-#: professional-notebook.php:1021
-#: professional-notebook.php:1065
+#: professional-notebook.php:1022
+#: professional-notebook.php:1066
 msgid "Invalid role"
 msgstr ""
 
@@ -1042,7 +1042,7 @@ msgid "You can only invite people to shared workspaces you manage."
 msgstr ""
 
 #: includes/invites.php:488
-#: professional-notebook.php:1044
+#: professional-notebook.php:1045
 msgid "You have sent a lot of invitations. Please try again in an hour."
 msgstr ""
 
@@ -1054,7 +1054,7 @@ msgstr ""
 #: includes/invites.php:606
 #: includes/invites.php:617
 #: includes/invites.php:658
-#: build/index.js:23
+#: build/index.js:24
 msgid "This invitation link is not valid."
 msgstr ""
 
@@ -1063,7 +1063,7 @@ msgid "This invitation has already been used. Sign in to open your notebook."
 msgstr ""
 
 #: includes/invites.php:657
-#: build/index.js:23
+#: build/index.js:24
 msgid "This invitation has expired. Ask the person who invited you for a new one."
 msgstr ""
 
@@ -1074,7 +1074,7 @@ msgstr ""
 
 #. translators: %s: workspace name
 #: includes/invites.php:667
-#: build/index.js:24
+#: build/index.js:25
 #, php-format,js-format
 msgid "You are invited to %s."
 msgstr ""
@@ -1107,7 +1107,7 @@ msgid "Email or Username"
 msgstr ""
 
 #: includes/invites.php:686
-#: professional-notebook.php:1815
+#: professional-notebook.php:1821
 msgid "Password"
 msgstr ""
 
@@ -1122,8 +1122,9 @@ msgstr ""
 #: includes/invites.php:700
 #: includes/owner-handoff.php:236
 #: includes/owner-handoff.php:342
-#: professional-notebook.php:1811
-#: build/index.js:8
+#: includes/sign-in.php:97
+#: professional-notebook.php:1817
+#: build/index.js:9
 #: build/note-editor.77f81736.js:1
 #: build/portal.2d613a30.js:11
 msgid "Email"
@@ -1153,7 +1154,7 @@ msgstr ""
 
 #. translators: %s: app name
 #: includes/invites.php:811
-#: build/index.js:24
+#: build/index.js:25
 #, php-format,js-format
 msgid "Welcome to %s"
 msgstr ""
@@ -1306,7 +1307,7 @@ msgid "Insurance"
 msgstr ""
 
 #: includes/note-templates.php:136
-#: build/index.js:20
+#: build/index.js:21
 #: build/portal.2d613a30.js:1
 msgid "Home"
 msgstr ""
@@ -1365,7 +1366,7 @@ msgid "Your account"
 msgstr ""
 
 #: includes/note-templates.php:153
-#: build/index.js:27
+#: build/index.js:28
 #: build/portal.2d613a30.js:11
 msgid "Portal"
 msgstr ""
@@ -2137,7 +2138,7 @@ msgid "Freezer"
 msgstr ""
 
 #: includes/owner-handoff.php:30
-#: professional-notebook.php:1025
+#: professional-notebook.php:1026
 msgid "Please enter a valid email address."
 msgstr ""
 
@@ -2220,7 +2221,7 @@ msgid "Change the owner"
 msgstr ""
 
 #: includes/owner-handoff.php:234
-#: build/index.js:24
+#: build/index.js:25
 #: build/note-editor.77f81736.js:1
 #: build/portal.2d613a30.js:3
 msgid "Name"
@@ -2293,7 +2294,7 @@ msgid "Pending invitations"
 msgstr ""
 
 #: includes/portal.php:423
-#: professional-notebook.php:532
+#: professional-notebook.php:533
 msgid "Please enter a workspace name."
 msgstr ""
 
@@ -2338,7 +2339,7 @@ msgstr ""
 
 #: includes/portal.php:733
 #: includes/portal.php:758
-#: build/index.js:23
+#: build/index.js:24
 msgid "Role"
 msgstr ""
 
@@ -2378,7 +2379,7 @@ msgid "You have downloaded your data a few times already. Please try again in an
 msgstr ""
 
 #: includes/privacy.php:184
-#: build/index.js:2
+#: build/index.js:3
 msgid "Could not make the download. Please try again."
 msgstr ""
 
@@ -2464,7 +2465,7 @@ msgid "Want a copy first? Use Download my data under Account in the notebook."
 msgstr ""
 
 #: includes/privacy.php:325
-#: build/index.js:8
+#: build/index.js:9
 msgid "Delete my account"
 msgstr ""
 
@@ -2510,6 +2511,102 @@ msgstr ""
 
 #: includes/roles.php:74
 msgid "Notebook Member"
+msgstr ""
+
+#: includes/sign-in.php:44
+msgid "Back to sign in"
+msgstr ""
+
+#: includes/sign-in.php:51
+#: includes/sign-in.php:150
+msgid "Choose a new password"
+msgstr ""
+
+#: includes/sign-in.php:53
+msgid "This link has expired or was already used. Ask for a new one."
+msgstr ""
+
+#: includes/sign-in.php:54
+msgid "Send me a new link"
+msgstr ""
+
+#: includes/sign-in.php:59
+msgid "The two passwords are not the same."
+msgstr ""
+
+#: includes/sign-in.php:61
+msgid "Please use at least 8 characters."
+msgstr ""
+
+#: includes/sign-in.php:63
+msgid "That password could not be used. Please try another one."
+msgstr ""
+
+#. translators: %s: account email
+#: includes/sign-in.php:71
+#, php-format
+msgid "For %s"
+msgstr ""
+
+#: includes/sign-in.php:72
+#: build/portal.2d613a30.js:11
+msgid "New password"
+msgstr ""
+
+#: includes/sign-in.php:73
+msgid "Type it again"
+msgstr ""
+
+#: includes/sign-in.php:76
+msgid "You will be signed in, and signed out everywhere else."
+msgstr ""
+
+#: includes/sign-in.php:77
+msgid "Save password and sign in"
+msgstr ""
+
+#: includes/sign-in.php:82
+msgid "Forgot your password?"
+msgstr ""
+
+#: includes/sign-in.php:84
+msgid "If there is an account with that email, a link to choose a new password is on its way. It works for 24 hours."
+msgstr ""
+
+#: includes/sign-in.php:89
+msgid "Too many requests. Please wait a while and try again."
+msgstr ""
+
+#: includes/sign-in.php:91
+msgid "Please complete the check below and try again."
+msgstr ""
+
+#: includes/sign-in.php:93
+msgid "Type the email you sign in with. We will send you a link to choose a new password."
+msgstr ""
+
+#: includes/sign-in.php:100
+msgid "Email me a link"
+msgstr ""
+
+#. translators: %s: app name
+#: includes/sign-in.php:148
+#, php-format
+msgid "Choose a new password for %s"
+msgstr ""
+
+#: includes/sign-in.php:149
+msgid "Someone asked for a new password for your account. If it was you, use this link within 24 hours:"
+msgstr ""
+
+#: includes/sign-in.php:151
+msgid "If you did not ask for this, you can ignore this email: your password stays the same."
+msgstr ""
+
+#. translators: %s: app name
+#: includes/sign-in.php:155
+#, php-format
+msgid "Choose a new password: %s"
 msgstr ""
 
 #: includes/site-health.php:36
@@ -2640,7 +2737,7 @@ msgid "Page 1"
 msgstr ""
 
 #: includes/template-packs.php:129
-#: professional-notebook.php:543
+#: professional-notebook.php:544
 msgid "That template was not found."
 msgstr ""
 
@@ -2740,7 +2837,7 @@ msgid "Only the workspace owner and managers can change the workspace card."
 msgstr ""
 
 #: includes/workspace-card.php:220
-#: build/index.js:8
+#: build/index.js:9
 msgid "That picture could not be used. Try a PNG, JPEG or WebP image."
 msgstr ""
 
@@ -2786,514 +2883,514 @@ msgid "Templates"
 msgstr ""
 
 #: professional-notebook.php:364
-#: professional-notebook.php:650
-#: professional-notebook.php:985
-#: professional-notebook.php:1685
-#: professional-notebook.php:2162
-#: professional-notebook.php:2228
+#: professional-notebook.php:651
+#: professional-notebook.php:986
+#: professional-notebook.php:1686
+#: professional-notebook.php:2169
+#: professional-notebook.php:2235
 msgid "Unauthorized"
 msgstr ""
 
-#: professional-notebook.php:536
+#: professional-notebook.php:537
 msgid "Only the notebook owner and staff can create shared workspaces."
 msgstr ""
 
-#: professional-notebook.php:631
+#: professional-notebook.php:632
 msgid "You do not have permission to remove users."
 msgstr ""
 
-#: professional-notebook.php:635
-#: professional-notebook.php:1075
+#: professional-notebook.php:636
+#: professional-notebook.php:1076
 msgid "That user is not a member of this workspace."
 msgstr ""
 
-#: professional-notebook.php:638
+#: professional-notebook.php:639
 msgid "Only an owner can remove an owner."
 msgstr ""
 
-#: professional-notebook.php:641
-#: professional-notebook.php:1081
+#: professional-notebook.php:642
+#: professional-notebook.php:1082
 msgid "A workspace must keep at least one owner."
 msgstr ""
 
-#: professional-notebook.php:662
-#: professional-notebook.php:738
-#: professional-notebook.php:764
+#: professional-notebook.php:663
+#: professional-notebook.php:739
+#: professional-notebook.php:765
 msgid "Invalid folder."
 msgstr ""
 
-#: professional-notebook.php:717
+#: professional-notebook.php:718
 msgid "Another user has updated this note since you opened it."
 msgstr ""
 
-#: professional-notebook.php:748
+#: professional-notebook.php:749
 msgid "Success"
 msgstr ""
 
-#: professional-notebook.php:767
+#: professional-notebook.php:768
 msgid "Note not found"
 msgstr ""
 
-#: professional-notebook.php:770
-#: professional-notebook.php:783
+#: professional-notebook.php:771
+#: professional-notebook.php:784
 #: build/note-editor.77f81736.js:1
 msgid "(Copy)"
 msgstr ""
 
-#: professional-notebook.php:863
+#: professional-notebook.php:864
 msgid "A text template needs a name and some text."
 msgstr ""
 
-#: professional-notebook.php:872
-#: professional-notebook.php:915
+#: professional-notebook.php:873
+#: professional-notebook.php:916
 msgid "Template saved."
 msgstr ""
 
-#: professional-notebook.php:875
+#: professional-notebook.php:876
 msgid "A template needs a name."
 msgstr ""
 
-#: professional-notebook.php:879
+#: professional-notebook.php:880
 msgid "A page template needs a page."
 msgstr ""
 
-#: professional-notebook.php:922
+#: professional-notebook.php:923
 msgid "Template not found."
 msgstr ""
 
-#: professional-notebook.php:948
+#: professional-notebook.php:949
 msgid "Invalid template file."
 msgstr ""
 
-#: professional-notebook.php:950
-#: professional-notebook.php:952
+#: professional-notebook.php:951
+#: professional-notebook.php:953
 msgid "(Imported)"
 msgstr ""
 
-#: professional-notebook.php:1017
+#: professional-notebook.php:1018
 msgid "Only owners and organizers can invite people."
 msgstr ""
 
-#: professional-notebook.php:1022
+#: professional-notebook.php:1023
 msgid "Only an owner can add another owner."
 msgstr ""
 
-#: professional-notebook.php:1032
+#: professional-notebook.php:1033
 msgid "The notebook owner cannot be added to members' own workspaces."
 msgstr ""
 
-#: professional-notebook.php:1071
+#: professional-notebook.php:1072
 msgid "You do not have permission to change roles."
 msgstr ""
 
-#: professional-notebook.php:1078
+#: professional-notebook.php:1079
 msgid "Only an owner can change owner access."
 msgstr ""
 
-#: professional-notebook.php:1099
+#: professional-notebook.php:1100
 msgid "Only owners can edit workspaces."
 msgstr ""
 
-#: professional-notebook.php:1116
+#: professional-notebook.php:1117
 msgid "Only owners can delete workspaces."
 msgstr ""
 
-#: professional-notebook.php:1126
+#: professional-notebook.php:1127
 msgid "Professional Notebook Settings"
 msgstr ""
 
-#: professional-notebook.php:1138
+#: professional-notebook.php:1139
 msgid "Choose app icon"
 msgstr ""
 
-#: professional-notebook.php:1139
+#: professional-notebook.php:1140
 msgid "Use this icon"
 msgstr ""
 
-#: professional-notebook.php:1169
+#: professional-notebook.php:1170
 msgid "Professional Notebook Administration"
 msgstr ""
 
-#: professional-notebook.php:1170
+#: professional-notebook.php:1171
 msgid "Global settings management for the Professional Notebook application."
 msgstr ""
 
-#: professional-notebook.php:1183
+#: professional-notebook.php:1184
 msgid "App Name"
 msgstr ""
 
-#: professional-notebook.php:1186
+#: professional-notebook.php:1187
 msgid "Shown at the top of the notebook, in the browser tab and under the icon when someone installs the app. Leave empty for \"Professional Notebook\". A short name fits best on a phone home screen."
 msgstr ""
 
-#: professional-notebook.php:1186
+#: professional-notebook.php:1187
 msgid "Set by the notebook owner in the portal; change it here only to help them."
 msgstr ""
 
-#: professional-notebook.php:1190
+#: professional-notebook.php:1191
 msgid "App Icon"
 msgstr ""
 
-#: professional-notebook.php:1196
+#: professional-notebook.php:1197
 msgid "Choose from Media Library"
 msgstr ""
 
-#: professional-notebook.php:1197
+#: professional-notebook.php:1198
 msgid "Use the default icon"
 msgstr ""
 
-#: professional-notebook.php:1199
+#: professional-notebook.php:1200
 msgid "Shown next to the app name, in the browser tab and on the home screen when someone installs the app. Use a square PNG or JPG, at least 512 by 512 pixels. People who already installed the app may need to reinstall it to see a new icon."
 msgstr ""
 
-#: professional-notebook.php:1203
+#: professional-notebook.php:1204
 msgid "App Login URL"
 msgstr ""
 
 #. translators: %s: the [professional_notebook_app] shortcode
-#: professional-notebook.php:1208
+#: professional-notebook.php:1209
 #, php-format
 msgid "The address of the page with the %s shortcode. Sign-in links, invitations and emails point here. The Notebook page box above fills it in for you."
 msgstr ""
 
-#: professional-notebook.php:1212
+#: professional-notebook.php:1213
 msgid "Starter Kit Workspace"
 msgstr ""
 
-#: professional-notebook.php:1215
+#: professional-notebook.php:1216
 msgid "-- None (Start Empty) --"
 msgstr ""
 
-#: professional-notebook.php:1222
+#: professional-notebook.php:1223
 msgid "Select a master workspace. Whenever a new workspace is created, it will automatically clone all folders and notes from this workspace as a starter kit."
 msgstr ""
 
-#: professional-notebook.php:1226
+#: professional-notebook.php:1227
 msgid "Offline Use"
 msgstr ""
 
-#: professional-notebook.php:1230
+#: professional-notebook.php:1231
 msgid "Let people use the app without a connection"
 msgstr ""
 
-#: professional-notebook.php:1232
+#: professional-notebook.php:1233
 msgid "Each person can then turn on offline use per device. The app and their notebooks are stored on that device, so it opens quickly on a weak signal and keeps working with none. Edits made offline sync when the connection returns, combined with any changes made meanwhile. The local copy is deleted when they log out or turn it off. Turning this setting off removes the local copy from each device the next time the app opens."
 msgstr ""
 
-#: professional-notebook.php:1236
-#: build/index.js:20
+#: professional-notebook.php:1237
 #: build/index.js:21
+#: build/index.js:22
 msgid "Email Alerts"
 msgstr ""
 
-#: professional-notebook.php:1241
+#: professional-notebook.php:1242
 msgid "Send email alerts to members"
 msgstr ""
 
-#: professional-notebook.php:1243
+#: professional-notebook.php:1244
 msgid "Mentions, comments on notes they take part in, date reminders and an optional weekly summary. Each person chooses which ones they get in the app (workspace menu, Email Alerts). The notebook owner can also turn this off in the owner portal (Email). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin."
 msgstr ""
 
-#: professional-notebook.php:1247
+#: professional-notebook.php:1248
 msgid "Blocks"
 msgstr ""
 
-#: professional-notebook.php:1250
+#: professional-notebook.php:1251
 msgid "Blocks people can add to notes"
 msgstr ""
 
-#: professional-notebook.php:1252
+#: professional-notebook.php:1253
 #: build/block-table.14895ce2.js:1
 #: build/note-editor.77f81736.js:1
 msgid "Text"
 msgstr ""
 
-#: professional-notebook.php:1252
+#: professional-notebook.php:1253
 msgid "(always on)"
 msgstr ""
 
-#: professional-notebook.php:1267
+#: professional-notebook.php:1268
 msgid "Untick a block to take it out of the Add Block menu and the template gallery. Blocks of that type already in notes are kept and still work."
 msgstr ""
 
-#: professional-notebook.php:1275
+#: professional-notebook.php:1276
 msgid "Let people add photos and files (stored on this server)"
 msgstr ""
 
-#: professional-notebook.php:1276
+#: professional-notebook.php:1277
 msgid "Turn this off if the server has no room for uploads. Photos and Files leave the Add Block menu and new uploads are refused; files already added stay viewable until their notes stop using them. Album links in Photos blocks still work."
 msgstr ""
 
-#: professional-notebook.php:1277
+#: professional-notebook.php:1278
 msgid "Storage per workspace (MB):"
 msgstr ""
 
-#: professional-notebook.php:1279
+#: professional-notebook.php:1280
 msgid "Largest file (MB):"
 msgstr ""
 
-#: professional-notebook.php:1281
+#: professional-notebook.php:1282
 msgid "Photos are shrunk on the person's device before upload. Files are stored in a private folder in uploads, never in the Media Library, and are shown only to members of their workspace. Use 0 for no storage limit. Files that no note uses any more are deleted after 30 days."
 msgstr ""
 
-#: professional-notebook.php:1285
+#: professional-notebook.php:1286
 msgid "When the plugin is deleted"
 msgstr ""
 
-#: professional-notebook.php:1289
+#: professional-notebook.php:1290
 msgid "Delete all notebook data too"
 msgstr ""
 
-#: professional-notebook.php:1290
+#: professional-notebook.php:1291
 msgid "Off (recommended): deleting the plugin keeps every workspace, note, photo, file, setting, role and the license, so installing it again brings everything back. On: deleting the plugin removes all of it for good, and frees the license for another site. People keep their WordPress accounts either way. Export what you need first."
 msgstr ""
 
-#: professional-notebook.php:1294
+#: professional-notebook.php:1295
 msgid "Visitor address"
 msgstr ""
 
-#: professional-notebook.php:1297
+#: professional-notebook.php:1298
 msgid "As the web server sees it (default)"
 msgstr ""
 
-#: professional-notebook.php:1298
+#: professional-notebook.php:1299
 msgid "The site is behind Cloudflare (CF-Connecting-IP)"
 msgstr ""
 
-#: professional-notebook.php:1299
+#: professional-notebook.php:1300
 msgid "The site is behind another proxy (last X-Forwarded-For entry)"
 msgstr ""
 
-#: professional-notebook.php:1301
+#: professional-notebook.php:1302
 msgid "Used for the limits on sign-ups and wrong links. Behind a proxy every visitor seems to come from the proxy's address, so one busy visitor could lock everyone out. Pick a proxy only if the site really sits behind it: otherwise visitors could fake their address."
 msgstr ""
 
-#: professional-notebook.php:1305
+#: professional-notebook.php:1306
 msgid "Offline Notice"
 msgstr ""
 
-#: professional-notebook.php:1308
+#: professional-notebook.php:1309
 msgid "Shown before someone turns on offline use, telling them their data will be stored locally on the device. Leave empty for the default text shown above."
 msgstr ""
 
-#: professional-notebook.php:1312
+#: professional-notebook.php:1313
 msgid "WordPress Toolbar"
 msgstr ""
 
-#: professional-notebook.php:1315
+#: professional-notebook.php:1316
 msgid "WordPress toolbar on the notebook page"
 msgstr ""
 
-#: professional-notebook.php:1328
+#: professional-notebook.php:1329
 msgid "How the WordPress toolbar behaves on the notebook page for each role. Subscribers and other roles never see it there. The rest of your site is not affected."
 msgstr ""
 
-#: professional-notebook.php:1337
+#: professional-notebook.php:1338
 msgid "Data Management & Backups"
 msgstr ""
 
 #. translators: %s: a note about other migration plugins
-#: professional-notebook.php:1340
+#: professional-notebook.php:1341
 #, php-format
 msgid "Use these tools to backup your Professional Notebook data or migrate it to a completely different WordPress website. %s"
 msgstr ""
 
 #. translators: %s: a note about other migration plugins
-#: professional-notebook.php:1340
+#: professional-notebook.php:1341
 msgid "Note: Standard WordPress migration plugins (like UpdraftPlus) will already include this data automatically."
 msgstr ""
 
-#: professional-notebook.php:1343
+#: professional-notebook.php:1344
 msgid "Success!"
 msgstr ""
 
-#: professional-notebook.php:1343
+#: professional-notebook.php:1344
 msgid "App data imported. People whose email has an account on this site keep their places; shared workspaces belong to the notebook owner, the others to their owner from the backup or to you."
 msgstr ""
 
-#: professional-notebook.php:1348
+#: professional-notebook.php:1349
 msgid "Export Backup"
 msgstr ""
 
-#: professional-notebook.php:1354
+#: professional-notebook.php:1355
 msgid "Select Workspaces to Export:"
 msgstr ""
 
-#: professional-notebook.php:1358
+#: professional-notebook.php:1359
 msgid "Select All"
 msgstr ""
 
-#: professional-notebook.php:1371
+#: professional-notebook.php:1372
 msgid "Include photos and files"
 msgstr ""
 
-#: professional-notebook.php:1372
+#: professional-notebook.php:1373
 msgid "Include settings (branding, business profile, email texts, limits)"
 msgstr ""
 
-#: professional-notebook.php:1375
+#: professional-notebook.php:1376
 msgid "Download Backup (.json)"
 msgstr ""
 
-#: professional-notebook.php:1377
+#: professional-notebook.php:1378
 msgid "Downloads a backup of the selected workspaces: folders, notes, templates, comments, workspace cards and pictures, and (if ticked) private photos and files and the notebook settings. With photos and files the backup can be large. It holds your clients' data: keep it somewhere safe."
 msgstr ""
 
-#: professional-notebook.php:1382
+#: professional-notebook.php:1383
 msgid "Import Data"
 msgstr ""
 
-#: professional-notebook.php:1384
+#: professional-notebook.php:1385
 msgid "WARNING: Are you sure you want to import this data? It will add new workspaces to your database."
 msgstr ""
 
-#: professional-notebook.php:1389
+#: professional-notebook.php:1390
 msgid "Also restore the settings in the backup (replaces this site's branding, business profile, email texts and limits)"
 msgstr ""
 
-#: professional-notebook.php:1390
+#: professional-notebook.php:1391
 msgid "Upload & Import"
 msgstr ""
 
 #. translators: %s: the word "Important:" in bold
-#: professional-notebook.php:1393
+#: professional-notebook.php:1394
 #, php-format
 msgid "Select a .json file previously generated by the Export tool. %s Because user accounts cannot be safely migrated between different websites, you (the current Administrator) will be assigned as the Owner of all imported workspaces. You will need to re-invite your members."
 msgstr ""
 
 #. translators: %s: the word "Important:" in bold
-#: professional-notebook.php:1393
+#: professional-notebook.php:1394
 msgid "Important:"
 msgstr ""
 
-#: professional-notebook.php:1399
+#: professional-notebook.php:1400
 msgid "Emergency Workspace Reassignment"
 msgstr ""
 
-#: professional-notebook.php:1400
+#: professional-notebook.php:1401
 msgid "If an owner is deleted from your WordPress site, use this tool to assign a workspace to a new user account."
 msgstr ""
 
-#: professional-notebook.php:1407
+#: professional-notebook.php:1408
 msgid "Select Workspace"
 msgstr ""
 
-#: professional-notebook.php:1417
+#: professional-notebook.php:1418
 msgid "New Owner Email"
 msgstr ""
 
-#: professional-notebook.php:1423
+#: professional-notebook.php:1424
 msgid "Assign New Owner"
 msgstr ""
 
-#: professional-notebook.php:1627
+#: professional-notebook.php:1628
 #: build/index.js:1
 msgid "Your notebooks will be stored locally on this device so they open quickly and keep working without a connection. Changes you make offline sync when you are back online. Only turn this on for a device you trust."
 msgstr ""
 
-#: professional-notebook.php:1693
+#: professional-notebook.php:1694
 msgid "User not found with that email."
 msgstr ""
 
-#: professional-notebook.php:1796
+#: professional-notebook.php:1802
 msgid "or login with email"
 msgstr ""
 
-#: professional-notebook.php:1806
+#: professional-notebook.php:1812
 msgid "That email or password is not right. Please try again, or use Forgot password."
 msgstr ""
 
-#: professional-notebook.php:1823
+#: professional-notebook.php:1829
 msgid "Remember me"
 msgstr ""
 
-#: professional-notebook.php:1824
+#: professional-notebook.php:1830
 msgid "Forgot password?"
 msgstr ""
 
-#: professional-notebook.php:1827
+#: professional-notebook.php:1833
 msgid "Sign in"
 msgstr ""
 
 #. translators: %s: the business that runs this notebook
 #. translators: %s: the business's name, as a link to its website
-#: professional-notebook.php:1849
+#: professional-notebook.php:1856
 #: build/index.js:2
 #, php-format,js-format
 msgid "Provided by %s"
 msgstr ""
 
-#: professional-notebook.php:1866
-#: build/index.js:8
-#: build/index.js:20
-#: build/index.js:24
+#: professional-notebook.php:1873
+#: build/index.js:9
+#: build/index.js:21
+#: build/index.js:25
 #: build/note-editor.77f81736.js:1
 msgid "Loading..."
 msgstr ""
 
-#: professional-notebook.php:1922
+#: professional-notebook.php:1929
 msgid "Professional Notebook runs one notebook per site, with its own owner and brand. Activate it on each site that needs it (Sites > the site > Plugins), not for the whole network."
 msgstr ""
 
-#: professional-notebook.php:1923
+#: professional-notebook.php:1930
 msgid "Activate per site"
 msgstr ""
 
-#: professional-notebook.php:2169
+#: professional-notebook.php:2176
 msgid "Please select at least one workspace to export."
 msgstr ""
 
-#: professional-notebook.php:2233
+#: professional-notebook.php:2240
 msgid "No file uploaded."
 msgstr ""
 
-#: professional-notebook.php:2237
+#: professional-notebook.php:2244
 msgid "Invalid Backup File."
 msgstr ""
 
-#: professional-notebook.php:2320
+#: professional-notebook.php:2327
 msgid "Template Scope"
 msgstr ""
 
-#: professional-notebook.php:2330
+#: professional-notebook.php:2337
 msgid "Assign to Workspace:"
 msgstr ""
 
-#: professional-notebook.php:2332
+#: professional-notebook.php:2339
 msgid "Global (All Workspaces)"
 msgstr ""
 
-#: professional-notebook.php:2338
+#: professional-notebook.php:2345
 msgid "Global templates are available to everyone. Workspace templates are only visible inside the selected family/group."
 msgstr ""
 
-#: professional-notebook.php:2355
+#: professional-notebook.php:2362
 msgid "Workspace Scope"
 msgstr ""
 
-#: professional-notebook.php:2364
+#: professional-notebook.php:2371
 msgid "Global"
 msgstr ""
 
-#: professional-notebook.php:2368
+#: professional-notebook.php:2375
 msgid "Unknown Workspace"
 msgstr ""
 
-#: professional-notebook.php:2386
+#: professional-notebook.php:2393
 msgid "Please enter a valid http or https URL."
 msgstr ""
 
-#: professional-notebook.php:2397
+#: professional-notebook.php:2404
 msgid "Could not reach that page."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: professional-notebook.php:2402
+#: professional-notebook.php:2409
 #, php-format
 msgid "The page returned an error (HTTP %d)."
 msgstr ""
 
-#: professional-notebook.php:2419
+#: professional-notebook.php:2426
 msgid "Imported Recipe"
 msgstr ""
 
@@ -3308,8 +3405,8 @@ msgid "Doing"
 msgstr ""
 
 #: build/block-board.abea3a83.js:1
-#: build/index.js:8
-#: build/index.js:25
+#: build/index.js:9
+#: build/index.js:26
 #: build/note-editor.77f81736.js:1
 msgid "Done"
 msgstr ""
@@ -3347,7 +3444,7 @@ msgstr ""
 
 #: build/block-board.abea3a83.js:1
 #: build/index.js:1
-#: build/index.js:8
+#: build/index.js:9
 #: build/note-editor.77f81736.js:1
 #: build/portal.2d613a30.js:11
 msgid "Delete"
@@ -3357,7 +3454,7 @@ msgstr ""
 #: build/block-meal-plan.294dc650.js:1
 #: build/block-table.14895ce2.js:1
 #: build/index.js:1
-#: build/index.js:21
+#: build/index.js:22
 #: build/note-editor.77f81736.js:1
 #: build/portal.2d613a30.js:1
 #: build/portal.2d613a30.js:3
@@ -3421,7 +3518,7 @@ msgstr ""
 
 #: build/block-board.abea3a83.js:1
 #: build/index.js:1
-#: build/index.js:8
+#: build/index.js:9
 #: build/note-editor.77f81736.js:1
 #: build/portal.2d613a30.js:3
 #: build/portal.2d613a30.js:11
@@ -3511,7 +3608,7 @@ msgstr ""
 
 #: build/block-meal-plan.294dc650.js:1
 #: build/index.js:1
-#: build/index.js:20
+#: build/index.js:21
 msgid "Today"
 msgstr ""
 
@@ -3731,8 +3828,8 @@ msgid "Only the first %d links will be imported. Split big collections across se
 msgstr ""
 
 #: build/bookmark-import.9831c295.js:1
-#: build/index.js:8
-#: build/index.js:24
+#: build/index.js:9
+#: build/index.js:25
 #: build/portal.2d613a30.js:11
 msgid "Back"
 msgstr ""
@@ -3815,7 +3912,7 @@ msgid "Delete \"%s\"?"
 msgstr ""
 
 #: build/index.js:1
-#: build/index.js:20
+#: build/index.js:21
 msgid "Soon"
 msgstr ""
 
@@ -4004,8 +4101,8 @@ msgid "Viewer"
 msgstr ""
 
 #: build/index.js:1
-#: build/index.js:24
-#: build/index.js:27
+#: build/index.js:25
+#: build/index.js:28
 msgid "Close"
 msgstr ""
 
@@ -4026,7 +4123,7 @@ msgid "You are offline. This needs a connection, so try again when you are back 
 msgstr ""
 
 #: build/index.js:1
-#: build/index.js:27
+#: build/index.js:28
 msgid "Dismiss"
 msgstr ""
 
@@ -4035,508 +4132,535 @@ msgid "Find out more"
 msgstr ""
 
 #: build/index.js:2
+msgid "Signed in elsewhere"
+msgstr ""
+
+#: build/index.js:3
+#, js-format
+msgid "Also signed in on %d other device or browser."
+msgid_plural "Also signed in on %d other devices or browsers."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:3
+msgid "Not signed in anywhere else."
+msgstr ""
+
+#: build/index.js:3
+msgid "Signed out on your other devices."
+msgstr ""
+
+#: build/index.js:3
+msgid "That did not work. Please try again."
+msgstr ""
+
+#: build/index.js:3
+msgid "Sign out on other devices"
+msgstr ""
+
+#: build/index.js:3
 msgid "Your data"
 msgstr ""
 
-#: build/index.js:2
+#: build/index.js:3
 msgid "Download everything the notebook keeps about you: your notes, comments, workspaces and settings, with the photos and files you uploaded to your own workspaces."
 msgstr ""
 
-#: build/index.js:2
+#: build/index.js:3
 msgid "Preparing…"
 msgstr ""
 
-#: build/index.js:2
+#: build/index.js:3
 msgid "Download my data"
 msgstr ""
 
 #. translators: 1: email address, 2: number of hours
-#: build/index.js:5
+#: build/index.js:6
 #, js-format
 msgid "We sent a link to %1$s. Open it within %2$d hours to confirm deleting your account."
 msgstr ""
 
-#: build/index.js:5
+#: build/index.js:6
 msgid "We'll email you a link. Your account is deleted only after you open it and confirm."
 msgstr ""
 
 #. translators: %s: list of workspace names
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "These workspaces of yours would be deleted: %s"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Could not send the email. Please try again."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Email me the link"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Could not load your settings."
 msgstr ""
 
-#: build/index.js:8
-#: build/index.js:20
-#: build/index.js:27
+#: build/index.js:9
+#: build/index.js:21
+#: build/index.js:28
 msgid "Account"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Open the portal"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Install the app"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "You are using the installed app."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "No icon on your home screen? Find the app in your phone's list of apps, then press and hold it and drag it to the home screen."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #: build/portal.2d613a30.js:11
 msgid "Could not save. Please try again."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #: build/portal.2d613a30.js:11
 msgid "News by email"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Show \"Provided by\" line"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "A small line naming %s at the bottom of your workspaces."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #: build/portal.2d613a30.js:3
 #: build/portal.2d613a30.js:11
 msgid "Start from"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #: build/portal.2d613a30.js:3
 #: build/portal.2d613a30.js:11
 msgid "Blank"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Starter notes"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "The QR code could not be loaded. Check your connection."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Could not load the invite link."
 msgstr ""
 
-#: build/index.js:8
-#: build/index.js:20
+#: build/index.js:9
+#: build/index.js:21
 #: build/portal.2d613a30.js:11
 msgid "Could not save."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Invite link"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Anyone with an account on this site who opens this link can join the workspace."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #: build/note-editor.77f81736.js:1
 msgid "Copy this link:"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #: build/note-editor.77f81736.js:1
 msgid "Copied"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Copy"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Join our notebook"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Share"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "QR Code"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "QR code for the invite link"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Scan with a phone camera to open the link."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Code:"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "People who join become"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Viewers"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Contributors (can tick lists)"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Editors (can edit)"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Make a new link? The current link, its QR code and its code stop working, including in invitation emails already sent."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Could not reset the link."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Reset link"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Turn the invite link off? The link, its QR code and its code stop working. People who already joined stay."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Turn off"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Share one link or QR code instead of inviting people one by one. Anyone with an account on this site who opens it can join. It is off until you turn it on."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Turn on invite link"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Join a Workspace"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Could not join."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Code"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "You opened an invite link. Tap Join to add this workspace to your notebook."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Ask the workspace owner or a manager for the code, or open their invite link."
 msgstr ""
 
-#: build/index.js:8
-#: build/index.js:24
+#: build/index.js:9
+#: build/index.js:25
 msgid "Joining..."
 msgstr ""
 
-#: build/index.js:8
-#: build/index.js:24
+#: build/index.js:9
+#: build/index.js:25
 msgid "Join"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Edit Workspace Card"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Could not save the card."
 msgstr ""
 
-#: build/index.js:8
-#: build/index.js:24
+#: build/index.js:9
+#: build/index.js:25
 #: build/portal.2d613a30.js:11
 msgid "Logo"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Upload picture"
 msgstr ""
 
-#: build/index.js:8
-#: build/index.js:23
+#: build/index.js:9
+#: build/index.js:24
 #: build/note-editor.77f81736.js:1
 #: build/portal.2d613a30.js:1
 #: build/portal.2d613a30.js:8
 msgid "Remove"
 msgstr ""
 
-#: build/index.js:8
-#: build/index.js:24
+#: build/index.js:9
+#: build/index.js:25
 msgid "Pick an emoji"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Or type any emoji"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Emoji logo"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Pictures are shrunk to 256 px on this device and only members can see them."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "About"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "e.g. Your purchase of 12 Oak Lane. Key papers are pinned below."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "Pinned notes (%1$d of %2$d)"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Add some notes first, then pin the ones everyone needs."
 msgstr ""
 
-#: build/index.js:8
-#: build/index.js:20
+#: build/index.js:9
+#: build/index.js:21
 #: build/note-editor.77f81736.js:1
 #: build/portal.2d613a30.js:1
 #: build/portal.2d613a30.js:11
 msgid "Saving..."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Save Card"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "Call %s"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #: build/note-editor.77f81736.js:1
 msgid "Call"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "Email %s"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Workspace card"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #: build/portal.2d613a30.js:6
 msgid "Members"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "+%d more"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Set up card"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Pinned notes"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Could not open the trash."
 msgstr ""
 
-#: build/index.js:8
-#: build/index.js:21
+#: build/index.js:9
+#: build/index.js:22
 msgid "Trash"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "Deleted notes and folders stay here for %d day, then they are deleted for good."
 msgid_plural "Deleted notes and folders stay here for %d days, then they are deleted for good."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "This site deletes things at once, so nothing is kept here."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "The trash is empty."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "(untitled)"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "with %d note"
 msgid_plural "with %d notes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "Deleted by %1$s, %2$s"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "Deleted %s"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Could not restore it."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Restore"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "Delete \"%s\" for good? This cannot be undone."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Could not delete it."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "Delete \"%s\" for good"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Empty the trash? Everything in it is deleted for good."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Could not empty the trash."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Empty trash"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Could not load the history."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "History: %s"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "No earlier versions yet. A version is kept each time someone changes the note (at most one every 10 minutes while they type)."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Could not open that version."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "Saved by %s"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "someone"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #: build/note-editor.77f81736.js:1
 #, js-format
 msgid "Page %d"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "(empty)"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Restore this version? The note as it is now is kept in the history."
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Restore this version"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 msgid "Recently deleted"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "Deleted for good on %s"
 msgstr ""
 
-#: build/index.js:8
+#: build/index.js:9
 #, js-format
 msgid "Delete the workspace \"%s\" and all its notes for good? This cannot be undone."
 msgstr ""
 
 #. translators: %s: the business's name
 #. translators: %s: the name of the person whose workspace it is
-#: build/index.js:10
-#: build/index.js:17
-#: build/index.js:20
+#: build/index.js:11
+#: build/index.js:18
+#: build/index.js:21
 #, js-format
 msgid "From %s"
 msgstr ""
 
-#: build/index.js:10
-#: build/index.js:17
-#: build/index.js:20
+#: build/index.js:11
+#: build/index.js:18
+#: build/index.js:21
 #: build/portal.2d613a30.js:1
 msgid "Shared with you"
 msgstr ""
 
 #. translators: %d: number of clients in a shared workspace
-#: build/index.js:12
+#: build/index.js:13
 msgid "No clients yet"
 msgstr ""
 
-#: build/index.js:12
+#: build/index.js:13
 #, js-format
 msgid "%d client"
 msgid_plural "%d clients"
@@ -4544,23 +4668,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: invitations not accepted yet
-#: build/index.js:14
+#: build/index.js:15
 #, js-format
 msgid "%d invitation waiting"
 msgid_plural "%d invitations waiting"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:14
-#: build/index.js:19
+#: build/index.js:15
+#: build/index.js:20
 msgid "Shared with clients"
 msgstr ""
 
-#: build/index.js:14
+#: build/index.js:15
 msgid "Yours · just you"
 msgstr ""
 
-#: build/index.js:15
+#: build/index.js:16
 #, js-format
 msgid "Yours · %d person"
 msgid_plural "Yours · %d people"
@@ -4568,363 +4692,363 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: shown on a workspace the business has archived: it can be opened but not changed
-#: build/index.js:18
+#: build/index.js:19
 msgid "Archived · read only"
 msgstr ""
 
 #. translators: %s: when the workspace last changed, e.g. "today" or "3 days ago"
-#: build/index.js:19
+#: build/index.js:20
 #, js-format
 msgid "Updated %s"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 #: build/portal.2d613a30.js:3
 msgid "New shared workspace"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Your Workspaces"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "New Workspace"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Archived"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Have a code? Join a workspace"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Use guided setup"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Create New Workspace"
 msgstr ""
 
-#: build/index.js:20
-#: build/index.js:23
+#: build/index.js:21
 #: build/index.js:24
+#: build/index.js:25
 msgid "Workspace Name"
 msgstr ""
 
-#: build/index.js:20
-#: build/index.js:24
+#: build/index.js:21
+#: build/index.js:25
 msgid "e.g. The Smith Family"
 msgstr ""
 
-#: build/index.js:20
-#: build/index.js:23
+#: build/index.js:21
+#: build/index.js:24
 msgid "Theme Color"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Share with clients"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "A shared workspace belongs to the business. Clients you invite can view it; they cannot change it."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Create Workspace"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Search"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Search this workspace"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Search needs a connection. Try again when you are back online."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Search failed."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Search notes, lists, links and contacts"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Type at least two letters."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Searching..."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 #, js-format
 msgid "%d note found"
 msgid_plural "%d notes found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Nothing found."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 #, js-format
 msgid "Upcoming, %d soon"
 msgid_plural "Upcoming, %d soon"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Upcoming"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Could not load upcoming dates."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Next 7 days"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Later"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 #, js-format
 msgid "Nothing in the next %d days. Add a Dates block to a note, or a date in any text, and it shows here."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Could not load your email settings."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "The notebook owner has turned email alerts off for this site."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "When someone mentions me"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Someone types @ and your name in a comment."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Comments on my notes"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "New comments on notes you created or commented on."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Date reminders"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "An email on the day a date is marked as soon, from Dates blocks in your workspaces."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Weekly summary"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Once a week: notes that changed, new comments and the week's dates."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "These settings apply to all your workspaces. Emails go to the address on your account."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Your workspaces"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "All workspaces"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Switch workspace"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:21
 msgid "Main"
 msgstr ""
 
 #. translators: %s: when a note was last changed, e.g. "today" or "3 days ago"
-#: build/index.js:21
+#: build/index.js:22
 #, js-format
 msgid "changed %s"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 #, js-format
 msgid "%d note"
 msgid_plural "%d notes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Manage Access"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "New Folder"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Importing..."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Upload Template"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Note history"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Workspace Card"
 msgstr ""
 
-#: build/index.js:21
-#: build/index.js:23
+#: build/index.js:22
+#: build/index.js:24
 msgid "Edit Workspace"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Delete Workspace"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Delete this workspace and all its notes? Everyone loses access at once. You can restore it from Recently deleted under your workspaces until it is deleted for good."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Failed to delete workspace."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Rename Folder"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Export Template"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Failed to export template."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Delete Folder"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 #, js-format
 msgid "Move the folder \"%s\" and all notes inside it to the trash? You can restore them from Trash in the workspace menu."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Server rejected deletion."
 msgstr ""
 
-#: build/index.js:21
-#: build/index.js:23
+#: build/index.js:22
+#: build/index.js:24
 msgid "Copy Note"
 msgstr ""
 
-#: build/index.js:21
-#: build/index.js:23
+#: build/index.js:22
+#: build/index.js:24
 msgid "Move Note"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "History"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Delete Note"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 #, js-format
 msgid "Move the note \"%s\" to the trash? You can restore it from Trash in the workspace menu."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Workspaces"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "No folders yet"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Folders keep related notes together, like Meals or Chores."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Create Your First Folder"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Coming up"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "See all"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Recently changed"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Folders"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Pick a folder on the left to see its notes."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "New Note"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Folder actions"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Create a New Note"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Note Title (e.g. Costco Trip)"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Start From Template"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Create Note"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 #: build/note-editor.77f81736.js:1
 #, js-format
 msgid "%d comment"
@@ -4932,498 +5056,498 @@ msgid_plural "%d comments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Note actions"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "This folder is empty."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Add a note for a list, a recipe or a chore chart."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Template imported successfully!"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Failed to import template to the database."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "This file is not a valid Professional Notebook template."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 #, js-format
 msgid "Back to %s"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Breadcrumb"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Workspace actions"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Folder name..."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "No folders yet."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "↑ Upload Template"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Quick Add"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Please provide a title and select a folder."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Folder Name..."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Note Title..."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "-- Select Destination Folder --"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Create Folder"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Failed to rename folder."
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Enter new folder name:"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Workspace Access"
 msgstr ""
 
-#: build/index.js:21
+#: build/index.js:22
 msgid "Invite by email"
 msgstr ""
 
 #. translators: %s: invitation link
-#: build/index.js:23
+#: build/index.js:24
 msgid "The invitation was saved, but this site could not send the email. Copy this link and send it to them yourself (it works once, for 14 days):"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "Invitation sent. The link in the email works once and expires in 14 days."
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "That person is already a member."
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "User added successfully!"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "Failed to add user."
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "Email address"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 #: build/note-editor.77f81736.js:1
 msgid "Sending..."
 msgstr ""
 
-#: build/index.js:23
 #: build/index.js:24
+#: build/index.js:25
 #: build/portal.2d613a30.js:3
 msgid "Invite"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 #: build/portal.2d613a30.js:6
 msgid "Invitations"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "Expired"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "Waiting for a reply"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 #: build/portal.2d613a30.js:8
 msgid "Cancel this invitation? The link in the email will stop working."
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "Failed to cancel the invitation."
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "Cancel invitation"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "Current Members"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "Failed to update role."
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 #, js-format
 msgid "Remove %s from this workspace?"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "Failed to remove user."
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "Select destination folder:"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "Failed to move note."
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "Failed to copy note."
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "No other folders available."
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 msgid "Failed to update workspace."
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:24
 #: build/note-editor.77f81736.js:1
 msgid "Save Changes"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Invitation"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Not now"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Could not accept the invitation."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Steps"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 #: build/note-editor.77f81736.js:1
 msgid "Notes"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Skip setup"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "A workspace is your own notebook to share with family, friends or a team: lists, dates, links and notes, all in one place."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Start a workspace"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "I have an invite code"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Could not create the workspace."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Name your workspace"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "The Smith Family"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 #: build/portal.2d613a30.js:3
 msgid "Colour"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Other colour"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "You can upload a picture later from the workspace card."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Creating..."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Next"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Add some ready-made notes"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Pick a few to start with. They go into folders by topic and are pinned to the workspace card. You can add more later from the template gallery."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Skip"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Some notes could not be added."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Adding..."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 #, js-format
 msgid "Add %d notes"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Invite your people"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Share this link or let them scan the QR code. You can also invite by email from Manage Access."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Open my workspace"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Offline use on this device"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Available offline"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Use offline"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Use Professional Notebook without a connection?"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Keep your notebooks on this device so lists still open in the back of the store or anywhere the signal drops."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "Set up offline use"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:25
 msgid "The local copy is deleted when you log out or turn this off. Changes that have not synced yet are lost if you log out while offline."
 msgstr ""
 
 #. translators: %d: number of notes with changes not yet synced
-#: build/index.js:25
+#: build/index.js:26
 #, js-format
 msgid "%d note has changes that have not synced yet. Turning offline use off deletes them from this device. Continue?"
 msgid_plural "%d notes have changes that have not synced yet. Turning offline use off deletes them from this device. Continue?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:25
+#: build/index.js:26
 msgid "Turn off and delete local copy"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:26
 msgid "Saving a copy…"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:26
 msgid "Store data on this device"
 msgstr ""
 
 #. translators: %s: note title
-#: build/index.js:26
+#: build/index.js:27
 #, js-format
 msgid "Changes to \"%s\" could not be synced: the note was deleted or you no longer have access."
 msgstr ""
 
-#: build/index.js:26
+#: build/index.js:27
 #, js-format
 msgid "Your sign-in has expired. Reload and sign in to sync %d note."
 msgid_plural "Your sign-in has expired. Reload and sign in to sync %d notes."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:26
+#: build/index.js:27
 msgid "Your sign-in has expired. Showing the copy saved on this device."
 msgstr ""
 
-#: build/index.js:26
+#: build/index.js:27
 msgid "Syncing changes…"
 msgstr ""
 
-#: build/index.js:26
+#: build/index.js:27
 #, js-format
 msgid "%d note is waiting to sync."
 msgid_plural "%d notes are waiting to sync."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:26
+#: build/index.js:27
 #, js-format
 msgid "Offline. %d note will sync when you are back online."
 msgid_plural "Offline. %d notes will sync when you are back online."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:26
+#: build/index.js:27
 msgid "Offline. Showing the copy saved on this device."
 msgstr ""
 
 #. translators: %s: comma-separated note titles
-#: build/index.js:27
+#: build/index.js:28
 #, js-format
 msgid "Offline changes conflict with someone else's edits in: %s. Open the note to choose what to keep."
 msgstr ""
 
-#: build/index.js:27
+#: build/index.js:28
 msgid "Installing the app…"
 msgstr ""
 
-#: build/index.js:27
+#: build/index.js:28
 msgid "Your phone is still setting it up. This can take a minute or two. You can keep using the notebook."
 msgstr ""
 
-#: build/index.js:27
+#: build/index.js:28
 msgid "This can take a moment. You can keep using the notebook."
 msgstr ""
 
-#: build/index.js:27
+#: build/index.js:28
 msgid "The app is installed"
 msgstr ""
 
-#: build/index.js:27
+#: build/index.js:28
 msgid "Open it from your home screen or your list of apps."
 msgstr ""
 
-#: build/index.js:27
+#: build/index.js:28
 msgid "Open it from your computer's list of apps."
 msgstr ""
 
-#: build/index.js:27
+#: build/index.js:28
 msgid "The app should be ready soon"
 msgstr ""
 
-#: build/index.js:27
+#: build/index.js:28
 msgid "Look for it in your list of apps. If it is not there after a few minutes, install it again from Account."
 msgstr ""
 
-#: build/index.js:27
+#: build/index.js:28
 msgid "Install App"
 msgstr ""
 
-#: build/index.js:27
+#: build/index.js:28
 msgid "Loading workspaces..."
 msgstr ""
 
-#: build/index.js:27
+#: build/index.js:28
 msgid "Error creating workspace. Check console."
 msgstr ""
 
 #. translators: %s: the app's name
-#: build/index.js:28
+#: build/index.js:29
 #, js-format
 msgid "Install %s"
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:29
 msgid "Install this application to open it like any other app, in its own window without the browser around it."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:29
 msgid "Tap the menu button (⋮) of your browser."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:29
 msgid "Tap Add to Home screen or Install app, then Install."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:29
 msgid "Already installed? Open it from your home screen or your list of apps."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:29
 msgid "In Safari, open the File menu and choose Add to Dock."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:29
 msgid "Click the install icon at the right end of the address bar."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:29
 msgid "No icon? Open the browser's menu (⋮ or …) and look for Install. In Chrome it is under Cast, save, and share."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:29
 msgid "Already installed? Open it from your computer's list of apps."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:29
 msgid "Tap the "
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:29
 msgid "Share button at the bottom of Safari."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:29
 msgid "Scroll down and tap "
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:29
 msgid "Add to Home Screen"
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:29
 msgid "Got it"
 msgstr ""
 
@@ -7274,10 +7398,6 @@ msgstr ""
 
 #: build/portal.2d613a30.js:11
 msgid "Choose a password you will use to sign in to your notebook."
-msgstr ""
-
-#: build/portal.2d613a30.js:11
-msgid "New password"
 msgstr ""
 
 #: build/portal.2d613a30.js:11
