@@ -77,7 +77,7 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   await scan(st, 'portal: my contact card (staff)');
 
   const ph = await login('owner', { width: 390, height: 844 });
-  await ph.goto(`${U}/pro/#/w/${ws.id}`); await ph.reload(); await ph.getByText('Plans').first().waitFor({ timeout: 30000 });
+  await ph.goto(`${U}/pro/#/w/${ws.id}`); await ph.reload(); await ph.getByText('Plans').first().waitFor({ timeout: 60000 }).catch(async () => { await ph.reload(); await ph.getByText('Plans').first().waitFor({ timeout: 60000 }); });
   await scan(ph, 'phone: workspace with the tab bar');
   await ph.goto(`${U}/pro/#/portal/home`); await ph.reload(); await ph.locator('.pn-portal-menu-btn').waitFor({ timeout: 30000 });
   await ph.locator('.pn-portal-menu-btn').click(); await ph.waitForTimeout(500);

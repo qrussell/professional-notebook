@@ -4,6 +4,33 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
+## 1.1.0-beta.1 (2026-12-23)
+
+A first look at 1.1.0. The owner can see what happens in shared workspaces, clients can take their data with them, staff get their own contact cards, and resetting a password stays inside the notebook.
+
+### New
+
+- **Activity log.** The portal's new Activity page shows who changed what in shared workspaces, and when. Filter it by workspace, person or kind of change, download it as a CSV file, and choose how long it is kept.
+- **Clients look after their own data.** From the Account sheet, clients can download everything they put in the notebook, or delete their account after confirming from an email link. Their workspaces that others still use pass to the next member.
+- **Staff contact cards.** Each staff member can set their own name, job title, photo, phone and email, and clients in their shared workspaces see that card instead of the business card. Staff can now upload images.
+- **Hand over a workspace.** The owner can pass a shared workspace from one staff member to another, for example when someone leaves.
+- **Clean up archived workspaces.** Optionally, archived shared workspaces move to the trash after 6, 12, 24 or 36 months. The owner gets an email 30 days before.
+- **Forgot your password? Reset it in the notebook.** The sign-in card's link opens a reset form on the notebook page, the email carries your brand, and a new password signs you in.
+- **Sign out on other devices** from the Account sheet.
+
+### Fixes
+
+- **Easier to read and use with assistive technology.** Text contrast meets WCAG AA, including the default accent colour, which is now a slightly darker blue. Checkboxes have labels, and page tabs are announced correctly. Every main screen is now checked automatically against WCAG 2.1 AA.
+
+### Under the hood
+
+- **Data version 5** adds a table for the activity log.
+
+### Upgrading
+
+- Install the zip over 1.0.0 or any earlier version. The database updates by itself on the first page load.
+- This is a beta: try it on a test site first.
+
 ## 1.0.0 (2026-12-23)
 
 The first full release of Professional Notebook: a branded, private notebook that a business runs on its own website for its clients. It has the same features and fixes as 1.0.0-rc.3. The list below covers everything new since 0.1.0; the sections for the betas and release candidates have the details.
