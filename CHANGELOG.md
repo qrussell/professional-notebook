@@ -34,6 +34,7 @@ The first full release of Professional Notebook: a branded, private notebook tha
 ### Under the hood
 
 - **Tested** on WordPress 6.2 to 7.2 and PHP 7.4 to 8.4, under the Divi 4 and Divi 5 themes, and beside Family Notebook.
+- **One license everywhere: GPLv2 or later.** The LICENSE file said MIT, while the plugin and its readme said GPLv2 or later. The file now has the GPL text.
 - **Updates come from Cielo Cloud's license server.** Licenses claimed through December 31, 2027 are free, with lifetime updates. Get one in the **License** box on the settings page.
 
 ### Upgrading
