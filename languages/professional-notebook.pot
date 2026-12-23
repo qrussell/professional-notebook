@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Professional Notebook 1.0.0-rc.2\n"
+"Project-Id-Version: Professional Notebook 1.0.0-rc.3\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/professional-notebook/issues\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T20:54:54+00:00\n"
+"POT-Creation-Date: 2026-12-23T02:23:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: professional-notebook\n"
@@ -146,32 +146,32 @@ msgstr ""
 msgid "Deleted account"
 msgstr ""
 
-#: includes/activity.php:492
+#: includes/activity.php:507
 msgid "Choose how long to keep the activity log."
 msgstr ""
 
-#: includes/activity.php:549
-#: includes/activity.php:587
+#: includes/activity.php:564
+#: includes/activity.php:602
 msgid "Professional Notebook: activity log"
 msgstr ""
 
-#: includes/activity.php:571
+#: includes/activity.php:586
 msgid "Notebook activity"
 msgstr ""
 
-#: includes/activity.php:574
+#: includes/activity.php:589
 msgid "Time (UTC)"
 msgstr ""
 
-#: includes/activity.php:575
+#: includes/activity.php:590
 msgid "Did"
 msgstr ""
 
-#: includes/activity.php:576
+#: includes/activity.php:591
 msgid "Item"
 msgstr ""
 
-#: includes/activity.php:577
+#: includes/activity.php:592
 #: includes/portal.php:732
 #: includes/portal.php:756
 #: build/portal.4de54d37.js:8
@@ -3881,6 +3881,7 @@ msgstr ""
 
 #: build/index.js:1
 #: build/index.js:18
+#: build/index.js:21
 msgid "Close"
 msgstr ""
 
@@ -3925,6 +3926,14 @@ msgstr ""
 
 #: build/index.js:2
 msgid "Install the app"
+msgstr ""
+
+#: build/index.js:2
+msgid "You are using the installed app."
+msgstr ""
+
+#: build/index.js:2
+msgid "No icon on your home screen? Find the app in your phone's list of apps, then press and hold it and drag it to the home screen."
 msgstr ""
 
 #: build/index.js:2
@@ -5130,6 +5139,38 @@ msgid "Offline changes conflict with someone else's edits in: %s. Open the note 
 msgstr ""
 
 #: build/index.js:21
+msgid "Installing the app…"
+msgstr ""
+
+#: build/index.js:21
+msgid "Your phone is still setting it up. This can take a minute or two. You can keep using the notebook."
+msgstr ""
+
+#: build/index.js:21
+msgid "This can take a moment. You can keep using the notebook."
+msgstr ""
+
+#: build/index.js:21
+msgid "The app is installed"
+msgstr ""
+
+#: build/index.js:21
+msgid "Open it from your home screen or your list of apps."
+msgstr ""
+
+#: build/index.js:21
+msgid "Open it from your computer's list of apps."
+msgstr ""
+
+#: build/index.js:21
+msgid "The app should be ready soon"
+msgstr ""
+
+#: build/index.js:21
+msgid "Look for it in your list of apps. If it is not there after a few minutes, install it again from Account."
+msgstr ""
+
+#: build/index.js:21
 msgid "Install App"
 msgstr ""
 
@@ -5148,7 +5189,7 @@ msgid "Install %s"
 msgstr ""
 
 #: build/index.js:22
-msgid "Install this application on your home screen for a full-screen, native app experience."
+msgid "Install this application to open it like any other app, in its own window without the browser around it."
 msgstr ""
 
 #: build/index.js:22
@@ -5161,6 +5202,22 @@ msgstr ""
 
 #: build/index.js:22
 msgid "Already installed? Open it from your home screen or your list of apps."
+msgstr ""
+
+#: build/index.js:22
+msgid "In Safari, open the File menu and choose Add to Dock."
+msgstr ""
+
+#: build/index.js:22
+msgid "Click the install icon at the right end of the address bar."
+msgstr ""
+
+#: build/index.js:22
+msgid "No icon? Open the browser's menu (⋮ or …) and look for Install. In Chrome it is under Cast, save, and share."
+msgstr ""
+
+#: build/index.js:22
+msgid "Already installed? Open it from your computer's list of apps."
 msgstr ""
 
 #: build/index.js:22

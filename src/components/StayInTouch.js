@@ -3,6 +3,7 @@
  * the "Provided by" footer, the account sheet (news by email, footer choice) and the
  * template picker for new workspaces. Professional Notebook only.
  */
+import { isAndroid, isStandalone } from '../install';
 import { __, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, createInterpolateElement } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
@@ -121,6 +122,7 @@ export const AccountSheet = ({ onClose, onPortal = null, onInstall = null }) => 
                 {onInstall && (
                     <button type="button" className="pn-btn pn-account-portal pn-account-install" onClick={onInstall}>📱 {__('Install the app', 'professional-notebook')}</button>
                 )}
+                {isStandalone() && <p className="pn-check-help pn-account-installed" style={{ margin: 0 }}>✓ {__('You are using the installed app.', 'professional-notebook')}{isAndroid() && <> {__('No icon on your home screen? Find the app in your phone\'s list of apps, then press and hold it and drag it to the home screen.', 'professional-notebook')}</>}</p>}
                 {!consent ? (
                     <div className="pn-skeleton" style={{ height: '60px' }} />
                 ) : (
