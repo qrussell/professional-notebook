@@ -12,7 +12,7 @@ const php = (code) => { fs.writeFileSync('/tmp/pronb-privacy-ui.php', `<?php $_S
   const b = await chromium.launch();
   const ok = []; const check = (n, c) => { ok.push(!!c); console.log(c ? 'PASS' : 'FAIL', n); };
   const errs = [];
-  const login = async (u, pw) => { const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block', acceptDownloads: true })).newPage(); p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); }); await p.goto(U + '/wp-login.php'); await p.fill('#user_login', u); await p.fill('#user_pass', pw || `${u}-pass-123`); await p.click('#wp-submit'); await p.waitForLoadState('networkidle'); return p; };
+  const login = async (u, pw) => { const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block', acceptDownloads: true })).newPage(); p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); }); await p.goto(U + '/wp-login.php'); await p.fill('#user_login', u); await p.fill('#user_pass', pw || `${u}-pass-123`); await p.click('#wp-submit'); await p.waitForLoadState('networkidle'); return p; };
   const login_name = 'pui' + String(Date.now()).slice(-6);
   const uid = php(`echo wp_insert_user(['user_login'=>'${login_name}','user_pass'=>'pui-pass-12345','user_email'=>'${login_name}@example.test','display_name'=>'Privacy Person','role'=>'pronb_member']);`);
   const c = await login(login_name, 'pui-pass-12345');

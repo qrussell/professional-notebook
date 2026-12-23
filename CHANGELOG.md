@@ -4,11 +4,32 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
-## Unreleased
+## 1.1.0-beta.2 (2026-12-23)
+
+Clients can now hand things back: the documents you ask for and the to-dos you give them. For the business, running many clients gets easier, with a page for each shared workspace and a Clients page made for long lists.
+
+### New
+
+- **Requested documents.** A new block lists the documents you need from clients. They upload each one right there, from a phone too, and you see what is still missing. In a workspace with several clients, each client sees only their own files.
+- **To-dos with a person and a due date.** Checklist items can be given to someone and get a due date. They show in Upcoming and in reminder emails. An item with a name on it reminds only that person.
+- **Duplicate a workspace.** Copy a shared workspace for the next client, with its folders, notes, templates, photos and look. The copy starts with boxes unticked and without the people, unless you choose otherwise.
+- **Invite from a list.** Paste a list of emails or choose a CSV file, and see what happened to each address.
+- **A page for each shared workspace.** One tap on a workspace in the portal opens its people, invitations, profile and contact card in one place.
+- **Clients page.** The portal's Members page is now called Clients. It has search, filters and pages of 25, and a panel with everything about one person. Its settings moved to the new Client settings page.
+- **WordPress settings in tabs, with a health check.** The Overview tab checks the notebook page, the owner, email, scheduled jobs, two-factor sign-in and whether the app can be installed and used offline. A button sends you a test email.
 
 ### Fixes
 
 - **Updates no longer stop with "The license server did not answer".** When the license server can't be reached, the plugin uses the last update the server allowed for this site and downloads it from GitHub, still checking the file's checksum. Before, a website that runs the license server itself could never update with one click, because WordPress puts the site in maintenance mode during an update. A license that has ended or was turned off still gets no updates.
+- **A lighter offline copy.** Each workspace now downloads in one request instead of one per note. Devices of the owner and staff keep the 10 workspaces opened last. Clients keep all of theirs.
+- **The activity log no longer counts offline downloads as opened notes.**
+- **A server error during an offline download no longer removes the copy already on the device.**
+
+### Upgrading
+
+- Install the zip over 1.1.0-beta.1 or any earlier version.
+- If the site also runs the license server, install this version by uploading the zip (Plugins > Add New > Upload Plugin). One-click updates work from this version on.
+- This is a beta: try it on a test site first.
 
 ## 1.1.0-beta.1 (2026-12-23)
 

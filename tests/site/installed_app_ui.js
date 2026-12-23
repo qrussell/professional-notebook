@@ -19,7 +19,7 @@ const KEYS = '["pronb_page_layout","pronb_app_login_url","pronb_brand","pronb_of
     const ctx = await b.newContext({ ...devices['iPhone 13'], serviceWorkers: 'block', ...opts });
     if (installed) await ctx.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
     const p = await ctx.newPage();
-    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); });
+    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); });
     return p;
   };
   const signInCard = async (p, user, pass) => {

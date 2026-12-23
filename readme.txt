@@ -4,7 +4,7 @@ Tags: client portal, notes, checklist, collaboration, workspace
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0-beta.1
+Stable tag: 1.1.0-beta.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,10 @@ Yes. The translation template is languages/professional-notebook.pot. Put profes
 Turn on two-factor sign-in for the notebook owner, staff and administrators with a two-factor plugin such as Two Factor, WP 2FA or Wordfence; the notebook's sign-in card shows that plugin's steps, and Tools > Site Health reminds you while it is off. People who forget their password reset it from the notebook's own sign-in card, in your brand; afterwards they are signed out everywhere else. Anyone can end their sessions on other devices under Account > Signed in elsewhere.
 
 == Changelog ==
+
+= 1.1.0-beta.2 =
+* Beta: Requested documents block, to-dos with a person and a due date, duplicate a workspace, invite from a list, a page per shared workspace, a Clients page with search and paging, a lighter offline copy, WordPress settings in tabs with a health check.
+* Fix: updates no longer stop when the license server does not answer.
 
 = 1.1.0-beta.1 =
 * Beta: activity log for shared workspaces, clients download their data or delete their account, staff contact cards, workspace hand-over, archive clean-up, password reset inside the notebook, sign out on other devices, accessibility fixes.

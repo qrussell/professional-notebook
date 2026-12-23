@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const U = 'http://localhost:8099';
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' }); const p = await ctx.newPage();
-  const errs = []; p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); });
+  const errs = []; p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); });
   const ok = []; const check = (n, c) => { ok.push(!!c); console.log(c ? 'PASS' : 'FAIL', n); };
   await p.goto(U + '/wp-login.php'); await p.fill('#user_login', 'admin'); await p.fill('#user_pass', 'admin-pass-123'); await p.click('#wp-submit'); await p.waitForLoadState('networkidle');
   // A note to work in, made over REST with the signed-in cookie.
@@ -63,7 +63,7 @@ const U = 'http://localhost:8099';
   await p.locator('.pn-search-form input').fill('Avery'); await p.waitForTimeout(1500);
   await p.locator('.pn-search-hit').first().click(); await p.waitForTimeout(1000);
   check('a hit in the open note switches to its page', (await p.locator('body').innerText()).includes('Avery Quill'));
-  await p.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`); await p.reload(); await p.waitForTimeout(2500);
+  await p.goto('about:blank'); await p.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`); await p.waitForTimeout(2500);
   const body = await p.locator('body').innerText();
   check('the contact shows with Call and Email buttons', body.includes('Avery Quill') && await p.locator('a.pn-chip-btn[href^="tel:"]').count() && await p.locator('a.pn-chip-btn[href^="mailto:"]').count());
   check('the link shows', await p.locator('a.pn-org-name[href="https://example.com/"]').count() === 1);

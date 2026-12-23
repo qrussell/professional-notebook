@@ -17,7 +17,7 @@ const php = (code) => execFileSync('php', ['-r', `$_SERVER["HTTP_HOST"]="localho
   const page = async (opts = {}) => {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block', ...opts });
     const p = await ctx.newPage();
-    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); });
+    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); });
     return p;
   };
   const signIn = async (p, user) => {

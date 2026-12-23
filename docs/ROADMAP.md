@@ -16,7 +16,7 @@ Worked example: a real estate agent creates a "Smith home search" workspace from
 
 - **1.0.0** is the newest full release (2026-12-23). It holds everything in section 4 under 1.0.0 and 1.1.0: Stay in touch, the Family Notebook catch-up and the phone-first milestone.
 - **1.1.0-beta.1** (2026-12-23) added phases 3 and 4 of the security and gaps review: activity log, client privacy, staff contact cards, hand over, archive retention, accessibility checks and password reset in the notebook.
-- **On branches for the next beta:** the rest of the 1.1.0 "two-way" milestone in section 4 (#21 to #27).
+- **1.1.0-beta.2** (2026-12-23) finished the 1.1.0 "two-way" milestone in section 4 (#21 to #27).
 
 What each part does and where it lives is in the code map of [CLAUDE.md](../CLAUDE.md). How the fork started (names, prefixes, what was removed) is in `CHANGELOG.md` under 0.1.0.
 

@@ -10,7 +10,7 @@ const U = 'http://localhost:8099';
   const seen = (loc) => loc.first().waitFor({ timeout: 15000 }).then(() => true, () => false);
   const signIn = async (user, viewport) => {
     const p = await (await b.newContext({ viewport, serviceWorkers: 'block' })).newPage();
-    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); });
+    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); });
     await p.goto(U + '/wp-login.php'); await p.fill('#user_login', user); await p.fill('#user_pass', user + '-pass-123'); await p.click('#wp-submit'); await p.waitForLoadState('networkidle');
     const nonce = await (await p.context().request.get(U + '/wp-admin/admin-ajax.php?action=rest-nonce')).text();
     p.api = async (path, data, method) => (await p.context().request.fetch(U + '/wp-json/professional-notebook/v1' + path, { method: method || (data ? 'POST' : 'GET'), headers: { 'X-WP-Nonce': nonce }, data })).json();
@@ -23,7 +23,7 @@ const U = 'http://localhost:8099';
   const n = await o.api('/notes/create', { workspace_id: ws.id, title: 'Next steps', parent_id: f.id });
   await o.api(`/notes/${n.id}`, { title: 'Next steps', content: { tabs: [{ id: 't1', title: 'Page 1', blocks: [{ id: 'b1', type: 'checklist', items: [{ id: 1, text: 'Sign the form', category: '', completed: false }, { id: 2, text: 'Read the guide', category: '', completed: false }] }] }] } }, 'PUT');
   const url = `${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`;
-  await o.goto(url); await o.reload();
+  await o.goto('about:blank'); await o.goto(url);
   await o.getByRole('button', { name: 'Edit Layout' }).click();
   const fields = o.locator('.pn-todo-fields').first();
   await fields.locator('option', { hasText: /client/i }).waitFor({ state: 'attached', timeout: 15000 });

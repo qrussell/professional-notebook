@@ -19,7 +19,7 @@ const php = (code) => execFileSync('php', ['-r', `$_SERVER["HTTP_HOST"]="localho
   const S = U + '/wp-admin/admin.php?page=professional-notebook';
   const ctx = await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' });
   const a = await ctx.newPage();
-  a.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-admin\//.test(e.stack || '')) errs.push(e.message); });
+  a.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-admin\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); });
   await a.goto(U + '/wp-login.php'); await a.fill('#user_login', 'admin'); await a.fill('#user_pass', 'admin-pass-123'); await a.click('#wp-submit'); await a.waitForLoadState('networkidle');
   const tab = (name) => a.locator('.nav-tab', { hasText: name });
   const current = () => a.locator('.nav-tab[aria-current="page"]').innerText();

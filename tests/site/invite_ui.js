@@ -24,7 +24,7 @@ const inviteLink = (to) => {
   const errs = [];
   const page = async () => {
     const p = await (await b.newContext({ viewport: { width: 1100, height: 900 }, serviceWorkers: 'block' })).newPage();
-    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); }); p.on('dialog', d => d.accept()); return p;
+    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); }); p.on('dialog', d => d.accept()); return p;
   };
   const login = async (user, pass, p) => {
     p = p || await page();

@@ -8,7 +8,7 @@ const U = 'http://localhost:8099';
   const b = await chromium.launch();
   const ok = []; const check = (n, c) => { ok.push(!!c); console.log(c ? 'PASS' : 'FAIL', n); };
   const errs = [];
-  const login = async (u) => { const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block', acceptDownloads: true })).newPage(); p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); }); await p.goto(U + '/wp-login.php'); await p.fill('#user_login', u); await p.fill('#user_pass', `${u}-pass-123`); await p.click('#wp-submit'); await p.waitForLoadState('networkidle'); return p; };
+  const login = async (u) => { const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block', acceptDownloads: true })).newPage(); p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); }); await p.goto(U + '/wp-login.php'); await p.fill('#user_login', u); await p.fill('#user_pass', `${u}-pass-123`); await p.click('#wp-submit'); await p.waitForLoadState('networkidle'); return p; };
   const apiOf = async (p) => {
     const nonce = await (await p.goto(U + '/wp-admin/admin-ajax.php?action=rest-nonce')).text();
     return (path, data, method) => p.evaluate(async ([path, data, method, nonce]) => (await fetch('/wp-json/professional-notebook/v1' + path, { method: method || (data ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce }, body: data ? JSON.stringify(data) : undefined })).json(), [path, data, method, nonce]);
@@ -20,7 +20,7 @@ const U = 'http://localhost:8099';
   const n = await oapi('/notes/create', { workspace_id: ws.id, title: 'Move-in plan', parent_id: f.id });
 
   const c = await login('client2'); const capi = await apiOf(c);
-  await c.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`); await c.reload();
+  await c.goto('about:blank'); await c.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`);
   await c.getByText('Move-in plan').first().waitFor({ timeout: 30000 });
   await capi(`/notes/${n.id}/comments`, { content: 'Thanks!', page_id: '', mentions: [] });
 

@@ -53,9 +53,9 @@ const AXE = fs.readFileSync(axePath, 'utf8');
 
   await o.goto(U + '/pro/'); await o.reload(); await o.getByText('A11y shared').first().waitFor({ timeout: 30000 });
   await scan(o, 'workspace list');
-  await o.goto(`${U}/pro/#/w/${ws.id}`); await o.reload(); await o.getByText('Plans').first().waitFor({ timeout: 30000 });
+  await o.goto('about:blank'); await o.goto(`${U}/pro/#/w/${ws.id}`); await o.getByText('Plans').first().waitFor({ timeout: 30000 });
   await scan(o, 'workspace home');
-  await o.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`); await o.reload(); await o.getByText('Boxes').first().waitFor({ timeout: 30000 }).catch(() => o.locator('input[value="Boxes"]').first().waitFor({ timeout: 30000 }));
+  await o.goto('about:blank'); await o.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`); await o.getByText('Boxes').first().waitFor({ timeout: 30000 }).catch(() => o.locator('input[value="Boxes"]').first().waitFor({ timeout: 30000 }));
   await scan(o, 'note with text, checklist, links and dates');
   if (await o.getByRole('button', { name: /Edit Layout/ }).count()) {
     await o.getByRole('button', { name: /Edit Layout/ }).first().click(); await o.waitForTimeout(500);
@@ -79,7 +79,7 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   await scan(st, 'portal: my contact card (staff)');
 
   const ph = await login('owner', { width: 390, height: 844 });
-  await ph.goto(`${U}/pro/#/w/${ws.id}`); await ph.reload(); await ph.getByText('Plans').first().waitFor({ timeout: 60000 }).catch(async () => { await ph.reload(); await ph.getByText('Plans').first().waitFor({ timeout: 60000 }); });
+  await ph.goto('about:blank'); await ph.goto(`${U}/pro/#/w/${ws.id}`); await ph.getByText('Plans').first().waitFor({ timeout: 60000 }).catch(async () => { await ph.reload(); await ph.getByText('Plans').first().waitFor({ timeout: 60000 }); });
   await scan(ph, 'phone: workspace with the tab bar');
   await ph.goto(`${U}/pro/#/portal/home`); await ph.reload(); await ph.locator('.pn-portal-menu-btn').waitFor({ timeout: 30000 });
   await ph.locator('.pn-portal-menu-btn').click(); await ph.waitForTimeout(500);
