@@ -380,6 +380,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/backup.php';
 require_once PRONB_PLUGIN_DIR . 'includes/site-health.php';
 require_once PRONB_PLUGIN_DIR . 'includes/activity.php';
 require_once PRONB_PLUGIN_DIR . 'includes/privacy.php';
+require_once PRONB_PLUGIN_DIR . 'includes/staff-tools.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.

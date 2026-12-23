@@ -52,7 +52,7 @@ const Portal = ({ me, page, reloadMe }) => {
     const [menuOpen, setMenuOpen] = useState(false);
     if (!me) return <div className="pn-app-list-padding"><div className="pn-skeleton" style={{ height: '200px' }} /></div>;
     const can = (cap) => !!(me && me.can && me.can[cap]);
-    const allowed = pages.filter(p => can(p.cap));
+    const allowed = pages.filter(p => can(p.cap) && !(p.hideCap && can(p.hideCap)));
     const active = allowed.find(p => p.id === page) || allowed[0];
     if (!active) {
         return <div className="pn-app-list-padding"><p>{__('The portal is for the notebook owner and staff.', 'professional-notebook')}</p></div>;

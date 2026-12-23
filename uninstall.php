@@ -85,7 +85,7 @@ function pronb_uninstall_site() {
 	/**
 	 * 3. DELETE PLUGIN OPTIONS
 	 */
-	foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer', 'comments', 'email_alerts', 'join_links', 'media_quota_mb', 'media_file_mb', 'media_enabled', 'disabled_blocks', 'invite_existing', 'page_layout', 'client_limits', 'proxy_header', 'delete_data', 'invite_unsent', 'trashed_workspaces', 'mail_failed', 'activity_months' ) as $pronb_option ) {
+	foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'brand', 'business', 'email', 'owner_user_id', 'setup', 'consent_text', 'footer', 'comments', 'email_alerts', 'join_links', 'media_quota_mb', 'media_file_mb', 'media_enabled', 'disabled_blocks', 'invite_existing', 'page_layout', 'client_limits', 'proxy_header', 'delete_data', 'invite_unsent', 'trashed_workspaces', 'mail_failed', 'activity_months', 'archive_retention', 'archived_at' ) as $pronb_option ) {
 		delete_option( 'pronb_' . $pronb_option );
 	}
 	delete_option( 'pronb_data_version' );
@@ -145,7 +145,7 @@ function pronb_uninstall_site() {
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_pronb_rl_' ) . '%', $wpdb->esc_like( '_transient_timeout_pronb_rl_' ) . '%' ) );
 
 	// The notebook owner's setup link and setup state (user meta).
-	foreach ( array( 'pronb_setup_token', 'pronb_setup_done', 'pronb_delete_token' ) as $pronb_meta ) {
+	foreach ( array( 'pronb_setup_token', 'pronb_setup_done', 'pronb_delete_token', 'pronb_staff_card' ) as $pronb_meta ) {
 		delete_metadata( 'user', 0, $pronb_meta, '', true );
 	}
 
