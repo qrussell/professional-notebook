@@ -5,6 +5,7 @@
 //   down          every address fails (network error)
 //   fallback      the plugin is given a first address, licenses.cielocloud.org, before cielocloud.org
 //   down_primary  that first address answers 503, so cielocloud.org is asked next
+//   same_site     the license server runs on this very site: 503 while WordPress is in maintenance mode
 //   bad_sig       answers are signed with a key the plugin does not know
 //   tamper        the answer is changed after signing
 //   sha           package_sha256 to announce (default: the real hash of the pretend zip)
@@ -137,6 +138,10 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 	if ( ! empty( $state['down'] ) ) {
 		$save();
 		return new WP_Error( 'http_request_failed', 'down' );
+	}
+	if ( ! empty( $state['same_site'] ) && file_exists( ABSPATH . '.maintenance' ) ) {
+		$save();
+		return $reply( 'Briefly unavailable for scheduled maintenance.', 503 );
 	}
 	if ( ! empty( $state['down_primary'] ) && $base === $bases[0] ) {
 		$save();

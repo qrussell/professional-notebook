@@ -4,6 +4,12 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
+## Unreleased
+
+### Fixes
+
+- **Updates no longer stop with "The license server did not answer".** When the license server can't be reached, the plugin uses the last update the server allowed for this site and downloads it from GitHub, still checking the file's checksum. Before, a website that runs the license server itself could never update with one click, because WordPress puts the site in maintenance mode during an update. A license that has ended or was turned off still gets no updates.
+
 ## 1.1.0-beta.1 (2026-12-23)
 
 A first look at 1.1.0. The owner can see what happens in shared workspaces, clients can take their data with them, staff get their own contact cards, and resetting a password stays inside the notebook.
