@@ -17,7 +17,7 @@ export { normalizeUrl, domainOf };
 const ImportForm = lazyComponent(() => import(/* webpackChunkName: "bookmark-import" */ './BookmarkImportForm'));
 
 // A stable colour per site, so the same site always gets the same tile.
-const TILE_COLORS = ['#0284c7', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#0d9488', '#4f46e5', '#b45309', '#dc2626', '#475569'];
+const TILE_COLORS = ['#0369a1', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#0d9488', '#4f46e5', '#b45309', '#dc2626', '#475569'];
 export const tileColor = (text) => {
     let h = 0;
     for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0;

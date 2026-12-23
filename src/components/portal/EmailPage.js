@@ -28,7 +28,7 @@ const EmailPage = () => {
                 <span><strong>{__('Email alerts', 'professional-notebook')}</strong>
                     <span className="pn-pref-help">{__('Mentions, comments, date reminders and an optional weekly summary. Each person picks which ones they get in the app (workspace menu, Email Alerts).', 'professional-notebook')}</span></span>
             </label>
-            <p style={{ fontSize: '13px', color: '#64748b' }}>{sprintf(__('You can use %s.', 'professional-notebook'), (e.placeholders || []).join(', '))}</p>
+            <p style={{ fontSize: '13px', color: '#475569' }}>{sprintf(__('You can use %s.', 'professional-notebook'), (e.placeholders || []).join(', '))}</p>
             <SaveBar state={state} extra={<button type="button" className="pn-btn" onClick={() => save({ preventDefault() {} }).then(sendTest)}>{__('Save and send me a test', 'professional-notebook')}</button>} />
             {test && <p role="status">{test}</p>}
         </form>

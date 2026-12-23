@@ -51,8 +51,7 @@ const Tab = ({ tab, active, canEdit, onSelect, onActions }) => {
         <div ref={ref} className={`pn-ptab ${active ? 'is-active' : ''}`} role="presentation">
             <button
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-current={active ? 'true' : undefined}
                 className="pn-ptab-btn"
                 {...(canEdit ? handlers : {})}
                 onClick={() => { if (fired.current) { fired.current = false; return; } onSelect(); }}
@@ -95,7 +94,7 @@ const PageTabs = ({ tabs, activeTabId, onSelect, canEdit, onRename, onMove, onDu
     return (
         <>
             <div className={`pn-hide-print pn-tab-bar pn-ptabs ${isMobile ? 'is-chips' : ''}`}>
-                <div className="pn-ptabs-scroll" role="tablist" aria-label={__('Pages', 'professional-notebook')}>
+                <div className="pn-ptabs-scroll" role="group" aria-label={__('Pages', 'professional-notebook')}>
                     {tabs.map((tab) => (
                         <Tab key={tab.id} tab={tab} active={tab.id === activeTabId} canEdit={canEdit}
                             onSelect={() => onSelect(tab.id)} onActions={() => setActionsFor(tab.id)} />
@@ -182,7 +181,7 @@ const PageTabs = ({ tabs, activeTabId, onSelect, canEdit, onRename, onMove, onDu
                                     <span className="pn-pages-num">{i + 1}</span>{tab.title || __('Untitled', 'professional-notebook')}
                                 </button>
                                 {canEdit && !reorder && (
-                                    <button type="button" className="pn-icon-btn" style={{ color: '#64748b' }} onClick={() => setActionsFor(tab.id)} aria-label={sprintf(__('Options for %s', 'professional-notebook'), tab.title)}>{Icon.more(18)}</button>
+                                    <button type="button" className="pn-icon-btn" style={{ color: '#475569' }} onClick={() => setActionsFor(tab.id)} aria-label={sprintf(__('Options for %s', 'professional-notebook'), tab.title)}>{Icon.more(18)}</button>
                                 )}
                                 {canEdit && reorder && (
                                     <span className="pn-pages-move">
@@ -228,24 +227,24 @@ export const pageTabStyles = `
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); padding-right: 20px; }
 .pn-ptabs-scroll::-webkit-scrollbar { display: none; }
 .pn-ptab { flex-shrink: 0; display: flex; align-items: center; scroll-snap-align: start; border-bottom: 3px solid transparent; margin-bottom: -1px; }
-.pn-ptab.is-active { border-bottom-color: var(--pn-accent, #0284c7); }
-.pn-ptab-btn { min-height: 44px; padding: 8px 14px; border: none; background: none; color: var(--pn-muted, #64748b); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; max-width: 200px; overflow: hidden; text-overflow: ellipsis;
+.pn-ptab.is-active { border-bottom-color: var(--pn-accent, #0369a1); }
+.pn-ptab-btn { min-height: 44px; padding: 8px 14px; border: none; background: none; color: var(--pn-muted, #475569); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; max-width: 200px; overflow: hidden; text-overflow: ellipsis;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; border-radius: 8px 8px 0 0; transition: color .15s, background .15s; }
 .pn-ptab.is-active .pn-ptab-btn { color: var(--pn-ink, #0f172a); padding-right: 4px; }
-.pn-ptab-more { width: 30px; height: 30px; margin-right: 4px; border: none; border-radius: 8px; background: none; color: var(--pn-muted, #64748b); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.pn-ptab-more { width: 30px; height: 30px; margin-right: 4px; border: none; border-radius: 8px; background: none; color: var(--pn-muted, #475569); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .pn-ptab-more:hover, .pn-ptab-more:active { background: rgba(100,116,139,.12); }
 .pn-ptabs-end { display: flex; align-items: center; gap: 4px; flex-shrink: 0; padding-bottom: 4px; }
-.pn-ptabs-tool { display: inline-flex; align-items: center; gap: 4px; min-width: 40px; height: 38px; padding: 0 10px; border: 1px solid var(--pn-line, #e2e8f0); border-radius: 10px; background: #fff; color: var(--pn-accent, #0284c7); font-weight: 600; font-size: 14px; cursor: pointer; justify-content: center; }
-.pn-ptabs-count { font-size: 13px; color: var(--pn-muted, #64748b); }
+.pn-ptabs-tool { display: inline-flex; align-items: center; gap: 4px; min-width: 40px; height: 38px; padding: 0 10px; border: 1px solid var(--pn-line, #e2e8f0); border-radius: 10px; background: #fff; color: var(--pn-accent-ink, #0369a1); font-weight: 600; font-size: 14px; cursor: pointer; justify-content: center; }
+.pn-ptabs-count { font-size: 13px; color: var(--pn-muted, #475569); }
 @media (hover: hover) { .pn-ptab-btn:hover { color: var(--pn-ink, #0f172a); background: rgba(100,116,139,.08); } .pn-ptabs-tool:hover { background: #f8fafc; } }
 .pn-pages-list { list-style: none; margin: 0; padding: 0; }
 .pn-pages-list li { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid #f1f5f9; }
 .pn-pages-list li:last-child { border-bottom: none; }
 .pn-pages-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; border: none; background: none; text-align: left; font-size: 16px; color: #0f172a; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
 .pn-pages-list li.is-active .pn-pages-name { font-weight: 700; }
-.pn-pages-num { width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: #f1f5f9; color: #64748b; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
-.pn-pages-list li.is-active .pn-pages-num { background: var(--pn-accent, #0284c7); color: var(--pn-accent-text, #fff); }
-.pn-pages-move { display: flex; align-items: center; color: #64748b; }
+.pn-pages-num { width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: #f1f5f9; color: #475569; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.pn-pages-list li.is-active .pn-pages-num { background: var(--pn-accent, #0369a1); color: var(--pn-accent-text, #fff); }
+.pn-pages-move { display: flex; align-items: center; color: #475569; }
 .pn-pages-move .pn-icon-btn:disabled { opacity: .3; cursor: default; }
 `;
 
@@ -254,7 +253,7 @@ export const pageChipStyles = `
 .pn-ptabs.is-chips { border-bottom: none; gap: 6px; align-items: center; }
 .pn-ptabs.is-chips .pn-ptabs-scroll { gap: 8px; padding: 2px 24px 2px 0; scroll-snap-type: x proximity; }
 .pn-ptabs.is-chips .pn-ptab { border: none; margin: 0; border-radius: 999px; background: #eef2f7; }
-.pn-ptabs.is-chips .pn-ptab.is-active { background: var(--pn-accent, #0284c7); }
+.pn-ptabs.is-chips .pn-ptab.is-active { background: var(--pn-accent, #0369a1); }
 .pn-ptabs.is-chips .pn-ptab-btn { min-height: 40px; padding: 6px 14px; border-radius: 999px; font-size: 15px; color: #334155; max-width: 180px; }
 .pn-ptabs.is-chips .pn-ptab.is-active .pn-ptab-btn { color: var(--pn-accent-text, #fff); padding-right: 2px; }
 .pn-ptabs.is-chips .pn-ptab-more { color: var(--pn-accent-text, #fff); width: 32px; height: 32px; margin-right: 4px; border-radius: 999px; }

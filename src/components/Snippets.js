@@ -133,7 +133,7 @@ export const SnippetPicker = ({ workspaceId, selectionHtml, onPick, onClose }) =
 };
 
 export const snippetStyles = `
-.pn-snippet-head { margin: 12px 0 4px !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: .05em; color: #64748b !important; }
+.pn-snippet-head { margin: 12px 0 4px !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: .05em; color: #475569 !important; }
 .pn-snippet-row { display: flex; align-items: center; gap: 6px; }
 .pn-snippet-row .pn-search-hit { flex: 1; min-width: 0; }
 .pn-snippet-del { flex: 0 0 auto; }

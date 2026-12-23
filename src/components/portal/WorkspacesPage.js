@@ -13,8 +13,16 @@ const WorkspacesPage = ({ me, reloadMe }) => {
     const [inviting, setInviting] = useState(null);
     const [templates, setTemplates] = useState([]);
     const [msg, setMsg] = useState('');
-    const load = () => api('/portal/workspaces').then(setList).catch(() => setList([]));
-    useEffect(() => { load(); api('/template-packs').then(t => setTemplates(Array.isArray(t) ? t : [])).catch(() => {}); }, []);
+    const [handing, setHanding] = useState(null);
+    const [staff, setStaff] = useState([]);
+    const [retention, setRetention] = useState(null);
+    const loadRetention = () => api('/portal/retention').then(setRetention).catch(() => {});
+    const load = () => { loadRetention(); return api('/portal/workspaces').then(setList).catch(() => setList([])); };
+    useEffect(() => {
+        load();
+        api('/template-packs').then(t => setTemplates(Array.isArray(t) ? t : [])).catch(() => {});
+        api('/portal/staff').then(s => setStaff(Array.isArray(s) ? s : [])).catch(() => {});
+    }, []);
     if (!list) return <div className="pn-skeleton" style={{ height: '200px' }} />;
     const shown = list.filter(w => showArchived || !w.archived);
 
@@ -32,6 +40,23 @@ const WorkspacesPage = ({ me, reloadMe }) => {
     const archive = (w) => {
         if (!w.archived && !window.confirm(__('Archive this workspace? Clients will no longer see it. You can unarchive it later.', 'professional-notebook'))) return;
         api(`/portal/workspaces/${w.id}`, 'PATCH', { archived: !w.archived }).then(() => { load(); reloadMe && reloadMe(); }).catch(err => setMsg(err.message));
+    };
+    const handOver = (e) => {
+        e.preventDefault();
+        api(`/portal/workspaces/${handing.id}/handover`, 'POST', { to: Number(handing.to) })
+            .then(res => {
+                /* translators: 1: workspace name, 2: staff member's name */
+                setMsg(sprintf(__('%1$s is now managed by %2$s.', 'professional-notebook'), handing.name, res.to.name));
+                setHanding(null); load(); reloadMe && reloadMe();
+            }).catch(err => setMsg(err.message));
+    };
+    const saveRetention = (months) => {
+        api('/portal/retention', 'POST', { months: Number(months) }).then(r => { setRetention(r); setMsg(__('Saved.', 'professional-notebook')); }).catch(err => setMsg(err.message));
+    };
+    const dueText = (w) => {
+        const due = retention && retention.due && retention.due[String(w.id)];
+        /* translators: %s: date */
+        return due ? ' · ' + sprintf(__('moves to the trash on %s', 'professional-notebook'), new Date(due).toLocaleDateString()) : '';
     };
     const sendInvites = (e) => {
         e.preventDefault();
@@ -52,8 +77,16 @@ const WorkspacesPage = ({ me, reloadMe }) => {
     return (
         <div>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '14px' }}>
-                <button type="button" className="pn-btn pn-btn-primary" onClick={() => setCreating({ name: '', color: (me && me.brand && me.brand.accent) || '#0284c7', tpl: '' })}>+ {__('New shared workspace', 'professional-notebook')}</button>
+                <button type="button" className="pn-btn pn-btn-primary" onClick={() => setCreating({ name: '', color: (me && me.brand && me.brand.accent) || '#0369a1', tpl: '' })}>+ {__('New shared workspace', 'professional-notebook')}</button>
                 <label style={{ fontSize: '14px' }}><input type="checkbox" checked={showArchived} onChange={e => setShowArchived(e.target.checked)} /> {__('Show archived', 'professional-notebook')}</label>
+                {retention && retention.can_change && (
+                    <label htmlFor="pn-retention" style={{ fontSize: '14px', display: 'flex', gap: '6px', alignItems: 'center' }}>{__('Keep archived workspaces', 'professional-notebook')}
+                        <select id="pn-retention" className="pn-input" style={{ width: 'auto' }} value={retention.months} onChange={e => saveRetention(e.target.value)}>
+                            <option value="0">{__('Until I delete them', 'professional-notebook')}</option>
+                            {[6, 12, 24, 36].map(m => <option key={m} value={m}>{sprintf(__('%d months', 'professional-notebook'), m)}</option>)}
+                        </select>
+                    </label>
+                )}
             </div>
             {msg && <p role="status" onClick={() => setMsg('')}>{msg}</p>}
             {shown.length === 0 && <p>{__('No shared workspaces yet.', 'professional-notebook')}</p>}
@@ -63,12 +96,13 @@ const WorkspacesPage = ({ me, reloadMe }) => {
                         <span aria-hidden="true" style={{ width: '14px', height: '40px', borderRadius: '6px', background: w.color }} />
                         <div style={{ flex: 1, minWidth: '160px' }}>
                             <strong>{w.name}</strong>{w.archived ? ` (${__('archived', 'professional-notebook')})` : ''}
-                            <div style={{ fontSize: '13px', color: '#64748b' }}>{sprintf(__('%1$d people · %2$d pending invitations', 'professional-notebook'), w.members, w.pending_invites)}</div>
+                            <div style={{ fontSize: '13px', color: '#475569' }}>{sprintf(__('%1$d people · %2$d pending invitations', 'professional-notebook'), w.members, w.pending_invites)}{w.archived ? dueText(w) : ''}</div>
                         </div>
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                             {!w.archived && <button type="button" className="pn-btn" onClick={() => navigate({ ws: String(w.id) })}>{__('Open', 'professional-notebook')}</button>}
                             {!w.archived && <button type="button" className="pn-btn" onClick={() => setInviting({ id: w.id, name: w.name, emails: '', role: 'contributor' })}>{__('Invite', 'professional-notebook')}</button>}
                             <button type="button" className="pn-btn" onClick={() => setEditing({ id: w.id, name: w.name, color: w.color })}>{__('Edit', 'professional-notebook')}</button>
+                            {staff.length > 0 && <button type="button" className="pn-btn pn-handover" onClick={() => setHanding({ id: w.id, name: w.name, to: '' })}>{__('Hand over', 'professional-notebook')}</button>}
                             <button type="button" className="pn-btn" onClick={() => archive(w)}>{w.archived ? __('Unarchive', 'professional-notebook') : __('Archive', 'professional-notebook')}</button>
                         </div>
                     </li>
@@ -99,6 +133,19 @@ const WorkspacesPage = ({ me, reloadMe }) => {
                         <div className="pn-field"><label className="pn-label" htmlFor="pn-pe-color">{__('Colour', 'professional-notebook')}</label>
                             <input id="pn-pe-color" type="color" value={editing.color} onChange={e => setEditing({ ...editing, color: e.target.value })} style={{ width: '100%', height: '44px' }} /></div>
                         <div className="pn-form-actions"><button type="button" className="pn-btn" onClick={() => setEditing(null)}>{__('Cancel', 'professional-notebook')}</button><button className="pn-btn pn-btn-primary">{__('Save', 'professional-notebook')}</button></div>
+                    </form>
+                </Sheet>
+            )}
+            {handing && (
+                <Sheet title={sprintf(__('Hand over %s', 'professional-notebook'), handing.name)} onClose={() => setHanding(null)}>
+                    <form onSubmit={handOver} className="pn-form">
+                        <p style={{ marginTop: 0 }}>{__('The staff member you choose becomes its Manager and other staff Managers leave it. Clients keep their access and see the new Manager\'s contact card.', 'professional-notebook')}</p>
+                        <div className="pn-field"><label className="pn-label" htmlFor="pn-ho-to">{__('Hand over to', 'professional-notebook')}</label>
+                            <select id="pn-ho-to" className="pn-input" required value={handing.to} onChange={e => setHanding({ ...handing, to: e.target.value })}>
+                                <option value="">{__('Choose a staff member', 'professional-notebook')}</option>
+                                {staff.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                            </select></div>
+                        <div className="pn-form-actions"><button type="button" className="pn-btn" onClick={() => setHanding(null)}>{__('Cancel', 'professional-notebook')}</button><button className="pn-btn pn-btn-primary">{__('Hand over', 'professional-notebook')}</button></div>
                     </form>
                 </Sheet>
             )}

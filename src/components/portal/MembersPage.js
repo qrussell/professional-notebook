@@ -24,7 +24,7 @@ const CommentSetting = () => {
                 <option value="contributors">{__('Contributors and up (Viewers only read)', 'professional-notebook')}</option>
                 <option value="everyone">{__('Everyone, Viewers too', 'professional-notebook')}</option>
             </select>
-            <span style={{ fontSize: '13px', color: '#64748b' }}>
+            <span style={{ fontSize: '13px', color: '#475569' }}>
                 {state === 'saved' ? __('Saved.', 'professional-notebook') : (state && state !== 'saving' ? state : __('In people\'s own workspaces, every member can comment.', 'professional-notebook'))}
             </span>
         </div>
@@ -48,7 +48,7 @@ const InviteExistingSetting = () => {
                 <option value="link">{__('Email them a link to accept (recommended)', 'professional-notebook')}</option>
                 <option value="add">{__('Add them at once', 'professional-notebook')}</option>
             </select>
-            <span style={{ fontSize: '13px', color: '#64748b' }}>
+            <span style={{ fontSize: '13px', color: '#475569' }}>
                 {state === 'saved' ? __('Saved.', 'professional-notebook') : (state && state !== 'saving' ? state : __('With a link, people agree before they join, and whoever invites can\'t tell if an email has an account here. Applies to every workspace on the site.', 'professional-notebook'))}
             </span>
         </div>
@@ -74,7 +74,7 @@ const ClientLimits = () => {
     return (
         <form className="pn-field" style={{ marginBottom: '18px' }} onSubmit={submit} aria-labelledby="pn-client-limits">
             <h3 id="pn-client-limits" style={{ marginBottom: '4px' }}>{__('Clients\' own workspaces', 'professional-notebook')}</h3>
-            <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 8px' }}>{__('Clients can run workspaces of their own and invite family or colleagues. These limits keep that from filling your server or sending mail in your name. Use 0 for no limit. You and your staff are never limited.', 'professional-notebook')}</p>
+            <p style={{ fontSize: '13px', color: '#475569', margin: '0 0 8px' }}>{__('Clients can run workspaces of their own and invite family or colleagues. These limits keep that from filling your server or sending mail in your name. Use 0 for no limit. You and your staff are never limited.', 'professional-notebook')}</p>
             <label style={{ display: 'block', margin: '6px 0' }}>
                 <input type="checkbox" checked={!!v.invite} onChange={set('invite')} /> {__('Clients may invite people to their own workspaces', 'professional-notebook')}
             </label>
@@ -140,7 +140,7 @@ const MembersPage = ({ me }) => {
                     {open.map(i => (
                         <li key={i.id} style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
                             <div style={{ flex: 1, minWidth: '180px' }}><strong style={{ wordBreak: 'break-all' }}>{i.email}</strong>
-                                <div style={{ fontSize: '13px', color: '#64748b' }}>{i.workspace_name} · {roleLabel(i.role)} · {i.status === 'expired' ? __('expired', 'professional-notebook') : i.sent === false ? <strong style={{ color: '#b91c1c' }}>{__('email not sent: Resend', 'professional-notebook')}</strong> : sprintf(__('sent %s', 'professional-notebook'), date(i.created_at))}</div></div>
+                                <div style={{ fontSize: '13px', color: '#475569' }}>{i.workspace_name} · {roleLabel(i.role)} · {i.status === 'expired' ? __('expired', 'professional-notebook') : i.sent === false ? <strong style={{ color: '#b91c1c' }}>{__('email not sent: Resend', 'professional-notebook')}</strong> : sprintf(__('sent %s', 'professional-notebook'), date(i.created_at))}</div></div>
                             <button type="button" className="pn-btn" onClick={() => resend(i)}>{__('Resend', 'professional-notebook')}</button>
                             <button type="button" className="pn-btn" onClick={() => revoke(i)}>{__('Cancel', 'professional-notebook')}</button>
                         </li>
@@ -157,8 +157,8 @@ const MembersPage = ({ me }) => {
                             <div style={{ display: 'flex', gap: '10px', alignItems: 'baseline', flexWrap: 'wrap' }}>
                                 <strong>{p.name}</strong>
                                 <span style={{ fontSize: '12px', background: '#f1f5f9', borderRadius: '999px', padding: '2px 8px' }}>{kindLabel(p.kind)}</span>
-                                <span style={{ fontSize: '13px', color: '#64748b', wordBreak: 'break-all' }}>{p.email}</span>
-                                <span style={{ fontSize: '12px', color: '#94a3b8' }}>{p.last_seen ? sprintf(__('last seen %s', 'professional-notebook'), p.last_seen) : sprintf(__('joined %s', 'professional-notebook'), date(p.registered))}</span>
+                                <span style={{ fontSize: '13px', color: '#475569', wordBreak: 'break-all' }}>{p.email}</span>
+                                <span style={{ fontSize: '12px', color: '#64748b' }}>{p.last_seen ? sprintf(__('last seen %s', 'professional-notebook'), p.last_seen) : sprintf(__('joined %s', 'professional-notebook'), date(p.registered))}</span>
                             </div>
                             <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0' }}>
                                 {p.workspaces.map(w => (
@@ -169,7 +169,7 @@ const MembersPage = ({ me }) => {
                                                 <option value="viewer">{roleLabel('viewer')}</option><option value="contributor">{roleLabel('contributor')}</option>
                                             </select>
                                             <button type="button" className="pn-btn" style={{ minHeight: '34px', padding: '4px 10px' }} onClick={() => setAccess(p.id, w.id, null)}>{__('Remove', 'professional-notebook')}</button>
-                                        </> : <span style={{ color: '#64748b' }}>{roleLabel(w.role)}</span>}
+                                        </> : <span style={{ color: '#475569' }}>{roleLabel(w.role)}</span>}
                                     </li>
                                 ))}
                             </ul>

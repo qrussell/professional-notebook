@@ -4,7 +4,7 @@
  * template picker for new workspaces. Professional Notebook only.
  */
 import { isAndroid, isStandalone } from '../install';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, createInterpolateElement } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { Sheet, Icon } from './ui';
@@ -86,6 +86,107 @@ export const ProvidedBy = () => {
     );
 };
 
+/**
+ * Account sheet: "Your data". Download my data (GET /me/export: a zip, or JSON without
+ * ZipArchive) and Delete my account (POST /me/delete emails a confirmation link; the team's
+ * accounts are told who can delete them instead).
+ */
+/** Account sheet: end the sessions of this account on other phones and computers (#53). */
+const OtherDevices = () => {
+    const [others, setOthers] = useState(null);
+    const [note, setNote] = useState('');
+    useEffect(() => { apiFetch({ path: `${NS}/me/sessions` }).then(r => setOthers(r.others)).catch(() => {}); }, []);
+    if (others === null) return null;
+    const end = () => {
+        setNote('');
+        apiFetch({ path: `${NS}/me/sessions/end`, method: 'POST' })
+            .then(r => { setOthers(r.others); setNote(__('Signed out on your other devices.', 'professional-notebook')); })
+            .catch(() => setNote(__('That did not work. Please try again.', 'professional-notebook')));
+    };
+    return (
+        <div className="pn-other-devices" style={{ marginTop: '12px' }}>
+            <p className="pn-label" style={{ margin: '0 0 6px' }}><strong>{__('Signed in elsewhere', 'professional-notebook')}</strong></p>
+            <p style={{ margin: '0 0 8px', fontSize: '14px', color: '#475569' }}>
+                {others > 0
+                    /* translators: %d: number of other browsers or devices */
+                    ? sprintf(_n('Also signed in on %d other device or browser.', 'Also signed in on %d other devices or browsers.', others, 'professional-notebook'), others)
+                    : __('Not signed in anywhere else.', 'professional-notebook')}
+            </p>
+            {others > 0 && <button type="button" className="pn-btn pn-end-sessions" onClick={end}>{__('Sign out on other devices', 'professional-notebook')}</button>}
+            {note && <p role="status" style={{ fontSize: '14px', margin: '8px 0 0' }}>{note}</p>}
+        </div>
+    );
+};
+
+const YourData = () => {
+    const [info, setInfo] = useState(null);
+    const [busy, setBusy] = useState('');
+    const [note, setNote] = useState('');
+    const [confirm, setConfirm] = useState(false);
+    const [sent, setSent] = useState('');
+
+    useEffect(() => { apiFetch({ path: `${NS}/me/privacy` }).then(setInfo).catch(() => {}); }, []);
+
+    const download = () => {
+        setBusy('export'); setNote('');
+        apiFetch({ path: `${NS}/me/export`, parse: false })
+            .then(r => Promise.all([r.blob(), r.headers.get('Content-Disposition') || '']))
+            .then(([blob, cd]) => {
+                const m = /filename="([^"]+)"/.exec(cd);
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = m ? m[1] : 'my-notebook-data.zip';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            })
+            .catch(err => {
+                const p = err && typeof err.json === 'function' ? err.json() : Promise.resolve(err || {});
+                p.then(e => setNote((e && e.message) || __('Could not make the download. Please try again.', 'professional-notebook')));
+            })
+            .finally(() => setBusy(''));
+    };
+
+    const askDelete = () => {
+        setBusy('delete'); setNote('');
+        apiFetch({ path: `${NS}/me/delete`, method: 'POST' })
+            .then(r => { setSent(r.email); setConfirm(false); })
+            .catch(err => setNote((err && err.message) || __('Could not send the email. Please try again.', 'professional-notebook')))
+            .finally(() => setBusy(''));
+    };
+
+    if (!info) return null;
+    return (
+        <section className="pn-your-data" aria-labelledby="pn-your-data-title">
+            <p id="pn-your-data-title" className="pn-label" style={{ marginTop: '12px' }}><strong>{__('Your data', 'professional-notebook')}</strong></p>
+            <p className="pn-check-help">{__('Download everything the notebook keeps about you: your notes, comments, workspaces and settings, with the photos and files you uploaded to your own workspaces.', 'professional-notebook')}</p>
+            <button type="button" className="pn-btn pn-download-data" disabled={busy === 'export'} onClick={download}>
+                {busy === 'export' ? __('Preparing…', 'professional-notebook') : __('Download my data', 'professional-notebook')}
+            </button>
+            {!info.can_delete ? (
+                <p className="pn-check-help" style={{ marginTop: '10px' }}>{info.refusal}</p>
+            ) : sent ? (
+                /* translators: 1: email address, 2: number of hours */
+                <p role="status" className="pn-check-help pn-delete-sent" style={{ marginTop: '10px' }}>{sprintf(__('We sent a link to %1$s. Open it within %2$d hours to confirm deleting your account.', 'professional-notebook'), sent, info.link_hours)}</p>
+            ) : confirm ? (
+                <div className="pn-delete-confirm" style={{ marginTop: '10px' }}>
+                    <p className="pn-check-help">{__('We\'ll email you a link. Your account is deleted only after you open it and confirm.', 'professional-notebook')}</p>
+                    {info.workspaces.deleted.length > 0 && (
+                        /* translators: %s: list of workspace names */
+                        <p className="pn-check-help">{sprintf(__('These workspaces of yours would be deleted: %s', 'professional-notebook'), info.workspaces.deleted.join(', '))}</p>
+                    )}
+                    <div className="pn-form-actions">
+                        <button type="button" className="pn-btn pn-btn-danger" disabled={busy === 'delete'} onClick={askDelete}>{__('Email me the link', 'professional-notebook')}</button>
+                        <button type="button" className="pn-btn" onClick={() => setConfirm(false)}>{__('Cancel', 'professional-notebook')}</button>
+                    </div>
+                </div>
+            ) : (
+                <button type="button" className="pn-btn pn-btn-danger pn-delete-account" style={{ marginTop: '10px' }} onClick={() => setConfirm(true)}>{__('Delete my account', 'professional-notebook')}</button>
+            )}
+            {note && <p role="alert" className="pn-alert">{note}</p>}
+        </section>
+    );
+};
+
 /** Account settings: news by email (marketing consent) and, if allowed, hiding the footer. */
 export const AccountSheet = ({ onClose, onPortal = null, onInstall = null }) => {
     const home = useHome();
@@ -144,6 +245,8 @@ export const AccountSheet = ({ onClose, onPortal = null, onInstall = null }) => 
                         </span>
                     </label>
                 )}
+                <OtherDevices />
+                <YourData />
                 <div className="pn-form-actions">
                     <button type="button" className="pn-btn" onClick={onClose}>{__('Done', 'professional-notebook')}</button>
                 </div>
@@ -209,7 +312,7 @@ export const stayInTouchStyles = `
 .pn-provided-by a { color: inherit; font-weight: 600; }
 .pn-check-row { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .pn-check-row input { margin-top: 4px; transform: scale(1.15); }
-.pn-check-help { font-size: 13px; color: #64748b; }
+.pn-check-help { font-size: 13px; color: #475569; }
 .pn-alert { padding: 10px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; margin: 0; }
 `;
 

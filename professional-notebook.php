@@ -378,6 +378,10 @@ require_once PRONB_PLUGIN_DIR . 'includes/media.php';
 require_once PRONB_PLUGIN_DIR . 'includes/trash.php';
 require_once PRONB_PLUGIN_DIR . 'includes/backup.php';
 require_once PRONB_PLUGIN_DIR . 'includes/site-health.php';
+require_once PRONB_PLUGIN_DIR . 'includes/activity.php';
+require_once PRONB_PLUGIN_DIR . 'includes/privacy.php';
+require_once PRONB_PLUGIN_DIR . 'includes/staff-tools.php';
+require_once PRONB_PLUGIN_DIR . 'includes/sign-in.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -1732,7 +1736,9 @@ if ( file_exists( PRONB_PLUGIN_DIR . 'includes/github-updater.php' ) ) {
 
 add_shortcode( 'professional_notebook_app', 'pronb_render_app_shortcode' );
 function pronb_render_app_shortcode() {
-    
+    // A "Delete my account" confirmation link, or the note after a deletion.
+    $delete_card = pronb_render_delete_card();
+    if ( '' !== $delete_card ) return $delete_card;
 
     if ( ! is_user_logged_in() ) {
         // A visitor following an invitation link: create an account or sign in to accept.
@@ -1783,7 +1789,12 @@ function pronb_render_app_shortcode() {
                 <?php if ( '' !== $welcome ) : ?><p class="pn-login-welcome"><?php echo esc_html( $welcome ); ?></p><?php endif; ?>
             </div>
             <div class="pn-login-box">
-            <?php 
+            <?php
+            // "Forgot password?" and the reset link open in this card (includes/sign-in.php).
+            $pronb_pw_body = function_exists( 'pronb_password_card_body' ) ? pronb_password_card_body() : '';
+            if ( '' !== $pronb_pw_body ) :
+                echo $pronb_pw_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
+            else :
             if ( shortcode_exists( 'nextend_social_login' ) ) {
                 echo '<div style="display: flex; justify-content: center; margin-bottom: 25px;">' . do_shortcode( '[nextend_social_login provider="google"]' ) . '</div>';
                 echo '<div style="display: flex; align-items: center; text-align: center; color: #94a3b8; font-size: 14px; margin-bottom: 20px;">
@@ -1816,7 +1827,7 @@ function pronb_render_app_shortcode() {
                 ?>
                 <p class="pn-login-row">
                     <label><input name="rememberme" type="checkbox" id="rememberme" value="forever" /> <?php esc_html_e( 'Remember me', 'professional-notebook' ); ?></label>
-                    <a href="<?php echo esc_url( wp_lostpassword_url() ); ?>"><?php esc_html_e( 'Forgot password?', 'professional-notebook' ); ?></a>
+                    <a href="<?php echo esc_url( function_exists( 'pronb_lost_password_url' ) ? add_query_arg( 'pronb_lost', '1', get_permalink() ) : wp_lostpassword_url() ); ?>"><?php esc_html_e( 'Forgot password?', 'professional-notebook' ); ?></a>
                 </p>
                 <p style="margin: 0;">
                     <input type="submit" name="wp-submit" id="wp-submit" value="<?php esc_attr_e( 'Sign in', 'professional-notebook' ); ?>" />
@@ -1834,6 +1845,7 @@ function pronb_render_app_shortcode() {
                     <input type="hidden" name="redirect_to" value="<?php echo esc_url( $back ); ?>" />
                 </p>
             </form>
+            <?php endif; ?>
             </div>
             <?php if ( '' !== $biz_name ) : ?>
                 <p class="pn-login-by">
@@ -2045,6 +2057,22 @@ function pronb_create_custom_tables() {
   KEY workspace_id (workspace_id),
   KEY email (email)
 ) $charset_collate;");
+    // Data version 5: activity log of shared workspaces (includes/activity.php).
+    dbDelta("CREATE TABLE {$wpdb->prefix}pronb_activity (
+  id bigint(20) NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) NOT NULL,
+  user_id bigint(20) NOT NULL,
+  action varchar(32) NOT NULL,
+  object_type varchar(20) NOT NULL DEFAULT '',
+  object_id bigint(20) NOT NULL DEFAULT 0,
+  title varchar(190) NOT NULL DEFAULT '',
+  target_id bigint(20) NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY workspace_created (workspace_id,created_at),
+  KEY user_id (user_id),
+  KEY created_at (created_at)
+) $charset_collate;");
 }
 
 /**
@@ -2134,7 +2162,7 @@ function pronb_mark_owner_workspaces_shared( $owner_id ) {
  * Version of the stored data layout. Professional Notebook starts at 1; raise it
  * and add a migration when tables, post types or option names change.
  */
-define( 'PRONB_DATA_VERSION', 4 );
+define( 'PRONB_DATA_VERSION', 5 );
 
 add_action('admin_post_pronb_export_app_data', 'pronb_export_app_data');
 function pronb_export_app_data() {

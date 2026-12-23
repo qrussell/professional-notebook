@@ -154,7 +154,7 @@ function pronb_card_for_app( $ws_id ) {
 function pronb_card_workspace_row( $ws_id ) {
 	global $wpdb;
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own table.
-	return $wpdb->get_row( $wpdb->prepare( "SELECT kind, logo_id, cover_id, contact FROM {$wpdb->prefix}pronb_workspaces WHERE id = %d", $ws_id ) );
+	return $wpdb->get_row( $wpdb->prepare( "SELECT id, kind, logo_id, cover_id, contact FROM {$wpdb->prefix}pronb_workspaces WHERE id = %d", $ws_id ) );
 }
 
 /** user id => workspace role. */
@@ -182,6 +182,10 @@ function pronb_card_contact( $row ) {
 		$card['social'] = array_filter( $card['social'] );
 	} else {
 		$card = pronb_business_card();
+		// The staff member who manages the workspace, when they filled in their card (#20).
+		if ( isset( $row->id ) && function_exists( 'pronb_staff_card_for_workspace' ) ) {
+			$card = pronb_staff_card_for_workspace( (int) $row->id, $card );
+		}
 	}
 	return ( '' !== $card['person_name'] || '' !== $card['business_name'] ) ? $card : null;
 }
