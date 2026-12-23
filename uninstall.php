@@ -145,7 +145,7 @@ function pronb_uninstall_site() {
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_pronb_rl_' ) . '%', $wpdb->esc_like( '_transient_timeout_pronb_rl_' ) . '%' ) );
 
 	// The notebook owner's setup link and setup state (user meta).
-	foreach ( array( 'pronb_setup_token', 'pronb_setup_done' ) as $pronb_meta ) {
+	foreach ( array( 'pronb_setup_token', 'pronb_setup_done', 'pronb_delete_token' ) as $pronb_meta ) {
 		delete_metadata( 'user', 0, $pronb_meta, '', true );
 	}
 

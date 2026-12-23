@@ -86,6 +86,80 @@ export const ProvidedBy = () => {
     );
 };
 
+/**
+ * Account sheet: "Your data". Download my data (GET /me/export: a zip, or JSON without
+ * ZipArchive) and Delete my account (POST /me/delete emails a confirmation link; the team's
+ * accounts are told who can delete them instead).
+ */
+const YourData = () => {
+    const [info, setInfo] = useState(null);
+    const [busy, setBusy] = useState('');
+    const [note, setNote] = useState('');
+    const [confirm, setConfirm] = useState(false);
+    const [sent, setSent] = useState('');
+
+    useEffect(() => { apiFetch({ path: `${NS}/me/privacy` }).then(setInfo).catch(() => {}); }, []);
+
+    const download = () => {
+        setBusy('export'); setNote('');
+        apiFetch({ path: `${NS}/me/export`, parse: false })
+            .then(r => Promise.all([r.blob(), r.headers.get('Content-Disposition') || '']))
+            .then(([blob, cd]) => {
+                const m = /filename="([^"]+)"/.exec(cd);
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = m ? m[1] : 'my-notebook-data.zip';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            })
+            .catch(err => {
+                const p = err && typeof err.json === 'function' ? err.json() : Promise.resolve(err || {});
+                p.then(e => setNote((e && e.message) || __('Could not make the download. Please try again.', 'professional-notebook')));
+            })
+            .finally(() => setBusy(''));
+    };
+
+    const askDelete = () => {
+        setBusy('delete'); setNote('');
+        apiFetch({ path: `${NS}/me/delete`, method: 'POST' })
+            .then(r => { setSent(r.email); setConfirm(false); })
+            .catch(err => setNote((err && err.message) || __('Could not send the email. Please try again.', 'professional-notebook')))
+            .finally(() => setBusy(''));
+    };
+
+    if (!info) return null;
+    return (
+        <section className="pn-your-data" aria-labelledby="pn-your-data-title">
+            <p id="pn-your-data-title" className="pn-label" style={{ marginTop: '12px' }}><strong>{__('Your data', 'professional-notebook')}</strong></p>
+            <p className="pn-check-help">{__('Download everything the notebook keeps about you: your notes, comments, workspaces and settings, with the photos and files you uploaded to your own workspaces.', 'professional-notebook')}</p>
+            <button type="button" className="pn-btn pn-download-data" disabled={busy === 'export'} onClick={download}>
+                {busy === 'export' ? __('Preparing…', 'professional-notebook') : __('Download my data', 'professional-notebook')}
+            </button>
+            {!info.can_delete ? (
+                <p className="pn-check-help" style={{ marginTop: '10px' }}>{info.refusal}</p>
+            ) : sent ? (
+                /* translators: 1: email address, 2: number of hours */
+                <p role="status" className="pn-check-help pn-delete-sent" style={{ marginTop: '10px' }}>{sprintf(__('We sent a link to %1$s. Open it within %2$d hours to confirm deleting your account.', 'professional-notebook'), sent, info.link_hours)}</p>
+            ) : confirm ? (
+                <div className="pn-delete-confirm" style={{ marginTop: '10px' }}>
+                    <p className="pn-check-help">{__('We\'ll email you a link. Your account is deleted only after you open it and confirm.', 'professional-notebook')}</p>
+                    {info.workspaces.deleted.length > 0 && (
+                        /* translators: %s: list of workspace names */
+                        <p className="pn-check-help">{sprintf(__('These workspaces of yours would be deleted: %s', 'professional-notebook'), info.workspaces.deleted.join(', '))}</p>
+                    )}
+                    <div className="pn-form-actions">
+                        <button type="button" className="pn-btn pn-btn-danger" disabled={busy === 'delete'} onClick={askDelete}>{__('Email me the link', 'professional-notebook')}</button>
+                        <button type="button" className="pn-btn" onClick={() => setConfirm(false)}>{__('Cancel', 'professional-notebook')}</button>
+                    </div>
+                </div>
+            ) : (
+                <button type="button" className="pn-btn pn-btn-danger pn-delete-account" style={{ marginTop: '10px' }} onClick={() => setConfirm(true)}>{__('Delete my account', 'professional-notebook')}</button>
+            )}
+            {note && <p role="alert" className="pn-alert">{note}</p>}
+        </section>
+    );
+};
+
 /** Account settings: news by email (marketing consent) and, if allowed, hiding the footer. */
 export const AccountSheet = ({ onClose, onPortal = null, onInstall = null }) => {
     const home = useHome();
@@ -144,6 +218,7 @@ export const AccountSheet = ({ onClose, onPortal = null, onInstall = null }) => 
                         </span>
                     </label>
                 )}
+                <YourData />
                 <div className="pn-form-actions">
                     <button type="button" className="pn-btn" onClick={onClose}>{__('Done', 'professional-notebook')}</button>
                 </div>
