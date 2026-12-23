@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T15:53:20+00:00\n"
+"POT-Creation-Date: 2026-12-23T15:56:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: professional-notebook\n"
@@ -1231,21 +1231,21 @@ msgstr ""
 msgid "Welcome to %s"
 msgstr ""
 
-#: includes/license.php:119
+#: includes/license.php:196
 msgid "A license brings new versions of Professional Notebook to this site. The plugin keeps working without one. One license works on one site at a time: moving to a new domain, deactivate here first, then activate on the new site."
 msgstr ""
 
-#: includes/license.php:120
+#: includes/license.php:197
 msgid "\"Lifetime updates\" means updates for as long as Cielo Cloud offers them. Cielo Cloud may stop support or updates for Professional Notebook at its sole discretion, after giving license holders at least one year's notice. The plugin keeps working on your site either way."
 msgstr ""
 
 #. translators: %s: link to the GitHub issues page
-#: includes/license.php:124
+#: includes/license.php:201
 #, php-format
 msgid "Found a problem or have an idea? <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Report it on GitHub</a>. Anyone can, with or without a license."
 msgstr ""
 
-#: includes/license.php:138
+#: includes/license.php:215
 msgid "Add license for updates"
 msgstr ""
 

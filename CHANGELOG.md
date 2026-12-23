@@ -20,6 +20,7 @@ Clients can now hand things back: the documents you ask for and the to-dos you g
 
 ### Fixes
 
+- **Updates no longer stop with "The license server did not answer".** When the license server can't be reached, the plugin uses the last update the server allowed for this site and downloads it from GitHub, still checking the file's checksum. Before, a website that runs the license server itself could never update with one click, because WordPress puts the site in maintenance mode during an update. A license that has ended or was turned off still gets no updates.
 - **A lighter offline copy.** Each workspace now downloads in one request instead of one per note. Devices of the owner and staff keep the 10 workspaces opened last. Clients keep all of theirs.
 - **The activity log no longer counts offline downloads as opened notes.**
 - **A server error during an offline download no longer removes the copy already on the device.**
@@ -27,8 +28,8 @@ Clients can now hand things back: the documents you ask for and the to-dos you g
 ### Upgrading
 
 - Install the zip over 1.1.0-beta.1 or any earlier version.
+- If the site also runs the license server, install this version by uploading the zip (Plugins > Add New > Upload Plugin). One-click updates work from this version on.
 - This is a beta: try it on a test site first.
-
 ## 1.1.0-beta.1 (2026-12-23)
 
 A first look at 1.1.0. The owner can see what happens in shared workspaces, clients can take their data with them, staff get their own contact cards, and resetting a password stays inside the notebook.

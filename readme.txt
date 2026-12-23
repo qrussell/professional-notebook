@@ -74,6 +74,7 @@ Turn on two-factor sign-in for the notebook owner, staff and administrators with
 
 = 1.1.0-beta.2 =
 * Beta: Requested documents block, to-dos with a person and a due date, duplicate a workspace, invite from a list, a page per shared workspace, a Clients page with search and paging, a lighter offline copy, WordPress settings in tabs with a health check.
+* Fix: updates no longer stop when the license server does not answer.
 
 = 1.1.0-beta.1 =
 * Beta: activity log for shared workspaces, clients download their data or delete their account, staff contact cards, workspace hand-over, archive clean-up, password reset inside the notebook, sign out on other devices, accessibility fixes.
