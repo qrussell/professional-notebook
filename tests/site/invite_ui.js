@@ -118,7 +118,8 @@ const inviteLink = (to) => {
   // The host cancels the last invitation.
   await h.reload(); await h.waitForTimeout(2500);
   await h.getByRole('button', { name: /Manage Access/ }).dispatchEvent('click'); await h.waitForTimeout(1000);
-  await h.locator('li', { hasText: `gone${t}@example.test` }).getByRole('button', { name: 'Cancel invitation' }).click(); await h.waitForTimeout(1500);
+  await h.locator('li', { hasText: `gone${t}@example.test` }).getByRole('button', { name: 'Cancel invitation' }).click();
+  await h.locator('li', { hasText: `gone${t}@example.test` }).waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
   check('the cancelled invitation leaves the list', !(await h.locator('body').innerText()).includes(`gone${t}@example.test`));
   const g = await page();
   await g.goto(inviteLink(`gone${t}@example.test`)); await g.waitForTimeout(1500);
