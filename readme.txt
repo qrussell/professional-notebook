@@ -4,7 +4,7 @@ Tags: client portal, notes, checklist, collaboration, workspace
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0-rc.3
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,16 @@ No. Each site has one notebook owner and one brand, so clients always know whose
 Yes. The translation template is languages/professional-notebook.pot. Put professional-notebook-LOCALE.mo (and the JSON files WP-CLI's i18n make-json writes, for the app's texts) in wp-content/languages/plugins/.
 
 == Changelog ==
+
+= 1.0.0 =
+* First full release: a branded, private notebook a business runs on its own website for its clients.
+* Feature: owner portal in the app, with a setup wizard, branding, business profile, shared workspaces, members, email texts and announcements.
+* Feature: Notebook Owner, Staff and Member roles, email invitations and invite links; clients join shared workspaces as Contributors by default.
+* Feature: installable app that shows only the notebook, with a phone tab bar and offline use.
+* Feature: Links, Contacts, Dates, Table, Board, Meal Plan, Photos and Files blocks; search, comments, email alerts and templates.
+* Feature: trash, note history, full backups and Site Health checks.
+* Security: access follows role changes, clients don't see other people's email addresses, archived shared workspaces are read only.
+* Privacy: personal data export and erase.
 
 = 1.0.0-rc.3 =
 * Third release candidate of 1.0.0. Not on WordPress.org.

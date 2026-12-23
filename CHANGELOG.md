@@ -4,6 +4,43 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
+## 1.0.0 (2026-12-23)
+
+The first full release of Professional Notebook: a branded, private notebook that a business runs on its own website for its clients. It has the same features and fixes as 1.0.0-rc.3. The list below covers everything new since 0.1.0; the sections for the betas and release candidates have the details.
+
+### New
+
+- **An owner portal inside the app.** The business owner sets up and runs the notebook without WordPress admin: a setup wizard, branding, business profile, shared workspaces, members, email texts, announcements, and which blocks and uploads people may use.
+- **Roles for a business and its clients.** A notebook owner, staff who run their own shared workspaces, and clients. Clients join shared workspaces as Contributors by default: they can tick checklists and comment. Everyone can also create workspaces of their own.
+- **Invitations.** Invite people by email, or with an invite link and QR code. People without an account sign up from the invitation, even when site registration is closed.
+- **An app for phones and computers.** Install the notebook from the Account sheet. The installed app shows only the notebook, in your brand's colours, without the website around it. Phones have a tab bar, and notebooks can work offline when the administrator turns that on.
+- **More to put in a note.** Links, Contacts, Dates, Table, Board, Meal Plan, and private Photos and Files, besides text, checklists, chore charts and recipes. Start from a template for a workspace, a note or a page.
+- **Work together.** Comments with @mentions, email alerts and reminders that each person chooses, search across a workspace, and a list of upcoming dates.
+- **Nothing lost by mistake.** Deleted notes and workspaces wait in a trash for 30 days, notes keep their last 20 versions, and backups can carry photos, files and settings. Deleting the plugin keeps the notebook unless you choose otherwise.
+- **Stay in touch, with consent.** Clients can opt in to news by email, and the owner can download the list of those who did.
+- **Its own page on your site.** One click creates the notebook page. Show it as a full-width app screen or inside your theme.
+
+### Security
+
+- **Access follows the role.** Staff and owners who change role, and deleted accounts, lose their access to shared workspaces. Archived shared workspaces are read only for clients.
+- **Clients' details stay private.** In a shared workspace, clients see only the names of the business's people and themselves, never other clients or anyone's email address.
+- **Private files are checked every time** they are opened, and uploads are checked by content.
+- **Sign-in protection plugins work** on the notebook's own sign-in card, and invitations and clients' own workspaces have limits against misuse.
+
+### Privacy
+
+- **Personal data export and erase.** WordPress's own privacy tools cover profiles, workspace memberships and marketing consent.
+
+### Under the hood
+
+- **Tested** on WordPress 6.2 to 7.2 and PHP 7.4 to 8.4, under the Divi 4 and Divi 5 themes, and beside Family Notebook.
+- **Updates come from Cielo Cloud's license server.** Licenses claimed through December 31, 2027 are free, with lifetime updates. Get one in the **License** box on the settings page.
+
+### Upgrading
+
+- From 0.1.0, a beta or a release candidate: install the zip over the version you have. Your workspaces, notes and settings stay, and the database updates by itself on the first page load.
+- If an app installed from an older version opens the website instead of the notebook, remove it from the phone and install it again.
+
 ## 1.0.0-rc.3 (2026-12-23)
 
 The third release candidate of 1.0.0. Installing the app is clearer: you see that it is still going, and when it is done. Like the earlier previews, it is published on GitLab and GitHub only. Install it from the zip.
