@@ -4,6 +4,23 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
+## 1.0.0-rc.3 (2026-12-23)
+
+The third release candidate of 1.0.0. Installing the app is clearer: you see that it is still going, and when it is done. Like the earlier previews, it is published on GitLab and GitHub only. Install it from the zip.
+
+### New
+
+- **See how the install is going.** After you accept the install, the notebook says that the app is being installed, and then that it is ready. On Android this can take a minute or two, and you can keep using the notebook meanwhile. If it takes longer than three minutes, the message says where to look.
+
+### Fixes
+
+- **Install is offered on computers too.** The Account sheet always has **Install the app**. When the browser has no install prompt, it shows the steps for your browser.
+- **The installed app says that it is installed.** Its Account sheet had no Install button and no explanation. It now says that you are using the installed app and, on Android, how to put its icon back on the home screen.
+
+### Upgrading
+
+- Install this release candidate from its zip, as before. Nothing else to do.
+
 ## 1.0.0-rc.2 (2026-12-22)
 
 The second release candidate of 1.0.0. The installed app now looks and works like a mobile app, without your website around it. Like the earlier previews, it is published on GitLab and GitHub only. Install it from the zip.
