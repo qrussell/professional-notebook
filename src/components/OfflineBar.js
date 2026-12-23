@@ -67,6 +67,15 @@ export const OfflineDialog = ({ onClose }) => {
                 <p style={{ fontSize: '13px', color: '#475569', lineHeight: 1.5 }}>
                     {__('The local copy is deleted when you log out or turn this off. Changes that have not synced yet are lost if you log out while offline.', 'professional-notebook')}
                 </p>
+                {offline.recentLimit() > 0 && (
+                    <p style={{ fontSize: '13px', color: '#475569', lineHeight: 1.5 }}>
+                        {sprintf(
+                            /* translators: %d: number of workspaces */
+                            _n('This device keeps the %d workspace you opened last. Open a workspace while you are online to have it with you.', 'This device keeps the %d workspaces you opened last. Open a workspace while you are online to have it with you.', offline.recentLimit(), 'professional-notebook'),
+                            offline.recentLimit()
+                        )}
+                    </p>
+                )}
                 {status.active ? (
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                         <button className="pronb-offline-secondary" disabled={busy} onClick={turnOff}>{__('Turn off and delete local copy', 'professional-notebook')}</button>

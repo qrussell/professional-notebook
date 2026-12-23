@@ -35,6 +35,13 @@ function run(name, store, mode, fn) {
 export const idb = (name) => ({
     get: (store, key) => run(name, store, 'readonly', s => s.get(key)),
     put: (store, key, value) => run(name, store, 'readwrite', s => { s.put(value, key); }),
+    // [[key, value], …] in one go; keep(old, key) true leaves what is stored alone.
+    putMany: (store, pairs, keep) => run(name, store, 'readwrite', s => {
+        pairs.forEach(([key, value]) => {
+            const got = s.get(key);
+            got.onsuccess = () => { if (!keep || !keep(got.result, key)) s.put(value, key); };
+        });
+    }),
     del: (store, key) => run(name, store, 'readwrite', s => { s.delete(key); }),
     keys: (store) => run(name, store, 'readonly', s => s.getAllKeys()),
     all: (store) => run(name, store, 'readonly', s => s.getAll()),

@@ -18,11 +18,13 @@ const DB_NAME = `pronb-offline-${SCOPE}`;
 const SHELL_CACHE = `pronb-shell-${SCOPE}`;
 const OPT_KEY = `pronb-offline-optin-${SCOPE}`;
 const DISMISS_KEY = `pronb-offline-dismissed-${SCOPE}`;
+const RECENT_KEY = `pronb-offline-recent-${SCOPE}`;
 const PREFETCH_KEY = `pronb-offline-prefetched-${SCOPE}`;
 
 const NS = '/professional-notebook/v1/';
 const CACHEABLE = /^\/professional-notebook\/v1\/(workspaces$|notes\?workspace_id=\d+$|notes\/\d+$|templates\?workspace_id=\d+$)/;
 const NOTE_PUT = /^\/professional-notebook\/v1\/notes\/(\d+)$/;
+const NOTE_LIST = /^\/professional-notebook\/v1\/notes\?workspace_id=(\d+)$/;
 const notePath = (id) => `${NS}notes/${id}`;
 
 const READ_WAIT_MS = 3500;   // a read slower than this shows the saved copy instead
@@ -42,6 +44,8 @@ const supported = () => typeof window.indexedDB !== 'undefined';
 export const isAllowed = () => !!cfg.enabled && supported();
 export const isActive = () => isAllowed() && ls.get(OPT_KEY) === '1';
 export const noticeText = () => cfg.notice || __('Your notebooks will be stored locally on this device so they open quickly and keep working without a connection. Changes you make offline sync when you are back online. Only turn this on for a device you trust.', 'professional-notebook');
+/** How many workspaces this device keeps; 0 = all of them (only the owner and staff have a limit). */
+export const recentLimit = () => parseInt(cfg.recent, 10) || 0;
 export const wasPromptDismissed = () => ls.get(DISMISS_KEY) === '1';
 export const dismissPrompt = () => ls.set(DISMISS_KEY, '1');
 
@@ -116,6 +120,27 @@ async function overlay(path, data) {
     return { ...data, title: entry.sendTitle !== undefined ? entry.sendTitle : data.title, content: entry.content, last_modified: entry.baseLastModified };
 }
 
+// --- Workspaces opened last on this device (the owner and staff keep only those) ---
+const recentIds = () => {
+    try { const v = JSON.parse(ls.get(RECENT_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+};
+function rememberOpened(id) {
+    const ids = recentIds();
+    if (ids[0] !== id) ls.set(RECENT_KEY, JSON.stringify([id, ...ids.filter(x => x !== id)].slice(0, recentLimit())));
+    // New on this device: fetch the rest of it now, not at the next round.
+    if (ids.indexOf(id) === -1 && isActive()) setTimeout(() => cacheWorkspace(id).catch(() => {}), 1500);
+}
+/** The workspaces to keep: all, or the ones opened last, filled up with the latest changed. */
+function toKeep(workspaces) {
+    const limit = recentLimit();
+    if (!limit || workspaces.length <= limit) return workspaces;
+    const ids = recentIds();
+    const place = (ws) => { const i = ids.indexOf(Number(ws.id)); return i === -1 ? ids.length : i; };
+    return [...workspaces]
+        .sort((a, b) => place(a) - place(b) || String(b.changed || '').localeCompare(String(a.changed || '')) || b.id - a.id)
+        .slice(0, limit);
+}
+
 // --- apiFetch middleware ---
 export function offlineMiddleware(options, next) {
     if (options.pnBypass) {
@@ -123,6 +148,8 @@ export function offlineMiddleware(options, next) {
         return next(rest);
     }
     const path = options.path;
+    const opened = recentLimit() && isAllowed() && path && (options.method || 'GET').toUpperCase() === 'GET' && path.match(NOTE_LIST);
+    if (opened) rememberOpened(parseInt(opened[1], 10));
     if (!isActive() || !path || path.indexOf(NS) !== 0) return next(options);
     const method = (options.method || 'GET').toUpperCase();
 
@@ -372,12 +399,23 @@ async function cacheNet(path) {
     return data;
 }
 
-async function pool(items, size, fn) {
-    const queueItems = [...items];
-    const workers = Array.from({ length: Math.min(size, queueItems.length) }, async () => {
-        while (queueItems.length) await fn(queueItems.shift()).catch(() => {});
-    });
-    await Promise.all(workers);
+/** Everything in a workspace, in one request. False when this user can no longer see it. */
+async function cacheWorkspace(id) {
+    const started = Date.now();
+    let bundle;
+    try {
+        bundle = await apiFetch({ path: `${NS}workspaces/${id}/bundle`, pnBypass: true });
+    } catch (e) {
+        if (statusOf(e) === 403 || statusOf(e) === 404) return false;
+        throw e;
+    }
+    const at = Date.now();
+    await db.putMany('cache', [
+        [`${NS}notes?workspace_id=${id}`, { data: bundle.notes, at }],
+        [`${NS}templates?workspace_id=${id}`, { data: bundle.templates, at }],
+        ...bundle.contents.map(n => [notePath(n.id), { data: n, at }]),
+    ], old => !!old && old.at > started); // saved or read while the bundle was on its way: newer
+    return true;
 }
 
 let prefetching = null;
@@ -391,19 +429,22 @@ export function prefetchAll(force = false) {
         const wsPath = `${NS}workspaces`;
         const workspaces = await cacheNet(wsPath);
         keep.add(wsPath);
-        const noteIds = [];
-        for (const ws of workspaces || []) {
+        for (const ws of toKeep(workspaces || [])) {
             const listPath = `${NS}notes?workspace_id=${ws.id}`;
-            const tplPath = `${NS}templates?workspace_id=${ws.id}`;
+            let seen = true;
+            try {
+                seen = await cacheWorkspace(ws.id);
+            } catch (e) {
+                if (isNetErr(e)) throw e; // no connection: keep what there is, try again later
+            }
+            if (!seen) continue;
             keep.add(listPath);
-            keep.add(tplPath);
-            const list = await cacheNet(listPath).catch(() => []);
-            await cacheNet(tplPath).catch(() => {});
-            (list || []).forEach(n => { noteIds.push(n.id); keep.add(notePath(n.id)); });
+            keep.add(`${NS}templates?workspace_id=${ws.id}`);
+            const list = await db.get('cache', listPath);
+            ((list && list.data) || []).forEach(n => keep.add(notePath(n.id)));
         }
-        await pool(noteIds, 4, id => cacheNet(notePath(id)));
         (await db.all('outbox')).forEach(e => keep.add(notePath(e.id)));
-        // Forget notes and workspaces this user can no longer see.
+        // Forget notes and workspaces this user can no longer see or this device no longer keeps.
         for (const key of await db.keys('cache')) {
             if (!keep.has(key)) await db.del('cache', key);
         }
@@ -473,6 +514,7 @@ async function wipeLocal() {
     await deleteDatabase(DB_NAME);
     if ('caches' in window) await caches.delete(SHELL_CACHE).catch(() => {});
     ls.del(PREFETCH_KEY);
+    ls.del(RECENT_KEY);
 }
 
 // Copies kept for other people who used this browser on this site.

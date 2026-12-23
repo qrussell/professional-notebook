@@ -37,6 +37,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/app-page.php';
 require_once PRONB_PLUGIN_DIR . 'includes/installed-app.php';
 require_once PRONB_PLUGIN_DIR . 'includes/portal.php';
 require_once PRONB_PLUGIN_DIR . 'includes/app-data.php';
+require_once PRONB_PLUGIN_DIR . 'includes/offline-bundle.php';
 
 /**
  * 1. The WordPress toolbar on the Professional Notebook page.
@@ -379,6 +380,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/documents.php';
 require_once PRONB_PLUGIN_DIR . 'includes/trash.php';
 require_once PRONB_PLUGIN_DIR . 'includes/backup.php';
 require_once PRONB_PLUGIN_DIR . 'includes/site-health.php';
+require_once PRONB_PLUGIN_DIR . 'includes/settings-page.php';
 require_once PRONB_PLUGIN_DIR . 'includes/activity.php';
 require_once PRONB_PLUGIN_DIR . 'includes/privacy.php';
 require_once PRONB_PLUGIN_DIR . 'includes/staff-tools.php';
@@ -445,6 +447,7 @@ function pronb_enqueue_react_app() {
                     'enabled' => pronb_offline_enabled(),
                     'notice'  => pronb_offline_notice(),
                     'scope'   => get_current_blog_id() . '-' . get_current_user_id(),
+                    'recent'  => pronb_offline_recent_limit(),
                 ],
             ]);
             // The signed-in person, their workspaces and home data, so the first screen needs no REST call.
@@ -653,8 +656,13 @@ function pronb_api_get_notes($request) {
     if ( ! pronb_is_user_authorized_for_workspace( $ws ) ) return pronb_forbidden( __('Unauthorized', 'professional-notebook') );
     $query = new WP_Query(['post_type' => 'pronb_note_page', 'posts_per_page' => -1, 'post_status' => 'publish', 'meta_query' => [['key' => '_pronb_workspace_id', 'value' => $ws]]]);
     $items = [];
-    foreach($query->posts as $p) $items[] = ['id' => $p->ID, 'title' => $p->post_title, 'parent_id' => $p->post_parent, 'comments' => (int) $p->comment_count, 'modified' => mysql_to_rfc3339( $p->post_modified_gmt )];
+    foreach($query->posts as $p) $items[] = pronb_note_list_row( $p );
     return rest_ensure_response($items);
+}
+
+/** A note or folder as GET /notes lists it. */
+function pronb_note_list_row( $p ) {
+    return ['id' => $p->ID, 'title' => $p->post_title, 'parent_id' => $p->post_parent, 'comments' => (int) $p->comment_count, 'modified' => mysql_to_rfc3339( $p->post_modified_gmt )];
 }
 
 function pronb_api_create_note($request) {
@@ -794,16 +802,20 @@ function pronb_api_get_single_note($request) {
     $id = intval($request['id']);
     $ws = pronb_get_note_workspace_id($id);
     if ( ! $ws || ! pronb_is_user_authorized_for_workspace( $ws ) ) return pronb_forbidden();
-    $p = get_post($id);
+    return rest_ensure_response( pronb_note_payload( get_post($id) ) );
+}
+
+/** A whole note as GET /notes/<id> returns it. */
+function pronb_note_payload( $p ) {
     $content = json_decode($p->post_content, true);
     if (json_last_error() !== JSON_ERROR_NONE) $content = [[ 'id' => uniqid('blk_'), 'type' => 'rich-text', 'content' => $p->post_content ]];
-    
-    return rest_ensure_response([
-        'id' => $p->ID, 
-        'title' => $p->post_title, 
+
+    return [
+        'id' => $p->ID,
+        'title' => $p->post_title,
         'content' => $content ?: [],
         'last_modified' => pronb_note_version($p) // Tracked for conflict resolution
-    ]);
+    ];
 }
 
 function pronb_api_delete_note($request) {
@@ -1141,6 +1153,7 @@ function pronb_enqueue_admin_assets( $hook ) {
         'chooseIcon' => __( 'Choose app icon', 'professional-notebook' ),
         'useIcon'    => __( 'Use this icon', 'professional-notebook' ),
         'defaultIcon' => PRONB_PLUGIN_URL . 'assets/icon-192.png',
+        'worker'     => pronb_settings_worker_strings(),
     ) );
 }
 
@@ -1159,274 +1172,6 @@ function pronb_register_plugin_settings() {
     register_setting( 'pronb_settings_group', 'pronb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
     register_setting( 'pronb_settings_group', 'pronb_brand', [ 'type' => 'array', 'sanitize_callback' => 'pronb_sanitize_brand', 'default' => [] ] );
     register_setting( 'pronb_settings_group', 'pronb_toolbar_roles', [ 'type' => 'array', 'sanitize_callback' => 'pronb_sanitize_toolbar_roles', 'default' => [] ] );
-}
-
-function pronb_render_admin_settings() {
-    if ( ! current_user_can( 'manage_options' ) ) return;
-    
-    global $wpdb;
-    $workspaces = $wpdb->get_results("SELECT id, workspace_name FROM {$wpdb->prefix}pronb_workspaces WHERE kind <> 'trash' ORDER BY workspace_name ASC");
-    $starter_ws = get_option('pronb_starter_workspace_id', 0);
-    ?>
-    <div class="wrap">
-        <h1><?php esc_html_e('Professional Notebook Administration', 'professional-notebook'); ?></h1>
-        <p><?php esc_html_e('Global settings management for the Professional Notebook application.', 'professional-notebook'); ?></p>
-
-        <?php pronb_render_app_page_box(); ?>
-        <?php pronb_render_owner_box(); ?>
-        <?php if ( function_exists( 'pronb_render_license_box' ) ) { pronb_render_license_box(); } ?>
-        
-        <form method="post" action="options.php">
-            <?php 
-                settings_fields( 'pronb_settings_group' ); 
-                do_settings_sections( 'pronb_settings_group' ); 
-            ?>
-            <table class="form-table">
-                <tr valign="top">
-                    <th scope="row"><label for="pronb-app-name"><?php esc_html_e('App Name', 'professional-notebook'); ?></label></th>
-                    <td>
-                        <input type="text" id="pronb-app-name" name="pronb_brand[app_name]" maxlength="60" value="<?php echo esc_attr( pronb_get_brand()['app_name'] ); ?>" placeholder="<?php esc_attr_e('Professional Notebook', 'professional-notebook'); ?>" style="width: 100%; max-width: 400px;" />
-                        <p class="description"><?php esc_html_e('Shown at the top of the notebook, in the browser tab and under the icon when someone installs the app. Leave empty for "Professional Notebook". A short name fits best on a phone home screen.', 'professional-notebook'); ?><?php if ( pronb_notebook_owner_id() ) { echo ' ' . esc_html__('Set by the notebook owner in the portal; change it here only to help them.', 'professional-notebook'); } ?></p>
-                    </td>
-                </tr>
-                <tr valign="top">
-                    <th scope="row"><?php esc_html_e('App Icon', 'professional-notebook'); ?></th>
-                    <td>
-                        <?php $pronb_icon_id = pronb_app_icon_id(); ?>
-                        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                            <img id="pronb-app-icon-preview" src="<?php echo esc_url( pronb_app_icon( 192 )[0] ); ?>" alt="" width="64" height="64" style="width: 64px; height: 64px; object-fit: cover; border-radius: 14px; border: 1px solid #dcdcde; background: #fff;" />
-                            <input type="hidden" id="pronb-app-icon-id" name="pronb_brand[icon_id]" value="<?php echo esc_attr( $pronb_icon_id ); ?>" />
-                            <button type="button" class="button" id="pronb-app-icon-choose"><?php esc_html_e('Choose from Media Library', 'professional-notebook'); ?></button>
-                            <button type="button" class="button-link" id="pronb-app-icon-reset"<?php echo $pronb_icon_id ? '' : ' hidden'; ?>><?php esc_html_e('Use the default icon', 'professional-notebook'); ?></button>
-                        </div>
-                        <p class="description"><?php esc_html_e('Shown next to the app name, in the browser tab and on the home screen when someone installs the app. Use a square PNG or JPG, at least 512 by 512 pixels. People who already installed the app may need to reinstall it to see a new icon.', 'professional-notebook'); ?></p>
-                    </td>
-                </tr>
-                <tr valign="top">
-                    <th scope="row"><?php esc_html_e('App Login URL', 'professional-notebook'); ?></th>
-                    <td>
-                        <input type="url" name="pronb_app_login_url" value="<?php echo esc_attr( pronb_app_url() ); ?>" style="width: 100%; max-width: 400px;" />
-                        <p class="description"><?php
-                        /* translators: %s: the [professional_notebook_app] shortcode */
-                        echo sprintf(esc_html__('The address of the page with the %s shortcode. Sign-in links, invitations and emails point here. The Notebook page box above fills it in for you.', 'professional-notebook'), '<code>[professional_notebook_app]</code>'); ?></p>
-                    </td>
-                </tr>
-                <tr valign="top">
-                    <th scope="row"><?php esc_html_e('Starter Kit Workspace', 'professional-notebook'); ?></th>
-                    <td>
-                        <select name="pronb_starter_workspace_id" style="width: 100%; max-width: 400px;">
-                            <option value="0"><?php esc_html_e('-- None (Start Empty) --', 'professional-notebook'); ?></option>
-                            <?php foreach($workspaces as $ws): ?>
-                                <option value="<?php echo esc_attr($ws->id); ?>" <?php selected($starter_ws, $ws->id); ?>>
-                                    <?php echo esc_html($ws->workspace_name); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <p class="description"><?php esc_html_e('Select a master workspace. Whenever a new workspace is created, it will automatically clone all folders and notes from this workspace as a starter kit.', 'professional-notebook'); ?></p>
-                    </td>
-                </tr>
-                <tr valign="top">
-                    <th scope="row"><?php esc_html_e('Offline Use', 'professional-notebook'); ?></th>
-                    <td>
-                        <label>
-                            <input type="checkbox" name="pronb_offline_mode" value="1" <?php checked( pronb_offline_enabled() ); ?> />
-                            <?php esc_html_e('Let people use the app without a connection', 'professional-notebook'); ?>
-                        </label>
-                        <p class="description"><?php esc_html_e('Each person can then turn on offline use per device. The app and their notebooks are stored on that device, so it opens quickly on a weak signal and keeps working with none. Edits made offline sync when the connection returns, combined with any changes made meanwhile. The local copy is deleted when they log out or turn it off. Turning this setting off removes the local copy from each device the next time the app opens.', 'professional-notebook'); ?></p>
-                    </td>
-                </tr>
-                <tr valign="top">
-                    <th scope="row"><?php esc_html_e('Email Alerts', 'professional-notebook'); ?></th>
-                    <td>
-                        <input type="hidden" name="pronb_email_alerts" value="0" />
-                        <label>
-                            <input type="checkbox" name="pronb_email_alerts" value="1" <?php checked( pronb_email_alerts_enabled() ); ?> />
-                            <?php esc_html_e('Send email alerts to members', 'professional-notebook'); ?>
-                        </label>
-                        <p class="description"><?php esc_html_e('Mentions, comments on notes they take part in, date reminders and an optional weekly summary. Each person chooses which ones they get in the app (workspace menu, Email Alerts). The notebook owner can also turn this off in the owner portal (Email). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin.', 'professional-notebook'); ?></p>
-                    </td>
-                </tr>
-                <tr valign="top">
-                    <th scope="row"><?php esc_html_e('Blocks', 'professional-notebook'); ?></th>
-                    <td>
-                        <fieldset>
-                            <legend class="screen-reader-text"><?php esc_html_e('Blocks people can add to notes', 'professional-notebook'); ?></legend>
-                            <input type="hidden" name="pronb_disabled_blocks[form]" value="1" />
-                            <p style="margin-top:0"><label><input type="checkbox" checked disabled /> <?php esc_html_e('Text', 'professional-notebook'); ?></label> <span class="description"><?php esc_html_e('(always on)', 'professional-notebook'); ?></span></p>
-                            <?php
-                            $pronb_off   = pronb_disabled_blocks();
-                            $pronb_group = '';
-                            foreach ( pronb_block_types() as $pronb_type => $pronb_info ) :
-                                if ( $pronb_info['group'] !== $pronb_group ) :
-                                    if ( '' !== $pronb_group ) echo '</p>';
-                                    $pronb_group = $pronb_info['group'];
-                                    echo '<p><strong>' . esc_html( $pronb_group ) . ':</strong> ';
-                                endif;
-                                ?>
-                                <label style="display:inline-block;margin:0 22px 4px 0;white-space:nowrap"><input type="checkbox" name="pronb_disabled_blocks[on][]" value="<?php echo esc_attr( $pronb_type ); ?>" <?php checked( ! in_array( $pronb_type, $pronb_off, true ) ); ?> /> <?php echo esc_html( $pronb_info['label'] ); ?></label>
-                            <?php endforeach; ?>
-                            </p>
-                        </fieldset>
-                        <p class="description"><?php esc_html_e('Untick a block to take it out of the Add Block menu and the template gallery. Blocks of that type already in notes are kept and still work.', 'professional-notebook'); ?></p>
-                    </td>
-                </tr>
-                <tr valign="top">
-                    <th scope="row"><?php esc_html_e('Photos and Files', 'professional-notebook'); ?></th>
-                    <td>
-                        <input type="hidden" name="pronb_media_enabled" value="0" />
-                        <p><label><input type="checkbox" name="pronb_media_enabled" value="1" <?php checked( pronb_media_enabled() ); ?> />
-                            <?php esc_html_e('Let people add photos and files (stored on this server)', 'professional-notebook'); ?></label></p>
-                        <p class="description" style="margin-bottom:8px"><?php esc_html_e('Turn this off if the server has no room for uploads. Photos and Files leave the Add Block menu and new uploads are refused; files already added stay viewable until their notes stop using them. Album links in Photos blocks still work.', 'professional-notebook'); ?></p>
-                        <label><?php esc_html_e('Storage per workspace (MB):', 'professional-notebook'); ?>
-                            <input type="number" min="0" step="1" name="pronb_media_quota_mb" value="<?php echo esc_attr( (int) get_option( 'pronb_media_quota_mb', PRONB_MEDIA_QUOTA_MB ) ); ?>" class="small-text" /></label>
-                        &nbsp; <label><?php esc_html_e('Largest file (MB):', 'professional-notebook'); ?>
-                            <input type="number" min="1" max="200" step="1" name="pronb_media_file_mb" value="<?php echo esc_attr( (int) get_option( 'pronb_media_file_mb', 15 ) ); ?>" class="small-text" /></label>
-                        <p class="description"><?php esc_html_e('Photos are shrunk on the person\'s device before upload. Files are stored in a private folder in uploads, never in the Media Library, and are shown only to members of their workspace. Use 0 for no storage limit. Files that no note uses any more are deleted after 30 days.', 'professional-notebook'); ?></p>
-                    </td>
-                </tr>
-                <tr valign="top">
-                    <th scope="row"><?php esc_html_e('When the plugin is deleted', 'professional-notebook'); ?></th>
-                    <td>
-                        <input type="hidden" name="pronb_delete_data" value="0" />
-                        <label><input type="checkbox" name="pronb_delete_data" value="1" <?php checked( '1', get_option( 'pronb_delete_data', '0' ) ); ?> />
-                            <?php esc_html_e('Delete all notebook data too', 'professional-notebook'); ?></label>
-                        <p class="description"><?php esc_html_e('Off (recommended): deleting the plugin keeps every workspace, note, photo, file, setting, role and the license, so installing it again brings everything back. On: deleting the plugin removes all of it for good, and frees the license for another site. People keep their WordPress accounts either way. Export what you need first.', 'professional-notebook'); ?></p>
-                    </td>
-                </tr>
-                <tr valign="top">
-                    <th scope="row"><label for="pronb-proxy-header"><?php esc_html_e('Visitor address', 'professional-notebook'); ?></label></th>
-                    <td>
-                        <select id="pronb-proxy-header" name="pronb_proxy_header">
-                            <option value="" <?php selected( pronb_proxy_header(), '' ); ?>><?php esc_html_e('As the web server sees it (default)', 'professional-notebook'); ?></option>
-                            <option value="cloudflare" <?php selected( pronb_proxy_header(), 'cloudflare' ); ?>><?php esc_html_e('The site is behind Cloudflare (CF-Connecting-IP)', 'professional-notebook'); ?></option>
-                            <option value="forwarded" <?php selected( pronb_proxy_header(), 'forwarded' ); ?>><?php esc_html_e('The site is behind another proxy (last X-Forwarded-For entry)', 'professional-notebook'); ?></option>
-                        </select>
-                        <p class="description"><?php esc_html_e('Used for the limits on sign-ups and wrong links. Behind a proxy every visitor seems to come from the proxy\'s address, so one busy visitor could lock everyone out. Pick a proxy only if the site really sits behind it: otherwise visitors could fake their address.', 'professional-notebook'); ?></p>
-                    </td>
-                </tr>
-                <tr valign="top">
-                    <th scope="row"><?php esc_html_e('Offline Notice', 'professional-notebook'); ?></th>
-                    <td>
-                        <textarea name="pronb_offline_notice" rows="3" style="width: 100%; max-width: 400px;" placeholder="<?php echo esc_attr( pronb_offline_default_notice() ); ?>"><?php echo esc_textarea( get_option( 'pronb_offline_notice', '' ) ); ?></textarea>
-                        <p class="description"><?php esc_html_e('Shown before someone turns on offline use, telling them their data will be stored locally on the device. Leave empty for the default text shown above.', 'professional-notebook'); ?></p>
-                    </td>
-                </tr>
-                <tr valign="top">
-                    <th scope="row"><?php esc_html_e('WordPress Toolbar', 'professional-notebook'); ?></th>
-                    <td>
-                        <fieldset>
-                            <legend class="screen-reader-text"><?php esc_html_e('WordPress toolbar on the notebook page', 'professional-notebook'); ?></legend>
-                            <?php $pronb_toolbar = pronb_toolbar_settings(); ?>
-                            <?php foreach ( pronb_toolbar_roles() as $pronb_role => $pronb_label ) : ?>
-                                <p>
-                                    <label for="pronb-toolbar-<?php echo esc_attr( $pronb_role ); ?>" style="display: inline-block; min-width: 110px;"><?php echo esc_html( $pronb_label ); ?></label>
-                                    <select id="pronb-toolbar-<?php echo esc_attr( $pronb_role ); ?>" name="pronb_toolbar_roles[<?php echo esc_attr( $pronb_role ); ?>]">
-                                        <?php foreach ( pronb_toolbar_choices() as $pronb_value => $pronb_text ) : ?>
-                                            <option value="<?php echo esc_attr( $pronb_value ); ?>" <?php selected( $pronb_toolbar[ $pronb_role ], $pronb_value ); ?>><?php echo esc_html( $pronb_text ); ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </p>
-                            <?php endforeach; ?>
-                        </fieldset>
-                        <p class="description"><?php esc_html_e('How the WordPress toolbar behaves on the notebook page for each role. Subscribers and other roles never see it there. The rest of your site is not affected.', 'professional-notebook'); ?></p>
-                    </td>
-                </tr>
-            </table>
-            
-            <?php submit_button(); ?>
-        </form>
-        <hr style="margin: 40px 0;">
-
-        <h2><?php esc_html_e('Data Management & Backups', 'professional-notebook'); ?></h2>
-        <p><?php
-        /* translators: %s: a note about other migration plugins */
-        echo sprintf(esc_html__('Use these tools to backup your Professional Notebook data or migrate it to a completely different WordPress website. %s', 'professional-notebook'), '<em>' . esc_html__('Note: Standard WordPress migration plugins (like UpdraftPlus) will already include this data automatically.', 'professional-notebook') . '</em>'); ?></p>
-        
-        <?php if (isset($_GET['import']) && $_GET['import'] === 'success'): // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks which notice to show. ?>
-            <div class="notice notice-success is-dismissible"><p><strong><?php esc_html_e('Success!', 'professional-notebook'); ?></strong> <?php esc_html_e('App data imported. People whose email has an account on this site keep their places; shared workspaces belong to the notebook owner, the others to their owner from the backup or to you.', 'professional-notebook'); ?></p></div>
-        <?php endif; ?>
-
-        <table class="form-table">
-            <tr valign="top">
-                <th scope="row"><?php esc_html_e('Export Backup', 'professional-notebook'); ?></th>
-                <td>
-                    <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
-                        <input type="hidden" name="action" value="pronb_export_app_data">
-                        <?php wp_nonce_field('pronb_export_nonce'); ?>
-                        
-                        <p style="margin-bottom: 10px;"><strong><?php esc_html_e('Select Workspaces to Export:', 'professional-notebook'); ?></strong></p>
-                        
-                        <label style="display:block; margin-bottom:5px;">
-                            <input type="checkbox" id="pronb_export_all" checked> 
-                            <em><?php esc_html_e('Select All', 'professional-notebook'); ?></em>
-                        </label>
-                        
-                        <div id="pronb_export_checklist" style="margin-left: 20px; margin-bottom: 15px; max-height: 150px; overflow-y: auto; border: 1px solid #e2e8f0; padding: 10px; border-radius: 4px; background: #fff; max-width: 400px;">
-                            <?php foreach($workspaces as $ws): ?>
-                                <label style="display:block; margin-bottom: 4px;">
-                                    <input type="checkbox" name="pronb_export_workspaces[]" value="<?php echo esc_attr($ws->id); ?>" class="pn-ws-checkbox" checked>
-                                    <?php echo esc_html($ws->workspace_name); ?>
-                                </label>
-                            <?php endforeach; ?>
-                        </div>
-
-
-                        <label style="display:block; margin-bottom:5px;"><input type="checkbox" name="pronb_export_files" value="1" checked> <?php esc_html_e('Include photos and files', 'professional-notebook'); ?></label>
-                        <label style="display:block; margin-bottom:15px;"><input type="checkbox" name="pronb_export_settings" value="1" checked> <?php esc_html_e('Include settings (branding, business profile, email texts, limits)', 'professional-notebook'); ?></label>
-
-                        <button type="submit" class="button button-primary" style="background: #10b981; border-color: #059669;">
-                            <?php esc_html_e('Download Backup (.json)', 'professional-notebook'); ?>
-                        </button>
-                        <p class="description"><?php esc_html_e('Downloads a backup of the selected workspaces: folders, notes, templates, comments, workspace cards and pictures, and (if ticked) private photos and files and the notebook settings. With photos and files the backup can be large. It holds your clients\' data: keep it somewhere safe.', 'professional-notebook'); ?></p>
-                    </form>
-                    </td>
-            </tr>
-            <tr valign="top">
-                <th scope="row"><?php esc_html_e('Import Data', 'professional-notebook'); ?></th>
-                <td>
-                    <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" enctype="multipart/form-data" onsubmit="return confirm('<?php echo esc_js(__('WARNING: Are you sure you want to import this data? It will add new workspaces to your database.', 'professional-notebook')); ?>');">
-                        <input type="hidden" name="action" value="pronb_import_app_data">
-                        <?php wp_nonce_field('pronb_import_nonce'); ?>
-                        
-                        <input type="file" name="pronb_import_file" accept=".json" required />
-                        <label style="display:block; margin:8px 0;"><input type="checkbox" name="pronb_import_settings" value="1"> <?php esc_html_e('Also restore the settings in the backup (replaces this site\'s branding, business profile, email texts and limits)', 'professional-notebook'); ?></label>
-                        <button type="submit" class="button button-secondary"><?php esc_html_e('Upload & Import', 'professional-notebook'); ?></button>
-                        <p class="description"><?php
-                        /* translators: %s: the word "Important:" in bold */
-                        echo sprintf(esc_html__('Select a .json file previously generated by the Export tool. %s Because user accounts cannot be safely migrated between different websites, you (the current Administrator) will be assigned as the Owner of all imported workspaces. You will need to re-invite your members.', 'professional-notebook'), '<strong>' . esc_html__('Important:', 'professional-notebook') . '</strong>'); ?></p>
-                    </form>
-                    </td>
-            </tr>
-        </table>
-        <hr style="margin: 40px 0;">
-        <h2><?php esc_html_e('Emergency Workspace Reassignment', 'professional-notebook'); ?></h2>
-        <p><?php esc_html_e('If an owner is deleted from your WordPress site, use this tool to assign a workspace to a new user account.', 'professional-notebook'); ?></p>
-        
-        <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
-            <input type="hidden" name="action" value="pronb_reassign_workspace">
-            <?php wp_nonce_field('pronb_reassign_nonce'); ?>
-            <table class="form-table">
-                <tr valign="top">
-                    <th scope="row"><?php esc_html_e('Select Workspace', 'professional-notebook'); ?></th>
-                    <td>
-                        <select name="pronb_workspace_id" style="width: 100%; max-width: 400px;" required>
-                            <?php foreach($workspaces as $ws): ?>
-                                <option value="<?php echo esc_attr($ws->id); ?>"><?php echo esc_html($ws->workspace_name); ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </td>
-                </tr>
-                <tr valign="top">
-                    <th scope="row"><?php esc_html_e('New Owner Email', 'professional-notebook'); ?></th>
-                    <td>
-                        <input type="email" name="pronb_new_owner_email" required style="width: 100%; max-width: 400px;" placeholder="user@domain.com" />
-                    </td>
-                </tr>
-            </table>
-            <?php submit_button(__('Assign New Owner', 'professional-notebook'), 'secondary'); ?>
-        </form>
-        </div>
-    <?php
 }
 
 add_action('parse_request', 'pronb_serve_pwa_assets');
@@ -1704,7 +1449,7 @@ function pronb_reassign_workspace() {
         $wpdb->insert($table, ['workspace_id' => $ws_id, 'user_id' => $user->ID, 'app_role' => 'owner']);
     }
 
-    wp_safe_redirect(admin_url('admin.php?page=professional-notebook&message=reassigned')); exit;
+    wp_safe_redirect(admin_url('admin.php?page=professional-notebook&tab=advanced&message=reassigned')); exit;
 }
 
 add_action('wp_head', 'pronb_inject_pwa_meta_tags');
@@ -2320,7 +2065,7 @@ function pronb_import_app_data() {
 
     $extras = pronb_backup_import_extras( $data, $workspace_map, $note_map, ! empty( $_POST['pronb_import_settings'] ) );
 
-    wp_safe_redirect(admin_url('admin.php?page=professional-notebook&import=success&files=' . (int) $extras['media'] . '&comments=' . (int) $extras['comments'])); exit;
+    wp_safe_redirect(admin_url('admin.php?page=professional-notebook&tab=backup&import=success&files=' . (int) $extras['media'] . '&comments=' . (int) $extras['comments'])); exit;
 }
 
 

@@ -29,7 +29,7 @@ const U = 'http://localhost:8099';
   const a = await page();
   await a.goto(U + '/wp-login.php'); await a.fill('#user_login', 'admin'); await a.fill('#user_pass', 'admin-pass-123');
   await Promise.all([a.waitForNavigation(), a.click('#wp-submit')]);
-  const settings = U + '/wp-admin/admin.php?page=professional-notebook';
+  const settings = U + '/wp-admin/admin.php?page=professional-notebook&tab=page';
   const setLayout = async (v) => {
     await a.goto(settings);
     await a.locator(`#pronb-page-layout input[value="${v}"]`).check();

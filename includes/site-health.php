@@ -5,6 +5,7 @@
  *   remembered (option pronb_mail_failed: time and error) and shown as critical for 7 days.
  * - Scheduled jobs: the daily emails, trash and file cleanup run on WP-Cron. A job more than
  *   2 hours late means WP-Cron isn't running (DISABLE_WP_CRON without a real cron, or no visitors).
+ * - Notebook page and notebook owner (#27): both are needed before anyone can use the notebook.
  * - Two-factor sign-in: the notebook owner, staff and administrators can read every client's
  *   notes, so a two-factor plugin is recommended (filter pronb_two_factor_active).
  */
@@ -33,6 +34,8 @@ function pronb_two_factor_active() {
 
 add_filter( 'site_status_tests', 'pronb_site_health_tests' );
 function pronb_site_health_tests( $tests ) {
+	$tests['direct']['pronb_page']       = array( 'label' => __( 'A page shows the notebook', 'professional-notebook' ), 'test' => 'pronb_site_health_page' );
+	$tests['direct']['pronb_owner']      = array( 'label' => __( 'The notebook has an owner', 'professional-notebook' ), 'test' => 'pronb_site_health_owner' );
 	$tests['direct']['pronb_mail']       = array( 'label' => __( 'Professional Notebook can send email', 'professional-notebook' ), 'test' => 'pronb_site_health_mail' );
 	$tests['direct']['pronb_cron']       = array( 'label' => __( 'Professional Notebook scheduled jobs run', 'professional-notebook' ), 'test' => 'pronb_site_health_cron' );
 	$tests['direct']['pronb_two_factor'] = array( 'label' => __( 'Two-factor sign-in for the notebook\'s business accounts', 'professional-notebook' ), 'test' => 'pronb_site_health_two_factor' );
@@ -41,6 +44,67 @@ function pronb_site_health_tests( $tests ) {
 
 function pronb_site_health_badge( $label ) {
 	return array( 'label' => $label, 'color' => 'blue' );
+}
+
+function pronb_site_health_page() {
+	$page   = pronb_find_app_page();
+	$result = array(
+		'label'       => __( 'A page shows the notebook', 'professional-notebook' ),
+		'status'      => 'good',
+		'badge'       => pronb_site_health_badge( __( 'Professional Notebook', 'professional-notebook' ) ),
+		'description' => '',
+		'test'        => 'pronb_page',
+	);
+	if ( ! $page ) {
+		$result['status']      = 'critical';
+		$result['label']       = __( 'No page shows the notebook yet', 'professional-notebook' );
+		$result['description'] = '<p>' . esc_html__( 'People open the notebook on a page of this site. Create that page in the Professional Notebook settings.', 'professional-notebook' ) . '</p>';
+		return $result;
+	}
+	$link  = '<a href="' . esc_url( get_permalink( $page ) ) . '">' . esc_html( get_permalink( $page ) ) . '</a>';
+	$login = (string) get_option( 'pronb_app_login_url', '' );
+	if ( '' !== $login && pronb_app_page_url_key( $login ) !== pronb_app_page_url_key( get_permalink( $page ) ) ) {
+		$result['status'] = 'recommended';
+		$result['label']  = __( 'Emails link to a different page than the notebook\'s', 'professional-notebook' );
+		/* translators: 1: address of the notebook page, 2: the App Login URL setting */
+		$result['description'] = '<p>' . sprintf( esc_html__( 'The notebook is on %1$s, but App Login URL is %2$s. Sign-in links and invitations may not reach the notebook.', 'professional-notebook' ), $link, esc_html( $login ) ) . '</p>';
+		return $result;
+	}
+	/* translators: %s: address of the notebook page */
+	$result['description'] = '<p>' . sprintf( esc_html__( 'People open the notebook at %s.', 'professional-notebook' ), $link ) . '</p>';
+	return $result;
+}
+
+function pronb_site_health_owner() {
+	$owner  = get_userdata( pronb_notebook_owner_id() );
+	$result = array(
+		'label'       => __( 'The notebook has an owner', 'professional-notebook' ),
+		'status'      => 'good',
+		'badge'       => pronb_site_health_badge( __( 'Professional Notebook', 'professional-notebook' ) ),
+		'description' => '',
+		'test'        => 'pronb_owner',
+	);
+	if ( ! $owner ) {
+		$result['status']      = 'critical';
+		$result['label']       = __( 'The notebook has no owner yet', 'professional-notebook' );
+		$result['description'] = '<p>' . esc_html__( 'The owner is the business that runs the notebook: they set up its branding and invite clients. Name them in the Professional Notebook settings.', 'professional-notebook' ) . '</p>';
+		return $result;
+	}
+	$state = pronb_setup_link_state( $owner->ID )['state'];
+	if ( in_array( $state, array( 'sent', 'expired' ), true ) ) {
+		$result['status'] = 'recommended';
+		$result['label']  = __( 'The notebook owner has not signed in yet', 'professional-notebook' );
+		$text             = 'expired' === $state
+			/* translators: %s: the owner's name */
+			? __( '%s has not used the setup link and it has expired. Send a new one.', 'professional-notebook' )
+			/* translators: %s: the owner's name */
+			: __( '%s has not used the setup link yet.', 'professional-notebook' );
+	} else {
+		/* translators: %s: the owner's name */
+		$text = __( '%s runs the notebook.', 'professional-notebook' );
+	}
+	$result['description'] = '<p>' . esc_html( sprintf( $text, $owner->display_name ) ) . '</p>';
+	return $result;
 }
 
 function pronb_site_health_mail() {
@@ -59,7 +123,7 @@ function pronb_site_health_mail() {
 		$result['description'] = '<p>' . esc_html(
 			sprintf(
 				/* translators: 1: date and time, 2: error message from WordPress */
-				__( 'An email could not be sent on %1$s (%2$s). Invitations still show their link so you can send it yourself, but clients get no alerts. Set up an SMTP plugin or your host\'s mail settings, then send a test from the portal\'s Email page.', 'professional-notebook' ),
+				__( 'An email could not be sent on %1$s (%2$s). Invitations still show their link so you can send it yourself, but clients get no alerts. Set up an SMTP plugin or your host\'s mail settings, then send a test email from Professional Notebook > Overview.', 'professional-notebook' ),
 				wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $fail['at'] ),
 				'' !== (string) ( $fail['error'] ?? '' ) ? $fail['error'] : __( 'no reason given', 'professional-notebook' )
 			)

@@ -55,7 +55,7 @@ function pronb_app_page_url_key( $url ) {
 	return untrailingslashit( preg_replace( '#^https?://#', '', strtolower( (string) $url ) ) );
 }
 
-/** The "Notebook page" box at the top of the settings page. */
+/** The "Notebook page" box on the settings page (Page and owner tab). */
 function pronb_render_app_page_box() {
 	$page = pronb_find_app_page();
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks which notice to show after a redirect.
@@ -89,7 +89,7 @@ function pronb_render_app_page_box() {
 					<input type="hidden" name="action" value="pronb_app_page" />
 					<input type="hidden" name="do" value="use" />
 					<?php wp_nonce_field( 'pronb_app_page', 'pronb_page_nonce' ); ?>
-					<p><?php esc_html_e( 'App Login URL below points somewhere else, so emails and sign-in links may not reach this page.', 'professional-notebook' ); ?></p>
+					<p><?php esc_html_e( 'App Login URL (App tab) points somewhere else, so emails and sign-in links may not reach this page.', 'professional-notebook' ); ?></p>
 					<?php submit_button( __( 'Use this page as App Login URL', 'professional-notebook' ), 'secondary', 'submit', false ); ?>
 				</form>
 			<?php endif; ?>
@@ -118,7 +118,7 @@ function pronb_handle_app_page() {
 	check_admin_referer( 'pronb_app_page', 'pronb_page_nonce' );
 	$do   = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
 	$page = pronb_find_app_page();
-	$back = admin_url( 'admin.php?page=professional-notebook' );
+	$back = pronb_settings_url( 'page' );
 
 	if ( 'layout' === $do ) {
 		$layout = isset( $_POST['pronb_page_layout'] ) ? sanitize_key( wp_unslash( $_POST['pronb_page_layout'] ) ) : '';
@@ -169,7 +169,7 @@ function pronb_app_page_notice() {
 	printf(
 		'<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
 		esc_html__( 'Professional Notebook is active. Add it to a page so people can open it.', 'professional-notebook' ),
-		esc_url( admin_url( 'admin.php?page=professional-notebook#pronb-app-page-box' ) ),
+		esc_url( pronb_settings_url( 'page', 'pronb-app-page-box' ) ),
 		esc_html__( 'Create the notebook page', 'professional-notebook' )
 	);
 }

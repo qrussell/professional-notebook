@@ -15,7 +15,7 @@ const U = 'http://localhost:8099';
   await a.goto(U + '/wp-login.php'); await a.fill('#user_login', 'admin'); await a.fill('#user_pass', 'admin-pass-123'); await a.click('#wp-submit'); await a.waitForLoadState('networkidle');
   const nonce = await (await a.goto(U + '/wp-admin/admin-ajax.php?action=rest-nonce')).text();
   const wp = (path, data, method) => a.evaluate(async ([path, data, method, nonce]) => (await fetch('/wp-json/wp/v2' + path, { method: method || (data ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce }, body: data ? JSON.stringify(data) : undefined })).json(), [path, data, method, nonce]);
-  const settings = U + '/wp-admin/admin.php?page=professional-notebook';
+  const settings = U + '/wp-admin/admin.php?page=professional-notebook&tab=page';
   const box = a.locator('#pronb-app-page-box');
   const loginUrl = async () => { await a.goto(settings); return a.locator('input[name="pronb_app_login_url"]').inputValue(); };
 

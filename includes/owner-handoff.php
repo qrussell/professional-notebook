@@ -189,7 +189,7 @@ function pronb_render_owner_box() {
 		delete_transient( 'pronb_setup_link_' . get_current_user_id() );
 	}
 	?>
-	<div class="card" style="max-width: 760px; margin: 20px 0;">
+	<div class="card" id="pronb-owner-box" style="max-width: 760px; margin: 20px 0;">
 		<h2 class="title"><?php esc_html_e( 'Notebook owner', 'professional-notebook' ); ?></h2>
 		<p><?php esc_html_e( 'The business or professional who runs this notebook. They set up branding, their contact card and shared workspaces in the app, and never need WordPress admin. One owner per site.', 'professional-notebook' ); ?></p>
 		<?php if ( 'saved' === $notice ) : ?>
@@ -249,7 +249,7 @@ function pronb_render_owner_box() {
 }
 
 function pronb_owner_box_redirect( $args ) {
-	wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php?page=professional-notebook' ) ) );
+	wp_safe_redirect( add_query_arg( $args, pronb_settings_url( 'page' ) ) );
 	exit;
 }
 

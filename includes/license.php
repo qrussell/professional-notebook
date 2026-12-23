@@ -135,7 +135,7 @@ function pronb_render_license_box() {
 add_filter( 'plugin_action_links_' . plugin_basename( PRONB_PLUGIN_FILE ), 'pronb_license_action_link' );
 function pronb_license_action_link( $links ) {
 	if ( current_user_can( 'manage_options' ) && ! pronb_license_is_active() ) {
-		$links[] = '<a href="' . esc_url( admin_url( 'admin.php?page=professional-notebook#pronb-license' ) ) . '">' . esc_html__( 'Add license for updates', 'professional-notebook' ) . '</a>';
+		$links[] = '<a href="' . esc_url( pronb_settings_url( 'license', 'pronb-license' ) ) . '">' . esc_html__( 'Add license for updates', 'professional-notebook' ) . '</a>';
 	}
 	return $links;
 }
