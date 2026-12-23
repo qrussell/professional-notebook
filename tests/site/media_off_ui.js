@@ -9,15 +9,15 @@ const U = 'http://localhost:8099';
   const errs = [];
   const login = async (u) => { const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' })).newPage(); p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); }); await p.goto(U + '/wp-login.php'); await p.fill('#user_login', u); await p.fill('#user_pass', `${u}-pass-123`); await p.click('#wp-submit'); await p.waitForLoadState('networkidle'); return p; };
   const setStorage = async (a, on) => {
-    await a.goto(U + '/wp-admin/admin.php?page=professional-notebook');
+    await a.goto(U + '/wp-admin/admin.php?page=professional-notebook&tab=notes');
     const box = a.locator('input[type="checkbox"][name="pronb_media_enabled"]');
     if (on) await box.check(); else await box.uncheck();
     await Promise.all([a.waitForNavigation(), a.locator('form[action="options.php"] [type="submit"]').first().click()]);
-    await a.goto(U + '/wp-admin/admin.php?page=professional-notebook');
+    await a.goto(U + '/wp-admin/admin.php?page=professional-notebook&tab=notes');
     return a.locator('input[type="checkbox"][name="pronb_media_enabled"]').isChecked();
   };
   const a = await login('admin');
-  await a.goto(U + '/wp-admin/admin.php?page=professional-notebook');
+  await a.goto(U + '/wp-admin/admin.php?page=professional-notebook&tab=notes');
   check('Settings has the storage switch, on by default', await a.locator('input[type="checkbox"][name="pronb_media_enabled"]').isChecked());
   const p = await login('member');
   const nonce = await (await p.goto(U + '/wp-admin/admin-ajax.php?action=rest-nonce')).text();

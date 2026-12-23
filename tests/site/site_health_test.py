@@ -17,7 +17,25 @@ def test(name):
 
 try:
     tests = json.loads(php("echo wp_json_encode(array_keys(apply_filters('site_status_tests', ['direct'=>[], 'async'=>[]])['direct']));"))
-    check('the three checks are listed under Site Health', {'pronb_mail', 'pronb_cron', 'pronb_two_factor'} <= set(tests), tests)
+    check('the checks are listed under Site Health', {'pronb_page', 'pronb_owner', 'pronb_mail', 'pronb_cron', 'pronb_two_factor'} <= set(tests), tests)
+
+    r = test('pronb_site_health_page')
+    check('page: good, names the address people open', r['status'] == 'good' and '/pro/' in r['description'], r)
+    login = php("echo get_option('pronb_app_login_url');")
+    php("update_option('pronb_app_login_url', 'http://localhost:8099/elsewhere/');")
+    check('page: recommended when App Login URL is another page', test('pronb_site_health_page')['status'] == 'recommended')
+    php(f"update_option('pronb_app_login_url', '{login}'); wp_update_post(['ID' => get_page_by_path('pro')->ID, 'post_status' => 'draft']);")
+    check('page: critical when no page shows the notebook', test('pronb_site_health_page')['status'] == 'critical')
+    php("wp_update_post(['ID' => get_page_by_path('pro')->ID ?? get_posts(['name' => 'pro', 'post_type' => 'page', 'post_status' => 'any'])[0]->ID, 'post_status' => 'publish']);")
+    check('owner: good with an owner', test('pronb_site_health_owner')['status'] == 'good', test('pronb_site_health_owner'))
+    owner = php("echo pronb_notebook_owner_id();")
+    php("delete_option('pronb_owner_user_id');")
+    check('owner: critical without one', test('pronb_site_health_owner')['status'] == 'critical')
+    php(f"update_option('pronb_owner_user_id', {owner});")
+    php(f"update_user_meta({owner}, 'pronb_setup_token', ['hash' => 'x', 'created' => time() - 99, 'expires' => time() - 9]); $GLOBALS['d'] = get_user_meta({owner}, 'pronb_setup_done', true); delete_user_meta({owner}, 'pronb_setup_done');")
+    r = test('pronb_site_health_owner')
+    check('owner: recommended while the setup link is unused, and says it expired', r['status'] == 'recommended' and 'expired' in r['description'], r)
+    php(f"delete_user_meta({owner}, 'pronb_setup_token');")
 
     php("delete_option('pronb_mail_failed');")
     check('email: good when nothing failed', test('pronb_site_health_mail')['status'] == 'good')

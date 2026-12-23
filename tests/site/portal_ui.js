@@ -39,7 +39,7 @@ const mails = (to) => fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').trim()
 
   // 1. The site admin names the notebook owner in wp-admin.
   const a = await login('admin', 'admin-pass-123');
-  await a.goto(U + '/wp-admin/admin.php?page=professional-notebook');
+  await a.goto(U + '/wp-admin/admin.php?page=professional-notebook&tab=page');
   check('wp-admin settings show the Notebook owner box', await a.locator('#pronb-owner-name').count() === 1);
   await a.fill('#pronb-owner-name', 'Bea Boss'); await a.fill('#pronb-owner-email', bossEmail);
   await Promise.all([a.waitForNavigation(), a.locator('#pronb-owner-email').press('Enter')]);
