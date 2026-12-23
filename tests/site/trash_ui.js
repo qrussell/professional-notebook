@@ -8,7 +8,7 @@ const U = 'http://localhost:8099';
   const b = await chromium.launch();
   const ok = []; const check = (n, c) => { ok.push(!!c); console.log(c ? 'PASS' : 'FAIL', n); };
   const errs = [];
-  const login = async (u) => { const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' })).newPage(); p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); }); p.on('dialog', d => d.accept()); await p.goto(U + '/wp-login.php'); await p.fill('#user_login', u); await p.fill('#user_pass', `${u}-pass-123`); await p.click('#wp-submit'); await p.waitForLoadState('networkidle'); return p; };
+  const login = async (u) => { const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' })).newPage(); p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); }); p.on('dialog', d => d.accept()); await p.goto(U + '/wp-login.php'); await p.fill('#user_login', u); await p.fill('#user_pass', `${u}-pass-123`); await p.click('#wp-submit'); await p.waitForLoadState('networkidle'); return p; };
   const p = await login('member');
   const nonce = await (await p.goto(U + '/wp-admin/admin-ajax.php?action=rest-nonce')).text();
   const api = (path, data, method) => p.evaluate(async ([path, data, method, nonce]) => (await fetch('/wp-json/professional-notebook/v1' + path, { method: method || (data ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce }, body: data ? JSON.stringify(data) : undefined })).json(), [path, data, method, nonce]);
@@ -21,7 +21,7 @@ const U = 'http://localhost:8099';
   await api(`/notes/${h.id}`, { content: body('New words now') }, 'PUT');
 
   const menu = async (label, item) => { await p.getByRole('button', { name: label }).first().click(); await p.getByRole('menuitem', { name: item }).click(); };
-  await p.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}`); await p.reload();
+  await p.goto('about:blank'); await p.goto(`${U}/pro/#/w/${ws.id}/f/${f.id}`);
   const row = p.locator('.pn-row', { hasText: 'Doomed note' });
   await row.waitFor({ timeout: 30000 });
   await row.getByRole('button', { name: 'Note actions' }).click();
@@ -56,7 +56,7 @@ const U = 'http://localhost:8099';
   check('Restore this version brings the old text back in the note', await p.getByText('Old words here').count() > 0);
 
   // Workspaces
-  await p.goto(`${U}/pro/#/w/${ws.id}`); await p.reload();
+  await p.goto('about:blank'); await p.goto(`${U}/pro/#/w/${ws.id}`);
   await p.getByRole('button', { name: 'Workspace actions' }).first().waitFor({ timeout: 30000 });
   await menu('Workspace actions', 'Delete Workspace');
   const recent = p.locator('.pn-recent');

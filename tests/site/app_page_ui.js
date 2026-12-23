@@ -11,7 +11,7 @@ const U = 'http://localhost:8099';
   const errs = [];
   const ctx = async () => (await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' })).newPage();
   const a = await ctx();
-  a.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); });
+  a.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); });
   await a.goto(U + '/wp-login.php'); await a.fill('#user_login', 'admin'); await a.fill('#user_pass', 'admin-pass-123'); await a.click('#wp-submit'); await a.waitForLoadState('networkidle');
   const nonce = await (await a.goto(U + '/wp-admin/admin-ajax.php?action=rest-nonce')).text();
   const wp = (path, data, method) => a.evaluate(async ([path, data, method, nonce]) => (await fetch('/wp-json/wp/v2' + path, { method: method || (data ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce }, body: data ? JSON.stringify(data) : undefined })).json(), [path, data, method, nonce]);

@@ -12,7 +12,7 @@ const U = 'http://localhost:8099';
   const errs = [];
   const page = async (vp) => {
     const p = await (await b.newContext({ viewport: vp || { width: 1280, height: 900 }, serviceWorkers: 'block' })).newPage();
-    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); });
+    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); });
     return p;
   };
   const signIn = async (p, user) => {

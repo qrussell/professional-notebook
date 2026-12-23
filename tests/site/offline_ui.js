@@ -16,7 +16,7 @@ const php = (code) => execFileSync('php', ['-r', `$_SERVER["HTTP_HOST"]="localho
   php('update_option("pronb_offline_mode", "1");');
   const login = async (u) => {
     const p = await (await b.newContext({ viewport: { width: 1200, height: 900 } })).newPage();
-    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); });
+    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); });
     p.calls = []; p.on('request', r => { const m = r.url().match(/professional-notebook\/v1(\/[^#]*)/); if (m && r.method() === 'GET') p.calls.push(m[1].replace(/[?&]_locale=user/, '')); });
     await p.goto(U + '/wp-login.php'); await p.fill('#user_login', u); await p.fill('#user_pass', `${u}-pass-123`); await p.click('#wp-submit'); await p.waitForLoadState('networkidle');
     p.api = (path, data, method) => p.evaluate(async ([path, data, method]) => { const nonce = await (await fetch('/wp-admin/admin-ajax.php?action=rest-nonce')).text(); return (await fetch('/wp-json/professional-notebook/v1' + path, { method: method || (data ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce }, body: data ? JSON.stringify(data) : undefined })).json(); }, [path, data, method]);

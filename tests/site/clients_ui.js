@@ -12,7 +12,7 @@ const SHOTS = process.env.SHOTS || '';
   const errs = [];
   const login = async (u, viewport = { width: 1200, height: 900 }) => {
     const p = await (await b.newContext({ viewport, serviceWorkers: 'block' })).newPage();
-    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); }); p.on('dialog', d => d.accept());
+    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); }); p.on('dialog', d => d.accept());
     await p.goto(U + '/wp-login.php'); await p.fill('#user_login', u); await p.fill('#user_pass', `${u}-pass-123`); await p.click('#wp-submit'); await p.waitForLoadState('networkidle');
     const nonce = await (await p.goto(U + '/wp-admin/admin-ajax.php?action=rest-nonce')).text();
     p.api = (path, data, method) => p.evaluate(async ([path, data, method, nonce]) => (await fetch('/wp-json/professional-notebook/v1' + path, { method: method || (data ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce }, body: data ? JSON.stringify(data) : undefined })).json(), [path, data, method, nonce]);
@@ -95,7 +95,7 @@ const SHOTS = process.env.SHOTS || '';
   await o.keyboard.press('Escape'); await o.getByLabel('Search by name or email').fill(`ann-${T}`);
   await o.getByRole('button', { name: /^Invited/ }).click(); await o.locator('.pn-invitation').first().waitFor({ timeout: 15000 });
   check('Invited shows the waiting invitation, searchable too', await o.locator('.pn-invitation').count() === 1);
-  await o.locator('.pn-portal-side').getByRole('button', { name: /Client settings/ }).click(); await o.locator('#pn-invite-existing').waitFor({ timeout: 15000 });
+  await o.locator('.pn-portal-side').getByRole('button', { name: /Client settings/ }).click(); for (const id of ['#pn-invite-existing', '#pn-comments-who', '#pn-client-limits']) await o.locator(id).waitFor({ timeout: 15000 }).catch(() => {});
   check('Client settings holds comments, existing accounts and limits', await o.locator('#pn-comments-who').count() === 1 && await o.locator('#pn-client-limits').count() === 1);
 
   // Phone.

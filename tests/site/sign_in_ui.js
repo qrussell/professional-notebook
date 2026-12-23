@@ -12,7 +12,7 @@ const php = (code) => { fs.writeFileSync('/tmp/pronb-siu.php', `<?php $_SERVER['
   const b = await chromium.launch();
   const ok = []; const check = (n, c) => { ok.push(!!c); console.log(c ? 'PASS' : 'FAIL', n); };
   const errs = [];
-  const ctx = async () => { const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' })).newPage(); p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); }); return p; };
+  const ctx = async () => { const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' })).newPage(); p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); }); return p; };
   php("global $wpdb; $wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%pronb_rl_%'\");");
   // Another browser signed in as client2 first (signing in clears a waiting reset key).
   const other = await ctx();

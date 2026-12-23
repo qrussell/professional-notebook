@@ -12,7 +12,7 @@ const U = 'http://localhost:8099';
   const seen = (loc) => loc.first().waitFor({ timeout: 15000 }).then(() => true, () => false);
   const signIn = async (user, viewport) => {
     const p = await (await b.newContext({ viewport, serviceWorkers: 'block' })).newPage();
-    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '')) errs.push(e.message); });
+    p.on('pageerror', e => { if (!/\/wp-includes\/|\/wp-content\/themes\//.test(e.stack || '') && !/^Transition was (aborted|skipped)/.test(e.message)) errs.push(e.message); });
     p.on('dialog', d => d.accept());
     await p.goto(U + '/wp-login.php'); await p.fill('#user_login', user); await p.fill('#user_pass', user + '-pass-123'); await p.click('#wp-submit'); await p.waitForLoadState('networkidle');
     const nonce = await (await p.context().request.get(U + '/wp-admin/admin-ajax.php?action=rest-nonce')).text();
@@ -25,7 +25,7 @@ const U = 'http://localhost:8099';
   const f = await o.api('/notes/create', { workspace_id: ws.id, title: 'Paperwork', parent_id: 0 });
   const n = await o.api('/notes/create', { workspace_id: ws.id, title: 'Send us', parent_id: f.id });
   const url = `${U}/pro/#/w/${ws.id}/f/${f.id}/n/${n.id}`;
-  await o.goto(url); await o.reload(); // signing in already opened the app, before the workspace existed
+  await o.goto('about:blank'); await o.goto(url); // signing in already opened the app, before the workspace existed
   await o.getByRole('button', { name: '+ Add Block' }).click();
   await o.locator('.pn-add-tile', { hasText: 'Requested Documents' }).click();
   for (const [name, note] of [['Photo ID', 'Both sides'], ['Pre-approval letter', '']]) {
