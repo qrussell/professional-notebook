@@ -474,6 +474,20 @@ function pronb_api_portal_activity_csv( $request ) {
 	return $response;
 }
 
+/**
+ * Sends the no-cache headers before a REST download is echoed, and stops WordPress
+ * sending them again afterwards (before 6.3 it sent them after rest_pre_serve_request,
+ * which warned "headers already sent").
+ */
+function pronb_rest_download_nocache( $server ) {
+	foreach ( wp_get_nocache_headers() as $header => $header_value ) {
+		if ( $header_value ) {
+			$server->send_header( $header, $header_value );
+		}
+	}
+	add_filter( 'rest_send_nocache_headers', '__return_false', 99 );
+}
+
 add_filter( 'rest_pre_serve_request', 'pronb_serve_activity_csv', 10, 4 );
 function pronb_serve_activity_csv( $served, $result, $request, $server ) {
 	if ( $served || '/professional-notebook/v1/portal/activity.csv' !== $request->get_route() || 200 !== $result->get_status() || ! is_string( $result->get_data() ) ) {
@@ -482,6 +496,7 @@ function pronb_serve_activity_csv( $served, $result, $request, $server ) {
 	foreach ( $result->get_headers() as $name => $value ) {
 		$server->send_header( $name, $value );
 	}
+	pronb_rest_download_nocache( $server );
 	echo $result->get_data(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV, cells quoted by pronb_csv_cell().
 	return true;
 }
