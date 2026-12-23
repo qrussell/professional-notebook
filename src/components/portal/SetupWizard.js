@@ -1,4 +1,5 @@
 import { __, sprintf } from '@wordpress/i18n';
+import { InviteResults, emailsIn, sendInvitations } from './invites';
 import { useState, useEffect } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { api, ImageField, TextField, PhonePreview } from './common';
@@ -99,8 +100,7 @@ const SetupWizard = ({ me, onChanged }) => {
     const sendInvites = (e) => {
         e.preventDefault();
         if (!inviteWs) { setError(__('Create a shared workspace first, or skip this step.', 'professional-notebook')); return; }
-        run(api('/portal/invites', 'POST', { emails, workspace_ids: [Number(inviteWs)], role: inviteRole }).then(res => {
-            const r = res.results || [];
+        run(sendInvitations({ emails: emailsIn(emails), workspaceId: Number(inviteWs), role: inviteRole }).then(r => {
             if (!r.length) throw new Error(__('Please enter at least one valid email address.', 'professional-notebook'));
             setInviteResult(r);
         }), 'invite', false);
@@ -185,7 +185,7 @@ const SetupWizard = ({ me, onChanged }) => {
         body = inviteResult ? (
             <div>
                 <p>{__('Invitations sent:', 'professional-notebook')}</p>
-                <ul>{inviteResult.map((r, i) => <li key={i}>{r.email}: {r.status === 'invited' && r.sent === false ? <>{__('email not sent; send them this link yourself:', 'professional-notebook')} <input readOnly className="pn-input" value={r.link} onFocus={(e) => e.target.select()} /></> : r.status === 'invited' ? __('invited', 'professional-notebook') : r.status === 'added' ? __('added', 'professional-notebook') : r.status === 'already_member' ? __('already a member', 'professional-notebook') : (r.message || r.status)}</li>)}</ul>
+                <InviteResults results={inviteResult} />
                 <div className="pn-form-actions"><button type="button" className="pn-btn pn-btn-primary" onClick={next}>{__('Continue', 'professional-notebook')}</button></div>
             </div>
         ) : (

@@ -253,7 +253,7 @@ function pronb_unsent_invite_link() {
  * on the site: 'link' (default) emails a single-use accept link, exactly as for a new person,
  * so the person agrees first and the inviter can't tell whether the email has an account;
  * 'add' adds the account at once (Family Notebook's behaviour). The notebook owner chooses it
- * in the portal, Members page. Filter: pronb_invite_existing.
+ * on the portal's Client settings page. Filter: pronb_invite_existing.
  */
 function pronb_invite_existing_setting() {
 	$mode = apply_filters( 'pronb_invite_existing', get_option( 'pronb_invite_existing', 'link' ) );
@@ -385,12 +385,28 @@ function pronb_parse_emails( $value ) {
 	}
 	$out = array();
 	foreach ( (array) $value as $email ) {
-		$email = sanitize_email( (string) $email );
+		// "Jo Jones <jo@example.com>" pasted from an address book.
+		$email = trim( is_scalar( $email ) ? (string) $email : '', "<>\"'() \t" );
 		if ( is_email( $email ) ) {
 			$out[ strtolower( $email ) ] = $email;
 		}
 	}
 	return array_values( $out );
+}
+
+/** Things in a pasted list that were meant as an email ("@" in them) but are not valid ones. */
+function pronb_parse_bad_emails( $value ) {
+	if ( ! is_string( $value ) ) {
+		$value = implode( "\n", array_map( 'strval', array_filter( (array) $value, 'is_scalar' ) ) );
+	}
+	$bad = array();
+	foreach ( preg_split( '/[\s,;]+/', $value ) as $part ) {
+		$part = trim( $part, "<>\"'()" );
+		if ( false !== strpos( $part, '@' ) && ! is_email( $part ) ) {
+			$bad[] = pronb_limit( sanitize_text_field( $part ), 100 );
+		}
+	}
+	return array_values( array_unique( array_filter( $bad ) ) );
 }
 
 /* ---------- REST routes ---------- */
@@ -463,13 +479,14 @@ function pronb_api_portal_list_invites( $request ) {
 function pronb_api_portal_create_invites( $request ) {
 	$p      = $request->get_json_params();
 	$emails = pronb_parse_emails( $p['emails'] ?? array() );
+	$bad    = pronb_parse_bad_emails( $p['emails'] ?? array() );
 	$ws_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) ( $p['workspace_ids'] ?? array() ) ) ) ) );
 	$role   = sanitize_key( $p['role'] ?? 'contributor' ); // Clients join shared workspaces as Contributors unless the owner picks Viewer.
 
-	if ( ! $emails ) {
+	if ( ! $emails && ! $bad ) {
 		return new WP_Error( 'invalid', __( 'Please enter at least one valid email address.', 'professional-notebook' ), array( 'status' => 400 ) );
 	}
-	if ( count( $emails ) > 50 ) {
+	if ( count( $emails ) > 50 ) { // The portal sends longer lists in parts.
 		return new WP_Error( 'invalid', __( 'Invite at most 50 people at a time.', 'professional-notebook' ), array( 'status' => 400 ) );
 	}
 	if ( ! $ws_ids ) {
@@ -484,11 +501,13 @@ function pronb_api_portal_create_invites( $request ) {
 			return pronb_forbidden( __( 'You can only invite people to shared workspaces you manage.', 'professional-notebook' ) );
 		}
 	}
-	if ( ! pronb_invite_rate_ok( count( $emails ) * count( $ws_ids ) ) ) {
-		return pronb_too_many( __( 'You have sent a lot of invitations. Please try again in an hour.', 'professional-notebook' ) );
-	}
-
 	$results = array();
+	foreach ( $bad as $email ) {
+		$results[] = array( 'email' => $email, 'status' => 'invalid', 'message' => __( 'Not a valid email address.', 'professional-notebook' ) );
+	}
+	// Each email that goes out counts towards the hourly limit; the ones past it are reported, not dropped.
+	$limited = 0;
+	$done    = 0;
 	foreach ( $ws_ids as $ws ) {
 		foreach ( $emails as $email ) {
 			$user = get_user_by( 'email', $email );
@@ -496,6 +515,12 @@ function pronb_api_portal_create_invites( $request ) {
 				$results[] = array( 'email' => $email, 'workspace_id' => $ws, 'status' => 'already_member' );
 				continue;
 			}
+			if ( $limited || ! pronb_invite_rate_ok() ) {
+				++$limited;
+				$results[] = array( 'email' => $email, 'workspace_id' => $ws, 'status' => 'rate_limited', 'message' => __( 'Not sent: you have sent a lot of invitations. Please try again in an hour.', 'professional-notebook' ) );
+				continue;
+			}
+			++$done;
 			if ( $user && 'add' === pronb_invite_existing_setting() ) {
 				pronb_add_existing_member( $ws, $user, $role );
 				$results[] = array( 'email' => $email, 'workspace_id' => $ws, 'status' => 'added' );
@@ -512,6 +537,9 @@ function pronb_api_portal_create_invites( $request ) {
 			}
 			$results[] = $row;
 		}
+	}
+	if ( $limited && ! $done ) {
+		return pronb_too_many( __( 'You have sent a lot of invitations. Please try again in an hour.', 'professional-notebook' ) );
 	}
 	return rest_ensure_response( array( 'results' => $results ) );
 }

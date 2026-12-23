@@ -1,4 +1,4 @@
-// Email invitations in the browser: the notebook owner's setting for existing accounts (portal Members:
+// Email invitations in the browser: the notebook owner's setting for existing accounts (portal Client settings:
 // accept link by default, or add at once); a member invites people to their own workspace from Workspace
 // Access (existing accounts added at once, then emailed a link after the owner switches back); for the owner's invitation to a
 // shared workspace a signed-in invitee gets the Join card (never joins without a tap; Not now leaves them
@@ -39,8 +39,8 @@ const inviteLink = (to) => {
   // The notebook owner's setting: accept link by default; switch to adding existing accounts at once.
   php(`delete_option('pronb_invite_existing');`);
   const o = await login('owner', 'owner-pass-123');
-  const setMode = async (mode) => { await o.goto(U + '/pro/#/portal/members'); await o.waitForTimeout(2500); const sel = o.locator('#pn-invite-existing'); const was = await sel.inputValue(); if (mode) { await sel.selectOption(mode); await o.waitForTimeout(1500); } return was; };
-  check('the portal Members page offers the setting, accept link by default', await setMode('add') === 'link');
+  const setMode = async (mode) => { await o.goto(U + '/pro/#/portal/client-settings'); await o.waitForTimeout(2500); const sel = o.locator('#pn-invite-existing'); const was = await sel.inputValue(); if (mode) { await sel.selectOption(mode); await o.waitForTimeout(1500); } return was; };
+  check('the portal\'s Client settings page offers the setting, accept link by default', await setMode('add') === 'link');
   check('the owner switches to adding existing accounts at once', php(`echo get_option('pronb_invite_existing');`) === 'add');
 
   // The host makes a workspace (skipping the first-run wizard) and invites four people.

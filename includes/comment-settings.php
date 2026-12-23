@@ -5,7 +5,7 @@
  * - Contributors can always comment.
  * - In shared workspaces (the owner's and staff's client workspaces), Viewers comment
  *   only when the notebook owner allows it: option pronb_comments = 'contributors'
- *   (default) or 'everyone'. Set in the portal, Members page.
+ *   (default) or 'everyone'. Set on the portal's Client settings page.
  * - In people's own (personal) workspaces, Family Notebook's rule applies: every member.
  *
  * Professional Notebook only.

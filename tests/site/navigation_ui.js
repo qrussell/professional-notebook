@@ -102,9 +102,9 @@ const U = 'http://localhost:8099';
   await open(ph, '#/portal/home'); await ph.waitForSelector('.pn-portal-menu-btn');
   check('phone portal: no side column', await ph.locator('.pn-portal-side').count() === 0);
   await ph.locator('.pn-portal-menu-btn').click();
-  await ph.getByRole('button', { name: /Members/ }).click();
+  await ph.getByRole('button', { name: 'Clients', exact: true }).click();
   await ph.waitForFunction(() => location.hash.includes('members'));
-  check('phone portal: menu sheet opens a page', (await ph.locator('.pn-portal-menu-btn').innerText()).includes('Members'));
+  check('phone portal: menu sheet opens a page', (await ph.locator('.pn-portal-menu-btn').innerText()).includes('Clients'));
 
   // Inside my theme: the theme wraps the page again.
   await setLayout('theme');

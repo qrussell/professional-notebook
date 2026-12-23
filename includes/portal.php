@@ -299,6 +299,9 @@ function pronb_api_portal_setup( $request ) {
 function pronb_portal_workspace_rows() {
 	global $wpdb;
 	$rows = $wpdb->get_results( "SELECT id, workspace_name, theme_color, archived, created_at, logo_id, cover_id FROM {$wpdb->prefix}pronb_workspaces WHERE kind = 'shared' ORDER BY archived, workspace_name" ) ?: array();
+	if ( current_user_can( 'pronb_manage_notebook' ) && current_user_can( 'pronb_manage_workspaces' ) ) {
+		return $rows;
+	}
 	return array_values(
 		array_filter(
 			$rows,
@@ -310,23 +313,73 @@ function pronb_portal_workspace_rows() {
 }
 
 function pronb_api_portal_list_workspaces() {
-	global $wpdb;
-	$out = array();
+	$list = array();
 	foreach ( pronb_portal_workspace_rows() as $row ) {
-		$out[] = array(
-			'id'              => (int) $row->id,
-			'name'            => $row->workspace_name,
-			'color'           => $row->theme_color,
-			'archived'        => (bool) $row->archived,
-			'created_at'      => $row->created_at ? mysql_to_rfc3339( $row->created_at ) : null,
-			'logo'            => pronb_image_url( $row->logo_id, 'thumbnail' ),
-			'cover'           => pronb_image_url( $row->cover_id, 'medium' ),
-			'role'            => pronb_get_workspace_role( $row->id ),
-			'members'         => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id = %d", $row->id ) ),
-			'pending_invites' => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE workspace_id = %d AND accepted_at IS NULL AND expires_at > %s', pronb_invites_table(), $row->id, gmdate( 'Y-m-d H:i:s' ) ) ),
+		$list[] = array(
+			'id'         => (int) $row->id,
+			'kind'       => 'shared',
+			'name'       => $row->workspace_name,
+			'color'      => $row->theme_color,
+			'archived'   => (bool) $row->archived,
+			'created_at' => $row->created_at ? mysql_to_rfc3339( $row->created_at ) : null,
+			'logo'       => pronb_image_url( $row->logo_id, 'thumbnail' ),
+			'cover'      => pronb_image_url( $row->cover_id, 'medium' ),
+			'role'       => pronb_get_workspace_role( $row->id ),
 		);
 	}
-	return rest_ensure_response( $out );
+	// People and invitation counts in one query for the whole list. Everyone here runs the workspace.
+	$counted = pronb_workspace_list_details( array_map( function ( $w ) {
+		return array( 'id' => $w['id'], 'kind' => 'shared', 'role' => 'owner' );
+	}, $list ), get_current_user_id() );
+	foreach ( $list as $i => $w ) {
+		unset( $list[ $i ]['kind'] );
+		$list[ $i ]['members']         = $counted[ $i ]['people'] ?? 0;
+		$list[ $i ]['clients']         = $counted[ $i ]['clients'] ?? 0;
+		$list[ $i ]['pending_invites'] = $counted[ $i ]['invites'] ?? 0;
+	}
+	return rest_ensure_response( $list );
+}
+
+/** One shared workspace for its portal page: profile, people with roles, open invitations. */
+function pronb_api_portal_get_workspace( $request ) {
+	global $wpdb;
+	$id = absint( $request['id'] );
+	if ( ! pronb_user_can_manage_shared_workspace( $id ) ) {
+		return new WP_Error( 'not_found', __( 'Workspace not found.', 'professional-notebook' ), array( 'status' => 404 ) );
+	}
+	$row     = pronb_get_workspace_row( $id );
+	$members = $wpdb->get_results( $wpdb->prepare( 'SELECT user_id, app_role FROM %i WHERE workspace_id = %d', $wpdb->prefix . 'pronb_workspace_members', $id ) ) ?: array();
+	cache_users( wp_list_pluck( $members, 'user_id' ) );
+	$people = array();
+	foreach ( $members as $m ) {
+		$person = pronb_portal_person( get_userdata( $m->user_id ) );
+		if ( $person ) {
+			$people[] = $person + array( 'role' => $m->app_role );
+		}
+	}
+	usort( $people, 'pronb_sort_by_name' );
+	$invites = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE workspace_id = %d AND accepted_at IS NULL ORDER BY created_at DESC', pronb_invites_table(), $id ) ) ?: array();
+	$contact = $row->contact ? json_decode( $row->contact, true ) : null;
+	if ( is_array( $contact ) ) {
+		$contact          = array_merge( pronb_business_defaults(), $contact );
+		$contact['photo'] = pronb_image_url( $contact['photo_id'], 'thumbnail' );
+	}
+	return rest_ensure_response(
+		array(
+			'id'       => $id,
+			'name'     => $row->workspace_name,
+			'color'    => $row->theme_color,
+			'archived' => (bool) $row->archived,
+			'logo'     => array( 'id' => (int) $row->logo_id, 'url' => pronb_image_url( $row->logo_id, 'thumbnail' ) ),
+			'cover'    => array( 'id' => (int) $row->cover_id, 'url' => pronb_image_url( $row->cover_id, 'medium' ) ),
+			'contact'  => is_array( $contact ) ? $contact : null,
+			'role'     => pronb_get_workspace_role( $id ),
+			'people'   => $people,
+			'invites'  => array_map( function ( $invite ) use ( $row ) {
+				return pronb_format_invite( $invite, $row->workspace_name );
+			}, $invites ),
+		)
+	);
 }
 
 /** Creates a shared workspace, blank or from a template pack (when the pack feature is installed). */
@@ -387,12 +440,20 @@ function pronb_register_portal_routes_d() {
 	$workspaces = function () {
 		return current_user_can( 'pronb_manage_workspaces' );
 	};
-	register_rest_route( $ns, '/portal/workspaces/(?P<id>\d+)', array( 'methods' => 'PATCH', 'callback' => 'pronb_api_portal_update_workspace', 'permission_callback' => $workspaces ) );
+	register_rest_route(
+		$ns,
+		'/portal/workspaces/(?P<id>\d+)',
+		array(
+			array( 'methods' => 'GET', 'callback' => 'pronb_api_portal_get_workspace', 'permission_callback' => $workspaces ),
+			array( 'methods' => 'PATCH', 'callback' => 'pronb_api_portal_update_workspace', 'permission_callback' => $workspaces ),
+		)
+	);
 	register_rest_route( $ns, '/portal/members', array( 'methods' => 'GET', 'callback' => 'pronb_api_portal_members', 'permission_callback' => $workspaces ) );
 	register_rest_route(
 		$ns,
 		'/portal/members/(?P<user_id>\d+)',
 		array(
+			array( 'methods' => 'GET', 'callback' => 'pronb_api_portal_get_member', 'permission_callback' => $workspaces ),
 			array( 'methods' => 'PATCH', 'callback' => 'pronb_api_portal_update_member', 'permission_callback' => $workspaces ),
 			array( 'methods' => 'DELETE', 'callback' => 'pronb_api_portal_remove_member', 'permission_callback' => $notebook ),
 		)
@@ -453,60 +514,133 @@ function pronb_api_portal_update_workspace( $request ) {
 	return rest_ensure_response( array( 'success' => true ) );
 }
 
-/**
- * People in the shared workspaces this user manages (the owner: every client and staff
- * member), with their access, plus everyone holding the Notebook Member role for the
- * owner. Counts and names only: never what is in anyone's own workspaces.
- */
-function pronb_api_portal_members() {
+/** People on one page of the Clients page. */
+const PRONB_PORTAL_PEOPLE_PAGE = 25;
+
+/** Shared-workspace access of everyone in the workspaces this user manages: user id => rows. */
+function pronb_portal_access_map( $only_user = 0 ) {
 	global $wpdb;
-	$rows   = pronb_portal_workspace_rows();
-	$names  = array();
-	$people = array();
-	foreach ( $rows as $row ) {
+	$names = array();
+	foreach ( pronb_portal_workspace_rows() as $row ) {
 		$names[ (int) $row->id ] = $row->workspace_name;
 	}
+	$people = array();
 	if ( $names ) {
-		$in      = implode( ',', array_map( 'absint', array_keys( $names ) ) );
-		$members = $wpdb->get_results( "SELECT workspace_id, user_id, app_role FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id IN ($in)" ) ?: array(); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is a list of integers.
+		$in      = implode( ',', array_keys( $names ) );
+		$where   = $only_user ? $wpdb->prepare( ' AND user_id = %d', $only_user ) : '';
+		$members = $wpdb->get_results( "SELECT workspace_id, user_id, app_role FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id IN ($in)" . $where ) ?: array(); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $in is a list of integers; $where is prepared.
 		foreach ( $members as $m ) {
 			$people[ (int) $m->user_id ][] = array( 'id' => (int) $m->workspace_id, 'name' => $names[ (int) $m->workspace_id ], 'role' => $m->app_role );
 		}
 	}
-	$ids = array_keys( $people );
-	if ( current_user_can( 'pronb_manage_notebook' ) ) {
-		$ids = array_unique( array_merge( $ids, get_users( array( 'role__in' => array( 'pronb_member', 'pronb_staff' ), 'fields' => 'ID' ) ) ) );
+	return $people;
+}
+
+/** A person's row in the portal, or null for a deleted account. */
+function pronb_portal_person( $u ) {
+	if ( ! $u ) {
+		return null;
 	}
-	$out = array();
-	foreach ( $ids as $uid ) {
-		$u = get_userdata( $uid );
-		if ( ! $u ) {
-			continue;
-		}
-		$kind = in_array( 'pronb_owner', (array) $u->roles, true ) || pronb_is_notebook_owner( $u->ID ) ? 'owner'
-			: ( in_array( 'pronb_staff', (array) $u->roles, true ) ? 'staff' : ( user_can( $u, 'manage_options' ) ? 'admin' : 'client' ) );
-		$seen  = get_user_meta( $u->ID, 'pronb_last_seen', true );
-		$out[] = array(
-			'id'         => (int) $u->ID,
-			'name'       => $u->display_name,
-			'email'      => $u->user_email,
-			'kind'       => $kind,
-			'registered' => mysql_to_rfc3339( $u->user_registered ),
-			'last_seen'  => $seen ? (string) $seen : null,
-			'workspaces' => $people[ $u->ID ] ?? array(),
-		);
-	}
-	usort(
-		$out,
-		function ( $a, $b ) {
-			return strcasecmp( $a['name'], $b['name'] );
-		}
+	$kind = in_array( 'pronb_owner', (array) $u->roles, true ) || pronb_is_notebook_owner( $u->ID ) ? 'owner'
+		: ( in_array( 'pronb_staff', (array) $u->roles, true ) ? 'staff' : ( user_can( $u, 'manage_options' ) ? 'admin' : 'client' ) );
+	$seen = get_user_meta( $u->ID, 'pronb_last_seen', true );
+	return array(
+		'id'         => (int) $u->ID,
+		'name'       => $u->display_name,
+		'email'      => $u->user_email,
+		'kind'       => $kind,
+		'registered' => mysql_to_rfc3339( $u->user_registered ),
+		'last_seen'  => $seen ? (string) $seen : null,
 	);
-	return rest_ensure_response( $out );
+}
+
+function pronb_sort_by_name( $a, $b ) {
+	return strcasecmp( $a['name'], $b['name'] );
 }
 
 /**
- * Whether the current user may see and change this person on the Members page: someone in
+ * People in the shared workspaces this user manages (the owner: every client and staff
+ * member), with their access, plus everyone holding the Notebook Member role for the
+ * owner. Counts and names only: never what is in anyone's own workspaces.
+ *
+ * With ?page= the answer is one page: { items, total, pages }, narrowed by search (name or
+ * email), workspace_id and filter (active: seen in the last 30 days; away: not seen in
+ * 30 days or never; staff). Without it, everyone at once.
+ */
+function pronb_api_portal_members( $request ) {
+	$access = pronb_portal_access_map();
+	$page   = absint( $request->get_param( 'page' ) );
+	$ws     = absint( $request->get_param( 'workspace_id' ) );
+	$ids    = array_keys( $access );
+	if ( $ws ) {
+		$ids = array_values( array_filter( $ids, function ( $id ) use ( $access, $ws ) {
+			return in_array( $ws, wp_list_pluck( $access[ $id ], 'id' ), true );
+		} ) );
+	} elseif ( current_user_can( 'pronb_manage_notebook' ) ) {
+		$ids = array_values( array_unique( array_merge( $ids, array_map( 'intval', get_users( array( 'role__in' => array( 'pronb_member', 'pronb_staff' ), 'fields' => 'ID' ) ) ) ) ) );
+	}
+	$row = function ( $u ) use ( $access ) {
+		return pronb_portal_person( $u ) + array( 'workspaces' => $access[ (int) $u->ID ] ?? array() );
+	};
+	if ( ! $page ) {
+		cache_users( $ids );
+		$out = array_map( $row, array_filter( array_map( 'get_userdata', $ids ) ) );
+		usort( $out, 'pronb_sort_by_name' );
+		return rest_ensure_response( $out );
+	}
+	if ( ! $ids ) {
+		return rest_ensure_response( array( 'items' => array(), 'total' => 0, 'pages' => 0 ) );
+	}
+	$args = array(
+		'include'     => $ids,
+		'orderby'     => array( 'display_name' => 'ASC', 'ID' => 'ASC' ),
+		'number'      => PRONB_PORTAL_PEOPLE_PAGE,
+		'paged'       => $page,
+		'count_total' => true,
+	);
+	$search = trim( sanitize_text_field( (string) $request->get_param( 'search' ) ), " \t*" );
+	if ( '' !== $search ) {
+		$args['search']         = '*' . $search . '*';
+		$args['search_columns'] = array( 'display_name', 'user_email' );
+	}
+	$filter = sanitize_key( (string) $request->get_param( 'filter' ) );
+	$since  = gmdate( 'Y-m-d', time() - 30 * DAY_IN_SECONDS );
+	if ( 'active' === $filter ) {
+		$args['meta_query'] = array( array( 'key' => 'pronb_last_seen', 'value' => $since, 'compare' => '>=' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- limited to the people above.
+	} elseif ( 'away' === $filter ) {
+		$args['meta_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- limited to the people above.
+			'relation' => 'OR',
+			array( 'key' => 'pronb_last_seen', 'compare' => 'NOT EXISTS' ),
+			array( 'key' => 'pronb_last_seen', 'value' => $since, 'compare' => '<' ),
+		);
+	} elseif ( 'staff' === $filter ) {
+		$args['role__in'] = array( 'pronb_staff' );
+	}
+	$query = new WP_User_Query( $args );
+	$total = (int) $query->get_total();
+	return rest_ensure_response(
+		array(
+			'items' => array_map( $row, $query->get_results() ),
+			'total' => $total,
+			'pages' => (int) ceil( $total / PRONB_PORTAL_PEOPLE_PAGE ),
+		)
+	);
+}
+
+/** One person, for the side sheet on the Clients page. */
+function pronb_api_portal_get_member( $request ) {
+	$uid = absint( $request['user_id'] );
+	if ( ! pronb_portal_knows_person( $uid ) ) {
+		$staff = get_userdata( $uid );
+		if ( ! $staff || ! current_user_can( 'pronb_manage_notebook' ) || ! in_array( 'pronb_staff', (array) $staff->roles, true ) ) {
+			return new WP_Error( 'not_found', __( 'Person not found.', 'professional-notebook' ), array( 'status' => 404 ) );
+		}
+	}
+	return rest_ensure_response( pronb_portal_person( get_userdata( $uid ) ) + array( 'workspaces' => pronb_portal_access_map( $uid )[ $uid ] ?? array() ) );
+}
+
+/**
+ * Whether the current user may see and change this person on the Clients page: someone in
  * a shared workspace they manage or, for the notebook owner, anyone with the Notebook Member role.
  */
 function pronb_portal_knows_person( $uid ) {
@@ -555,7 +689,7 @@ function pronb_api_portal_update_member( $request ) {
 		}
 		$changes[] = array( $ws, $role, $current );
 	}
-	// Only people this user already sees on the Members page: anyone else is invited by email,
+	// Only people this user already sees on the Clients page: anyone else is invited by email,
 	// so nobody is added without agreeing, and no other account's email shows up here.
 	if ( ! pronb_portal_knows_person( $uid ) ) {
 		return new WP_Error( 'not_found', __( 'Person not found.', 'professional-notebook' ), array( 'status' => 404 ) );

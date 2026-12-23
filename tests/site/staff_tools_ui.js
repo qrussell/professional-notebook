@@ -29,8 +29,8 @@ const U = 'http://localhost:8099';
   await o.goto(U + '/pro/#/portal/workspaces'); await o.reload();
   await o.getByText('Handover UI').first().waitFor({ timeout: 30000 });
   check('the owner has no My contact card page', await o.getByText('My contact card').count() === 0);
-  const row = o.locator('li', { hasText: 'Handover UI' });
-  await row.locator('.pn-handover').click();
+  await o.locator('.pn-ws-row .pn-person-open', { hasText: 'Handover UI' }).click();
+  await o.locator('.pn-handover').click();
   const staffId = (await oapi('/portal/staff')).find(p => p.name === 'Staff' || p.name.toLowerCase().startsWith('staff')).id;
   await o.selectOption('#pn-ho-to', String(staffId));
   await o.locator('form').getByRole('button', { name: 'Hand over', exact: true }).click();
@@ -40,6 +40,7 @@ const U = 'http://localhost:8099';
   const c = await sapi(`/workspaces/${ws.id}/card`);
   check("clients would see the staff member's card", c.contact && c.contact.person_name === 'Sam Staffer');
 
+  await o.goto(U + '/pro/#/portal/workspaces'); await o.locator('#pn-retention').waitFor({ timeout: 30000 });
   await o.selectOption('#pn-retention', '24'); await o.getByText('Saved.').waitFor({ timeout: 15000 });
   await o.reload(); await o.locator('#pn-retention').waitFor({ timeout: 30000 });
   check('the keep setting for archived workspaces is saved', await o.locator('#pn-retention').inputValue() === '24');
