@@ -378,6 +378,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/media.php';
 require_once PRONB_PLUGIN_DIR . 'includes/trash.php';
 require_once PRONB_PLUGIN_DIR . 'includes/backup.php';
 require_once PRONB_PLUGIN_DIR . 'includes/site-health.php';
+require_once PRONB_PLUGIN_DIR . 'includes/activity.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -2045,6 +2046,22 @@ function pronb_create_custom_tables() {
   KEY workspace_id (workspace_id),
   KEY email (email)
 ) $charset_collate;");
+    // Data version 5: activity log of shared workspaces (includes/activity.php).
+    dbDelta("CREATE TABLE {$wpdb->prefix}pronb_activity (
+  id bigint(20) NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) NOT NULL,
+  user_id bigint(20) NOT NULL,
+  action varchar(32) NOT NULL,
+  object_type varchar(20) NOT NULL DEFAULT '',
+  object_id bigint(20) NOT NULL DEFAULT 0,
+  title varchar(190) NOT NULL DEFAULT '',
+  target_id bigint(20) NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY workspace_created (workspace_id,created_at),
+  KEY user_id (user_id),
+  KEY created_at (created_at)
+) $charset_collate;");
 }
 
 /**
@@ -2134,7 +2151,7 @@ function pronb_mark_owner_workspaces_shared( $owner_id ) {
  * Version of the stored data layout. Professional Notebook starts at 1; raise it
  * and add a migration when tables, post types or option names change.
  */
-define( 'PRONB_DATA_VERSION', 4 );
+define( 'PRONB_DATA_VERSION', 5 );
 
 add_action('admin_post_pronb_export_app_data', 'pronb_export_app_data');
 function pronb_export_app_data() {
