@@ -57,6 +57,83 @@ function pronb_license_public_keys() {
 }
 
 /**
+ * The drop-in client, plus one thing: an update still installs when the license
+ * server gives no answer. The usual case is a site
+ * that runs the license server itself: WordPress is in maintenance mode while it
+ * updates an active plugin, so the server on that same site answers 503.
+ *
+ * The last signed update answer that named a GitHub repo or another host is kept
+ * (option pronb_license_last). When a new answer can't be had, it is used again:
+ * only for the same site and license, only while that license is still valid here,
+ * and only with a zip whose SHA-256 the host publishes. Any signed answer
+ * replaces it, so a refusal by the store (ended, revoked, not active here) still
+ * stops the download. Kept here, not in the client file, so that file can be
+ * replaced by a newer copy.
+ */
+class PRONB_License_Updates extends PRONB_License_Client {
+
+	const LAST = 'pronb_license_last';
+
+	/** Remembers what each signed update answer allowed. */
+	public function request( $action, array $license, array $extra = array() ) {
+		$data = parent::request( $action, $license, $extra );
+		if ( 'update' !== $action || is_wp_error( $data ) ) {
+			return $data;
+		}
+		$package = isset( $data['package'] ) ? (string) $data['package'] : '';
+		if ( preg_match( '#^(github:|url:https://)#', $package ) ) {
+			$last = array(
+				'site'        => $this->site(),
+				'license'     => '' === $license['key'] ? '' : md5( $license['key'] ),
+				'status'      => (string) $data['status'],
+				'package'     => $package,
+				'new_version' => isset( $data['new_version'] ) ? (string) $data['new_version'] : '',
+				'updates_end' => isset( $data['updates_end'] ) ? (string) $data['updates_end'] : '',
+			);
+			if ( get_option( self::LAST ) !== $last ) {
+				update_option( self::LAST, $last, false );
+			}
+		} else {
+			delete_option( self::LAST ); // The store refused, or gives a short-lived link of its own.
+		}
+		return $data;
+	}
+
+	/** The update the server allows now, or without an answer, what it last allowed. */
+	public function latest( $fresh = false ) {
+		$release = parent::latest( $fresh );
+		return $release ? $release : $this->last_allowed( $fresh );
+	}
+
+	/** @return array|null { version, package, sha256 } */
+	protected function last_allowed( $fresh ) {
+		$last = get_option( self::LAST );
+		if ( ! is_array( $last ) || empty( $last['package'] ) || $this->site() !== $last['site'] ) {
+			return null;
+		}
+		$license = $this->get();
+		$key     = '' !== $license['key'] && $this->site() === $license['site'] ? md5( $license['key'] ) : '';
+		if ( $key !== $last['license'] || ( 'valid' === $last['status'] && ! $this->is_active() ) ) {
+			return null;
+		}
+		if ( '' !== $last['updates_end'] && strtotime( $last['updates_end'] . ' 23:59:59 UTC' ) < time() ) {
+			return null;
+		}
+		$release = $this->source_release( $last['package'], $fresh );
+		if ( ! $release || '' === $release['sha256'] || ( '' !== $last['new_version'] && version_compare( $release['version'], $last['new_version'], '<' ) ) ) {
+			return null;
+		}
+		return $release;
+	}
+
+	public function deactivate() {
+		$result = parent::deactivate();
+		delete_option( self::LAST );
+		return $result;
+	}
+}
+
+/**
  * The license client, made once.
  *
  * @return PRONB_License_Client
@@ -64,7 +141,7 @@ function pronb_license_public_keys() {
 function pronb_license_client() {
 	static $client = null;
 	if ( null === $client ) {
-		$client = new PRONB_License_Client(
+		$client = new PRONB_License_Updates(
 			array(
 				'servers'     => array( PRONB_LICENSE_SERVER ),
 				'public_keys' => pronb_license_public_keys(),

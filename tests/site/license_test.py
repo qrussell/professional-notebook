@@ -57,7 +57,7 @@ set_mock({'github_version': '99.0.0', 'log': [], 'licenses': {
     KEY: {'email': 'Pat@Example.test', 'site': '', 'expires': '2027-12-31', 'plan': 'free', 'includes': 'updates,templates'},
     'PN-PAID-5678-EFGH': {'email': 'pat@example.test', 'site': 'other.example', 'expires': 'lifetime', 'plan': 'lifetime', 'includes': 'updates'},
     'PN-OLD-0000-ZZZZ': {'email': 'pat@example.test', 'site': '', 'expires': '2020-01-01'}}})
-php("delete_option('pronb_license'); delete_site_transient('update_plugins'); delete_transient('cls_client_' . md5('pronb_license')); global $wpdb; $wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%cls_client_%'\");")
+php("delete_option('pronb_license_last'); delete_option('pronb_license'); delete_site_transient('update_plugins'); delete_transient('cls_client_' . md5('pronb_license')); global $wpdb; $wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%cls_client_%'\");")
 
 admin = login('admin', 'admin-pass-123')
 page = admin.get(SETTINGS).text
@@ -200,6 +200,49 @@ switch(gh_digest=None, pointer=None)
 clear_sources()
 check_updates(admin)
 
+# No answer from the server must not stop an update the store has already allowed. On the store's
+# own site that is every update: WordPress is in maintenance mode while it updates an active plugin.
+UPGRADE = ("require_once ABSPATH.'wp-admin/includes/admin.php'; require_once ABSPATH.'wp-admin/includes/class-wp-upgrader.php'; wp_set_current_user(1); "
+           "$s = new Automatic_Upgrader_Skin(); $u = new Plugin_Upgrader($s); ob_start(); $u->bulk_upgrade(array(plugin_basename(PRONB_PLUGIN_FILE))); ob_end_clean(); "
+           "echo is_wp_error($s->result) ? $s->result->get_error_code() : 'installed'; echo '|', implode(' ', $s->get_upgrade_messages());")
+ERR = 'ERR:license_package'
+def signed_answer():
+    clear_sources(); check_updates(admin)
+switch(pointer='github:qrussell/professional-notebook', same_site=True)
+signed_answer()
+n = len(mock().get('downloads', []))
+out = php(UPGRADE)
+check('a WordPress update on the license server\'s own site gets its zip in maintenance mode', 'did not answer' not in out and len(mock()['downloads']) == n + 1, out)
+check('and maintenance mode is off again', not os.path.exists(ROOT + '/site/.maintenance'), '')
+switch(same_site=None)
+signed_answer()
+switch(down=True)
+check('with the server down the update still downloads from GitHub', php(dl) == 'FILE', php(dl))
+loc = check_updates(admin)
+check('and stays offered', 'pronb_update_check=update' in loc and package() == 'UPD:' + GH + 'v99.0.0/professional-notebook.zip', (loc, package()))
+switch(gh_digest='3' * 64); clear_sources()
+check('its checksum is still checked', php(dl) == 'ERR:license_package_mismatch', php(dl))
+switch(gh_digest='')
+clear_sources()
+check('and a zip without a published checksum is refused', php(dl) == ERR, php(dl))
+switch(gh_digest=None, down=None, bad_sig=True); clear_sources()
+check('a badly signed answer counts as no answer: the last good one is used', php(dl) == 'FILE', php(dl))
+switch(bad_sig=None, down=True); clear_sources()
+php("$l = get_option('pronb_license'); $l['expires'] = '2020-01-01'; update_option('pronb_license', $l, false);")
+check('a license past its last day gets no update from an old answer', php(dl).startswith(ERR), php(dl))
+switch(down=None); signed_answer()
+php("$l = get_option('pronb_license'); $l['site'] = 'old.example'; update_option('pronb_license', $l, false);")
+switch(down=True); clear_sources()
+check('nor does a site without its own license', php(dl).startswith(ERR), php(dl))
+php("$l = get_option('pronb_license'); $l['site'] = 'localhost:8099'; update_option('pronb_license', $l, false);")
+switch(down=None); signed_answer()
+m = mock(); m['licenses'][KEY]['revoked'] = True; set_mock(m); clear_sources()
+check('a signed refusal stops the update', php(dl).startswith(ERR), php(dl))
+switch(down=True); clear_sources()
+check('and still does when the server goes down afterwards', php(dl).startswith(ERR), php(dl))
+m = mock(); del m['licenses'][KEY]['revoked']; set_mock(m)
+switch(pointer=None, down=None); signed_answer()
+
 # A copy of the database on another domain (staging, a move) is not licensed there.
 php("$l = get_option('pronb_license'); $l['site'] = 'old.example'; update_option('pronb_license', $l, false);")
 n = len(mock()['log'])
@@ -241,7 +284,7 @@ check('the earlier free key was not touched', mock()['licenses'][KEY]['site'] ==
 
 r, loc = license_post(admin, 'deactivate')
 check('Deactivate frees the license on the server', 'License deactivated' in loc and mock()['licenses']['PN-PAID-5678-EFGH']['site'] == '', loc)
-check('and forgets it here', php("echo get_option('pronb_license') === false ? 'gone' : 'kept';") == 'gone', '')
+check('and forgets it here', php("echo get_option('pronb_license') === false && get_option('pronb_license_last') === false ? 'gone' : 'kept';") == 'gone', '')
 
 r, loc = license_post(admin, 'activate', license_email='pat@example.test', license_key='PN-OLD-0000-ZZZZ')
 check('an expired license is refused with a clear message', 'has ended' in loc, loc)
@@ -287,7 +330,7 @@ check('its settings use values the store knows', spec.get('updates_from') in ('g
 check('it holds no support end date, keys or secrets', not ({'updates_end', 'support_ends', 'key', 'secret', 'token'} & set(spec)) and 'PRIVATE' not in json.dumps(spec), list(spec))
 check('it is not shipped in the plugin zip', not os.path.exists(ROOT + '/site/wp-content/plugins/professional-notebook/cielo-license.json'), '')
 
-php("delete_option('pronb_license'); delete_site_transient('update_plugins'); delete_transient('cls_client_' . md5('pronb_license')); global $wpdb; $wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%cls_client_%'\");")
+php("delete_option('pronb_license_last'); delete_option('pronb_license'); delete_site_transient('update_plugins'); delete_transient('cls_client_' . md5('pronb_license')); global $wpdb; $wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%cls_client_%'\");")
 os.remove(MOCK)
 ok = sum(1 for _, c in results if c)
 print(f'{ok}/{len(results)} passed')
