@@ -14,8 +14,9 @@ import * as offline from './offline';
 import { useNav, navigate } from './nav';
 import { uiStyles, noteToolbarStyles, Icon } from './components/ui';
 import { AccountSheet, stayInTouchStyles, portalStyles, loadHome } from './components/StayInTouch';
-import { useInstall, runInstallPrompt, wasInstallSeen, markInstallSeen, isStandalone } from './install';
+import { useInstall, useInstallProgress, runInstallPrompt, wasInstallSeen, markInstallSeen, isStandalone } from './install';
 import { phoneStyles } from './components/PhoneTabs';
+import InstallProgress, { installProgressStyles } from './components/InstallProgress';
 
 // The owner portal loads on demand (its own file in build/).
 const loadPortal = () => import(/* webpackChunkName: "portal" */ './components/portal/Portal');
@@ -59,10 +60,13 @@ const App = () => {
     const activeWorkspace = nav.ws ? (workspaces.find(w => String(w.id) === nav.ws) || null) : null;
     const containerRef = useRef(null);
     
-    // Install: the browser's prompt or, on phones without one, the steps to do it by hand. The button is
+    // Install: the browser's prompt or, without one, the steps to do it by hand. The button is
     // prominent on the first visit only; after that it is in the Account sheet.
     const [showInstallModal, setShowInstallModal] = useState(false);
     const install = useInstall();
+    const [installProgress] = useInstallProgress();
+    // No second Install while one is running or just finished.
+    const offerInstall = install && installProgress !== 'installing' && installProgress !== 'done';
     const [installFirstVisit] = useState(() => !wasInstallSeen());
     useEffect(() => { if (install) markInstallSeen(); }, [install]);
     const startInstall = () => {
@@ -256,6 +260,7 @@ const App = () => {
                 ${stayInTouchStyles}
                 ${portalStyles}
                 ${phoneStyles}
+                ${installProgressStyles}
                 @keyframes slideUp {
                     from { transform: translateY(100%); opacity: 0; }
                     to { transform: translateY(0); opacity: 1; }
@@ -278,7 +283,7 @@ const App = () => {
                             <OfflineToggleButton onClick={() => setShowOfflineDialog(true)} />
                             <button type="button" className="pn-icon-btn" onClick={() => setShowAccount(true)}
                                 title={__('Account', 'professional-notebook')} aria-label={__('Account', 'professional-notebook')}>{Icon.user(20)}</button>
-                            {install && installFirstVisit && (
+                            {offerInstall && installFirstVisit && (
                                 <button type="button" className="pn-ios-install-btn" onClick={startInstall}>
                                     📱 {__('Install App', 'professional-notebook')}
                                 </button>
@@ -345,9 +350,11 @@ const App = () => {
             {showOfflineDialog && <OfflineDialog onClose={() => setShowOfflineDialog(false)} />}
             {showAccount && <AccountSheet onClose={() => setShowAccount(false)}
                 onPortal={me && me.can && me.can.manage_workspaces ? () => { setShowAccount(false); navigate({ portal: 'home' }); } : null}
-                onInstall={install ? () => { setShowAccount(false); startInstall(); } : null} />}
+                onInstall={offerInstall ? () => { setShowAccount(false); startInstall(); } : null} />}
 
-            {/* How to install when the browser has no prompt: iPhones and Android phones */}
+            <InstallProgress />
+
+            {/* How to install when the browser has no prompt: iPhones, Android phones, computers */}
             {showInstallModal && (
                 <div className="pn-modal-overlay" onClick={() => setShowInstallModal(false)}>
                     <div className="pn-modal-content" onClick={e => e.stopPropagation()}>
@@ -355,7 +362,7 @@ const App = () => {
                             /* translators: %s: the app's name */
                             __('Install %s', 'professional-notebook'), (me && me.brand && me.brand.app_name) || appConfig.appName || __('Professional Notebook', 'professional-notebook'))}</h3>
                         <p style={{ fontSize: '15px', lineHeight: '1.5', color: '#475569' }}>
-                            {__('Install this application on your home screen for a full-screen, native app experience.', 'professional-notebook')}
+                            {__('Install this application to open it like any other app, in its own window without the browser around it.', 'professional-notebook')}
                         </p>
                         
                         {install === 'android' ? (
@@ -363,6 +370,18 @@ const App = () => {
                                 <p style={{ margin: '0 0 12px 0' }}><strong>1.</strong> {__('Tap the menu button (⋮) of your browser.', 'professional-notebook')}</p>
                                 <p style={{ margin: '0 0 12px 0' }}><strong>2.</strong> {__('Tap Add to Home screen or Install app, then Install.', 'professional-notebook')}</p>
                                 <p style={{ margin: 0, fontSize: '13px', color: '#475569' }}>{__('Already installed? Open it from your home screen or your list of apps.', 'professional-notebook')}</p>
+                            </div>
+                        ) : install === 'desktop' || install === 'safari' ? (
+                            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '15px', borderRadius: '8px', textAlign: 'left', marginBottom: '20px', fontSize: '15px', color: '#0f172a' }}>
+                                {install === 'safari' ? (
+                                    <p style={{ margin: '0 0 12px 0' }}>{__('In Safari, open the File menu and choose Add to Dock.', 'professional-notebook')}</p>
+                                ) : (
+                                    <>
+                                        <p style={{ margin: '0 0 12px 0' }}>{__('Click the install icon at the right end of the address bar.', 'professional-notebook')}</p>
+                                        <p style={{ margin: '0 0 12px 0' }}>{__('No icon? Open the browser\'s menu (⋮ or …) and look for Install. In Chrome it is under Cast, save, and share.', 'professional-notebook')}</p>
+                                    </>
+                                )}
+                                <p style={{ margin: 0, fontSize: '13px', color: '#475569' }}>{__('Already installed? Open it from your computer\'s list of apps.', 'professional-notebook')}</p>
                             </div>
                         ) : (
                         <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '15px', borderRadius: '8px', textAlign: 'left', marginBottom: '20px' }}>
