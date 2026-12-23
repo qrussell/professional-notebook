@@ -39,6 +39,10 @@ function pronb_app_bar_color() {
 function pronb_manifest() {
 	$url   = pronb_installed_app_page_url();
 	$scope = (string) wp_parse_url( $url, PHP_URL_PATH );
+	// The app itself, so the page can ask Chrome whether the install has finished (getInstalledRelatedApps).
+	$origin = wp_parse_url( $url, PHP_URL_SCHEME ) . '://' . wp_parse_url( $url, PHP_URL_HOST );
+	$port   = wp_parse_url( $url, PHP_URL_PORT );
+	$origin = $port ? $origin . ':' . $port : $origin;
 	return array(
 		'id'               => 'professional-notebook-app-v1',
 		'name'             => pronb_app_name(),
@@ -48,6 +52,13 @@ function pronb_manifest() {
 		'display'          => 'standalone',
 		'background_color' => '#f1f5f9',
 		'theme_color'      => pronb_app_bar_color(),
+		'related_applications' => array(
+			array(
+				'platform' => 'webapp',
+				'url'      => home_url( '/pronb-manifest.json' ),
+				'id'       => $origin . '/professional-notebook-app-v1',
+			),
+		),
 		'icons'            => array_map(
 			function ( $size ) {
 				$icon = pronb_app_icon( $size );

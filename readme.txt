@@ -4,7 +4,7 @@ Tags: client portal, notes, checklist, collaboration, workspace
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0-rc.2
+Stable tag: 1.0.0-rc.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,11 @@ Yes. The translation template is languages/professional-notebook.pot. Put profes
 Turn on two-factor sign-in for the notebook owner, staff and administrators with a two-factor plugin such as Two Factor, WP 2FA or Wordfence; the notebook's sign-in card shows that plugin's steps, and Tools > Site Health reminds you while it is off. People who forget their password reset it from the notebook's own sign-in card, in your brand; afterwards they are signed out everywhere else. Anyone can end their sessions on other devices under Account > Signed in elsewhere.
 
 == Changelog ==
+
+= 1.0.0-rc.3 =
+* Third release candidate of 1.0.0. Not on WordPress.org.
+* Feature: a message shows how the install of the app is going.
+* Fix: Install is in the Account sheet on computers too, and the installed app says that it is installed.
 
 = 1.0.0-rc.2 =
 * Second release candidate of 1.0.0. Not on WordPress.org.
