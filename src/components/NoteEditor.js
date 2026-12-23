@@ -458,7 +458,7 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
     const allBlocks = tabs.reduce((acc, tab) => acc.concat(tab.blocks || []), []);
     const availableCategories = categoriesIn(allBlocks);
 
-    if (isLoading) return <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>{__('Loading note...', 'professional-notebook')}</div>;
+    if (isLoading) return <div style={{ padding: '40px', textAlign: 'center', color: '#475569' }}>{__('Loading note...', 'professional-notebook')}</div>;
 
     // --- HARD CONFLICT UI ---
     if (isMergeMode) {
@@ -615,8 +615,8 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                                         zIndex: 10 
                                     }}
                                 >
-                                    <button onClick={() => moveBlock(index, 'up')} disabled={index === 0} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === 0 ? 'not-allowed' : 'pointer', opacity: index === 0 ? 0.3 : 1, color: '#64748b' }} title={__("Move Up", 'professional-notebook')}>↑</button>
-                                    <button onClick={() => moveBlock(index, 'down')} disabled={index === activeBlocks.length - 1} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === activeBlocks.length - 1 ? 'not-allowed' : 'pointer', opacity: index === activeBlocks.length - 1 ? 0.3 : 1, color: '#64748b' }} title={__("Move Down", 'professional-notebook')}>↓</button>
+                                    <button onClick={() => moveBlock(index, 'up')} disabled={index === 0} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === 0 ? 'not-allowed' : 'pointer', opacity: index === 0 ? 0.3 : 1, color: '#475569' }} title={__("Move Up", 'professional-notebook')}>↑</button>
+                                    <button onClick={() => moveBlock(index, 'down')} disabled={index === activeBlocks.length - 1} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === activeBlocks.length - 1 ? 'not-allowed' : 'pointer', opacity: index === activeBlocks.length - 1 ? 0.3 : 1, color: '#475569' }} title={__("Move Down", 'professional-notebook')}>↓</button>
                                     <button onClick={() => removeBlock(block.id)} style={{ background: 'transparent', border: 'none', padding: '4px 10px', cursor: 'pointer', color: '#ef4444', fontWeight: 'bold' }} title={__("Delete Block", 'professional-notebook')}>&times;</button>
                                 </div>
                             )}

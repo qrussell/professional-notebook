@@ -8,11 +8,10 @@ import { JoinWithCode, joinCodeFromUrl, clearJoinCode } from './components/Invit
 import FirstRunWizard, { WIZARD_SKIP_KEY } from './components/FirstRunWizard';
 import { lazyComponent } from './lazy';
 import { switcherStyles } from './components/WorkspaceSwitcher';
-import { textOn } from './components/portal/common';
 import { OfflineToggleButton, OfflinePrompt, OfflineDialog, OfflineStatusBar, offlineStyles } from './components/OfflineBar';
 import * as offline from './offline';
 import { useNav, navigate } from './nav';
-import { uiStyles, noteToolbarStyles, Icon } from './components/ui';
+import { uiStyles, noteToolbarStyles, Icon, accentVars, contrastText } from './components/ui';
 import { AccountSheet, stayInTouchStyles, portalStyles, loadHome } from './components/StayInTouch';
 import { useInstall, useInstallProgress, runInstallPrompt, wasInstallSeen, markInstallSeen, isStandalone } from './install';
 import { phoneStyles } from './components/PhoneTabs';
@@ -183,7 +182,7 @@ const App = () => {
         if (meta) meta.content = barColor;
         // iPhones write the time and battery in white over the strip, so keep it dark under a light bar.
         const strip = document.querySelector('.pn-status-strip');
-        if (strip) strip.style.backgroundColor = textOn(barColor) === '#fff' ? barColor : '#0f172a';
+        if (strip) strip.style.backgroundColor = contrastText(barColor) === '#ffffff' ? barColor : '#0f172a';
     }, [barColor]);
 
     const handleCreateWorkspace = (name, color, kind = 'personal', extra = {}) => {
@@ -200,7 +199,7 @@ const App = () => {
     };
 
     return (
-        <div className="pn-app-container" ref={containerRef} style={{ '--pn-bar': barColor, '--pn-bar-text': textOn(barColor), ...(me && me.brand && me.brand.accent ? { '--pn-accent': me.brand.accent, '--pn-accent-text': textOn(me.brand.accent) } : {}) }}>
+        <div className="pn-app-container" ref={containerRef} style={{ '--pn-bar': barColor, '--pn-bar-text': contrastText(barColor), ...(me && me.brand && me.brand.accent ? accentVars(me.brand.accent) : {}) }}>
             {/* RESPONSIVE CSS ENGINE: Maximize space up to 1080px */}
             <style>{`
                 .pn-app-container {
@@ -388,7 +387,7 @@ const App = () => {
                             <p style={{ margin: '0 0 12px 0', display: 'flex', alignItems: 'center', fontSize: '15px' }}>
                                 <strong style={{ marginRight: '8px' }}>1.</strong> {__('Tap the ', 'professional-notebook')} 
                                 {/* iOS Safari Share Icon SVG */}
-                                <svg style={{ margin: '0 6px' }} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <svg style={{ margin: '0 6px' }} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0369a1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
                                     <polyline points="16 6 12 2 8 6"></polyline>
                                     <line x1="12" y1="2" x2="12" y2="15"></line>
@@ -405,7 +404,7 @@ const App = () => {
 
                         <button 
                             onClick={() => setShowInstallModal(false)}
-                            style={{ width: '100%', padding: '12px', background: '#0284c7', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px' }}
+                            style={{ width: '100%', padding: '12px', background: '#0369a1', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px' }}
                         >
                             {__('Got it', 'professional-notebook')}
                         </button>

@@ -77,7 +77,7 @@ const WorkspacesPage = ({ me, reloadMe }) => {
     return (
         <div>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '14px' }}>
-                <button type="button" className="pn-btn pn-btn-primary" onClick={() => setCreating({ name: '', color: (me && me.brand && me.brand.accent) || '#0284c7', tpl: '' })}>+ {__('New shared workspace', 'professional-notebook')}</button>
+                <button type="button" className="pn-btn pn-btn-primary" onClick={() => setCreating({ name: '', color: (me && me.brand && me.brand.accent) || '#0369a1', tpl: '' })}>+ {__('New shared workspace', 'professional-notebook')}</button>
                 <label style={{ fontSize: '14px' }}><input type="checkbox" checked={showArchived} onChange={e => setShowArchived(e.target.checked)} /> {__('Show archived', 'professional-notebook')}</label>
                 {retention && retention.can_change && (
                     <label htmlFor="pn-retention" style={{ fontSize: '14px', display: 'flex', gap: '6px', alignItems: 'center' }}>{__('Keep archived workspaces', 'professional-notebook')}
@@ -96,7 +96,7 @@ const WorkspacesPage = ({ me, reloadMe }) => {
                         <span aria-hidden="true" style={{ width: '14px', height: '40px', borderRadius: '6px', background: w.color }} />
                         <div style={{ flex: 1, minWidth: '160px' }}>
                             <strong>{w.name}</strong>{w.archived ? ` (${__('archived', 'professional-notebook')})` : ''}
-                            <div style={{ fontSize: '13px', color: '#64748b' }}>{sprintf(__('%1$d people · %2$d pending invitations', 'professional-notebook'), w.members, w.pending_invites)}{w.archived ? dueText(w) : ''}</div>
+                            <div style={{ fontSize: '13px', color: '#475569' }}>{sprintf(__('%1$d people · %2$d pending invitations', 'professional-notebook'), w.members, w.pending_invites)}{w.archived ? dueText(w) : ''}</div>
                         </div>
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                             {!w.archived && <button type="button" className="pn-btn" onClick={() => navigate({ ws: String(w.id) })}>{__('Open', 'professional-notebook')}</button>}

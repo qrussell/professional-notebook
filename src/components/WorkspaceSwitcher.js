@@ -72,25 +72,25 @@ export const switcherStyles = `
 .pn-home-section { margin-bottom: 22px; }
 .pn-home-section .pn-section-head { padding-bottom: 8px; margin-bottom: 10px; }
 .pn-home-section .pn-section-head h3 { font-size: 18px !important; }
-.pn-home-hint { color: #64748b; margin: 8px 0 20px; }
+.pn-home-hint { color: #475569; margin: 8px 0 20px; }
 .pn-account-portal { width: 100%; justify-content: center; margin-bottom: 12px; }
 .pn-switch { position: relative; flex-shrink: 1; min-width: 0; }
-.pn-switch-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; max-width: 300px; padding: 6px 16px 6px 8px; border: none; border-radius: 999px; background: rgba(255,255,255,.2); color: inherit; font-weight: 700; font-size: 16px; cursor: pointer; min-width: 0; }
+.pn-switch-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; max-width: 300px; padding: 6px 16px 6px 8px; border: none; border-radius: 999px; background: rgba(0,0,0,.16); color: inherit; font-weight: 700; font-size: 16px; cursor: pointer; min-width: 0; }
 .pn-appbar.is-light .pn-switch-btn { background: rgba(0,0,0,.07); }
-@media (hover: hover) { .pn-switch-btn:hover { background: rgba(255,255,255,.3); } .pn-appbar.is-light .pn-switch-btn:hover { background: rgba(0,0,0,.12); } }
+@media (hover: hover) { .pn-switch-btn:hover { background: rgba(0,0,0,.24); } .pn-appbar.is-light .pn-switch-btn:hover { background: rgba(0,0,0,.12); } }
 .pn-switch-btn:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
-.pn-switch-logo { flex: none; border-radius: 8px; background: #fff; color: var(--pn-accent); }
+.pn-switch-logo { flex: none; border-radius: 8px; background: #fff; color: var(--pn-accent-ink, var(--pn-accent)); }
 .pn-switch-label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pn-switch-caret { font-size: 12px; opacity: .85; flex: none; }
 .pn-switch-menu { min-width: 260px; max-width: 340px; max-height: 70vh; overflow-y: auto; padding: 6px; }
 .pn-switch-group + .pn-switch-group { border-top: 1px solid #eef2f7; margin-top: 4px; padding-top: 4px; }
-.pn-switch-head { font-size: 12px; font-weight: 700; color: #64748b; padding: 8px 10px 4px; }
+.pn-switch-head { font-size: 12px; font-weight: 700; color: #475569; padding: 8px 10px 4px; }
 .pn-switch-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 10px; border: none; border-radius: 8px; background: none; color: #0f172a; font-size: 15px; text-align: left; cursor: pointer; }
 .pn-switch-item:hover, .pn-switch-item:focus-visible { background: #f1f5f9; }
 .pn-switch-item.is-current { font-weight: 700; }
 .pn-switch-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pn-switch-tick { color: var(--pn-accent); font-weight: 700; }
-.pn-switch-all { border-top: 1px solid #eef2f7; margin-top: 4px; border-radius: 0 0 8px 8px; color: var(--pn-accent); font-weight: 600; }
+.pn-switch-tick { color: var(--pn-accent-ink, var(--pn-accent)); font-weight: 700; }
+.pn-switch-all { border-top: 1px solid #eef2f7; margin-top: 4px; border-radius: 0 0 8px 8px; color: var(--pn-accent-ink, var(--pn-accent)); font-weight: 600; }
 .pn-switch-all-icon { width: 26px; display: inline-flex; justify-content: center; }
 .pn-menu-left { left: 0; right: auto; }
 .pn-crumbs-inline { align-items: center; overflow: hidden; margin-left: 0; font-size: 15px; opacity: 1; }

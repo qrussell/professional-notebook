@@ -30,9 +30,9 @@ const STYLE = `
 .pn-trash-row:last-child { border-bottom: 0; }
 .pn-trash-main { flex: 1; min-width: 0; }
 .pn-trash-title { font-weight: 600; overflow-wrap: anywhere; }
-.pn-trash-meta { font-size: 13px; color: #64748b; margin-top: 2px; }
+.pn-trash-meta { font-size: 13px; color: #475569; margin-top: 2px; }
 .pn-trash-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-.pn-trash-note { font-size: 14px; color: #64748b; margin: 0 0 12px; }
+.pn-trash-note { font-size: 14px; color: #475569; margin: 0 0 12px; }
 .pn-history-btn { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; width: 100%; font: inherit; color: inherit; min-height: 44px; }
 .pn-history-page { border: 1px solid var(--pn-line, #e2e8f0); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
 .pn-history-page h4 { margin: 0 0 6px; font-size: 14px; }

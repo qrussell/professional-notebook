@@ -173,7 +173,7 @@ const SetupWizard = ({ me, onChanged }) => {
                         ...templates.map(t => ({ key: `${t.pack}/${t.template}`, title: t.title, description: t.description }))].map(t => (
                         <label key={t.key || 'blank'} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '10px', border: '1px solid ' + (tpl === t.key ? brand.accent : '#e2e8f0'), borderRadius: '10px', marginBottom: '8px', cursor: 'pointer' }}>
                             <input type="radio" name="pn-wiz-tpl" checked={tpl === t.key} onChange={() => setTpl(t.key)} style={{ marginTop: '3px' }} />
-                            <span><strong>{t.title}</strong>{t.description ? <><br /><span style={{ fontSize: '13px', color: '#64748b' }}>{t.description}</span></> : null}</span>
+                            <span><strong>{t.title}</strong>{t.description ? <><br /><span style={{ fontSize: '13px', color: '#475569' }}>{t.description}</span></> : null}</span>
                         </label>
                     ))}
                 </div>
@@ -206,7 +206,7 @@ const SetupWizard = ({ me, onChanged }) => {
                         <option value="contributor">{__('Tick checklists and comment (Contributor)', 'professional-notebook')}</option>
                     </select>
                 </div>
-                <p style={{ fontSize: '13px', color: '#64748b' }}>{__('Each person gets an email with a link that works once and expires in 14 days.', 'professional-notebook')}</p>
+                <p style={{ fontSize: '13px', color: '#475569' }}>{__('Each person gets an email with a link that works once and expires in 14 days.', 'professional-notebook')}</p>
                 {actions('invite', { submitLabel: __('Send invitations', 'professional-notebook') })}
             </form>
         );
@@ -230,7 +230,7 @@ const SetupWizard = ({ me, onChanged }) => {
             <style>{`.pn-wizard { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 28px; align-items: start; }
                 @media (max-width: 760px) { .pn-wizard { grid-template-columns: 1fr; } .pn-wizard-preview { order: -1; } }
                 .pn-wizard-steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 16px; flex-wrap: wrap; }
-                .pn-wizard-steps li { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #f1f5f9; color: #64748b; }
+                .pn-wizard-steps li { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #f1f5f9; color: #475569; }
                 .pn-wizard-steps li.is-on { background: var(--pn-accent); color: var(--pn-accent-text); font-weight: 700; }`}</style>
             <div>
                 <ol className="pn-wizard-steps" aria-label={__('Setup steps', 'professional-notebook')}>

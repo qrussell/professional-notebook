@@ -1,6 +1,6 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
-import { Sheet, Icon } from './ui';
+import { Sheet, Icon, contrastText } from './ui';
 import { relativeDay } from './TextInserts';
 import { AnnouncementCards, ProvidedBy, TemplatePicker, templateParams } from './StayInTouch';
 import { JoinWithCode } from './Invite';
@@ -25,20 +25,13 @@ const agoText = (iso) => {
 };
 
 // Helper function to calculate accessibility contrast dynamically
-const getContrastTextColor = (hexColor) => {
-    const safeHex = formatColorForPicker(hexColor);
-    const r = parseInt(safeHex.slice(1, 3), 16);
-    const g = parseInt(safeHex.slice(3, 5), 16);
-    const b = parseInt(safeHex.slice(5, 7), 16);
-    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return luminance > 0.5 ? '#0f172a' : '#ffffff';
-};
+const getContrastTextColor = (hexColor) => contrastText(formatColorForPicker(hexColor));
 
 const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onStartWizard, me }) => {
     const [isCreating, setIsCreating] = useState(false);
     const [isJoining, setIsJoining] = useState(false);
     const [newName, setNewName] = useState('');
-    const [newColor, setNewColor] = useState('#0284c7');
+    const [newColor, setNewColor] = useState('#0369a1');
     const [isSubmitting, setIsSubmitting] = useState(false);
     // The notebook owner and staff can create workspaces shared with clients.
     const canShare = !!(me && me.can && me.can.manage_workspaces);
@@ -61,7 +54,7 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onSt
             setIsSubmitting(false);
             setIsCreating(false);
             setNewName('');
-            setNewColor('#0284c7');
+            setNewColor('#0369a1');
             setNewShared(false);
             setNewTemplate('');
         });
@@ -196,7 +189,7 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onSt
                                 <input type="checkbox" checked={newShared} onChange={(e) => { setNewShared(e.target.checked); setNewTemplate(''); }} style={{ marginTop: '4px' }} />
                                 <span>
                                     <strong>{__('Share with clients', 'professional-notebook')}</strong><br />
-                                    <span style={{ fontSize: '13px', color: '#64748b' }}>{__('A shared workspace belongs to the business. Clients you invite can view it; they cannot change it.', 'professional-notebook')}</span>
+                                    <span style={{ fontSize: '13px', color: '#475569' }}>{__('A shared workspace belongs to the business. Clients you invite can view it; they cannot change it.', 'professional-notebook')}</span>
                                 </span>
                             </label>
                         )}

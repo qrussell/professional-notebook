@@ -35,7 +35,7 @@ const CategoryOrder = ({ list, onChange }) => {
     const btn = { border: '1px solid #cbd5e1', background: 'white', borderRadius: '4px', width: '28px', height: '28px', cursor: 'pointer', color: '#475569', padding: 0 };
     return (
         <div className="pn-cat-order" style={{ marginBottom: '15px', padding: '10px', background: 'white', border: '1px solid #e2e8f0', borderRadius: '6px' }}>
-            <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#64748b', marginBottom: '6px' }}>{__('Category order', 'professional-notebook')}</div>
+            <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#475569', marginBottom: '6px' }}>{__('Category order', 'professional-notebook')}</div>
             {cats.map((cat, i) => (
                 <div key={cat} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '3px 0' }}>
                     <span style={{ flex: 1, fontSize: '14px', color: '#334155' }}>{cat}</span>
@@ -128,7 +128,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true 
         <div style={{ border: '1px solid #e2e8f0', borderRadius: '4px', padding: '15px', backgroundColor: '#f8fafc', textAlign: 'left' }}>
             <style>{`.responsive-center { text-align: left; } @media (min-width: 768px) { .responsive-center { text-align: center; } }`}</style>
             
-            <h4 className="responsive-center" style={{ margin: '0 0 15px 0', color: '#64748b', fontSize: '12px', textTransform: 'uppercase' }}>
+            <h4 className="responsive-center" style={{ margin: '0 0 15px 0', color: '#475569', fontSize: '12px', textTransform: 'uppercase' }}>
                 {__('Checklist', 'professional-notebook')}
             </h4>
                         
@@ -137,7 +137,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true 
                 items.map((item, index) => (
                     <div key={item.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '15px', paddingBottom: '12px', borderBottom: '1px dashed #e2e8f0' }}>
                         
-                        <input type="checkbox" disabled style={{ transform: 'scale(1.2)', flexShrink: 0, opacity: 0.5, marginTop: '8px' }} />
+                        <input type="checkbox" disabled aria-label={item.text || __('Empty item', 'professional-notebook')} style={{ transform: 'scale(1.2)', flexShrink: 0, opacity: 0.5, marginTop: '8px' }} />
                         
                         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, gap: '6px' }}>
                             <input 
@@ -158,7 +158,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true 
                                     onChange={(e) => handleUpdateField(item.id, 'category', e.target.value)}
                                     onFocus={() => setFocusedCatId(item.id)}
                                     onBlur={() => setTimeout(() => setFocusedCatId(null), 150)}
-                                    style={{ width: '100%', fontSize: '12px', border: '1px solid #e2e8f0', borderRadius: '4px', padding: '4px 8px', outline: 'none', backgroundColor: '#f1f5f9', color: '#64748b', boxSizing: 'border-box' }}
+                                    style={{ width: '100%', fontSize: '12px', border: '1px solid #e2e8f0', borderRadius: '4px', padding: '4px 8px', outline: 'none', backgroundColor: '#f1f5f9', color: '#475569', boxSizing: 'border-box' }}
                                 />
 
                                 {focusedCatId === item.id && blockCategories.length > 0 && (
@@ -179,7 +179,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true 
                                             ))}
                                         
                                         {blockCategories.filter(cat => cat.toLowerCase().includes((item.category || '').toLowerCase())).length === 0 && (
-                                            <div style={{ padding: '8px 12px', fontSize: '12px', color: '#94a3b8', fontStyle: 'italic' }}>
+                                            <div style={{ padding: '8px 12px', fontSize: '12px', color: '#64748b', fontStyle: 'italic' }}>
                                                 {__('New category...', 'professional-notebook')}
                                             </div>
                                         )}
@@ -201,7 +201,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true 
                         )}
                         {groupedItems[cat].map(item => (
                             <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', opacity: item.completed ? 0.6 : 1 }}>
-                                <input type="checkbox" checked={item.completed} disabled={!canTick} onChange={() => handleToggleItem(item.id, item.completed)} style={{ transform: 'scale(1.2)', cursor: canTick ? 'pointer' : 'default', flexShrink: 0 }} />
+                                <input type="checkbox" checked={item.completed} disabled={!canTick} aria-label={item.text || __('Empty item', 'professional-notebook')} onChange={() => handleToggleItem(item.id, item.completed)} style={{ transform: 'scale(1.2)', cursor: canTick ? 'pointer' : 'default', flexShrink: 0 }} />
                                 <span style={{ flex: 1, textAlign: 'left', fontSize: '16px', textDecoration: item.completed ? 'line-through' : 'none', color: '#334155' }}>
                                     {item.text || __('Empty item', 'professional-notebook')}
                                 </span>
@@ -212,7 +212,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true 
             )}
             
             {isEditMode && (
-                <button onClick={() => handleAddItem()} style={{ marginTop: '10px', background: 'transparent', border: '1px dashed #cbd5e1', color: '#64748b', padding: '8px 10px', borderRadius: '4px', cursor: 'pointer', width: '100%', fontWeight: 'bold' }}>
+                <button onClick={() => handleAddItem()} style={{ marginTop: '10px', background: 'transparent', border: '1px dashed #cbd5e1', color: '#475569', padding: '8px 10px', borderRadius: '4px', cursor: 'pointer', width: '100%', fontWeight: 'bold' }}>
                     + {__('Add Item', 'professional-notebook')}
                 </button>
             )}
@@ -345,7 +345,7 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode, canTick = true
                 }
             `}</style>
 
-            <h4 style={{ margin: '0 0 20px 0', color: '#64748b', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '1px', textAlign: 'left' }}>
+            <h4 style={{ margin: '0 0 20px 0', color: '#475569', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '1px', textAlign: 'left' }}>
                 {__('Chore Chart', 'professional-notebook')}
             </h4>
 
@@ -379,7 +379,7 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode, canTick = true
                                         placeholder={__("+ Add Category", 'professional-notebook')}
                                         autoComplete="off"
                                         spellCheck="false"
-                                        style={{ width: '100%', fontSize: '13px', border: '1px solid #e2e8f0', borderRadius: '4px', padding: '6px 10px', outline: 'none', backgroundColor: '#f1f5f9', color: '#64748b', boxSizing: 'border-box' }}
+                                        style={{ width: '100%', fontSize: '13px', border: '1px solid #e2e8f0', borderRadius: '4px', padding: '6px 10px', outline: 'none', backgroundColor: '#f1f5f9', color: '#475569', boxSizing: 'border-box' }}
                                     />
                                     
                                     {focusedCatId === row.id && blockCategories.length > 0 && (
@@ -431,7 +431,7 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode, canTick = true
                                                 const isChecked = row.days[idx];
                                                 return (
                                                     <div key={idx} className="pn-chore-day-item">
-                                                        <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 'bold' }}>{day}</span>
+                                                        <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 'bold' }}>{day}</span>
                                                         <div 
                                                             onClick={() => handleToggleDay(row.id, idx)}
                                                             style={{ 
@@ -698,7 +698,7 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
                 <h3 style={{ margin: 0, color: '#0f172a' }}>{__('Recipe Prep', 'professional-notebook')}</h3>
                 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ fontSize: '14px', color: '#64748b', fontWeight: 'bold' }}>{__('Servings:', 'professional-notebook')}</span>
+                    <span style={{ fontSize: '14px', color: '#475569', fontWeight: 'bold' }}>{__('Servings:', 'professional-notebook')}</span>
                     {isEditMode ? (
                         <input type="number" value={baseServings} onChange={(e) => updateBlock(block.id, { baseServings: Number(e.target.value) })} style={{ width: '60px', padding: '5px', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
                     ) : (
@@ -732,7 +732,7 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
                         <button 
                             type="submit" 
                             disabled={isScraping || !scrapeUrl}
-                            style={{ backgroundColor: '#0284c7', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}
+                            style={{ backgroundColor: '#0369a1', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}
                         >
                             {isScraping ? __('Scanning...', 'professional-notebook') : __('Import Recipe', 'professional-notebook')}
                         </button>
@@ -748,7 +748,7 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
                                     <button 
                                         key={idx} 
                                         onClick={() => applyScrapedRecipe(recipe)}
-                                        style={{ textAlign: 'left', padding: '10px', backgroundColor: 'white', border: '1px solid #cbd5e1', borderRadius: '4px', cursor: 'pointer', color: '#0284c7', fontWeight: 'bold' }}
+                                        style={{ textAlign: 'left', padding: '10px', backgroundColor: 'white', border: '1px solid #cbd5e1', borderRadius: '4px', cursor: 'pointer', color: '#0369a1', fontWeight: 'bold' }}
                                     >
                                         + {recipe.name}
                                     </button>
@@ -766,7 +766,7 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
                         <option value="" disabled>{__('-- Select Shopping List --', 'professional-notebook')}</option>
                         {availableNotes.map(n => <option key={n.id} value={n.id}>{n.title}</option>)}
                     </select>
-                    <button onClick={pushToNote} disabled={isPushing || !targetNoteId} style={{ backgroundColor: '#0284c7', color: 'white', border: 'none', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>
+                    <button onClick={pushToNote} disabled={isPushing || !targetNoteId} style={{ backgroundColor: '#0369a1', color: 'white', border: 'none', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>
                         {isPushing ? __('Sending...', 'professional-notebook') : __('Send Ingredients 🚀', 'professional-notebook')}
                     </button>
                 </div>
@@ -810,7 +810,7 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
                                             placeholder="+ Add Category (e.g. Produce)" 
                                             value={ing.category || ''} 
                                             onChange={(e) => handleUpdateIngredient(ing.id, 'category', e.target.value)} 
-                                            style={{ width: '100%', padding: '8px', border: '1px dashed #cbd5e1', borderRadius: '4px', fontSize: '13px', backgroundColor: '#f8fafc', color: '#64748b', boxSizing: 'border-box' }} 
+                                            style={{ width: '100%', padding: '8px', border: '1px dashed #cbd5e1', borderRadius: '4px', fontSize: '13px', backgroundColor: '#f8fafc', color: '#475569', boxSizing: 'border-box' }} 
                                         />
                                     </div>
                                 </>
@@ -818,6 +818,7 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
                                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', width: '100%', boxSizing: 'border-box' }}>
                                     <input 
                                         type="checkbox" 
+                                        aria-label={ing.text || __('Ingredient', 'professional-notebook')}
                                         checked={!!ing.completed} 
                                         disabled={!canTick}
                                         onChange={() => canTick && handleUpdateIngredient(ing.id, 'completed', !ing.completed)} 
@@ -834,7 +835,7 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
                     {isEditMode && (
                         <button 
                             onClick={handleAddIngredient} 
-                            style={{ marginTop: '10px', background: 'white', border: '1px dashed #cbd5e1', color: '#64748b', padding: '8px', borderRadius: '4px', cursor: 'pointer', width: '100%', fontWeight: 'bold', boxSizing: 'border-box' }}
+                            style={{ marginTop: '10px', background: 'white', border: '1px dashed #cbd5e1', color: '#475569', padding: '8px', borderRadius: '4px', cursor: 'pointer', width: '100%', fontWeight: 'bold', boxSizing: 'border-box' }}
                         >
                             + {__('Add Ingredient', 'professional-notebook')}
                         </button>

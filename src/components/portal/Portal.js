@@ -8,7 +8,7 @@ const portalNavStyles = `
 .pn-portal-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
 .pn-portal-side { position: sticky; top: 12px; }
 .pn-portal-nav { margin: 0; padding: 0; list-style: none; }
-.pn-portal-group { margin: 14px 0 4px; padding: 0 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #64748b; }
+.pn-portal-group { margin: 14px 0 4px; padding: 0 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #475569; }
 .pn-portal-nav button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; background: transparent; border-radius: 8px; padding: 8px 10px; font-size: 15px; cursor: pointer; color: #334155; }
 .pn-portal-nav button:hover { background: #f1f5f9; }
 .pn-portal-nav button[aria-current="page"] { background: var(--pn-accent); color: var(--pn-accent-text); font-weight: 700; }
