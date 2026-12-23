@@ -204,6 +204,7 @@ function pronb_serve_my_export( $served, $result, $request, $server ) {
 	foreach ( $result->get_headers() as $name => $value ) {
 		$server->send_header( $name, $value );
 	}
+	pronb_rest_download_nocache( $server );
 	$server->send_header( 'Cache-Control', 'no-store' );
 	echo $result->get_data(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a file download (zip or JSON), not HTML.
 	return true;
