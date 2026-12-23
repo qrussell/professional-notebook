@@ -30,6 +30,7 @@ Clients can now hand things back: the documents you ask for and the to-dos you g
 - Install the zip over 1.1.0-beta.1 or any earlier version.
 - If the site also runs the license server, install this version by uploading the zip (Plugins > Add New > Upload Plugin). One-click updates work from this version on.
 - This is a beta: try it on a test site first.
+
 ## 1.1.0-beta.1 (2026-12-23)
 
 A first look at 1.1.0. The owner can see what happens in shared workspaces, clients can take their data with them, staff get their own contact cards, and resetting a password stays inside the notebook.
