@@ -9,9 +9,9 @@ import { Sheet, ActionMenu, useIsMobile } from '../components/ui';
 import { newId } from './lists';
 import { mediaUrl, uploadMedia, formatSize, mediaEnabled } from './media';
 
-const ACCEPT = '.pdf,.txt,.csv,.rtf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.jpg,.jpeg,.png,.webp,.gif';
+export const ACCEPT = '.pdf,.txt,.csv,.rtf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.jpg,.jpeg,.png,.webp,.gif';
 
-const fileIcon = (mime = '', name = '') => {
+export const fileIcon = (mime = '', name = '') => {
     if (/pdf/.test(mime)) return '📕';
     if (/^image\//.test(mime)) return '🖼️';
     if (/sheet|excel|csv/.test(mime) || /\.(xlsx?|ods|csv)$/i.test(name)) return '📊';

@@ -29,7 +29,7 @@ php("delete_option('pronb_email_alerts'); foreach(['pronb_email_prefs','pronb_re
 
 # Choices
 r = CL2.get(B + '/me/email-prefs').json()
-check('defaults: mentions, comments, reminders on; weekly summary off', r.get('enabled') is True and r.get('prefs') == {'mentions': True, 'comments': True, 'reminders': True, 'digest': False}, r)
+check('defaults: mentions, comments, reminders on; weekly summary off', r.get('enabled') is True and r.get('prefs') == {'mentions': True, 'comments': True, 'reminders': True, 'documents': True, 'digest': False}, r)
 r = CL2.put(B + '/me/email-prefs', json={'digest': True, 'bogus': True}).json()
 check('a person turns the weekly summary on; unknown keys ignored', r['prefs']['digest'] is True and 'bogus' not in r['prefs'], r)
 check('choices are per person', M.get(B + '/me/email-prefs').json()['prefs']['digest'] is False)

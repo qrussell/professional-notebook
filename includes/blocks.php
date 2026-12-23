@@ -44,6 +44,8 @@ function pronb_block_schemas() {
 					'text'      => 'text',
 					'category'  => 'text',
 					'completed' => 'bool',
+					'assignee'  => 'int',
+					'due'       => 'day',
 				),
 			),
 		),
@@ -171,6 +173,17 @@ function pronb_block_schemas() {
 					'size'    => 'int',
 					'mime'    => 'text',
 					'note'    => 'text',
+				),
+			),
+		),
+		// What was sent for each item is not in the note (includes/documents.php).
+		'documents'   => array(
+			'title' => 'text',
+			'items' => array(
+				'list',
+				array(
+					'name' => 'text',
+					'note' => 'text',
 				),
 			),
 		),
@@ -844,6 +857,7 @@ function pronb_block_types() {
 		'dates'       => array( __( 'Dates', 'professional-notebook' ), __( 'Organize', 'professional-notebook' ) ),
 		'photos'      => array( __( 'Photos', 'professional-notebook' ), __( 'Photos and Files', 'professional-notebook' ) ),
 		'files'       => array( __( 'Files', 'professional-notebook' ), __( 'Photos and Files', 'professional-notebook' ) ),
+		'documents'   => array( __( 'Requested Documents', 'professional-notebook' ), __( 'Photos and Files', 'professional-notebook' ) ),
 	);
 	$out = array();
 	foreach ( $types as $type => $info ) {

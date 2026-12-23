@@ -7,6 +7,7 @@
  * { title, tabs: [ { title, blocks } ] } where a block is a full block or a short form:
  *   { "text": "<p>…</p>" }                       → Text block
  *   { "checklist": [ ["Category", "Item"], … ] }  → Checklist block
+ *   { "documents": [ ["Name", "Details"], … ], "title": "…" }  → Requested documents block
  *
  * Used by the owner portal and wizard (1.0.0: POST /portal/workspaces with pack and
  * template) and by the member's create-workspace sheet (POST /workspaces/create).
@@ -92,6 +93,18 @@ function pronb_expand_pack_block( $block, $n ) {
 			);
 		}
 		return array( 'id' => $id, 'type' => 'checklist', 'items' => $items );
+	}
+	if ( isset( $block['documents'] ) ) {
+		$items = array();
+		foreach ( (array) $block['documents'] as $i => $item ) {
+			$item    = (array) $item;
+			$items[] = array(
+				'id'   => $n * 1000 + $i + 1,
+				'name' => (string) ( $item[0] ?? '' ),
+				'note' => (string) ( $item[1] ?? '' ),
+			);
+		}
+		return array( 'id' => $id, 'type' => 'documents', 'title' => (string) ( $block['title'] ?? '' ), 'items' => $items );
 	}
 	$block['id'] = $id;
 	return $block;

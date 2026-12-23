@@ -10,6 +10,7 @@ export const BLOCK_LISTS = {
     'dates': 'items',
     'photos': 'items',
     'files': 'items',
+    'documents': 'items',
     'table': 'rows',
     'board': 'items',
     'meal-plan': 'items',

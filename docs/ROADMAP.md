@@ -1,6 +1,6 @@
 # Professional Notebook roadmap
 
-Last updated 2026-12-17. This is the working specification for Professional Notebook. Read it with [CLAUDE.md](../CLAUDE.md), which covers how to work in this repository (workflow, release, testing, code map, gotchas). The original design discussion is in [Professional Notebook: product scope and design plan](https://claude.ai/artifact/EKvE8htpZvPLNmpvDvtaZi); where the two differ, this file wins.
+Last updated 2026-12-23. This is the working specification for Professional Notebook. Read it with [CLAUDE.md](../CLAUDE.md), which covers how to work in this repository (workflow, release, testing, code map, gotchas). The original design discussion is in [Professional Notebook: product scope and design plan](https://claude.ai/artifact/EKvE8htpZvPLNmpvDvtaZi); where the two differ, this file wins.
 
 ## 1. Product
 
@@ -12,17 +12,13 @@ Worked example: a real estate agent creates a "Smith home search" workspace from
 
 **Industry-neutral.** Real estate is the first template pack, not hard-coded behaviour. An insurance agent, financial adviser, contractor, property manager, coach, school or church uses the same plugin with a different pack.
 
-## 2. Where it stands (0.1.0, on `main`, not released)
+## 2. Where it stands
 
-0.1.0 is Family Notebook 1.2.6 under its own names (MR !1, merged 2026-12-09, `main` 9e5e0cf):
+- **1.0.0** is the newest full release (2026-12-23). It holds everything in section 4 under 1.0.0 and 1.1.0: Stay in touch, the Family Notebook catch-up and the phone-first milestone.
+- **1.1.0-beta.1** (2026-12-23) added phases 3 and 4 of the security and gaps review: activity log, client privacy, staff contact cards, hand over, archive retention, accessibility checks and password reset in the notebook.
+- **On branches for the next beta:** the rest of the 1.1.0 "two-way" milestone in section 4 (#21 to #27).
 
-- Prefix `pronb_` (functions, options, post meta `_pronb_*`, tables `{prefix}pronb_workspaces` and `{prefix}pronb_workspace_members`, post types `pronb_note_page` and `pronb_template`), constants `PRONB_*`.
-- Slug, main file, zip and text domain `professional-notebook`; REST namespace `professional-notebook/v1`; shortcode `[professional_notebook_app]`; root element `#professional-notebook-root`.
-- Service worker `/pronb-sw.js` registered with `scope: window.location.pathname` (the app page only), manifest `/pronb-manifest.json`, offline cache `pronb-shell-*`, IndexedDB and localStorage keys `pronb-offline-*`, header `X-PRONB-Offline`.
-- GitHub updater reads `qrussell/professional-notebook` releases.
-- Family Notebook's pre-1.2 `fn_` migration, `fn_join` links and `fn_` uninstall cleanup were removed, because they would touch Family Notebook data.
-- Inherited and unchanged: workspaces with Owner/Organizer/User/Viewer roles, folders, notes with pages (tabs), Text (OneNote-style editor), Checklist, Chore Chart and Recipe blocks, templates, folder export/import, starter-kit workspace, email invites with join codes, offline mode, installable app, admin-set app name and icon, toolbar settings, GitHub updater, WordPress.org build.
-- Still Family Notebook content: bundled app icon (`assets/icon-*.png`), `starter-kit.json` (family lists), Plugin URI `https://pro-notebook.cielocloud.org/` (site does not exist yet).
+What each part does and where it lives is in the code map of [CLAUDE.md](../CLAUDE.md). How the fork started (names, prefixes, what was removed) is in `CHANGELOG.md` under 0.1.0.
 
 ## 3. People and roles
 

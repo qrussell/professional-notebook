@@ -163,6 +163,10 @@ function pronb_backup_export_extras( $data, $ws_ids, $files, $settings ) {
 				$path = '' !== $rel && false === strpos( $rel, '..' ) ? trailingslashit( $up['basedir'] ) . $rel : '';
 				$entry[ $key ] = $path && is_readable( $path ) ? array( 'name' => wp_basename( $path ), 'data' => base64_encode( (string) file_get_contents( $path ) ) ) : null; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Backup of the plugin's own files.
 			}
+			if ( pronb_is_document( $m->ID ) ) {
+				$sender       = get_userdata( (int) get_post_meta( $m->ID, '_pronb_doc_by', true ) );
+				$entry['doc'] = array( 'item' => (string) get_post_meta( $m->ID, '_pronb_doc_item', true ), 'email' => $sender ? $sender->user_email : '', 'date_gmt' => $m->post_date_gmt );
+			}
 			if ( $entry['file'] ) {
 				$data['media'][] = $entry;
 			}
@@ -383,6 +387,17 @@ function pronb_backup_media_in( $m, $ws, $note ) {
 	update_post_meta( $id, '_pronb_size', (int) filesize( $path ) );
 	update_post_meta( $id, '_pronb_width', $size ? (int) $size[0] : 0 );
 	update_post_meta( $id, '_pronb_height', $size ? (int) $size[1] : 0 );
+	// A requested document stays private to its sender (found by email) and the business.
+	if ( ! empty( $m['doc'] ) && is_array( $m['doc'] ) && $note ) {
+		$sender = ! empty( $m['doc']['email'] ) ? get_user_by( 'email', sanitize_email( (string) $m['doc']['email'] ) ) : false;
+		update_post_meta( $id, '_pronb_doc_item', wp_slash( sanitize_text_field( (string) ( $m['doc']['item'] ?? '' ) ) ) );
+		update_post_meta( $id, '_pronb_doc_by', $sender ? $sender->ID : 0 );
+		update_post_meta( $id, '_pronb_doc_told', 1 );
+		add_post_meta( $note, '_pronb_media_ref', $id );
+		if ( preg_match( '/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', (string) ( $m['doc']['date_gmt'] ?? '' ) ) ) {
+			wp_update_post( array( 'ID' => $id, 'post_date_gmt' => $m['doc']['date_gmt'], 'post_date' => get_date_from_gmt( $m['doc']['date_gmt'] ), 'edit_date' => true ) );
+		}
+	}
 	return (int) $id;
 }
 

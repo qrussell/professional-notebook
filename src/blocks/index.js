@@ -20,6 +20,7 @@ import ContactsBlock from './ContactsBlock';
 import DatesBlock from './DatesBlock';
 import PhotosBlock from './PhotosBlock';
 import FilesBlock from './FilesBlock';
+import DocumentsBlock from './DocumentsBlock';
 import { BLOCK_LISTS, newId, cloneBlock } from './lists';
 import { mediaEnabled } from './media';
 import { lazyComponent } from '../lazy';
@@ -54,6 +55,7 @@ const BLOCKS = [
     { type: 'dates', label: __('Dates', 'professional-notebook'), icon: '📅', group: 'organize', Component: DatesBlock, create: () => ({ title: '', items: [] }) },
     { type: 'photos', label: __('Photos', 'professional-notebook'), icon: '🖼️', group: 'media', Component: PhotosBlock, create: () => ({ title: '', items: [] }) },
     { type: 'files', label: __('Files', 'professional-notebook'), icon: '📎', group: 'media', Component: FilesBlock, create: () => ({ title: '', items: [] }) },
+    { type: 'documents', label: __('Requested Documents', 'professional-notebook'), icon: '📥', group: 'media', Component: DocumentsBlock, create: () => ({ title: '', items: [] }) },
 ];
 
 const byType = {};

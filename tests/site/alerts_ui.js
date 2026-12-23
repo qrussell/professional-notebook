@@ -23,8 +23,8 @@ const U = 'http://localhost:8099';
   const item = p.getByRole('menuitem', { name: /Email Alerts/ });
   check('the workspace menu has Email Alerts', await item.count() === 1);
   await item.click(); await p.waitForTimeout(1200);
-  check('the sheet lists four choices', await p.locator('.pn-pref-list .pn-pref').count() === 4);
-  await p.locator('.pn-pref-list .pn-pref').nth(3).click(); await p.waitForTimeout(1200);
+  check('the sheet lists five choices', await p.locator('.pn-pref-list .pn-pref').count() === 5);
+  await p.locator('.pn-pref-list .pn-pref').nth(4).click(); await p.waitForTimeout(1200);
   check('ticking Weekly summary saves it', (await p.api('/me/email-prefs')).prefs.digest === true);
 
   const o = await login('owner');

@@ -235,6 +235,36 @@
      "title": "Documents",
      "notes": [
       {
+       "title": "Send us your documents",
+       "tabs": [
+        {
+         "title": "Send us your documents",
+         "blocks": [
+          {
+           "text": "<p>Add a file for each item below. Only you and our team can open what you send.</p>"
+          },
+          {
+           "documents": [
+            [
+             "Photo ID",
+             "Driver's license or passport"
+            ],
+            [
+             "Mortgage pre-approval letter",
+             "From your lender"
+            ],
+            [
+             "Proof of funds for the deposit",
+             "A recent statement; cover the account number"
+            ]
+           ],
+           "title": "Please send us"
+          }
+         ]
+        }
+       ]
+      },
+      {
        "title": "Documents to gather",
        "tabs": [
         {

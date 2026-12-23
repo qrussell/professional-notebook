@@ -64,10 +64,11 @@ function pronb_days_between( $today, $date ) {
 }
 
 /**
- * Dates in one note: Dates block items and date chips in text blocks.
+ * Dates in one note: Dates block items, open Board cards and Checklist items with a due
+ * date, and date chips in text blocks.
  *
  * @param array $content Note content.
- * @return array[] [ title, date, time, repeat, remindDays, page_id, page_title, source ].
+ * @return array[] [ title, date, time, repeat, remindDays, page_id, page_title, source, assignee (cards and to-dos) ].
  */
 function pronb_note_dates( $content ) {
 	if ( ! is_array( $content ) ) {
@@ -127,6 +128,26 @@ function pronb_note_dates( $content ) {
 							'repeat'     => 'none',
 							'remindDays' => 1,
 							'source'     => 'board',
+							'assignee'   => absint( $item['assignee'] ?? 0 ),
+						),
+						$page
+					);
+				}
+			} elseif ( 'checklist' === $type && ! empty( $block['items'] ) && is_array( $block['items'] ) ) {
+				// Open to-dos with a due date.
+				foreach ( $block['items'] as $item ) {
+					if ( ! is_array( $item ) || empty( $item['due'] ) || ! empty( $item['completed'] ) ) {
+						continue;
+					}
+					$dates[] = array_merge(
+						array(
+							'title'      => (string) ( $item['text'] ?? '' ),
+							'date'       => (string) $item['due'],
+							'time'       => '',
+							'repeat'     => 'none',
+							'remindDays' => 1,
+							'source'     => 'checklist',
+							'assignee'   => absint( $item['assignee'] ?? 0 ),
 						),
 						$page
 					);
@@ -175,7 +196,19 @@ function pronb_api_upcoming( $request ) {
 		$today = current_time( 'Y-m-d' );
 	}
 
-	return rest_ensure_response( array_slice( pronb_workspace_upcoming( $ws_id, $today, $days ), 0, 500 ) );
+	// Names of the people to-dos and cards are for, as far as this person may see them.
+	$names   = pronb_workspace_member_names( $ws_id );
+	$visible = pronb_visible_member_ids( $ws_id );
+	if ( null !== $visible ) {
+		$names = array_intersect_key( $names, $visible );
+	}
+	$out = array_slice( pronb_workspace_upcoming( $ws_id, $today, $days ), 0, 500 );
+	foreach ( $out as $i => $d ) {
+		$out[ $i ]['who']  = $names[ $d['assignee'] ] ?? '';
+		$out[ $i ]['mine'] = $d['assignee'] > 0 && get_current_user_id() === $d['assignee'];
+		unset( $out[ $i ]['assignee'] );
+	}
+	return rest_ensure_response( $out );
 }
 
 /**
@@ -201,7 +234,7 @@ function pronb_workspace_upcoming( $ws_id, $today, $days ) {
 	);
 	$out = array();
 	foreach ( $notes as $note ) {
-		if ( $note->post_parent <= 0 || ( false === strpos( $note->post_content, '"dates"' ) && false === strpos( $note->post_content, '"board"' ) && false === strpos( $note->post_content, 'pn-date' ) ) ) {
+		if ( $note->post_parent <= 0 || ( false === strpos( $note->post_content, '"dates"' ) && false === strpos( $note->post_content, '"due"' ) && false === strpos( $note->post_content, 'pn-date' ) ) ) {
 			continue;
 		}
 		foreach ( pronb_note_dates( json_decode( $note->post_content, true ) ) as $d ) {
@@ -227,6 +260,7 @@ function pronb_workspace_upcoming( $ws_id, $today, $days ) {
 				'in_days'     => $in,
 				'soon'        => $in <= $d['remindDays'],
 				'source'      => $d['source'],
+				'assignee'    => $d['assignee'] ?? 0,
 			);
 		}
 	}

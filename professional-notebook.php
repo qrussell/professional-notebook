@@ -375,6 +375,7 @@ require_once PRONB_PLUGIN_DIR . 'includes/email-alerts.php';
 require_once PRONB_PLUGIN_DIR . 'includes/invite-links.php';
 require_once PRONB_PLUGIN_DIR . 'includes/workspace-card.php';
 require_once PRONB_PLUGIN_DIR . 'includes/media.php';
+require_once PRONB_PLUGIN_DIR . 'includes/documents.php';
 require_once PRONB_PLUGIN_DIR . 'includes/trash.php';
 require_once PRONB_PLUGIN_DIR . 'includes/backup.php';
 require_once PRONB_PLUGIN_DIR . 'includes/site-health.php';

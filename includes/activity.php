@@ -163,6 +163,9 @@ function pronb_activity_plan( $request ) {
 			return array();
 		}
 		$rest = isset( $x[2] ) ? $x[2] : '';
+		if ( 'POST' === $m && '/documents' === $rest ) {
+			return array( array( 'ws' => $note['ws'], 'action' => 'uploaded', 'type' => 'file', 'from_response' => 'media' ) );
+		}
 		$map  = array(
 			'GET'    => array( '' => 'opened' ),
 			'PUT'    => array( '' => 'changed' ),
@@ -191,6 +194,9 @@ function pronb_activity_plan( $request ) {
 	}
 	if ( 'POST' === $m && '/media' === $path ) {
 		return array( array( 'ws' => absint( $request->get_param( 'workspace_id' ) ), 'action' => 'uploaded', 'type' => 'file', 'from_response' => 'media' ) );
+	}
+	if ( 'DELETE' === $m && preg_match( '#^/documents/(\d+)$#', $path, $x ) && 'pronb_media' === get_post_type( (int) $x[1] ) ) {
+		return array( array( 'ws' => (int) get_post_meta( (int) $x[1], '_pronb_workspace_id', true ), 'action' => 'deleted_forever', 'type' => 'file', 'object' => (int) $x[1], 'title' => get_the_title( (int) $x[1] ) ) );
 	}
 	if ( preg_match( '#^/workspaces/(\d+)/users(?:/(\d+))?$#', $path, $x ) ) {
 		$ws = (int) $x[1];

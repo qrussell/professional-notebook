@@ -194,10 +194,10 @@ export const uiStyles = `
 .pn-org-list { list-style: none; margin: 0 !important; padding: 0 !important; }
 /* Theme guard: themes style every ul/ol/li in page content (Divi adds bullets and
    "padding: 0 0 23px 1em"). The app's own lists are bare, whatever the theme says. */
-:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-comment-list, .pn-pref-list, .pn-wiz-steps, .pn-pages-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu, .pn-trash-list) { list-style: none !important; }
+:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-doc-list, .pn-comment-list, .pn-pref-list, .pn-wiz-steps, .pn-pages-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu, .pn-trash-list) { list-style: none !important; }
 :is(.pn-board-cards, .pn-album-list, .pn-file-list, .pn-wiz-steps, .pn-pages-list, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav) { padding: 0 !important; }
-:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-comment-list, .pn-pref-list, .pn-wiz-steps, .pn-pages-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu, .pn-trash-list) > li { list-style: none !important; margin-left: 0 !important; padding-left: 0 !important; }
-:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-comment-list, .pn-pref-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu, .pn-trash-list) > li::before { content: none !important; }
+:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-doc-list, .pn-comment-list, .pn-pref-list, .pn-wiz-steps, .pn-pages-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu, .pn-trash-list) > li { list-style: none !important; margin-left: 0 !important; padding-left: 0 !important; }
+:is(.pn-org-list, .pn-board-cards, .pn-album-list, .pn-file-list, .pn-doc-list, .pn-comment-list, .pn-pref-list, .pn-search-results, .pn-tpl-grid, .pn-upcoming-list, .pn-folder-nav, .pn-portal-nav, .pn-mention-menu, .pn-trash-list) > li::before { content: none !important; }
 .pn-org-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; margin: 0 !important; }
 .pn-org-row:last-child { border-bottom: none; }
 .pn-link-tile { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 17px; }
@@ -447,6 +447,19 @@ td.is-number .pn-cell-input { text-align: right; min-width: 70px; }
 .pn-album-list, .pn-file-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .pn-album, .pn-file { display: flex; align-items: center; gap: 8px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px 8px; background: #fff; }
 .pn-album a, .pn-file-link { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: inherit; text-decoration: none; padding: 4px 2px; }
+.pn-todo-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: #475569; }
+.pn-todo-meta .is-late { color: #b91c1c; font-weight: 700; }
+.pn-todo-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.pn-todo-fields label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #475569; }
+.pn-todo-fields select, .pn-todo-fields input { max-width: 170px; padding: 4px 8px; border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; color: #334155; font-size: 14px; }
+.pn-doc { padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+.pn-doc:last-child { border-bottom: none; }
+.pn-doc .pn-file-list { margin-top: 8px !important; }
+.pn-doc-head { display: flex; align-items: center; gap: 10px; }
+.pn-doc-status { flex: none; padding: 3px 10px; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 13px; font-weight: 700; }
+.pn-doc-status.is-in { background: #dcfce7; color: #166534; }
+.pn-doc-send { margin-top: 8px; }
+.pn-doc-sent { margin: 8px 0 0 !important; color: #166534; font-size: 14px; font-weight: 600; }
 .pn-album-icon, .pn-file-icon { font-size: 24px; line-height: 1; flex: none; }
 .pn-lightbox .pn-lightbox-stage { position: relative; display: flex; align-items: center; justify-content: center; background: #0f172a; border-radius: 10px; min-height: 200px; }
 .pn-lightbox-stage img { max-width: 100%; max-height: 70vh; display: block; }

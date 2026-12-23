@@ -10,7 +10,8 @@ import { Sheet } from './ui';
 const OPTIONS = () => [
     { key: 'mentions', label: __('When someone mentions me', 'professional-notebook'), help: __('Someone types @ and your name in a comment.', 'professional-notebook') },
     { key: 'comments', label: __('Comments on my notes', 'professional-notebook'), help: __('New comments on notes you created or commented on.', 'professional-notebook') },
-    { key: 'reminders', label: __('Date reminders', 'professional-notebook'), help: __('An email on the day a date is marked as soon, from Dates blocks in your workspaces.', 'professional-notebook') },
+    { key: 'reminders', label: __('Date reminders', 'professional-notebook'), help: __('An email when a date in your workspaces is coming up, and the day before a to-do of yours is due.', 'professional-notebook') },
+    { key: 'documents', label: __('Documents people send me', 'professional-notebook'), help: __('When someone sends a file for a Requested Documents block in a workspace you own or manage.', 'professional-notebook') },
     { key: 'digest', label: __('Weekly summary', 'professional-notebook'), help: __('Once a week: notes that changed, new comments and the week\'s dates.', 'professional-notebook') },
 ];
 
