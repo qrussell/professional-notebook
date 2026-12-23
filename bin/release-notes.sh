@@ -2,7 +2,7 @@
 # Print the release notes for one version, e.g. bin/release-notes.sh 1.1.5
 #
 # Source: that version's "## x.y.z" section of CHANGELOG.md, with its "###"
-# subheadings promoted to "##". Falls back to the "= x.y.z =" entry in
+# subheadings promoted to "##" (1.0.0 does not match 1.0.0-beta.1). Falls back to the "= x.y.z =" entry in
 # readme.txt. GitLab CI, the GitHub release workflow and the release-notes
 # sync workflow all use this, so release pages on both sites match.
 set -euo pipefail
@@ -13,7 +13,7 @@ VRE="$(printf '%s' "$VERSION" | sed 's/\./\\./g')"
 NOTES=""
 if [ -f CHANGELOG.md ]; then
     NOTES="$(awk -v v="$VRE" '
-        $0 ~ "^## +" v "([^0-9.]|$)" { grab = 1; next }
+        $0 ~ "^## +" v "([^0-9.-]|$)" { grab = 1; next }
         grab && /^## / { exit }
         grab { sub(/^### /, "## "); print }
     ' CHANGELOG.md | sed '/./,$!d')"

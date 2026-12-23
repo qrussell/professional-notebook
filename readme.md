@@ -22,4 +22,4 @@ If Family Notebook runs on the same site, put each app on its own page.
 
 ## License
 
-GPLv2 or later. See [LICENSE](LICENSE).
+Copyright (c) 2026 Quentin. GPLv2 or later. See [LICENSE](LICENSE).
