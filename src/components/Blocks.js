@@ -1,6 +1,8 @@
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { useRef, useEffect, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
+import { daysUntil } from '../blocks/DatesBlock';
+import { shortDate, useMembers, memberName } from '../blocks/members';
 
 // Categories in the order they first appear in the list (the author's order); items with no
 // category come last. Used for display and the edit-mode suggestions (they were sorted A to Z,
@@ -52,9 +54,24 @@ const CategoryOrder = ({ list, onChange }) => {
 // -----------------------------
 // 1. CHECKLIST BLOCK
 // -----------------------------
-export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true }) => {
+/** Who a to-do is for and when it is due, under its text. */
+const TodoMeta = ({ item, members }) => {
+    const name = memberName(members, item.assignee);
+    const left = item.due ? daysUntil(item.due) : null;
+    if (!name && left === null) return null;
+    const late = left !== null && left < 0 && !item.completed;
+    return (
+        <span className="pn-todo-meta">
+            {name && <span>👤 {name}</span>}
+            {left !== null && <span className={late ? 'is-late' : ''}>📅 {late ? sprintf(__('Overdue, was due %s', 'professional-notebook'), shortDate(item.due)) : sprintf(__('Due %s', 'professional-notebook'), shortDate(item.due))}</span>}
+        </span>
+    );
+};
+
+export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true, workspaceId }) => {
     const [focusedCatId, setFocusedCatId] = useState(null);
     const items = block.items || [];
+    const members = useMembers(isEditMode || items.some(i => i.assignee) ? workspaceId : 0);
 
     const blockCategories = categoryOrder(items).filter(c => c !== '');
     const inputRefs = useRef([]);
@@ -186,6 +203,18 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true 
                                     </div>
                                 )}
                             </div>
+                            <div className="pn-todo-fields">
+                                <label>{__('Who', 'professional-notebook')}
+                                    <select value={item.assignee || 0} onChange={(e) => handleUpdateField(item.id, 'assignee', Number(e.target.value))}>
+                                        <option value={0}>{__('Anyone', 'professional-notebook')}</option>
+                                        {members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+                                        {!!item.assignee && members.length > 0 && !memberName(members, item.assignee) && <option value={item.assignee}>{__('Former member', 'professional-notebook')}</option>}
+                                    </select>
+                                </label>
+                                <label>{__('Due', 'professional-notebook')}
+                                    <input type="date" value={item.due || ''} onChange={(e) => handleUpdateField(item.id, 'due', e.target.value)} />
+                                </label>
+                            </div>
                         </div>
                     </div>
                 ))
@@ -202,8 +231,9 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true 
                         {groupedItems[cat].map(item => (
                             <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', opacity: item.completed ? 0.6 : 1 }}>
                                 <input type="checkbox" checked={item.completed} disabled={!canTick} aria-label={item.text || __('Empty item', 'professional-notebook')} onChange={() => handleToggleItem(item.id, item.completed)} style={{ transform: 'scale(1.2)', cursor: canTick ? 'pointer' : 'default', flexShrink: 0 }} />
-                                <span style={{ flex: 1, textAlign: 'left', fontSize: '16px', textDecoration: item.completed ? 'line-through' : 'none', color: '#334155' }}>
-                                    {item.text || __('Empty item', 'professional-notebook')}
+                                <span style={{ flex: 1, textAlign: 'left', fontSize: '16px', color: '#334155' }}>
+                                    <span style={{ textDecoration: item.completed ? 'line-through' : 'none' }}>{item.text || __('Empty item', 'professional-notebook')}</span>
+                                    <TodoMeta item={item} members={members} />
                                 </span>
                             </div>
                         ))}

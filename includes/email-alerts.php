@@ -30,6 +30,7 @@ function pronb_email_pref_defaults() {
 		'mentions'  => true,
 		'comments'  => true,
 		'reminders' => true,
+		'documents' => true,
 		'digest'    => false,
 	);
 }
@@ -65,7 +66,7 @@ function pronb_api_get_email_prefs() {
 	);
 }
 
-/** PUT /me/email-prefs { mentions, comments, reminders, digest } */
+/** PUT /me/email-prefs { mentions, comments, reminders, documents, digest } */
 function pronb_api_save_email_prefs( $request ) {
 	$params = $request->get_json_params();
 	$prefs  = pronb_get_email_prefs( get_current_user_id() );
@@ -253,6 +254,10 @@ function pronb_run_daily_emails( $today = '' ) {
 		foreach ( $users as $uid ) {
 			if ( $due && pronb_wants_email( $uid, 'reminders' ) && get_user_meta( $uid, 'pronb_reminders_sent', true ) !== $today ) {
 				foreach ( $due as $d ) {
+					// Something with a person's name on it reminds that person only.
+					if ( $d['assignee'] && $d['assignee'] !== $uid && in_array( $d['assignee'], $users, true ) ) {
+						continue;
+					}
 					$reminders[ $uid ][] = pronb_reminder_line( $d, $ws_name );
 				}
 			}

@@ -238,15 +238,24 @@ function pronb_api_upload_media( $request ) {
 	if ( ! $ws || ! pronb_user_can_edit_workspace( $ws ) ) {
 		return pronb_forbidden();
 	}
-	if ( ! pronb_media_enabled() ) {
-		return new WP_Error( 'pronb_media_off', __( 'Adding photos and files is turned off on this site.', 'professional-notebook' ), array( 'status' => 403 ) );
-	}
 	if ( $note && pronb_get_note_workspace_id( $note ) !== $ws ) {
 		$note = 0;
 	}
 	$files = $request->get_file_params();
-	$file  = isset( $files['file'] ) ? $files['file'] : null;
-	$thumb = 'photo' === $kind && isset( $files['thumb'] ) ? $files['thumb'] : null;
+	$id    = pronb_media_create( $ws, $note, isset( $files['file'] ) ? $files['file'] : null, 'photo' === $kind && isset( $files['thumb'] ) ? $files['thumb'] : null, $kind );
+	return is_wp_error( $id ) ? $id : rest_ensure_response( pronb_media_for_app( get_post( $id ) ) );
+}
+
+/**
+ * Check an upload against the site's switch and limits, store it privately and record it.
+ * The caller has checked that the current user may add files here.
+ *
+ * @return int|WP_Error Id of the new pronb_media post.
+ */
+function pronb_media_create( $ws, $note, $file, $thumb, $kind ) {
+	if ( ! pronb_media_enabled() ) {
+		return new WP_Error( 'pronb_media_off', __( 'Adding photos and files is turned off on this site.', 'professional-notebook' ), array( 'status' => 403 ) );
+	}
 	if ( ! $file ) {
 		return new WP_Error( 'pronb_no_file', __( 'No file was uploaded.', 'professional-notebook' ), array( 'status' => 400 ) );
 	}
@@ -323,7 +332,7 @@ function pronb_api_upload_media( $request ) {
 	update_post_meta( $id, '_pronb_size', $stored['size'] );
 	update_post_meta( $id, '_pronb_width', $width );
 	update_post_meta( $id, '_pronb_height', $height );
-	return rest_ensure_response( pronb_media_for_app( get_post( $id ) ) );
+	return (int) $id;
 }
 
 /** GET /media/usage?workspace_id= — storage used and the limits (any member). */
@@ -355,7 +364,7 @@ function pronb_serve_media() {
 	// phpcs:enable
 	$post = $id ? get_post( $id ) : null;
 	$ws   = $post && 'pronb_media' === $post->post_type ? (int) get_post_meta( $id, '_pronb_workspace_id', true ) : 0;
-	if ( ! $ws || ! is_user_logged_in() || ! pronb_is_user_authorized_for_workspace( $ws ) ) {
+	if ( ! $ws || ! is_user_logged_in() || ! pronb_is_user_authorized_for_workspace( $ws ) || ( pronb_is_document( $id ) && ! pronb_user_can_open_document( $id, $ws ) ) ) {
 		status_header( 404 );
 		nocache_headers();
 		exit;

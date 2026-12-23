@@ -78,6 +78,17 @@ export const uploadMedia = ({ file, thumb, workspaceId, noteId, kind }) => {
     return apiFetch({ path: '/professional-notebook/v1/media', method: 'POST', body });
 };
 
+/** Send one file for an item of a Requested Documents block. */
+export const sendDocument = ({ file, noteId, item }) => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        return Promise.reject(new Error(__('You are offline. Documents can be sent when you are back online.', 'professional-notebook')));
+    }
+    const body = new FormData();
+    body.append('item', item);
+    body.append('file', file, file.name);
+    return apiFetch({ path: `/professional-notebook/v1/notes/${noteId}/documents`, method: 'POST', body });
+};
+
 export const formatSize = (bytes) => {
     const n = Number(bytes) || 0;
     if (n < 1024) return `${n} B`;

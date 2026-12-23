@@ -4,35 +4,17 @@
  * People who can edit the note add, edit and move cards while viewing it.
  */
 import { __, sprintf } from '@wordpress/i18n';
-import { useState, useEffect } from '@wordpress/element';
-import apiFetch from '@wordpress/api-fetch';
+import { useState } from '@wordpress/element';
 import { Sheet, ActionMenu, useIsMobile } from '../components/ui';
 import { newId } from './lists';
 import { daysUntil } from './DatesBlock';
-
-const shortDate = (day) => {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day || '');
-    return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
-};
+import { shortDate, useMembers, memberName } from './members';
 
 export const defaultBoardColumns = () => [
     { id: newId('col'), name: __('To do', 'professional-notebook') },
     { id: newId('col'), name: __('Doing', 'professional-notebook') },
     { id: newId('col'), name: __('Done', 'professional-notebook') },
 ];
-
-// Workspace members, fetched once per workspace for the person picker.
-const memberCache = {};
-const useMembers = (workspaceId) => {
-    const [members, setMembers] = useState(memberCache[workspaceId] || []);
-    useEffect(() => {
-        if (!workspaceId || memberCache[workspaceId]) return;
-        apiFetch({ path: `/professional-notebook/v1/workspaces/${workspaceId}/card` })
-            .then((c) => { memberCache[workspaceId] = c.members || []; setMembers(memberCache[workspaceId]); })
-            .catch(() => {});
-    }, [workspaceId]);
-    return members;
-};
 
 const CardForm = ({ card, defaultCol, columns, members, onSave, onCancel, onDelete }) => {
     const [v, setV] = useState({ text: card ? card.text || '' : '', note: card ? card.note || '' : '', col: card ? card.col : defaultCol || (columns[0] && columns[0].id), assignee: card ? card.assignee || 0 : 0, due: card ? card.due || '' : '' });
@@ -84,7 +66,7 @@ const BoardBlock = ({ block, updateBlock, isEditMode, canEdit = true, workspaceI
 
     const save = (patch) => updateBlock(block.id, patch);
     const colOf = (card) => (columns.some(c => c.id === card.col) ? card.col : columns[0] && columns[0].id);
-    const nameOf = (id) => { const m = members.find(x => Number(x.id) === Number(id)); return m ? m.name : ''; };
+    const nameOf = (id) => memberName(members, id);
 
     const moveTo = (cardId, colId) => {
         // Moved cards go to the end of their new column.

@@ -23,8 +23,8 @@ function pronb_uninstall_site() {
 	 * turns the full cleanup below on. Without it only the scheduled jobs go.
 	 */
 	if ( '1' !== (string) get_option( 'pronb_delete_data', '0' ) ) {
-		foreach ( array( 'pronb_daily_emails', 'pronb_media_cleanup', 'pronb_send_comment_alerts', 'pronb_trash_purge' ) as $pronb_hook ) {
-			wp_clear_scheduled_hook( $pronb_hook );
+		foreach ( array( 'pronb_daily_emails', 'pronb_media_cleanup', 'pronb_send_comment_alerts', 'pronb_send_document_alerts', 'pronb_trash_purge' ) as $pronb_hook ) {
+			wp_unschedule_hook( $pronb_hook );
 		}
 		return;
 	}
@@ -106,7 +106,8 @@ function pronb_uninstall_site() {
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'pronb_ws_card_' ) . '%' ) );
 	wp_clear_scheduled_hook( 'pronb_daily_emails' );
 	wp_clear_scheduled_hook( 'pronb_media_cleanup' );
-	wp_clear_scheduled_hook( 'pronb_send_comment_alerts' );
+	wp_unschedule_hook( 'pronb_send_comment_alerts' );
+	wp_unschedule_hook( 'pronb_send_document_alerts' );
 	wp_clear_scheduled_hook( 'pronb_trash_purge' );
 
 	/**

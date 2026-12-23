@@ -133,21 +133,20 @@ function pronb_my_data( $user ) {
 	return $data;
 }
 
-/** Photos and files the person uploaded to their own workspaces: [ zip name => path ]. */
+/** Photos and files the person uploaded to their own workspaces, and documents they sent anywhere: [ zip name => path ]. */
 function pronb_my_files( $user ) {
 	global $wpdb;
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own tables.
 	$own   = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT m.workspace_id FROM {$wpdb->prefix}pronb_workspace_members m INNER JOIN {$wpdb->prefix}pronb_workspaces w ON w.id = m.workspace_id WHERE m.user_id = %d AND m.app_role = 'owner' AND w.kind = 'personal'", $user->ID ) ) );
 	$files = array();
-	if ( ! $own ) {
-		return $files;
-	}
 	$up    = wp_upload_dir( null, false );
 	$total = 0;
-	$posts = get_posts( array( 'post_type' => 'pronb_media', 'post_status' => 'any', 'author' => $user->ID, 'posts_per_page' => -1 ) );
+	$sent  = pronb_documents_sent_by( $user->ID );
+	$ids   = wp_list_pluck( $sent, 'ID' );
+	$posts = array_merge( $sent, get_posts( array( 'post_type' => 'pronb_media', 'post_status' => 'any', 'author' => $user->ID, 'posts_per_page' => -1, 'exclude' => $ids ) ) );
 	foreach ( $posts as $p ) {
 		$rel = (string) get_post_meta( $p->ID, '_pronb_file', true );
-		if ( ! in_array( (int) get_post_meta( $p->ID, '_pronb_workspace_id', true ), $own, true ) || '' === $rel || false !== strpos( $rel, '..' ) ) {
+		if ( ( ! in_array( $p->ID, $ids, true ) && ! in_array( (int) get_post_meta( $p->ID, '_pronb_workspace_id', true ), $own, true ) ) || '' === $rel || false !== strpos( $rel, '..' ) ) {
 			continue;
 		}
 		$path = trailingslashit( $up['basedir'] ) . $rel;
@@ -315,7 +314,7 @@ function pronb_render_delete_card() {
 		/* translators: %s: list of workspace names */
 		echo '<li>' . sprintf( esc_html__( 'Your workspaces that others use go to the next member: %s', 'professional-notebook' ), esc_html( implode( ', ', $sum['handed_over'] ) ) ) . '</li>';
 	}
-	echo '<li>' . esc_html__( 'You leave every workspace you were invited to. Notes you added there stay; your comments stay without your name.', 'professional-notebook' ) . '</li>';
+	echo '<li>' . esc_html__( 'You leave every workspace you were invited to. Notes you added and documents you sent there stay; your comments and documents stay without your name.', 'professional-notebook' ) . '</li>';
 	echo '<li>' . esc_html__( 'Your news-by-email choice and your activity in the notebook are deleted.', 'professional-notebook' ) . '</li></ul>';
 	echo '<p>' . esc_html__( 'Want a copy first? Use Download my data under Account in the notebook.', 'professional-notebook' ) . '</p>';
 	echo '<form action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" method="post">';
@@ -353,7 +352,8 @@ function pronb_delete_own_account( $user ) {
 	foreach ( apply_filters( 'wp_privacy_personal_data_erasers', array() ) as $key => $eraser ) {
 		// Memberships go with the account (includes/access.php), which also hands over or
 		// deletes the person's own workspaces: erasing them first would leave those ownerless.
-		if ( 0 === strpos( (string) $key, 'professional-notebook' ) && 'professional-notebook-memberships' !== $key && is_callable( $eraser['callback'] ) ) {
+		// Documents they sent stay with the business, without their name.
+		if ( 0 === strpos( (string) $key, 'professional-notebook' ) && ! in_array( $key, array( 'professional-notebook-memberships', 'professional-notebook-documents' ), true ) && is_callable( $eraser['callback'] ) ) {
 			call_user_func( $eraser['callback'], $user->user_email, 1 );
 		}
 	}
@@ -420,7 +420,7 @@ function pronb_privacy_policy_content() {
 	};
 	$html = '<h2>' . esc_html__( 'Client notebook', 'professional-notebook' ) . '</h2>'
 		. $p( __( 'When you use our client notebook, we store your name, email address and password (as a hash) in your account on this website, and the workspaces you belong to with your role in each.', 'professional-notebook' ) )
-		. $p( __( 'We store what you write and upload in the notebook: notes, checklists, comments, photos and files. Photos and files are kept in a private folder and shown only to the members of their workspace. Earlier versions of notes are kept for a while so changes can be undone, and deleted items stay in a trash for 30 days.', 'professional-notebook' ) )
+		. $p( __( 'We store what you write and upload in the notebook: notes, checklists, comments, photos and files. Photos and files are kept in a private folder and shown only to the members of their workspace. Documents you send when asked for them are shown only to you and to the people who run that workspace. Earlier versions of notes are kept for a while so changes can be undone, and deleted items stay in a trash for 30 days.', 'professional-notebook' ) )
 		. $p( __( 'In the workspaces we share with you, we keep an activity log of who opened, changed, deleted or invited what, and when you last opened the notebook. We use it to support you and to keep the notebook safe. Entries are deleted after the period set by the notebook owner (12 months unless changed).', 'professional-notebook' ) )
 		. $p( __( 'If you choose to get news by email, we keep that choice with the date and the wording you agreed to. You can change it at any time under Account in the notebook.', 'professional-notebook' ) )
 		. $p( __( 'Invitation, comment, reminder and summary emails are sent through this website\'s email service. The notebook sends nothing to other companies: it uses no analytics or tracking, and update checks by the website contact our license server without any of your data.', 'professional-notebook' ) )

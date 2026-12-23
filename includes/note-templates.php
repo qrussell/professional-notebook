@@ -45,6 +45,24 @@ function pronb_ntpl_checklist( $id, $items ) {
 	);
 }
 
+/** Requested documents block: what the client is asked to send. */
+function pronb_ntpl_documents( $id, $title, $items ) {
+	$out = array();
+	foreach ( $items as $i => $item ) {
+		$out[] = array(
+			'id'   => 'doc_' . $id . '_' . $i,
+			'name' => $item[0],
+			'note' => $item[1] ?? '',
+		);
+	}
+	return array(
+		'id'    => 'blk_' . $id,
+		'type'  => 'documents',
+		'title' => $title,
+		'items' => $out,
+	);
+}
+
 /** Links block with category hints and no links yet. */
 function pronb_ntpl_links( $id, $hints, $title = '' ) {
 	return array(
@@ -170,6 +188,13 @@ function pronb_note_template_packs() {
 					'icon'        => '✅',
 					'description' => __( 'The first steps with a new client, from paperwork to the first meeting.', 'professional-notebook' ),
 					'content'     => array( 'tabs' => array( pronb_ntpl_page( 'start', __( 'Getting started', 'professional-notebook' ), array( pronb_ntpl_checklist( 'start_list', array( array( __( 'Sign the agreement', 'professional-notebook' ), __( 'Paperwork', 'professional-notebook' ) ), array( __( 'Send ID and documents', 'professional-notebook' ), __( 'Paperwork', 'professional-notebook' ) ), array( __( 'Set up the client portal', 'professional-notebook' ), __( 'Accounts', 'professional-notebook' ) ), array( __( 'Book the first meeting', 'professional-notebook' ), __( 'Meetings', 'professional-notebook' ) ) ) ) ) ) ) ),
+				),
+				'documents-needed' => array(
+					'kind'        => 'note',
+					'title'       => __( 'Documents we need', 'professional-notebook' ),
+					'icon'        => '📥',
+					'description' => __( 'A list of what the client should send. They add each file privately and you get an email.', 'professional-notebook' ),
+					'content'     => array( 'tabs' => array( pronb_ntpl_page( 'documents', __( 'Documents', 'professional-notebook' ), array( pronb_ntpl_documents( 'client_docs', __( 'Please send us', 'professional-notebook' ), array( array( __( 'Photo ID', 'professional-notebook' ), __( 'Passport or driving licence, both sides', 'professional-notebook' ) ), array( __( 'Proof of address', 'professional-notebook' ), __( 'A bill or bank statement from the last 3 months', 'professional-notebook' ) ), array( __( 'Signed agreement', 'professional-notebook' ), '' ) ) ) ) ) ) ),
 				),
 				'key-dates' => array(
 					'kind'        => 'note',

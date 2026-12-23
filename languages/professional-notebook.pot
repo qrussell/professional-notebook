@@ -9,19 +9,19 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T08:26:41+00:00\n"
+"POT-Creation-Date: 2026-12-23T14:55:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: professional-notebook\n"
 
 #. Plugin Name of the plugin
 #: professional-notebook.php
-#: includes/email-alerts.php:109
+#: includes/email-alerts.php:110
 #: includes/site-health.php:52
 #: includes/site-health.php:89
-#: professional-notebook.php:1127
-#: professional-notebook.php:1186
-#: professional-notebook.php:1514
+#: professional-notebook.php:1128
+#: professional-notebook.php:1187
+#: professional-notebook.php:1515
 #: build/index.js:28
 #: build/index.js:29
 msgid "Professional Notebook"
@@ -142,36 +142,37 @@ msgstr ""
 msgid "restored the workspace"
 msgstr ""
 
-#: includes/activity.php:402
+#: includes/activity.php:408
 msgid "Deleted account"
 msgstr ""
 
-#: includes/activity.php:507
+#: includes/activity.php:513
 msgid "Choose how long to keep the activity log."
 msgstr ""
 
-#: includes/activity.php:564
-#: includes/activity.php:602
+#: includes/activity.php:570
+#: includes/activity.php:608
 msgid "Professional Notebook: activity log"
 msgstr ""
 
-#: includes/activity.php:586
+#: includes/activity.php:592
 msgid "Notebook activity"
 msgstr ""
 
-#: includes/activity.php:589
+#: includes/activity.php:595
 msgid "Time (UTC)"
 msgstr ""
 
-#: includes/activity.php:590
+#: includes/activity.php:596
 msgid "Did"
 msgstr ""
 
-#: includes/activity.php:591
+#: includes/activity.php:597
 msgid "Item"
 msgstr ""
 
-#: includes/activity.php:592
+#: includes/activity.php:598
+#: includes/documents.php:278
 #: includes/portal.php:732
 #: includes/portal.php:756
 #: build/portal.2d613a30.js:11
@@ -252,7 +253,7 @@ msgid "You do not have permission to do this."
 msgstr ""
 
 #: includes/app-page.php:134
-#: professional-notebook.php:1521
+#: professional-notebook.php:1522
 msgid "Notebook"
 msgstr ""
 
@@ -283,184 +284,191 @@ msgstr ""
 msgid "Website"
 msgstr ""
 
-#: includes/backup.php:373
-#: includes/media.php:308
+#: includes/backup.php:377
+#: includes/documents.php:277
+#: includes/media.php:317
 msgid "File"
 msgstr ""
 
-#: includes/blocks.php:737
-#: includes/blocks.php:738
+#: includes/blocks.php:750
+#: includes/blocks.php:751
 msgid "Client meeting"
 msgstr ""
 
-#: includes/blocks.php:739
+#: includes/blocks.php:752
 msgid "Notes by:"
 msgstr ""
 
-#: includes/blocks.php:740
-#: includes/note-templates.php:186
+#: includes/blocks.php:753
+#: includes/note-templates.php:211
 msgid "Who was there:"
 msgstr ""
 
-#: includes/blocks.php:741
+#: includes/blocks.php:754
 msgid "What we discussed:"
 msgstr ""
 
-#: includes/blocks.php:742
-#: includes/note-templates.php:186
+#: includes/blocks.php:755
+#: includes/note-templates.php:211
 msgid "Decisions:"
 msgstr ""
 
-#: includes/blocks.php:743
-#: includes/blocks.php:762
-#: includes/blocks.php:763
+#: includes/blocks.php:756
+#: includes/blocks.php:775
+#: includes/blocks.php:776
 msgid "Next steps"
 msgstr ""
 
-#: includes/blocks.php:746
-#: includes/blocks.php:747
+#: includes/blocks.php:759
+#: includes/blocks.php:760
 msgid "Phone call"
 msgstr ""
 
-#: includes/blocks.php:748
+#: includes/blocks.php:761
 msgid "Time:"
 msgstr ""
 
-#: includes/blocks.php:749
+#: includes/blocks.php:762
 msgid "With:"
 msgstr ""
 
-#: includes/blocks.php:750
+#: includes/blocks.php:763
 msgid "About:"
 msgstr ""
 
-#: includes/blocks.php:751
+#: includes/blocks.php:764
 msgid "Follow up"
 msgstr ""
 
-#: includes/blocks.php:754
-#: includes/blocks.php:755
+#: includes/blocks.php:767
+#: includes/blocks.php:768
 msgid "Visit notes"
 msgstr ""
 
-#: includes/blocks.php:756
+#: includes/blocks.php:769
 msgid "Where:"
 msgstr ""
 
-#: includes/blocks.php:757
+#: includes/blocks.php:770
 msgid "What we liked:"
 msgstr ""
 
-#: includes/blocks.php:758
+#: includes/blocks.php:771
 msgid "Concerns:"
 msgstr ""
 
-#: includes/blocks.php:759
+#: includes/blocks.php:772
 msgid "Questions to ask:"
 msgstr ""
 
-#: includes/blocks.php:764
+#: includes/blocks.php:777
 msgid "For"
 msgstr ""
 
-#: includes/blocks.php:765
+#: includes/blocks.php:778
 msgid "Step one"
 msgstr ""
 
-#: includes/blocks.php:765
+#: includes/blocks.php:778
 msgid "Step two"
 msgstr ""
 
-#: includes/blocks.php:766
+#: includes/blocks.php:779
 msgid "Deadline:"
 msgstr ""
 
-#: includes/blocks.php:836
-#: build/note-editor.77f81736.js:1
+#: includes/blocks.php:849
+#: build/note-editor.1cf5be4a.js:1
 msgid "Checklist"
 msgstr ""
 
-#: includes/blocks.php:836
-#: includes/blocks.php:837
-#: includes/blocks.php:838
-#: includes/blocks.php:839
-#: includes/blocks.php:840
-#: includes/blocks.php:841
-#: build/note-editor.77f81736.js:1
+#: includes/blocks.php:849
+#: includes/blocks.php:850
+#: includes/blocks.php:851
+#: includes/blocks.php:852
+#: includes/blocks.php:853
+#: includes/blocks.php:854
+#: build/note-editor.1cf5be4a.js:1
 msgid "Lists"
 msgstr ""
 
-#: includes/blocks.php:837
-#: build/note-editor.77f81736.js:1
+#: includes/blocks.php:850
+#: build/note-editor.1cf5be4a.js:1
 msgid "Chore Chart"
 msgstr ""
 
-#: includes/blocks.php:838
+#: includes/blocks.php:851
 #: build/block-meal-plan.294dc650.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Recipe"
 msgstr ""
 
-#: includes/blocks.php:839
+#: includes/blocks.php:852
 #: build/block-table.14895ce2.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Table"
 msgstr ""
 
-#: includes/blocks.php:840
-#: build/block-board.abea3a83.js:1
-#: build/note-editor.77f81736.js:1
+#: includes/blocks.php:853
+#: build/block-board.2ba14b9f.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Board"
 msgstr ""
 
-#: includes/blocks.php:841
+#: includes/blocks.php:854
 #: build/block-meal-plan.294dc650.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Meal Plan"
 msgstr ""
 
-#: includes/blocks.php:842
-#: includes/note-templates.php:338
-#: build/note-editor.77f81736.js:1
+#: includes/blocks.php:855
+#: includes/note-templates.php:363
+#: build/note-editor.1cf5be4a.js:1
 msgid "Links"
 msgstr ""
 
-#: includes/blocks.php:842
-#: includes/blocks.php:843
-#: includes/blocks.php:844
-#: build/note-editor.77f81736.js:1
+#: includes/blocks.php:855
+#: includes/blocks.php:856
+#: includes/blocks.php:857
+#: build/note-editor.1cf5be4a.js:1
 msgid "Organize"
 msgstr ""
 
-#: includes/blocks.php:843
-#: includes/note-templates.php:165
-#: includes/note-templates.php:336
-#: build/note-editor.77f81736.js:1
+#: includes/blocks.php:856
+#: includes/note-templates.php:183
+#: includes/note-templates.php:361
+#: build/note-editor.1cf5be4a.js:1
 msgid "Contacts"
 msgstr ""
 
-#: includes/blocks.php:844
+#: includes/blocks.php:857
 #: build/index.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Dates"
 msgstr ""
 
-#: includes/blocks.php:845
-#: includes/note-templates.php:133
-#: build/note-editor.77f81736.js:1
+#: includes/blocks.php:858
+#: includes/note-templates.php:151
+#: build/note-editor.1cf5be4a.js:1
 msgid "Photos"
 msgstr ""
 
-#: includes/blocks.php:845
-#: includes/blocks.php:846
-#: professional-notebook.php:1272
-#: build/note-editor.77f81736.js:1
+#: includes/blocks.php:858
+#: includes/blocks.php:859
+#: includes/blocks.php:860
+#: professional-notebook.php:1273
+#: build/note-editor.1cf5be4a.js:1
 msgid "Photos and Files"
 msgstr ""
 
-#: includes/blocks.php:846
-#: build/note-editor.77f81736.js:1
+#: includes/blocks.php:859
+#: build/note-editor.1cf5be4a.js:1
 msgid "Files"
+msgstr ""
+
+#: includes/blocks.php:860
+#: build/note-editor.1cf5be4a.js:1
+msgid "Requested Documents"
 msgstr ""
 
 #: includes/class-pronb-license-client.php:250
@@ -611,7 +619,7 @@ msgid "Check now"
 msgstr ""
 
 #: includes/class-pronb-license-client.php:1125
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #: build/block-meal-plan.294dc650.js:1
 #: build/block-table.14895ce2.js:1
 #: build/bookmark-import.9831c295.js:1
@@ -621,7 +629,7 @@ msgstr ""
 #: build/index.js:22
 #: build/index.js:24
 #: build/index.js:26
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #: build/portal.2d613a30.js:3
 #: build/portal.2d613a30.js:5
 #: build/portal.2d613a30.js:6
@@ -735,7 +743,9 @@ msgid "License deactivated on this site. You can now activate it on another site
 msgstr ""
 
 #: includes/comments.php:98
+#: includes/documents.php:98
 #: includes/privacy.php:403
+#: build/note-editor.1cf5be4a.js:1
 msgid "Former member"
 msgstr ""
 
@@ -749,7 +759,7 @@ msgid "Write something first."
 msgstr ""
 
 #: includes/comments.php:201
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Could not save the comment."
 msgstr ""
 
@@ -772,56 +782,100 @@ msgstr ""
 msgid "Please keep the wording under 500 characters."
 msgstr ""
 
+#: includes/documents.php:131
+msgid "This document is no longer on the list. Reload the page."
+msgstr ""
+
+#. translators: %d: number of files
+#: includes/documents.php:142
+#, php-format
+msgid "You can send up to %d files for one document. Remove one first."
+msgstr ""
+
+#: includes/documents.php:169
+msgid "Deleted"
+msgstr ""
+
+#: includes/documents.php:228
+#: includes/documents.php:276
+#: build/note-editor.1cf5be4a.js:1
+msgid "Document"
+msgstr ""
+
+#: includes/documents.php:234
+#: includes/email-alerts.php:188
+msgid "Someone"
+msgstr ""
+
+#. translators: 1: person's name, 2: number of documents, 3: workspace name
+#: includes/documents.php:236
+#, php-format
+msgid "%1$s sent %2$d document in \"%3$s\""
+msgid_plural "%1$s sent %2$d documents in \"%3$s\""
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/documents.php:238
+#: includes/email-alerts.php:199
+msgid "Open the note"
+msgstr ""
+
+#: includes/documents.php:260
+#: includes/documents.php:294
+msgid "Professional Notebook: documents sent"
+msgstr ""
+
+#: includes/documents.php:273
+msgid "Documents sent"
+msgstr ""
+
+#: includes/documents.php:279
+#: includes/portal.php:735
+msgid "Sent"
+msgstr ""
+
 #. translators: %s: app name
-#: includes/email-alerts.php:114
+#: includes/email-alerts.php:115
 #, php-format
 msgid "You get this email because of your alert settings in %s. To change them, open the app and choose Email Alerts in the workspace menu."
 msgstr ""
 
-#: includes/email-alerts.php:187
-msgid "Someone"
-msgstr ""
-
 #. translators: 1: person's name, 2: note title
-#: includes/email-alerts.php:193
+#: includes/email-alerts.php:194
 #, php-format
 msgid "%1$s mentioned you in \"%2$s\""
 msgstr ""
 
 #. translators: 1: person's name, 2: note title
-#: includes/email-alerts.php:196
+#: includes/email-alerts.php:197
 #, php-format
 msgid "%1$s commented on \"%2$s\""
 msgstr ""
 
-#: includes/email-alerts.php:198
-msgid "Open the note"
-msgstr ""
-
 #. translators: %d: number of dates
-#: includes/email-alerts.php:270
+#: includes/email-alerts.php:275
 #, php-format
 msgid "%d date coming up"
 msgid_plural "%d dates coming up"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/email-alerts.php:273
 #: includes/email-alerts.php:278
+#: includes/email-alerts.php:283
 msgid "Open the app"
 msgstr ""
 
-#: includes/email-alerts.php:278
+#: includes/email-alerts.php:283
 msgid "Your week in the notebook"
 msgstr ""
 
-#: includes/email-alerts.php:287
+#: includes/email-alerts.php:292
 #: build/index.js:1
 msgid "today"
 msgstr ""
 
 #. translators: %d: number of days
-#: includes/email-alerts.php:290
+#: includes/email-alerts.php:295
 #: build/index.js:1
 #, php-format,js-format
 msgid "in %d day"
@@ -829,19 +883,19 @@ msgid_plural "in %d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/email-alerts.php:349
+#: includes/email-alerts.php:354
 msgid "Updated this week"
 msgstr ""
 
 #. translators: %d: number of comments
-#: includes/email-alerts.php:356
+#: includes/email-alerts.php:361
 #, php-format
 msgid "%d new comment"
 msgid_plural "%d new comments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/email-alerts.php:360
+#: includes/email-alerts.php:365
 msgid "Coming up this week"
 msgstr ""
 
@@ -955,8 +1009,8 @@ msgstr ""
 #: includes/invites.php:209
 #: includes/portal.php:416
 #: includes/staff-tools.php:184
-#: includes/template-packs.php:132
-#: professional-notebook.php:1030
+#: includes/template-packs.php:145
+#: professional-notebook.php:1031
 msgid "Workspace not found."
 msgstr ""
 
@@ -964,7 +1018,7 @@ msgstr ""
 #. translators: %s: person's name
 #: includes/invites.php:280
 #: includes/owner-handoff.php:165
-#: includes/privacy.php:231
+#: includes/privacy.php:230
 #, php-format
 msgid "Hi %s,"
 msgstr ""
@@ -1032,8 +1086,8 @@ msgstr ""
 
 #: includes/invites.php:480
 #: includes/portal.php:550
-#: professional-notebook.php:1022
-#: professional-notebook.php:1066
+#: professional-notebook.php:1023
+#: professional-notebook.php:1067
 msgid "Invalid role"
 msgstr ""
 
@@ -1042,7 +1096,7 @@ msgid "You can only invite people to shared workspaces you manage."
 msgstr ""
 
 #: includes/invites.php:488
-#: professional-notebook.php:1045
+#: professional-notebook.php:1046
 msgid "You have sent a lot of invitations. Please try again in an hour."
 msgstr ""
 
@@ -1107,7 +1161,7 @@ msgid "Email or Username"
 msgstr ""
 
 #: includes/invites.php:686
-#: professional-notebook.php:1821
+#: professional-notebook.php:1822
 msgid "Password"
 msgstr ""
 
@@ -1123,9 +1177,9 @@ msgstr ""
 #: includes/owner-handoff.php:236
 #: includes/owner-handoff.php:342
 #: includes/sign-in.php:97
-#: professional-notebook.php:1817
+#: professional-notebook.php:1818
 #: build/index.js:9
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #: build/portal.2d613a30.js:11
 msgid "Email"
 msgstr ""
@@ -1210,935 +1264,968 @@ msgid "Notebook files"
 msgstr ""
 
 #: includes/media.php:170
-#: includes/media.php:251
+#: includes/media.php:260
 msgid "No file was uploaded."
 msgstr ""
 
-#: includes/media.php:242
+#: includes/media.php:257
 msgid "Adding photos and files is turned off on this site."
 msgstr ""
 
 #. translators: %s: size such as "15 MB"
-#: includes/media.php:257
-#: includes/media.php:262
+#: includes/media.php:266
+#: includes/media.php:271
 #, php-format
 msgid "That file is too big. The limit is %s."
 msgstr ""
 
 #. translators: %s: size such as "500 MB"
-#: includes/media.php:267
+#: includes/media.php:276
 #, php-format
 msgid "This workspace has used its %s of storage. Remove some photos or files first; removed ones free their space within 30 days."
 msgstr ""
 
-#: includes/media.php:284
+#: includes/media.php:293
 msgid "That picture could not be read."
 msgstr ""
 
-#: includes/media.php:503
-#: includes/media.php:514
+#: includes/media.php:512
+#: includes/media.php:523
 msgid "Professional Notebook files are private"
 msgstr ""
 
-#: includes/media.php:517
+#: includes/media.php:526
 #: includes/site-health.php:114
 msgid "Security"
 msgstr ""
 
-#: includes/media.php:520
+#: includes/media.php:529
 msgid "Photos and files in notebooks are served only to members of their workspace. On Apache, the folder they are stored in also refuses direct requests."
 msgstr ""
 
-#: includes/media.php:525
+#: includes/media.php:534
 msgid "Block direct access to Professional Notebook files"
 msgstr ""
 
-#: includes/media.php:526
+#: includes/media.php:535
 msgid "Notebook photos and files have random names and are served to members only, but this server (for example Nginx) ignores the .htaccess file that blocks direct requests to their folder. Add this rule to the server configuration:"
 msgstr ""
 
-#: includes/note-templates.php:133
+#: includes/note-templates.php:151
 msgid "Family"
 msgstr ""
 
-#: includes/note-templates.php:133
-#: includes/note-templates.php:155
+#: includes/note-templates.php:151
+#: includes/note-templates.php:173
 msgid "Calendars"
 msgstr ""
 
-#: includes/note-templates.php:133
-#: includes/note-templates.php:368
+#: includes/note-templates.php:151
+#: includes/note-templates.php:393
 msgid "Health"
 msgstr ""
 
-#: includes/note-templates.php:134
-#: includes/note-templates.php:325
+#: includes/note-templates.php:152
+#: includes/note-templates.php:350
 msgid "School"
 msgstr ""
 
-#: includes/note-templates.php:134
-#: includes/note-templates.php:338
+#: includes/note-templates.php:152
+#: includes/note-templates.php:363
 msgid "Portals"
 msgstr ""
 
-#: includes/note-templates.php:134
+#: includes/note-templates.php:152
 msgid "Teachers"
 msgstr ""
 
-#: includes/note-templates.php:134
-#: includes/note-templates.php:338
+#: includes/note-templates.php:152
+#: includes/note-templates.php:363
 msgid "Activities"
 msgstr ""
 
-#: includes/note-templates.php:135
+#: includes/note-templates.php:153
 msgid "Money"
 msgstr ""
 
-#: includes/note-templates.php:135
+#: includes/note-templates.php:153
 msgid "Banking"
 msgstr ""
 
-#: includes/note-templates.php:135
+#: includes/note-templates.php:153
 msgid "Bills"
 msgstr ""
 
-#: includes/note-templates.php:135
+#: includes/note-templates.php:153
 msgid "Insurance"
 msgstr ""
 
-#: includes/note-templates.php:136
+#: includes/note-templates.php:154
 #: build/index.js:21
 #: build/portal.2d613a30.js:1
 msgid "Home"
 msgstr ""
 
-#: includes/note-templates.php:136
-#: includes/note-templates.php:244
+#: includes/note-templates.php:154
+#: includes/note-templates.php:269
 msgid "Utilities"
 msgstr ""
 
-#: includes/note-templates.php:136
-#: includes/note-templates.php:280
+#: includes/note-templates.php:154
+#: includes/note-templates.php:305
 msgid "Repairs"
 msgstr ""
 
-#: includes/note-templates.php:136
+#: includes/note-templates.php:154
 msgid "Manuals"
 msgstr ""
 
-#: includes/note-templates.php:137
-#: includes/note-templates.php:481
+#: includes/note-templates.php:155
+#: includes/note-templates.php:506
 msgid "Shopping"
 msgstr ""
 
-#: includes/note-templates.php:137
+#: includes/note-templates.php:155
 msgid "Groceries"
 msgstr ""
 
-#: includes/note-templates.php:137
+#: includes/note-templates.php:155
 msgid "Wish lists"
 msgstr ""
 
-#: includes/note-templates.php:137
+#: includes/note-templates.php:155
 msgid "Gift ideas"
 msgstr ""
 
-#: includes/note-templates.php:142
+#: includes/note-templates.php:160
 #: includes/portal.php:366
 #: build/portal.2d613a30.js:1
 msgid "Clients"
 msgstr ""
 
-#: includes/note-templates.php:144
+#: includes/note-templates.php:162
 msgid "Ready-made notes for working with clients: their bookmarks, your team, onboarding and meetings."
 msgstr ""
 
-#: includes/note-templates.php:148
+#: includes/note-templates.php:166
 msgid "Client bookmarks"
 msgstr ""
 
-#: includes/note-templates.php:150
+#: includes/note-templates.php:168
 msgid "The links a client needs, with pages for their account, resources, booking and support."
 msgstr ""
 
-#: includes/note-templates.php:153
+#: includes/note-templates.php:171
 msgid "Your account"
 msgstr ""
 
-#: includes/note-templates.php:153
+#: includes/note-templates.php:171
 #: build/index.js:28
 #: build/portal.2d613a30.js:11
 msgid "Portal"
 msgstr ""
 
-#: includes/note-templates.php:153
+#: includes/note-templates.php:171
 msgid "Billing"
 msgstr ""
 
-#: includes/note-templates.php:153
-#: includes/note-templates.php:426
+#: includes/note-templates.php:171
+#: includes/note-templates.php:197
+#: includes/note-templates.php:451
 msgid "Documents"
 msgstr ""
 
-#: includes/note-templates.php:154
+#: includes/note-templates.php:172
 msgid "Resources"
 msgstr ""
 
-#: includes/note-templates.php:154
+#: includes/note-templates.php:172
 msgid "Guides"
 msgstr ""
 
-#: includes/note-templates.php:154
+#: includes/note-templates.php:172
 msgid "Forms"
 msgstr ""
 
-#: includes/note-templates.php:154
+#: includes/note-templates.php:172
 msgid "FAQs"
 msgstr ""
 
-#: includes/note-templates.php:155
+#: includes/note-templates.php:173
 msgid "Booking"
 msgstr ""
 
-#: includes/note-templates.php:155
+#: includes/note-templates.php:173
 msgid "Appointments"
 msgstr ""
 
-#: includes/note-templates.php:155
+#: includes/note-templates.php:173
 msgid "Video calls"
 msgstr ""
 
-#: includes/note-templates.php:156
+#: includes/note-templates.php:174
 msgid "Support"
 msgstr ""
 
-#: includes/note-templates.php:156
+#: includes/note-templates.php:174
 msgid "Help desk"
 msgstr ""
 
-#: includes/note-templates.php:156
+#: includes/note-templates.php:174
 #: includes/portal.php:734
 msgid "Status"
 msgstr ""
 
-#: includes/note-templates.php:156
+#: includes/note-templates.php:174
 msgid "Contact"
 msgstr ""
 
-#: includes/note-templates.php:162
-#: includes/note-templates.php:165
+#: includes/note-templates.php:180
+#: includes/note-templates.php:183
 msgid "Your team"
 msgstr ""
 
-#: includes/note-templates.php:164
+#: includes/note-templates.php:182
 msgid "Who the client works with and how to reach them."
 msgstr ""
 
-#: includes/note-templates.php:165
+#: includes/note-templates.php:183
 msgid "Office hours:"
 msgstr ""
 
-#: includes/note-templates.php:169
+#: includes/note-templates.php:187
 msgid "Onboarding checklist"
 msgstr ""
 
-#: includes/note-templates.php:171
+#: includes/note-templates.php:189
 msgid "The first steps with a new client, from paperwork to the first meeting."
 msgstr ""
 
-#: includes/note-templates.php:172
+#: includes/note-templates.php:190
 msgid "Getting started"
 msgstr ""
 
-#: includes/note-templates.php:172
+#: includes/note-templates.php:190
 msgid "Sign the agreement"
 msgstr ""
 
-#: includes/note-templates.php:172
+#: includes/note-templates.php:190
 msgid "Paperwork"
 msgstr ""
 
-#: includes/note-templates.php:172
+#: includes/note-templates.php:190
 msgid "Send ID and documents"
 msgstr ""
 
-#: includes/note-templates.php:172
+#: includes/note-templates.php:190
 msgid "Set up the client portal"
 msgstr ""
 
-#: includes/note-templates.php:172
-#: includes/note-templates.php:247
+#: includes/note-templates.php:190
+#: includes/note-templates.php:272
 msgid "Accounts"
 msgstr ""
 
-#: includes/note-templates.php:172
+#: includes/note-templates.php:190
 msgid "Book the first meeting"
 msgstr ""
 
-#: includes/note-templates.php:172
+#: includes/note-templates.php:190
 msgid "Meetings"
 msgstr ""
 
-#: includes/note-templates.php:176
-#: includes/note-templates.php:179
-msgid "Key dates"
+#: includes/note-templates.php:194
+msgid "Documents we need"
 msgstr ""
 
-#: includes/note-templates.php:178
-msgid "Deadlines, appointments and renewals for a client, shown in Upcoming before they come round."
-msgstr ""
-
-#: includes/note-templates.php:179
-msgid "Deadlines and appointments"
-msgstr ""
-
-#: includes/note-templates.php:183
-msgid "Meeting notes page"
-msgstr ""
-
-#: includes/note-templates.php:185
-msgid "A page for one meeting: who came, what was decided and the next steps."
-msgstr ""
-
-#: includes/note-templates.php:186
-msgid "Meeting"
-msgstr ""
-
-#: includes/note-templates.php:186
-msgid "Date:"
-msgstr ""
-
-#: includes/note-templates.php:186
-msgid "Next step"
-msgstr ""
-
-#: includes/note-templates.php:191
-msgid "Household"
-msgstr ""
-
-#: includes/note-templates.php:193
-msgid "Bookmarks, emergency info, Wi-Fi and utilities, home upkeep and chores."
+#: includes/note-templates.php:196
+msgid "A list of what the client should send. They add each file privately and you get an email."
 msgstr ""
 
 #: includes/note-templates.php:197
-msgid "Bookmarks"
+msgid "Please send us"
 msgstr ""
 
-#: includes/note-templates.php:199
-msgid "One place for the family's links, with pages for Family, School, Money, Home and Shopping."
+#: includes/note-templates.php:197
+msgid "Photo ID"
+msgstr ""
+
+#: includes/note-templates.php:197
+msgid "Passport or driving licence, both sides"
+msgstr ""
+
+#: includes/note-templates.php:197
+msgid "Proof of address"
+msgstr ""
+
+#: includes/note-templates.php:197
+msgid "A bill or bank statement from the last 3 months"
+msgstr ""
+
+#: includes/note-templates.php:197
+msgid "Signed agreement"
+msgstr ""
+
+#: includes/note-templates.php:201
+#: includes/note-templates.php:204
+msgid "Key dates"
+msgstr ""
+
+#: includes/note-templates.php:203
+msgid "Deadlines, appointments and renewals for a client, shown in Upcoming before they come round."
 msgstr ""
 
 #: includes/note-templates.php:204
-msgid "Emergency info"
+msgid "Deadlines and appointments"
 msgstr ""
 
-#: includes/note-templates.php:206
-msgid "Who to call, medical details and where the shut-off valves are, for sitters and guests."
+#: includes/note-templates.php:208
+msgid "Meeting notes page"
+msgstr ""
+
+#: includes/note-templates.php:210
+msgid "A page for one meeting: who came, what was decided and the next steps."
 msgstr ""
 
 #: includes/note-templates.php:211
-msgid "Who to call"
+msgid "Meeting"
 msgstr ""
 
-#: includes/note-templates.php:213
-msgid "In an emergency, call your local emergency number first."
+#: includes/note-templates.php:211
+msgid "Date:"
 msgstr ""
 
-#: includes/note-templates.php:213
-msgid "Our address:"
+#: includes/note-templates.php:211
+msgid "Next step"
 msgstr ""
 
-#: includes/note-templates.php:213
-msgid "Nearest hospital:"
+#: includes/note-templates.php:216
+msgid "Household"
 msgstr ""
 
-#: includes/note-templates.php:214
-msgid "Emergency contacts"
+#: includes/note-templates.php:218
+msgid "Bookmarks, emergency info, Wi-Fi and utilities, home upkeep and chores."
 msgstr ""
 
-#: includes/note-templates.php:219
-msgid "Medical"
-msgstr ""
-
-#: includes/note-templates.php:220
-msgid "For each person"
-msgstr ""
-
-#: includes/note-templates.php:220
-msgid "Name:"
-msgstr ""
-
-#: includes/note-templates.php:220
-#: includes/note-templates.php:380
-#: includes/note-templates.php:390
-msgid "Allergies:"
-msgstr ""
-
-#: includes/note-templates.php:220
-msgid "Medicines:"
-msgstr ""
-
-#: includes/note-templates.php:220
-msgid "Doctor:"
+#: includes/note-templates.php:222
+msgid "Bookmarks"
 msgstr ""
 
 #: includes/note-templates.php:224
-msgid "House"
+msgid "One place for the family's links, with pages for Family, School, Money, Home and Shopping."
 msgstr ""
 
-#: includes/note-templates.php:225
-msgid "Water shut-off:"
+#: includes/note-templates.php:229
+msgid "Emergency info"
 msgstr ""
 
-#: includes/note-templates.php:225
-msgid "Breaker panel:"
+#: includes/note-templates.php:231
+msgid "Who to call, medical details and where the shut-off valves are, for sitters and guests."
 msgstr ""
 
-#: includes/note-templates.php:225
-msgid "Gas valve:"
+#: includes/note-templates.php:236
+msgid "Who to call"
 msgstr ""
 
-#: includes/note-templates.php:225
-msgid "Spare key:"
+#: includes/note-templates.php:238
+msgid "In an emergency, call your local emergency number first."
 msgstr ""
 
-#: includes/note-templates.php:225
-msgid "First aid kit:"
+#: includes/note-templates.php:238
+msgid "Our address:"
 msgstr ""
 
-#: includes/note-templates.php:225
-msgid "Fire extinguisher:"
-msgstr ""
-
-#: includes/note-templates.php:232
-msgid "Wi-Fi and utilities"
-msgstr ""
-
-#: includes/note-templates.php:234
-msgid "Network names and passwords, plus who provides power, water, internet and the rest."
+#: includes/note-templates.php:238
+msgid "Nearest hospital:"
 msgstr ""
 
 #: includes/note-templates.php:239
+msgid "Emergency contacts"
+msgstr ""
+
+#: includes/note-templates.php:244
+msgid "Medical"
+msgstr ""
+
+#: includes/note-templates.php:245
+msgid "For each person"
+msgstr ""
+
+#: includes/note-templates.php:245
+msgid "Name:"
+msgstr ""
+
+#: includes/note-templates.php:245
+#: includes/note-templates.php:405
+#: includes/note-templates.php:415
+msgid "Allergies:"
+msgstr ""
+
+#: includes/note-templates.php:245
+msgid "Medicines:"
+msgstr ""
+
+#: includes/note-templates.php:245
+msgid "Doctor:"
+msgstr ""
+
+#: includes/note-templates.php:249
+msgid "House"
+msgstr ""
+
+#: includes/note-templates.php:250
+msgid "Water shut-off:"
+msgstr ""
+
+#: includes/note-templates.php:250
+msgid "Breaker panel:"
+msgstr ""
+
+#: includes/note-templates.php:250
+msgid "Gas valve:"
+msgstr ""
+
+#: includes/note-templates.php:250
+msgid "Spare key:"
+msgstr ""
+
+#: includes/note-templates.php:250
+msgid "First aid kit:"
+msgstr ""
+
+#: includes/note-templates.php:250
+msgid "Fire extinguisher:"
+msgstr ""
+
+#: includes/note-templates.php:257
+msgid "Wi-Fi and utilities"
+msgstr ""
+
+#: includes/note-templates.php:259
+msgid "Network names and passwords, plus who provides power, water, internet and the rest."
+msgstr ""
+
+#: includes/note-templates.php:264
 msgid "Wi-Fi"
 msgstr ""
 
-#: includes/note-templates.php:240
+#: includes/note-templates.php:265
 msgid "Home network"
 msgstr ""
 
-#: includes/note-templates.php:240
+#: includes/note-templates.php:265
 msgid "Network:"
 msgstr ""
 
-#: includes/note-templates.php:240
+#: includes/note-templates.php:265
 msgid "Password:"
 msgstr ""
 
-#: includes/note-templates.php:240
+#: includes/note-templates.php:265
 msgid "Guest network"
 msgstr ""
 
-#: includes/note-templates.php:240
+#: includes/note-templates.php:265
 msgid "The router is in:"
 msgstr ""
 
-#: includes/note-templates.php:246
+#: includes/note-templates.php:271
 msgid "Providers"
 msgstr ""
 
-#: includes/note-templates.php:247
+#: includes/note-templates.php:272
 msgid "Power"
 msgstr ""
 
-#: includes/note-templates.php:247
+#: includes/note-templates.php:272
 msgid "Water"
 msgstr ""
 
-#: includes/note-templates.php:247
+#: includes/note-templates.php:272
 msgid "Internet"
 msgstr ""
 
-#: includes/note-templates.php:247
-#: build/note-editor.77f81736.js:1
+#: includes/note-templates.php:272
+#: build/note-editor.1cf5be4a.js:1
 #: build/portal.2d613a30.js:11
 msgid "Phone"
 msgstr ""
 
-#: includes/note-templates.php:255
+#: includes/note-templates.php:280
 msgid "Home maintenance"
 msgstr ""
 
-#: includes/note-templates.php:257
+#: includes/note-templates.php:282
 msgid "A checklist of regular jobs around the house and a log of repairs."
 msgstr ""
 
-#: includes/note-templates.php:262
+#: includes/note-templates.php:287
 msgid "Regular jobs"
 msgstr ""
 
-#: includes/note-templates.php:267
+#: includes/note-templates.php:292
 msgid "Test smoke and CO alarms"
 msgstr ""
 
-#: includes/note-templates.php:267
-#: includes/note-templates.php:268
+#: includes/note-templates.php:292
+#: includes/note-templates.php:293
 msgid "Monthly"
 msgstr ""
 
-#: includes/note-templates.php:268
+#: includes/note-templates.php:293
 msgid "Clean the dishwasher filter"
 msgstr ""
 
-#: includes/note-templates.php:269
+#: includes/note-templates.php:294
 msgid "Replace the furnace or AC filter"
 msgstr ""
 
-#: includes/note-templates.php:269
-#: includes/note-templates.php:270
+#: includes/note-templates.php:294
+#: includes/note-templates.php:295
 msgid "Every season"
 msgstr ""
 
-#: includes/note-templates.php:270
+#: includes/note-templates.php:295
 msgid "Clean the gutters"
 msgstr ""
 
-#: includes/note-templates.php:271
+#: includes/note-templates.php:296
 msgid "Check the fire extinguisher"
 msgstr ""
 
-#: includes/note-templates.php:271
-#: includes/note-templates.php:272
+#: includes/note-templates.php:296
+#: includes/note-templates.php:297
 msgid "Yearly"
 msgstr ""
 
-#: includes/note-templates.php:272
+#: includes/note-templates.php:297
 msgid "Service the heating"
 msgstr ""
 
-#: includes/note-templates.php:279
+#: includes/note-templates.php:304
 msgid "Repairs log"
 msgstr ""
 
-#: includes/note-templates.php:280
+#: includes/note-templates.php:305
 msgid "Date, what was fixed, who did it, cost"
 msgstr ""
 
-#: includes/note-templates.php:287
+#: includes/note-templates.php:312
 msgid "Family dates"
 msgstr ""
 
-#: includes/note-templates.php:289
+#: includes/note-templates.php:314
 msgid "Birthdays, anniversaries and renewals, shown in Upcoming before they come round."
 msgstr ""
 
-#: includes/note-templates.php:292
+#: includes/note-templates.php:317
 msgid "Birthdays"
 msgstr ""
 
-#: includes/note-templates.php:292
+#: includes/note-templates.php:317
 msgid "Birthdays and anniversaries"
 msgstr ""
 
-#: includes/note-templates.php:293
+#: includes/note-templates.php:318
 msgid "Renewals"
 msgstr ""
 
-#: includes/note-templates.php:293
+#: includes/note-templates.php:318
 msgid "Renewals and bills"
 msgstr ""
 
-#: includes/note-templates.php:299
+#: includes/note-templates.php:324
 msgid "Weekly chores"
 msgstr ""
 
-#: includes/note-templates.php:301
+#: includes/note-templates.php:326
 msgid "A chore chart to tick off through the week."
 msgstr ""
 
-#: includes/note-templates.php:306
+#: includes/note-templates.php:331
 msgid "This week"
 msgstr ""
 
-#: includes/note-templates.php:311
+#: includes/note-templates.php:336
 msgid "Make bed"
 msgstr ""
 
-#: includes/note-templates.php:311
-#: includes/note-templates.php:312
+#: includes/note-templates.php:336
+#: includes/note-templates.php:337
 msgid "Every day"
 msgstr ""
 
-#: includes/note-templates.php:312
+#: includes/note-templates.php:337
 msgid "Set the table"
 msgstr ""
 
-#: includes/note-templates.php:313
+#: includes/note-templates.php:338
 msgid "Take out the bins"
 msgstr ""
 
-#: includes/note-templates.php:313
-#: includes/note-templates.php:314
+#: includes/note-templates.php:338
+#: includes/note-templates.php:339
 msgid "Weekly"
 msgstr ""
 
-#: includes/note-templates.php:314
+#: includes/note-templates.php:339
 msgid "Tidy room"
 msgstr ""
 
-#: includes/note-templates.php:327
+#: includes/note-templates.php:352
 msgid "Class contacts, the weekly schedule, school links and supplies."
 msgstr ""
 
-#: includes/note-templates.php:331
+#: includes/note-templates.php:356
 msgid "School year"
 msgstr ""
 
-#: includes/note-templates.php:333
+#: includes/note-templates.php:358
 msgid "Everything for one child's school year: contacts, schedule, links and supplies."
 msgstr ""
 
-#: includes/note-templates.php:336
+#: includes/note-templates.php:361
 msgid "Teachers and school office"
 msgstr ""
 
-#: includes/note-templates.php:337
+#: includes/note-templates.php:362
 msgid "Schedule"
 msgstr ""
 
-#: includes/note-templates.php:337
+#: includes/note-templates.php:362
 msgid "School dates"
 msgstr ""
 
-#: includes/note-templates.php:337
-#: includes/note-templates.php:480
+#: includes/note-templates.php:362
+#: includes/note-templates.php:505
 msgid "Monday:"
 msgstr ""
 
-#: includes/note-templates.php:337
-#: includes/note-templates.php:480
+#: includes/note-templates.php:362
+#: includes/note-templates.php:505
 msgid "Tuesday:"
 msgstr ""
 
-#: includes/note-templates.php:337
-#: includes/note-templates.php:480
+#: includes/note-templates.php:362
+#: includes/note-templates.php:505
 msgid "Wednesday:"
 msgstr ""
 
-#: includes/note-templates.php:337
-#: includes/note-templates.php:480
+#: includes/note-templates.php:362
+#: includes/note-templates.php:505
 msgid "Thursday:"
 msgstr ""
 
-#: includes/note-templates.php:337
-#: includes/note-templates.php:480
+#: includes/note-templates.php:362
+#: includes/note-templates.php:505
 msgid "Friday:"
 msgstr ""
 
-#: includes/note-templates.php:337
+#: includes/note-templates.php:362
 msgid "Pick-up time:"
 msgstr ""
 
-#: includes/note-templates.php:338
+#: includes/note-templates.php:363
 msgid "Homework"
 msgstr ""
 
-#: includes/note-templates.php:341
+#: includes/note-templates.php:366
 msgid "Supplies"
 msgstr ""
 
-#: includes/note-templates.php:346
+#: includes/note-templates.php:371
 msgid "Backpack"
 msgstr ""
 
-#: includes/note-templates.php:347
+#: includes/note-templates.php:372
 msgid "Lunch box and water bottle"
 msgstr ""
 
-#: includes/note-templates.php:348
+#: includes/note-templates.php:373
 msgid "Pencils and pens"
 msgstr ""
 
-#: includes/note-templates.php:349
+#: includes/note-templates.php:374
 msgid "Notebooks"
 msgstr ""
 
-#: includes/note-templates.php:350
+#: includes/note-templates.php:375
 msgid "Gym clothes"
 msgstr ""
 
-#: includes/note-templates.php:360
-#: includes/note-templates.php:363
+#: includes/note-templates.php:385
+#: includes/note-templates.php:388
 msgid "Class contacts"
 msgstr ""
 
-#: includes/note-templates.php:362
+#: includes/note-templates.php:387
 msgid "A page for teachers, the office and other parents."
 msgstr ""
 
-#: includes/note-templates.php:370
+#: includes/note-templates.php:395
 msgid "Doctors, medicines and a log of visits."
 msgstr ""
 
-#: includes/note-templates.php:374
+#: includes/note-templates.php:399
 msgid "Family health"
 msgstr ""
 
-#: includes/note-templates.php:376
+#: includes/note-templates.php:401
 msgid "Doctors and dentists, current medicines and notes from each visit."
 msgstr ""
 
-#: includes/note-templates.php:379
+#: includes/note-templates.php:404
 msgid "Doctors"
 msgstr ""
 
-#: includes/note-templates.php:379
+#: includes/note-templates.php:404
 msgid "Doctors, dentists and pharmacy"
 msgstr ""
 
-#: includes/note-templates.php:380
-#: includes/note-templates.php:390
-#: includes/note-templates.php:416
+#: includes/note-templates.php:405
+#: includes/note-templates.php:415
+#: includes/note-templates.php:441
 msgid "Medicines"
 msgstr ""
 
-#: includes/note-templates.php:380
+#: includes/note-templates.php:405
 msgid "Current medicines"
 msgstr ""
 
-#: includes/note-templates.php:380
-#: includes/note-templates.php:390
+#: includes/note-templates.php:405
+#: includes/note-templates.php:415
 msgid "Name, dose, when, for whom"
 msgstr ""
 
-#: includes/note-templates.php:381
+#: includes/note-templates.php:406
 msgid "Visits"
 msgstr ""
 
-#: includes/note-templates.php:381
+#: includes/note-templates.php:406
 msgid "Type / and choose \"Doctor visit\" to add notes for a visit."
 msgstr ""
 
-#: includes/note-templates.php:387
+#: includes/note-templates.php:412
 msgid "Medicine list"
 msgstr ""
 
-#: includes/note-templates.php:389
+#: includes/note-templates.php:414
 msgid "A page listing medicines, doses and times."
 msgstr ""
 
-#: includes/note-templates.php:395
+#: includes/note-templates.php:420
 msgid "Travel"
 msgstr ""
 
-#: includes/note-templates.php:397
+#: includes/note-templates.php:422
 msgid "Packing lists, the plan for each day and travel documents."
 msgstr ""
 
-#: includes/note-templates.php:401
+#: includes/note-templates.php:426
 msgid "Trip plan"
 msgstr ""
 
-#: includes/note-templates.php:403
+#: includes/note-templates.php:428
 msgid "Packing, a day-by-day plan, documents and contacts for one trip."
 msgstr ""
 
-#: includes/note-templates.php:408
-#: includes/note-templates.php:451
+#: includes/note-templates.php:433
+#: includes/note-templates.php:476
 msgid "Packing"
 msgstr ""
 
-#: includes/note-templates.php:413
-#: includes/note-templates.php:456
+#: includes/note-templates.php:438
+#: includes/note-templates.php:481
 msgid "Clothes for each day"
 msgstr ""
 
-#: includes/note-templates.php:413
-#: includes/note-templates.php:414
-#: includes/note-templates.php:456
+#: includes/note-templates.php:438
+#: includes/note-templates.php:439
+#: includes/note-templates.php:481
 msgid "Clothes"
 msgstr ""
 
-#: includes/note-templates.php:414
+#: includes/note-templates.php:439
 msgid "Pyjamas"
 msgstr ""
 
-#: includes/note-templates.php:415
+#: includes/note-templates.php:440
 msgid "Toothbrushes"
 msgstr ""
 
-#: includes/note-templates.php:415
-#: includes/note-templates.php:416
-#: includes/note-templates.php:457
+#: includes/note-templates.php:440
+#: includes/note-templates.php:441
+#: includes/note-templates.php:482
 msgid "Toiletries"
 msgstr ""
 
-#: includes/note-templates.php:417
+#: includes/note-templates.php:442
 msgid "Chargers"
 msgstr ""
 
-#: includes/note-templates.php:417
-#: includes/note-templates.php:418
-#: includes/note-templates.php:458
+#: includes/note-templates.php:442
+#: includes/note-templates.php:443
+#: includes/note-templates.php:483
 msgid "Gear"
 msgstr ""
 
-#: includes/note-templates.php:418
+#: includes/note-templates.php:443
 msgid "Snacks for the journey"
 msgstr ""
 
-#: includes/note-templates.php:423
+#: includes/note-templates.php:448
 msgid "Day by day"
 msgstr ""
 
-#: includes/note-templates.php:423
+#: includes/note-templates.php:448
 msgid "Day 1"
 msgstr ""
 
-#: includes/note-templates.php:423
+#: includes/note-templates.php:448
 msgid "Day 2"
 msgstr ""
 
-#: includes/note-templates.php:431
+#: includes/note-templates.php:456
 msgid "Passports or ID"
 msgstr ""
 
-#: includes/note-templates.php:432
+#: includes/note-templates.php:457
 msgid "Tickets and bookings"
 msgstr ""
 
-#: includes/note-templates.php:433
+#: includes/note-templates.php:458
 msgid "Travel insurance"
 msgstr ""
 
-#: includes/note-templates.php:436
+#: includes/note-templates.php:461
 msgid "Where we stay"
 msgstr ""
 
-#: includes/note-templates.php:444
+#: includes/note-templates.php:469
 msgid "Packing list"
 msgstr ""
 
-#: includes/note-templates.php:446
+#: includes/note-templates.php:471
 msgid "A packing checklist for one person."
 msgstr ""
 
-#: includes/note-templates.php:457
+#: includes/note-templates.php:482
 msgid "Toothbrush"
 msgstr ""
 
-#: includes/note-templates.php:458
+#: includes/note-templates.php:483
 msgid "Charger"
 msgstr ""
 
-#: includes/note-templates.php:469
+#: includes/note-templates.php:494
 msgid "Kitchen"
 msgstr ""
 
-#: includes/note-templates.php:471
+#: includes/note-templates.php:496
 msgid "The week's meals, the grocery list and pantry staples."
 msgstr ""
 
-#: includes/note-templates.php:475
+#: includes/note-templates.php:500
 msgid "Weekly meals"
 msgstr ""
 
-#: includes/note-templates.php:477
+#: includes/note-templates.php:502
 msgid "Plan dinners for the week and keep the shopping list next to it."
 msgstr ""
 
-#: includes/note-templates.php:480
+#: includes/note-templates.php:505
 msgid "Meals"
 msgstr ""
 
-#: includes/note-templates.php:480
+#: includes/note-templates.php:505
 msgid "Saturday:"
 msgstr ""
 
-#: includes/note-templates.php:480
+#: includes/note-templates.php:505
 msgid "Sunday:"
 msgstr ""
 
-#: includes/note-templates.php:487
+#: includes/note-templates.php:512
 msgid "Grocery list"
 msgstr ""
 
-#: includes/note-templates.php:489
+#: includes/note-templates.php:514
 msgid "A shopping list sorted by aisle."
 msgstr ""
 
-#: includes/note-templates.php:494
+#: includes/note-templates.php:519
 msgid "List"
 msgstr ""
 
-#: includes/note-templates.php:499
+#: includes/note-templates.php:524
 msgid "Apples"
 msgstr ""
 
-#: includes/note-templates.php:499
+#: includes/note-templates.php:524
 msgid "Produce"
 msgstr ""
 
-#: includes/note-templates.php:500
+#: includes/note-templates.php:525
 msgid "Milk"
 msgstr ""
 
-#: includes/note-templates.php:500
+#: includes/note-templates.php:525
 msgid "Dairy"
 msgstr ""
 
-#: includes/note-templates.php:501
+#: includes/note-templates.php:526
 msgid "Bread"
 msgstr ""
 
-#: includes/note-templates.php:501
+#: includes/note-templates.php:526
 msgid "Bakery"
 msgstr ""
 
-#: includes/note-templates.php:502
+#: includes/note-templates.php:527
 msgid "Pasta"
 msgstr ""
 
-#: includes/note-templates.php:502
-#: includes/note-templates.php:519
-#: includes/note-templates.php:524
-#: includes/note-templates.php:525
+#: includes/note-templates.php:527
+#: includes/note-templates.php:544
+#: includes/note-templates.php:549
+#: includes/note-templates.php:550
 msgid "Pantry"
 msgstr ""
 
-#: includes/note-templates.php:512
+#: includes/note-templates.php:537
 msgid "Pantry staples"
 msgstr ""
 
-#: includes/note-templates.php:514
+#: includes/note-templates.php:539
 msgid "A page of things to keep in stock; untick what runs out."
 msgstr ""
 
-#: includes/note-templates.php:524
+#: includes/note-templates.php:549
 msgid "Rice"
 msgstr ""
 
-#: includes/note-templates.php:525
+#: includes/note-templates.php:550
 msgid "Olive oil"
 msgstr ""
 
-#: includes/note-templates.php:526
+#: includes/note-templates.php:551
 msgid "Eggs"
 msgstr ""
 
-#: includes/note-templates.php:526
+#: includes/note-templates.php:551
 msgid "Fridge"
 msgstr ""
 
-#: includes/note-templates.php:527
+#: includes/note-templates.php:552
 msgid "Frozen peas"
 msgstr ""
 
-#: includes/note-templates.php:527
+#: includes/note-templates.php:552
 msgid "Freezer"
 msgstr ""
 
 #: includes/owner-handoff.php:30
-#: professional-notebook.php:1026
+#: professional-notebook.php:1027
 msgid "Please enter a valid email address."
 msgstr ""
 
@@ -2222,7 +2309,7 @@ msgstr ""
 
 #: includes/owner-handoff.php:234
 #: build/index.js:25
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #: build/portal.2d613a30.js:3
 msgid "Name"
 msgstr ""
@@ -2294,7 +2381,7 @@ msgid "Pending invitations"
 msgstr ""
 
 #: includes/portal.php:423
-#: professional-notebook.php:533
+#: professional-notebook.php:534
 msgid "Please enter a workspace name."
 msgstr ""
 
@@ -2343,10 +2430,6 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
-#: includes/portal.php:735
-msgid "Sent"
-msgstr ""
-
 #: includes/portal.php:753
 msgid "Notebook workspaces"
 msgstr ""
@@ -2374,102 +2457,102 @@ msgstr ""
 msgid "Accounts of the business's team are deleted by the notebook owner or the website administrator."
 msgstr ""
 
-#: includes/privacy.php:170
+#: includes/privacy.php:169
 msgid "You have downloaded your data a few times already. Please try again in an hour."
 msgstr ""
 
-#: includes/privacy.php:184
+#: includes/privacy.php:183
 #: build/index.js:3
 msgid "Could not make the download. Please try again."
 msgstr ""
 
-#: includes/privacy.php:222
+#: includes/privacy.php:221
 msgid "We already sent you a few links. Please check your email, or try again in an hour."
 msgstr ""
 
-#: includes/privacy.php:229
-#: includes/privacy.php:300
+#: includes/privacy.php:228
+#: includes/privacy.php:299
 msgid "Delete your account"
 msgstr ""
 
 #. translators: %s: app name
-#: includes/privacy.php:233
+#: includes/privacy.php:232
 #, php-format
 msgid "You asked to delete your %s account. Open this link to see what will be deleted and confirm. Nothing happens until you press the button there."
 msgstr ""
 
-#: includes/privacy.php:234
+#: includes/privacy.php:233
 msgid "Review and delete my account"
 msgstr ""
 
 #. translators: %d: number of hours
-#: includes/privacy.php:236
+#: includes/privacy.php:235
 #, php-format
 msgid "This link works once and expires in %d hours. If you didn't ask for this, ignore this email: your account stays as it is."
 msgstr ""
 
 #. translators: %s: app name
-#: includes/privacy.php:239
+#: includes/privacy.php:238
 #, php-format
 msgid "Confirm deleting your %s account"
 msgstr ""
 
-#: includes/privacy.php:242
+#: includes/privacy.php:241
 msgid "The email could not be sent. Please try again later, or ask the notebook owner."
 msgstr ""
 
-#: includes/privacy.php:296
+#: includes/privacy.php:295
 msgid "Your account was deleted"
 msgstr ""
 
-#: includes/privacy.php:297
+#: includes/privacy.php:296
 msgid "Your account and your notebook data are gone. Thank you for using the notebook."
 msgstr ""
 
-#: includes/privacy.php:303
+#: includes/privacy.php:302
 msgid "This link has expired or was already used. Ask for a new one from Account in the notebook."
 msgstr ""
 
-#: includes/privacy.php:304
+#: includes/privacy.php:303
 msgid "Go to the notebook"
 msgstr ""
 
 #. translators: %s: email address
-#: includes/privacy.php:309
+#: includes/privacy.php:308
 #, php-format
 msgid "This deletes the account %s for good. It can't be undone."
 msgstr ""
 
 #. translators: %s: list of workspace names
-#: includes/privacy.php:312
+#: includes/privacy.php:311
 #, php-format
 msgid "Your workspaces deleted with their notes and files: %s"
 msgstr ""
 
 #. translators: %s: list of workspace names
-#: includes/privacy.php:316
+#: includes/privacy.php:315
 #, php-format
 msgid "Your workspaces that others use go to the next member: %s"
 msgstr ""
 
-#: includes/privacy.php:318
-msgid "You leave every workspace you were invited to. Notes you added there stay; your comments stay without your name."
+#: includes/privacy.php:317
+msgid "You leave every workspace you were invited to. Notes you added and documents you sent there stay; your comments and documents stay without your name."
 msgstr ""
 
-#: includes/privacy.php:319
+#: includes/privacy.php:318
 msgid "Your news-by-email choice and your activity in the notebook are deleted."
 msgstr ""
 
-#: includes/privacy.php:320
+#: includes/privacy.php:319
 msgid "Want a copy first? Use Download my data under Account in the notebook."
 msgstr ""
 
-#: includes/privacy.php:325
+#: includes/privacy.php:324
 #: build/index.js:9
 msgid "Delete my account"
 msgstr ""
 
-#: includes/privacy.php:327
+#: includes/privacy.php:326
 msgid "Keep my account"
 msgstr ""
 
@@ -2482,7 +2565,7 @@ msgid "When you use our client notebook, we store your name, email address and p
 msgstr ""
 
 #: includes/privacy.php:423
-msgid "We store what you write and upload in the notebook: notes, checklists, comments, photos and files. Photos and files are kept in a private folder and shown only to the members of their workspace. Earlier versions of notes are kept for a while so changes can be undone, and deleted items stay in a trash for 30 days."
+msgid "We store what you write and upload in the notebook: notes, checklists, comments, photos and files. Photos and files are kept in a private folder and shown only to the members of their workspace. Documents you send when asked for them are shown only to you and to the people who run that workspace. Earlier versions of notes are kept for a while so changes can be undone, and deleted items stay in a trash for 30 days."
 msgstr ""
 
 #: includes/privacy.php:424
@@ -2544,7 +2627,8 @@ msgstr ""
 
 #. translators: %s: account email
 #: includes/sign-in.php:71
-#, php-format
+#: build/index.js:21
+#, php-format,js-format
 msgid "For %s"
 msgstr ""
 
@@ -2730,14 +2814,14 @@ msgstr ""
 msgid "Choose how long to keep archived workspaces."
 msgstr ""
 
-#: includes/template-packs.php:114
+#: includes/template-packs.php:127
 #: build/block-meal-plan.294dc650.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Page 1"
 msgstr ""
 
-#: includes/template-packs.php:129
-#: professional-notebook.php:544
+#: includes/template-packs.php:142
+#: professional-notebook.php:545
 msgid "That template was not found."
 msgstr ""
 
@@ -2878,682 +2962,683 @@ msgid "Note Page"
 msgstr ""
 
 #: professional-notebook.php:172
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Templates"
 msgstr ""
 
 #: professional-notebook.php:364
-#: professional-notebook.php:651
-#: professional-notebook.php:986
-#: professional-notebook.php:1686
-#: professional-notebook.php:2169
-#: professional-notebook.php:2235
+#: professional-notebook.php:652
+#: professional-notebook.php:987
+#: professional-notebook.php:1687
+#: professional-notebook.php:2170
+#: professional-notebook.php:2236
 msgid "Unauthorized"
 msgstr ""
 
-#: professional-notebook.php:537
+#: professional-notebook.php:538
 msgid "Only the notebook owner and staff can create shared workspaces."
 msgstr ""
 
-#: professional-notebook.php:632
+#: professional-notebook.php:633
 msgid "You do not have permission to remove users."
 msgstr ""
 
-#: professional-notebook.php:636
-#: professional-notebook.php:1076
+#: professional-notebook.php:637
+#: professional-notebook.php:1077
 msgid "That user is not a member of this workspace."
 msgstr ""
 
-#: professional-notebook.php:639
+#: professional-notebook.php:640
 msgid "Only an owner can remove an owner."
 msgstr ""
 
-#: professional-notebook.php:642
-#: professional-notebook.php:1082
+#: professional-notebook.php:643
+#: professional-notebook.php:1083
 msgid "A workspace must keep at least one owner."
 msgstr ""
 
-#: professional-notebook.php:663
-#: professional-notebook.php:739
-#: professional-notebook.php:765
+#: professional-notebook.php:664
+#: professional-notebook.php:740
+#: professional-notebook.php:766
 msgid "Invalid folder."
 msgstr ""
 
-#: professional-notebook.php:718
+#: professional-notebook.php:719
 msgid "Another user has updated this note since you opened it."
 msgstr ""
 
-#: professional-notebook.php:749
+#: professional-notebook.php:750
 msgid "Success"
 msgstr ""
 
-#: professional-notebook.php:768
+#: professional-notebook.php:769
 msgid "Note not found"
 msgstr ""
 
-#: professional-notebook.php:771
-#: professional-notebook.php:784
-#: build/note-editor.77f81736.js:1
+#: professional-notebook.php:772
+#: professional-notebook.php:785
+#: build/note-editor.1cf5be4a.js:1
 msgid "(Copy)"
 msgstr ""
 
-#: professional-notebook.php:864
+#: professional-notebook.php:865
 msgid "A text template needs a name and some text."
 msgstr ""
 
-#: professional-notebook.php:873
-#: professional-notebook.php:916
+#: professional-notebook.php:874
+#: professional-notebook.php:917
 msgid "Template saved."
 msgstr ""
 
-#: professional-notebook.php:876
+#: professional-notebook.php:877
 msgid "A template needs a name."
 msgstr ""
 
-#: professional-notebook.php:880
+#: professional-notebook.php:881
 msgid "A page template needs a page."
 msgstr ""
 
-#: professional-notebook.php:923
+#: professional-notebook.php:924
 msgid "Template not found."
 msgstr ""
 
-#: professional-notebook.php:949
+#: professional-notebook.php:950
 msgid "Invalid template file."
 msgstr ""
 
-#: professional-notebook.php:951
-#: professional-notebook.php:953
+#: professional-notebook.php:952
+#: professional-notebook.php:954
 msgid "(Imported)"
 msgstr ""
 
-#: professional-notebook.php:1018
+#: professional-notebook.php:1019
 msgid "Only owners and organizers can invite people."
 msgstr ""
 
-#: professional-notebook.php:1023
+#: professional-notebook.php:1024
 msgid "Only an owner can add another owner."
 msgstr ""
 
-#: professional-notebook.php:1033
+#: professional-notebook.php:1034
 msgid "The notebook owner cannot be added to members' own workspaces."
 msgstr ""
 
-#: professional-notebook.php:1072
+#: professional-notebook.php:1073
 msgid "You do not have permission to change roles."
 msgstr ""
 
-#: professional-notebook.php:1079
+#: professional-notebook.php:1080
 msgid "Only an owner can change owner access."
 msgstr ""
 
-#: professional-notebook.php:1100
+#: professional-notebook.php:1101
 msgid "Only owners can edit workspaces."
 msgstr ""
 
-#: professional-notebook.php:1117
+#: professional-notebook.php:1118
 msgid "Only owners can delete workspaces."
 msgstr ""
 
-#: professional-notebook.php:1127
+#: professional-notebook.php:1128
 msgid "Professional Notebook Settings"
 msgstr ""
 
-#: professional-notebook.php:1139
+#: professional-notebook.php:1140
 msgid "Choose app icon"
 msgstr ""
 
-#: professional-notebook.php:1140
+#: professional-notebook.php:1141
 msgid "Use this icon"
 msgstr ""
 
-#: professional-notebook.php:1170
+#: professional-notebook.php:1171
 msgid "Professional Notebook Administration"
 msgstr ""
 
-#: professional-notebook.php:1171
+#: professional-notebook.php:1172
 msgid "Global settings management for the Professional Notebook application."
 msgstr ""
 
-#: professional-notebook.php:1184
+#: professional-notebook.php:1185
 msgid "App Name"
 msgstr ""
 
-#: professional-notebook.php:1187
+#: professional-notebook.php:1188
 msgid "Shown at the top of the notebook, in the browser tab and under the icon when someone installs the app. Leave empty for \"Professional Notebook\". A short name fits best on a phone home screen."
 msgstr ""
 
-#: professional-notebook.php:1187
+#: professional-notebook.php:1188
 msgid "Set by the notebook owner in the portal; change it here only to help them."
 msgstr ""
 
-#: professional-notebook.php:1191
+#: professional-notebook.php:1192
 msgid "App Icon"
 msgstr ""
 
-#: professional-notebook.php:1197
+#: professional-notebook.php:1198
 msgid "Choose from Media Library"
 msgstr ""
 
-#: professional-notebook.php:1198
+#: professional-notebook.php:1199
 msgid "Use the default icon"
 msgstr ""
 
-#: professional-notebook.php:1200
+#: professional-notebook.php:1201
 msgid "Shown next to the app name, in the browser tab and on the home screen when someone installs the app. Use a square PNG or JPG, at least 512 by 512 pixels. People who already installed the app may need to reinstall it to see a new icon."
 msgstr ""
 
-#: professional-notebook.php:1204
+#: professional-notebook.php:1205
 msgid "App Login URL"
 msgstr ""
 
 #. translators: %s: the [professional_notebook_app] shortcode
-#: professional-notebook.php:1209
+#: professional-notebook.php:1210
 #, php-format
 msgid "The address of the page with the %s shortcode. Sign-in links, invitations and emails point here. The Notebook page box above fills it in for you."
 msgstr ""
 
-#: professional-notebook.php:1213
+#: professional-notebook.php:1214
 msgid "Starter Kit Workspace"
 msgstr ""
 
-#: professional-notebook.php:1216
+#: professional-notebook.php:1217
 msgid "-- None (Start Empty) --"
 msgstr ""
 
-#: professional-notebook.php:1223
+#: professional-notebook.php:1224
 msgid "Select a master workspace. Whenever a new workspace is created, it will automatically clone all folders and notes from this workspace as a starter kit."
 msgstr ""
 
-#: professional-notebook.php:1227
+#: professional-notebook.php:1228
 msgid "Offline Use"
 msgstr ""
 
-#: professional-notebook.php:1231
+#: professional-notebook.php:1232
 msgid "Let people use the app without a connection"
 msgstr ""
 
-#: professional-notebook.php:1233
+#: professional-notebook.php:1234
 msgid "Each person can then turn on offline use per device. The app and their notebooks are stored on that device, so it opens quickly on a weak signal and keeps working with none. Edits made offline sync when the connection returns, combined with any changes made meanwhile. The local copy is deleted when they log out or turn it off. Turning this setting off removes the local copy from each device the next time the app opens."
 msgstr ""
 
-#: professional-notebook.php:1237
+#: professional-notebook.php:1238
 #: build/index.js:21
 #: build/index.js:22
 msgid "Email Alerts"
 msgstr ""
 
-#: professional-notebook.php:1242
+#: professional-notebook.php:1243
 msgid "Send email alerts to members"
 msgstr ""
 
-#: professional-notebook.php:1244
+#: professional-notebook.php:1245
 msgid "Mentions, comments on notes they take part in, date reminders and an optional weekly summary. Each person chooses which ones they get in the app (workspace menu, Email Alerts). The notebook owner can also turn this off in the owner portal (Email). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin."
 msgstr ""
 
-#: professional-notebook.php:1248
+#: professional-notebook.php:1249
 msgid "Blocks"
 msgstr ""
 
-#: professional-notebook.php:1251
+#: professional-notebook.php:1252
 msgid "Blocks people can add to notes"
 msgstr ""
 
-#: professional-notebook.php:1253
+#: professional-notebook.php:1254
 #: build/block-table.14895ce2.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Text"
 msgstr ""
 
-#: professional-notebook.php:1253
+#: professional-notebook.php:1254
 msgid "(always on)"
 msgstr ""
 
-#: professional-notebook.php:1268
+#: professional-notebook.php:1269
 msgid "Untick a block to take it out of the Add Block menu and the template gallery. Blocks of that type already in notes are kept and still work."
 msgstr ""
 
-#: professional-notebook.php:1276
+#: professional-notebook.php:1277
 msgid "Let people add photos and files (stored on this server)"
 msgstr ""
 
-#: professional-notebook.php:1277
+#: professional-notebook.php:1278
 msgid "Turn this off if the server has no room for uploads. Photos and Files leave the Add Block menu and new uploads are refused; files already added stay viewable until their notes stop using them. Album links in Photos blocks still work."
 msgstr ""
 
-#: professional-notebook.php:1278
+#: professional-notebook.php:1279
 msgid "Storage per workspace (MB):"
 msgstr ""
 
-#: professional-notebook.php:1280
+#: professional-notebook.php:1281
 msgid "Largest file (MB):"
 msgstr ""
 
-#: professional-notebook.php:1282
+#: professional-notebook.php:1283
 msgid "Photos are shrunk on the person's device before upload. Files are stored in a private folder in uploads, never in the Media Library, and are shown only to members of their workspace. Use 0 for no storage limit. Files that no note uses any more are deleted after 30 days."
 msgstr ""
 
-#: professional-notebook.php:1286
+#: professional-notebook.php:1287
 msgid "When the plugin is deleted"
 msgstr ""
 
-#: professional-notebook.php:1290
+#: professional-notebook.php:1291
 msgid "Delete all notebook data too"
 msgstr ""
 
-#: professional-notebook.php:1291
+#: professional-notebook.php:1292
 msgid "Off (recommended): deleting the plugin keeps every workspace, note, photo, file, setting, role and the license, so installing it again brings everything back. On: deleting the plugin removes all of it for good, and frees the license for another site. People keep their WordPress accounts either way. Export what you need first."
 msgstr ""
 
-#: professional-notebook.php:1295
+#: professional-notebook.php:1296
 msgid "Visitor address"
 msgstr ""
 
-#: professional-notebook.php:1298
+#: professional-notebook.php:1299
 msgid "As the web server sees it (default)"
 msgstr ""
 
-#: professional-notebook.php:1299
+#: professional-notebook.php:1300
 msgid "The site is behind Cloudflare (CF-Connecting-IP)"
 msgstr ""
 
-#: professional-notebook.php:1300
+#: professional-notebook.php:1301
 msgid "The site is behind another proxy (last X-Forwarded-For entry)"
 msgstr ""
 
-#: professional-notebook.php:1302
+#: professional-notebook.php:1303
 msgid "Used for the limits on sign-ups and wrong links. Behind a proxy every visitor seems to come from the proxy's address, so one busy visitor could lock everyone out. Pick a proxy only if the site really sits behind it: otherwise visitors could fake their address."
 msgstr ""
 
-#: professional-notebook.php:1306
+#: professional-notebook.php:1307
 msgid "Offline Notice"
 msgstr ""
 
-#: professional-notebook.php:1309
+#: professional-notebook.php:1310
 msgid "Shown before someone turns on offline use, telling them their data will be stored locally on the device. Leave empty for the default text shown above."
 msgstr ""
 
-#: professional-notebook.php:1313
+#: professional-notebook.php:1314
 msgid "WordPress Toolbar"
 msgstr ""
 
-#: professional-notebook.php:1316
+#: professional-notebook.php:1317
 msgid "WordPress toolbar on the notebook page"
 msgstr ""
 
-#: professional-notebook.php:1329
+#: professional-notebook.php:1330
 msgid "How the WordPress toolbar behaves on the notebook page for each role. Subscribers and other roles never see it there. The rest of your site is not affected."
 msgstr ""
 
-#: professional-notebook.php:1338
+#: professional-notebook.php:1339
 msgid "Data Management & Backups"
 msgstr ""
 
 #. translators: %s: a note about other migration plugins
-#: professional-notebook.php:1341
+#: professional-notebook.php:1342
 #, php-format
 msgid "Use these tools to backup your Professional Notebook data or migrate it to a completely different WordPress website. %s"
 msgstr ""
 
 #. translators: %s: a note about other migration plugins
-#: professional-notebook.php:1341
+#: professional-notebook.php:1342
 msgid "Note: Standard WordPress migration plugins (like UpdraftPlus) will already include this data automatically."
 msgstr ""
 
-#: professional-notebook.php:1344
+#: professional-notebook.php:1345
 msgid "Success!"
 msgstr ""
 
-#: professional-notebook.php:1344
+#: professional-notebook.php:1345
 msgid "App data imported. People whose email has an account on this site keep their places; shared workspaces belong to the notebook owner, the others to their owner from the backup or to you."
 msgstr ""
 
-#: professional-notebook.php:1349
+#: professional-notebook.php:1350
 msgid "Export Backup"
 msgstr ""
 
-#: professional-notebook.php:1355
+#: professional-notebook.php:1356
 msgid "Select Workspaces to Export:"
 msgstr ""
 
-#: professional-notebook.php:1359
+#: professional-notebook.php:1360
 msgid "Select All"
 msgstr ""
 
-#: professional-notebook.php:1372
+#: professional-notebook.php:1373
 msgid "Include photos and files"
 msgstr ""
 
-#: professional-notebook.php:1373
+#: professional-notebook.php:1374
 msgid "Include settings (branding, business profile, email texts, limits)"
 msgstr ""
 
-#: professional-notebook.php:1376
+#: professional-notebook.php:1377
 msgid "Download Backup (.json)"
 msgstr ""
 
-#: professional-notebook.php:1378
+#: professional-notebook.php:1379
 msgid "Downloads a backup of the selected workspaces: folders, notes, templates, comments, workspace cards and pictures, and (if ticked) private photos and files and the notebook settings. With photos and files the backup can be large. It holds your clients' data: keep it somewhere safe."
 msgstr ""
 
-#: professional-notebook.php:1383
+#: professional-notebook.php:1384
 msgid "Import Data"
 msgstr ""
 
-#: professional-notebook.php:1385
+#: professional-notebook.php:1386
 msgid "WARNING: Are you sure you want to import this data? It will add new workspaces to your database."
 msgstr ""
 
-#: professional-notebook.php:1390
+#: professional-notebook.php:1391
 msgid "Also restore the settings in the backup (replaces this site's branding, business profile, email texts and limits)"
 msgstr ""
 
-#: professional-notebook.php:1391
+#: professional-notebook.php:1392
 msgid "Upload & Import"
 msgstr ""
 
 #. translators: %s: the word "Important:" in bold
-#: professional-notebook.php:1394
+#: professional-notebook.php:1395
 #, php-format
 msgid "Select a .json file previously generated by the Export tool. %s Because user accounts cannot be safely migrated between different websites, you (the current Administrator) will be assigned as the Owner of all imported workspaces. You will need to re-invite your members."
 msgstr ""
 
 #. translators: %s: the word "Important:" in bold
-#: professional-notebook.php:1394
+#: professional-notebook.php:1395
 msgid "Important:"
 msgstr ""
 
-#: professional-notebook.php:1400
+#: professional-notebook.php:1401
 msgid "Emergency Workspace Reassignment"
 msgstr ""
 
-#: professional-notebook.php:1401
+#: professional-notebook.php:1402
 msgid "If an owner is deleted from your WordPress site, use this tool to assign a workspace to a new user account."
 msgstr ""
 
-#: professional-notebook.php:1408
+#: professional-notebook.php:1409
 msgid "Select Workspace"
 msgstr ""
 
-#: professional-notebook.php:1418
+#: professional-notebook.php:1419
 msgid "New Owner Email"
 msgstr ""
 
-#: professional-notebook.php:1424
+#: professional-notebook.php:1425
 msgid "Assign New Owner"
 msgstr ""
 
-#: professional-notebook.php:1628
+#: professional-notebook.php:1629
 #: build/index.js:1
 msgid "Your notebooks will be stored locally on this device so they open quickly and keep working without a connection. Changes you make offline sync when you are back online. Only turn this on for a device you trust."
 msgstr ""
 
-#: professional-notebook.php:1694
+#: professional-notebook.php:1695
 msgid "User not found with that email."
 msgstr ""
 
-#: professional-notebook.php:1802
+#: professional-notebook.php:1803
 msgid "or login with email"
 msgstr ""
 
-#: professional-notebook.php:1812
+#: professional-notebook.php:1813
 msgid "That email or password is not right. Please try again, or use Forgot password."
 msgstr ""
 
-#: professional-notebook.php:1829
+#: professional-notebook.php:1830
 msgid "Remember me"
 msgstr ""
 
-#: professional-notebook.php:1830
+#: professional-notebook.php:1831
 msgid "Forgot password?"
 msgstr ""
 
-#: professional-notebook.php:1833
+#: professional-notebook.php:1834
 msgid "Sign in"
 msgstr ""
 
 #. translators: %s: the business that runs this notebook
 #. translators: %s: the business's name, as a link to its website
-#: professional-notebook.php:1856
+#: professional-notebook.php:1857
 #: build/index.js:2
 #, php-format,js-format
 msgid "Provided by %s"
 msgstr ""
 
-#: professional-notebook.php:1873
+#: professional-notebook.php:1874
 #: build/index.js:9
 #: build/index.js:21
 #: build/index.js:25
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Loading..."
 msgstr ""
 
-#: professional-notebook.php:1929
+#: professional-notebook.php:1930
 msgid "Professional Notebook runs one notebook per site, with its own owner and brand. Activate it on each site that needs it (Sites > the site > Plugins), not for the whole network."
 msgstr ""
 
-#: professional-notebook.php:1930
+#: professional-notebook.php:1931
 msgid "Activate per site"
 msgstr ""
 
-#: professional-notebook.php:2176
+#: professional-notebook.php:2177
 msgid "Please select at least one workspace to export."
 msgstr ""
 
-#: professional-notebook.php:2240
+#: professional-notebook.php:2241
 msgid "No file uploaded."
 msgstr ""
 
-#: professional-notebook.php:2244
+#: professional-notebook.php:2245
 msgid "Invalid Backup File."
 msgstr ""
 
-#: professional-notebook.php:2327
+#: professional-notebook.php:2328
 msgid "Template Scope"
 msgstr ""
 
-#: professional-notebook.php:2337
+#: professional-notebook.php:2338
 msgid "Assign to Workspace:"
 msgstr ""
 
-#: professional-notebook.php:2339
+#: professional-notebook.php:2340
 msgid "Global (All Workspaces)"
 msgstr ""
 
-#: professional-notebook.php:2345
+#: professional-notebook.php:2346
 msgid "Global templates are available to everyone. Workspace templates are only visible inside the selected family/group."
 msgstr ""
 
-#: professional-notebook.php:2362
+#: professional-notebook.php:2363
 msgid "Workspace Scope"
 msgstr ""
 
-#: professional-notebook.php:2371
+#: professional-notebook.php:2372
 msgid "Global"
 msgstr ""
 
-#: professional-notebook.php:2375
+#: professional-notebook.php:2376
 msgid "Unknown Workspace"
 msgstr ""
 
-#: professional-notebook.php:2393
+#: professional-notebook.php:2394
 msgid "Please enter a valid http or https URL."
 msgstr ""
 
-#: professional-notebook.php:2404
+#: professional-notebook.php:2405
 msgid "Could not reach that page."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: professional-notebook.php:2409
+#: professional-notebook.php:2410
 #, php-format
 msgid "The page returned an error (HTTP %d)."
 msgstr ""
 
-#: professional-notebook.php:2426
+#: professional-notebook.php:2427
 msgid "Imported Recipe"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
-#: build/note-editor.77f81736.js:1
+#: build/block-board.2ba14b9f.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "To do"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
-#: build/note-editor.77f81736.js:1
+#: build/block-board.2ba14b9f.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Doing"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #: build/index.js:9
 #: build/index.js:26
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Done"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 msgid "Card"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 msgid "e.g. Paint the fence"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #: build/block-table.14895ce2.js:1
 msgid "Column"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 msgid "Who (optional)"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Anyone"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 msgid "Due (optional)"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #: build/index.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Note (optional)"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #: build/index.js:1
 #: build/index.js:9
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #: build/portal.2d613a30.js:11
 msgid "Delete"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #: build/block-meal-plan.294dc650.js:1
 #: build/block-table.14895ce2.js:1
 #: build/index.js:1
 #: build/index.js:22
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #: build/portal.2d613a30.js:1
 #: build/portal.2d613a30.js:3
 #: build/portal.2d613a30.js:11
 msgid "Save"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 msgid "Add Card"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #, js-format
 msgid "Delete the card \"%s\"?"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #: build/block-meal-plan.294dc650.js:1
 #: build/block-table.14895ce2.js:1
 #: build/index.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Block title"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 msgid "Rename Column"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #: build/block-table.14895ce2.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Move Left"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #: build/block-table.14895ce2.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Move Right"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #: build/block-table.14895ce2.js:1
 msgid "Delete Column"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #, js-format
 msgid "Delete this column? Its %d cards move to the first column."
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #: build/block-table.14895ce2.js:1
 msgid "Column name"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #: build/block-table.14895ce2.js:1
 #, js-format
 msgid "Column %s actions"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #: build/index.js:1
 #: build/index.js:9
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #: build/portal.2d613a30.js:3
 #: build/portal.2d613a30.js:11
 msgid "Edit"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #, js-format
 msgid "Move to %s"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
-#: build/note-editor.77f81736.js:1
+#: build/block-board.2ba14b9f.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Move Up"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
-#: build/note-editor.77f81736.js:1
+#: build/block-board.2ba14b9f.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Move Down"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 msgid "Card actions"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 #, js-format
 msgid "%s →"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 msgid "New column"
 msgstr ""
 
-#: build/block-board.abea3a83.js:1
+#: build/block-board.2ba14b9f.js:1
 msgid "Edit Card"
 msgstr ""
 
@@ -3948,6 +4033,10 @@ msgid "You are offline. Photos and files can be added when you are back online."
 msgstr ""
 
 #: build/index.js:1
+msgid "You are offline. Documents can be sent when you are back online."
+msgstr ""
+
+#: build/index.js:1
 #: build/portal.2d613a30.js:11
 msgid "Photos and files"
 msgstr ""
@@ -3963,17 +4052,17 @@ msgid "%s used"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Heading 1"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Heading 2"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Heading 3"
 msgstr ""
 
@@ -3990,7 +4079,7 @@ msgid "To-do list"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Quote"
 msgstr ""
 
@@ -4039,7 +4128,7 @@ msgid "yesterday"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "%d day ago"
 msgid_plural "%d days ago"
@@ -4063,12 +4152,12 @@ msgid "Insert date"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Insert"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Blank Note"
 msgstr ""
 
@@ -4282,12 +4371,12 @@ msgid "Anyone with an account on this site who opens this link can join the work
 msgstr ""
 
 #: build/index.js:9
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Copy this link:"
 msgstr ""
 
 #: build/index.js:9
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Copied"
 msgstr ""
 
@@ -4413,7 +4502,7 @@ msgstr ""
 
 #: build/index.js:9
 #: build/index.js:24
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #: build/portal.2d613a30.js:1
 #: build/portal.2d613a30.js:8
 msgid "Remove"
@@ -4455,7 +4544,7 @@ msgstr ""
 
 #: build/index.js:9
 #: build/index.js:21
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #: build/portal.2d613a30.js:1
 #: build/portal.2d613a30.js:11
 msgid "Saving..."
@@ -4471,7 +4560,7 @@ msgid "Call %s"
 msgstr ""
 
 #: build/index.js:9
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Call"
 msgstr ""
 
@@ -4608,7 +4697,7 @@ msgid "someone"
 msgstr ""
 
 #: build/index.js:9
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Page %d"
 msgstr ""
@@ -4823,7 +4912,11 @@ msgstr ""
 
 #: build/index.js:21
 #, js-format
-msgid "Nothing in the next %d days. Add a Dates block to a note, or a date in any text, and it shows here."
+msgid "Nothing in the next %d days. Add a Dates block to a note, a due date to a checklist item, or a date in any text, and it shows here."
+msgstr ""
+
+#: build/index.js:21
+msgid "For you"
 msgstr ""
 
 #: build/index.js:21
@@ -4855,7 +4948,15 @@ msgid "Date reminders"
 msgstr ""
 
 #: build/index.js:21
-msgid "An email on the day a date is marked as soon, from Dates blocks in your workspaces."
+msgid "An email when a date in your workspaces is coming up, and the day before a to-do of yours is due."
+msgstr ""
+
+#: build/index.js:21
+msgid "Documents people send me"
+msgstr ""
+
+#: build/index.js:21
+msgid "When someone sends a file for a Requested Documents block in a workspace you own or manage."
 msgstr ""
 
 #: build/index.js:21
@@ -5049,7 +5150,7 @@ msgid "Create Note"
 msgstr ""
 
 #: build/index.js:22
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "%d comment"
 msgid_plural "%d comments"
@@ -5171,7 +5272,7 @@ msgid "Email address"
 msgstr ""
 
 #: build/index.js:24
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Sending..."
 msgstr ""
 
@@ -5245,7 +5346,7 @@ msgid "Failed to update workspace."
 msgstr ""
 
 #: build/index.js:24
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Save Changes"
 msgstr ""
 
@@ -5266,7 +5367,7 @@ msgid "Steps"
 msgstr ""
 
 #: build/index.js:25
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Notes"
 msgstr ""
 
@@ -5551,981 +5652,1117 @@ msgstr ""
 msgid "Got it"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Category order"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Move up"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Move down"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
+#, js-format
+msgid "Overdue, was due %s"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+#, js-format
+msgid "Due %s"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
 msgid "Enter a web address that starts with http:// or https://, like example.com."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Web address"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #: build/portal.2d613a30.js:11
 msgid "Title"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Defaults to the site name"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "e.g. Login is on the fridge list"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Category (optional)"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add Link"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "That email address does not look right."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add at least a name, a phone number or an email address."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "e.g. Dr. Patel"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Who they are (optional)"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "e.g. Account manager, Support, Front desk"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Address (optional)"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "e.g. Call after 6 pm, gate code 1234"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add Contact"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Photo %1$d of %2$d"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Previous photo"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Next photo"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add a caption"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Caption"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Download"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Paste the album's web address, starting with https://"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Big collections can stay where they are: paste the share link of a Google Photos, iCloud or OneDrive album. Only the link is stored here."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Album link"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Name (optional)"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "e.g. Summer trip 2026"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add Album"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "e.g. Renews every March"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
+msgid "e.g. Pre-approval letter"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Details (optional)"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "e.g. From your lender, less than 90 days old"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+#: build/portal.2d613a30.js:10
+msgid "Add"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
 msgid "Empty item"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Task description..."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "+ Add Category (optional)"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "New category..."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
+msgid "Who"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Due"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add Item"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "+ Add Category"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Untitled Task"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add Task"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Recipe Prep"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Servings:"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add to List"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "No compatible recipe data found on this page."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Failed to fetch URL."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Paste a recipe URL to auto-fill..."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Scanning..."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Import Recipe"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Multiple recipes found! Select which one to import:"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Send to:"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "-- Select Shopping List --"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Please select a destination list."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "No pending ingredients to push."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Ingredients successfully added to your shopping list!"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Failed to push ingredients."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Send Ingredients 🚀"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Ingredients"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Ingredient"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add Ingredient"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Instructions"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Delete the link \"%s\"?"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "No links yet. Add sites you visit often, like a client portal, a booking page or a shared folder."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "No links yet."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Copy Link"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Unpin"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Pin to Top"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Pinned"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Link actions"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Import Bookmarks"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Edit Link"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Imported %d link."
 msgid_plural "Imported %d links."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Delete the contact \"%s\"?"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "No contacts yet. Add the people to reach, like an account manager, support or the front desk."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "No contacts yet."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Contact actions"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Map"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Edit Contact"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "No photos yet. Add site photos, receipts or project progress. Photos are shrunk on this device and only members can see them."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "No photos yet. Adding photos is turned off on this site; you can still link to an album."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "No photos yet."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Photo %d"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Remove this album link?"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Remove album link"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add Photos"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Album Link"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Adding photo %1$d of %2$d…"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "\"%s\" could not be read on this device. Try a JPEG or PNG."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Remove this photo from the note?"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add Album Link"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "No files yet. Add contracts, guides or forms. Only members of this workspace can open them."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "No files yet. Adding files is turned off on this site."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "No files yet."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Rename"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Remove \"%s\" from the note?"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "File actions"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add Files"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Uploading %1$d of %2$d: %3$s"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #: build/portal.2d613a30.js:1
 msgid "Upload failed."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Rename File"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
+msgid "Requested documents"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "List what you need, such as an ID or a signed form. Each person sends their files privately and you get an email."
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Nothing is needed from you right now."
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+#, js-format
+msgid "%1$d of %2$d received. Clients see only their own files."
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Clients see only their own files."
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Only you and the people who run this workspace can open what you send."
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Take off the list"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+#, js-format
+msgid "Take \"%1$s\" off the list? The %2$d file sent for it is deleted after 30 days."
+msgid_plural "Take \"%1$s\" off the list? The %2$d files sent for it are deleted after 30 days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/note-editor.1cf5be4a.js:1
+#, js-format
+msgid "Take \"%s\" off the list?"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Received"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Waiting"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Document actions"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Delete File"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+#, js-format
+msgid "Delete \"%s\"? This can't be undone."
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Could not delete the file."
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+#, js-format
+msgid "Send a file for %s"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Send another file"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Send file"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Sent. Thank you!"
+msgid_plural "%d files sent. Thank you!"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Sending files is turned off on this site."
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Add Document"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Ask for a Document"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
+msgid "Edit Document"
+msgstr ""
+
+#: build/note-editor.1cf5be4a.js:1
 msgid "Write"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "This block needs a newer version of Professional Notebook."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "It is kept as it is. Reload the page, or ask the site owner to update the plugin, to see it."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Press and hold for page options"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Untitled"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Options for %s"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Pages"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add Page"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "All pages"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Rename Page"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Reorder Pages"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Duplicate Page"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Save Page as Template"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add Page from Template"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Delete Page"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Move %s up"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Move %s down"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Reorder"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "From Template"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "just now"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "%d minute ago"
 msgid_plural "%d minutes ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "%d hour ago"
 msgid_plural "%d hours ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Mention someone"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Could not load comments."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Could not post the comment."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Comments"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Comments need an internet connection."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "edited"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Go to this page"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Delete this comment?"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Could not delete the comment."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add a comment"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add a comment. Type @ to mention someone."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Posting..."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Post"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "You have unsaved layout changes. Leave without saving them?"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Someone else changed this at the same time, so their version is shown. Check your last change."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "An error occurred while saving."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Loading note..."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "⚠️ Edit Conflict Detected!"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Someone else made complex changes to this note while you were editing, and the app could not automatically combine them safely. Please review the server version below."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Currently on Server (Other User)"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Your Version"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Discard My Changes & Reload"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Force Save (Overwrite Server)"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Cancel (Keep Editing)"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Editing layout"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Discard your layout changes?"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Save as Template"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Print"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Edit Layout"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Untitled Note"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "You must have at least one page."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Delete this entire page and all its blocks?"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Page"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Delete Block"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add Block"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Page from template"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Delete the text template \"%s\"?"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Could not delete the template."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Delete %s"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Text templates"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "This workspace"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Built-in"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Could not save the template."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Give the template a name."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Save the selected text as a template"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Template name, e.g. School pickup"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Save Template"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Tip: select some text before opening this to save it as a new template. Use {{date}}, {{time}}, {{me}}, {{note}} or {{workspace}} to fill them in when it is inserted."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Yellow"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Green"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Blue"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Pink"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Orange"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Red"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Purple"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Gray"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Normal text"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Text template…"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Text style"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Text formatting"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Undo"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Redo"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Bold"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Italic"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Underline"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Strikethrough"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Highlight"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Highlight colours"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "No highlight"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Text colour"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Automatic"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Bullets"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Numbering"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "To-do checkbox"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Decrease indent"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Increase indent"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Link"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Paste or type a link"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Link address"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Apply link"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Alignment"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Align left"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Center"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Align right"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Clear formatting"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Click here and start typing…"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Nothing matches. Keep typing, or press Esc."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "%d page"
 msgid_plural "%d pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Could not load templates."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Saved in this workspace"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Add a page from a template"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Choose a template"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "All templates"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Saved in this workspace."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Built-in · %s"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Saved template"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Empty page"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Using a template makes a copy. Changing it later never changes the template."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #, js-format
 msgid "Delete the template \"%s\"?"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Delete Template"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Use This Template"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Search templates"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Template categories"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "All"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 #: build/portal.2d613a30.js:1
 msgid "Saved"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Start with an empty page."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "No templates match."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Save Note as Template"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Description (optional)"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "What is it for?"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "e.g. School"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Icon"
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Everyone who can edit this workspace can add this page to their notes. Ticked items are saved unticked."
 msgstr ""
 
-#: build/note-editor.77f81736.js:1
+#: build/note-editor.1cf5be4a.js:1
 msgid "Everyone who can edit this workspace can start a note from it. Ticked items are saved unticked."
 msgstr ""
 
@@ -6930,10 +7167,6 @@ msgstr ""
 
 #: build/portal.2d613a30.js:10
 msgid "Add to a workspace…"
-msgstr ""
-
-#: build/portal.2d613a30.js:10
-msgid "Add"
 msgstr ""
 
 #: build/portal.2d613a30.js:10

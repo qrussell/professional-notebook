@@ -11,6 +11,7 @@
 #   FN_ZIP=/path/family-notebook.zip      also install Family Notebook: side-by-side and Organize checks
 #   WP_TAG=7.2                            WordPress version (default 6.8.3, see setup-site.sh)
 #   LOG_DIR=dir                           where each suite's output goes (default /tmp/pronb-test-logs)
+#   ONLY="notes_ui card_ui"               run only these suites (and the PHP error check)
 #   NODE_PATH                             where Node finds Playwright (the browser suites are copied out
 #                                         of the repo first, so they never load the repo's node_modules)
 # Needs php (with sqlite3), git, unzip, curl, python3 with requests, and for "ui" Node with Playwright.
@@ -28,6 +29,7 @@ SUMMARY=(); FAILED=0
 # run <name> <command...>: passes when the command exits 0 and prints no FAIL line.
 run() {
   local name="$1"; shift
+  if [ -n "${ONLY:-}" ] && [ "$name" != php_errors ] && [[ " $ONLY " != *" $name "* ]]; then return; fi
   local log="$LOG_DIR/$name.log" start=$SECONDS
   "$@" > "$log" 2>&1; local rc=$?
   local fails; fails=$(grep -c '^FAIL' "$log")
@@ -57,9 +59,9 @@ php_errors() {
 
 API_SUITES=(stay_in_touch_test limits_test hardening_test api_test roles_test portal_test organize_test formats_test snippets_test
   templates_test dates_test comments_test alerts_test invite_link_test card_test media_test table_test
-  board_test mealplan_test block_settings_test license_test phone_test access_test login_test trash_test backup_test site_health_test i18n_test portal_settings_test activity_test privacy_test staff_tools_test sign_in_test)
+  documents_test todos_test board_test mealplan_test block_settings_test license_test phone_test access_test login_test trash_test backup_test site_health_test i18n_test portal_settings_test activity_test privacy_test staff_tools_test sign_in_test)
 UI_SUITES=(browser_check portal_ui stay_in_touch_ui invite_ui notes_ui organize_ui formats_ui comments_ui
-  alerts_ui invite_link_ui card_ui wizard_ui media_ui media_off_ui table_ui board_ui mealplan_ui
+  alerts_ui invite_link_ui card_ui wizard_ui media_ui media_off_ui documents_ui todos_ui table_ui board_ui mealplan_ui
   bookmarks_ui block_settings_ui app_page_ui checklist_order_ui navigation_ui phone_ui trash_ui portal_settings_ui installed_app_ui activity_ui privacy_ui staff_tools_ui a11y_ui sign_in_ui)
 
 if [ "$WHAT" = divi ]; then
