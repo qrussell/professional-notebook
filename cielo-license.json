@@ -17,5 +17,12 @@
   "plans": {
     "free": { "name": "Free (early adopters, through 2027)", "sites": 1, "includes": ["updates", "templates"] },
     "paid": { "name": "Lifetime", "term": "", "sites": 1, "includes": ["updates", "templates"], "woo_product_id": 0 }
+  },
+  "client": {
+    "servers": ["https://cielocloud.org/wp-json/cielo-licenses/v1/"],
+    "public_keys": { "ad7c779d16052891": "kv+yfLcH4J87JrApT/Ste+F0Pm9VWXchmKSSoe7lWWM=" },
+    "get_url": "https://pro-notebook.cielocloud.org/#license",
+    "free_button": true,
+    "buy_button": false
   }
 }

@@ -4,8 +4,9 @@
  *
  * Shipped only in the zips published as GitHub and GitLab releases, so sites
  * that installed Professional Notebook from there keep getting updates. New
- * versions and their downloads come from the Cielo License Server and need a
- * license (license.php); GitHub's release notes fill the "View details" popup.
+ * versions and their downloads come from the Cielo License Server through the
+ * license SDK (cielo-license/), which also adds the "Check for updates" link;
+ * GitHub's release notes fill the "View details" popup.
  * The WordPress.org build (bin/build-zip.sh --wporg) leaves this file out.
  */
 
@@ -26,14 +27,23 @@ define( 'PRONB_GITHUB_REPO', 'qrussell/professional-notebook' );
 require_once __DIR__ . '/class-pronb-update-details.php';
 PRONB_Update_Details::init();
 
-// New versions and downloads come from the license server (includes/license.php,
-// loaded by the main plugin file).
-
 /**
- * 1. New versions come from the license server (includes/license.php), not from
- * GitHub: PRONB_License_Client adds the update, with a download link only for a
- * site with an active license. GitHub is still read for the "View details" popup.
+ * 1. New versions come from the license server (cielo-license/), not from GitHub.
+ *
+ * WordPress saves an update list without "checked" when api.wordpress.org can't be
+ * reached (firewall, outage), and the license SDK then has nothing to compare with.
+ * Name this plugin's installed version there, so its update still shows. Runs before
+ * the SDK (priorities 5 and 10).
  */
+add_filter( 'pre_set_site_transient_update_plugins', 'pronb_name_installed_version', 4 );
+function pronb_name_installed_version( $transient ) {
+    if ( ! function_exists( 'cielo_license' ) || ! is_object( $transient ) || ! empty( $transient->checked ) ) {
+        return $transient;
+    }
+    $header             = get_file_data( PRONB_PLUGIN_FILE, array( 'Version' => 'Version' ) );
+    $transient->checked = array( plugin_basename( PRONB_PLUGIN_FILE ) => $header['Version'] );
+    return $transient;
+}
 
 /**
  * Lists Professional Notebook under no_update in the update_plugins transient, unless
@@ -229,105 +239,4 @@ function pronb_release_notes_html( $markdown ) {
         }
     }
     return $in_list ? $html . '</ul>' : $html;
-}
-
-/**
- * 3. "Check for updates" link on the Plugins page row.
- *
- * WordPress only asks the license server every 12 hours, so this link lets an admin ask
- * right away. It clears WordPress's cached update data, runs the check, and
- * comes back to the Plugins page with a notice saying what it found.
- */
-add_filter( 'plugin_row_meta', 'pronb_plugin_row_check_link', 10, 2 );
-function pronb_plugin_row_check_link( $links, $file ) {
-    if ( plugin_basename( PRONB_PLUGIN_FILE ) !== $file || ! current_user_can( 'update_plugins' ) || ! function_exists( 'pronb_license_client' ) ) {
-        return $links;
-    }
-    $url = wp_nonce_url( self_admin_url( 'plugins.php?pronb_check_for_updates=1' ), 'pronb_check_for_updates' );
-    $links[] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Check for updates', 'professional-notebook' ) . '</a>';
-    return $links;
-}
-
-add_action( 'admin_init', 'pronb_handle_check_for_updates' );
-function pronb_handle_check_for_updates() {
-    if ( empty( $_GET['pronb_check_for_updates'] ) || ! function_exists( 'pronb_license_client' ) ) {
-        return;
-    }
-    if ( ! current_user_can( 'update_plugins' ) ) {
-        wp_die( esc_html__( 'Sorry, you are not allowed to update plugins.', 'professional-notebook' ), 403 );
-    }
-    check_admin_referer( 'pronb_check_for_updates' );
-
-    // The license server decides what this site may have (with or without a
-    // license) and where the update comes from; ask it, and the host it names, again.
-    $client   = pronb_license_client();
-    $license  = $client->get();
-    $licensed = '' !== $license['key'] && $client->site() === $license['site'];
-    $basename = plugin_basename( PRONB_PLUGIN_FILE );
-    $release  = $client->latest( true );
-    delete_site_transient( 'update_plugins' );
-    wp_update_plugins();
-    $updates = get_site_transient( 'update_plugins' );
-    if ( ! is_object( $updates ) || empty( $updates->checked[ $basename ] ) ) {
-        // WordPress saves nothing when api.wordpress.org can't be reached (firewall,
-        // outage). Save this plugin's entry anyway, from the answer just received.
-        $header  = get_file_data( PRONB_PLUGIN_FILE, array( 'Version' => 'Version' ) );
-        $updates = is_object( $updates ) ? $updates : new stdClass();
-        $updates->last_checked = time();
-        $updates->checked      = array_merge( isset( $updates->checked ) ? (array) $updates->checked : array(), array( $basename => $header['Version'] ) );
-        set_site_transient( 'update_plugins', $updates ); // The license client adds the update here.
-        $updates = get_site_transient( 'update_plugins' );
-    }
-    if ( is_object( $updates ) && isset( $updates->response[ $basename ] ) ) {
-        $result = empty( $updates->response[ $basename ]->package ) ? 'notactive' : 'update';
-    } elseif ( ! $licensed ) {
-        $result = 'nolicense';
-    } elseif ( null === $release && time() - (int) $client->get()['checked'] > MINUTE_IN_SECONDS ) {
-        $result = 'licenseerror'; // The server did not give a fresh answer.
-    } else {
-        $result = 'none';
-    }
-
-    wp_safe_redirect( add_query_arg( 'pronb_update_check', $result, self_admin_url( 'plugins.php' ) ) );
-    exit;
-}
-
-add_action( 'admin_notices', 'pronb_check_for_updates_notice' );
-add_action( 'network_admin_notices', 'pronb_check_for_updates_notice' );
-function pronb_check_for_updates_notice() {
-    if ( empty( $_GET['pronb_update_check'] ) || ! current_user_can( 'update_plugins' ) ) {
-        return;
-    }
-    $result = sanitize_key( wp_unslash( $_GET['pronb_update_check'] ) );
-    if ( 'update' === $result ) {
-        $updates = get_site_transient( 'update_plugins' );
-        $basename = plugin_basename( PRONB_PLUGIN_FILE );
-        $version = isset( $updates->response[ $basename ]->new_version ) ? $updates->response[ $basename ]->new_version : '';
-        /* translators: %s: new version number */
-        $message = sprintf( __( 'Professional Notebook %s is available. Use "update now" below.', 'professional-notebook' ), $version );
-        $class = 'notice-warning';
-    } elseif ( 'nolicense' === $result ) {
-        $message = __( 'Professional Notebook gets updates with a license. Add yours on the Professional Notebook settings page to check for new versions.', 'professional-notebook' );
-        $class = 'notice-warning';
-    } elseif ( 'notactive' === $result ) {
-        $updates = get_site_transient( 'update_plugins' );
-        $basename = plugin_basename( PRONB_PLUGIN_FILE );
-        $version = isset( $updates->response[ $basename ]->new_version ) ? $updates->response[ $basename ]->new_version : '';
-        $client  = pronb_license_client();
-        $status  = $client->is_active() ? 'no_updates' : $client->get()['status'];
-        /* translators: 1: new version number, 2: why it can't be installed */
-        $message = sprintf( __( 'Professional Notebook %1$s is available. %2$s', 'professional-notebook' ), $version, $client->status_text( $status ) );
-        $class = 'notice-warning';
-    } elseif ( 'licenseerror' === $result ) {
-        $message = __( 'Professional Notebook could not reach the license server to check for updates. Please try again later.', 'professional-notebook' );
-        $class = 'notice-error';
-    } elseif ( 'none' === $result ) {
-        $data = get_file_data( PRONB_PLUGIN_FILE, array( 'Version' => 'Version' ) );
-        /* translators: %s: installed version number */
-        $message = sprintf( __( 'Professional Notebook is up to date (version %s).', 'professional-notebook' ), $data['Version'] );
-        $class = 'notice-success';
-    } else {
-        return;
-    }
-    echo '<div class="notice ' . esc_attr( $class ) . ' is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
 }

@@ -1466,10 +1466,13 @@ function pronb_inject_pwa_meta_tags() {
 }
 
 /**
- * License for updates (Cielo License Server). Only in the builds published on
- * GitHub and GitLab; the WordPress.org build leaves it out.
+ * License for updates (Cielo License SDK, cielo-license/). Only in the builds published on
+ * GitHub and GitLab; the WordPress.org build leaves it out. The option name keeps licenses
+ * activated before 1.1.0-beta.3; the License box is on the plugin's own settings page.
  */
-if ( file_exists( PRONB_PLUGIN_DIR . 'includes/license.php' ) ) {
+if ( file_exists( __DIR__ . '/cielo-license/cielo-license.php' ) ) {
+    require_once __DIR__ . '/cielo-license/cielo-license.php';
+    cielo_license_register( __FILE__, array( 'option' => 'pronb_license', 'license_page' => false ) );
     require_once PRONB_PLUGIN_DIR . 'includes/license.php';
 }
 
@@ -1853,6 +1856,10 @@ function pronb_upgrade_data() {
         // Owner and Manager rows of people who no longer run the notebook, deleted accounts.
         pronb_cleanup_access_rows();
     }
+    if ( $from < 6 ) {
+        // 1.1.0-beta.2 kept the last update the store allowed here; the license SDK keeps its own.
+        delete_option( 'pronb_license_last' );
+    }
     update_option( 'pronb_data_version', PRONB_DATA_VERSION );
 }
 
@@ -1909,7 +1916,7 @@ function pronb_mark_owner_workspaces_shared( $owner_id ) {
  * Version of the stored data layout. Professional Notebook starts at 1; raise it
  * and add a migration when tables, post types or option names change.
  */
-define( 'PRONB_DATA_VERSION', 5 );
+define( 'PRONB_DATA_VERSION', 6 );
 
 add_action('admin_post_pronb_export_app_data', 'pronb_export_app_data');
 function pronb_export_app_data() {

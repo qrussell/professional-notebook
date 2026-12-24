@@ -16,7 +16,7 @@ OUT=languages/professional-notebook.pot
 [ "${1:-}" = "--check" ] && OUT="$TOOLS/check.pot"
 mkdir -p languages
 "${WP[@]}" i18n make-pot . "$OUT" --slug=professional-notebook --domain=professional-notebook \
-  --exclude=src,node_modules,tests,dist,vendor,docs,bin,templates,assets/js/sw.js \
+  --exclude=src,node_modules,tests,dist,vendor,docs,bin,templates,cielo-license,assets/js/sw.js \
   --headers='{"Report-Msgid-Bugs-To":"https://github.com/qrussell/professional-notebook/issues","Language-Team":"","Last-Translator":""}' \
   --allow-root --quiet
 if [ "${1:-}" = "--check" ]; then
