@@ -60,13 +60,17 @@ set_mock({'github_version': '99.0.0', 'log': [], 'licenses': {
 php("delete_option('pronb_license'); delete_site_transient('update_plugins'); delete_transient('cls_client_' . md5('pronb_license')); global $wpdb; $wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%cls_client_%'\");")
 
 admin = login('admin', 'admin-pass-123')
+def plugins_row():
+    """This plugin's row on the Plugins screen: Family Notebook, when installed next to it, has a "Check for updates" link of its own."""
+    m = re.search(r'<tr[^>]*data-plugin="professional-notebook/professional-notebook\.php".*?</tr>', admin.get(SITE + '/wp-admin/plugins.php').text, re.S)
+    return m.group(0) if m else ''
 page = admin.get(SETTINGS).text
 check('the settings page has the License box', 'id="pronb-license"' in page and 'License key' in page, '')
 check('it links to the key page and to GitHub issues', 'pro-notebook.cielocloud.org/#license' in page and 'github.com/qrussell/professional-notebook/issues' in page, '')
 check('it says which site address is sent', 'localhost:8099' in page, '')
 check('it shows the license terms (sole discretion, a year\'s notice)', 'sole discretion' in page and 'one year' in page.replace('&#039;', "'"), '')
 check('the Plugins row offers "Add license for updates"', 'Add license for updates' in admin.get(SITE + '/wp-admin/plugins.php').text, '')
-check('the Plugins row has "Check for updates" before a license is added', admin.get(SITE + '/wp-admin/plugins.php').text.count('>Check for updates<') == 1, '')
+check('the Plugins row has "Check for updates" before a license is added', plugins_row().count('>Check for updates<') == 1 and 'action=pronb_license_updates' in plugins_row(), '')
 check('the plugin header names its own update address', 'Update URI:        https://pro-notebook.cielocloud.org/' in open(ROOT + '/site/wp-content/plugins/professional-notebook/professional-notebook.php').read(), '')
 # Without a license: only a keyless update call, and the store decides what such sites get.
 # The system report the readme lists: versions, server, theme and active plugins; nothing about people or notes.
@@ -156,7 +160,7 @@ check('the box shows Active, the plan and the end date', 'Active on this site' i
 check('the key is not shown in the page', KEY not in page, '')
 check('the license includes updates and templates', php("echo pronb_license_client()->includes('updates') && pronb_license_client()->includes('templates') ? 'yes' : 'no';") == 'yes', '')
 check('the Plugins row no longer asks for a license', 'Add license for updates' not in admin.get(SITE + '/wp-admin/plugins.php').text, '')
-check('and still has "Check for updates" with a license', admin.get(SITE + '/wp-admin/plugins.php').text.count('>Check for updates<') == 1, '')
+check('and still has "Check for updates" with a license', plugins_row().count('>Check for updates<') == 1 and 'action=pronb_license_updates' in plugins_row(), '')
 
 loc = check_updates(admin)
 check('with a license the update can be installed', 'pronb_license:new' in loc and package() == 'UPD:' + PKG, (loc, package()))
