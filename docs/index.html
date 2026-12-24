@@ -96,7 +96,7 @@ main a:focus-visible,.site-header a:focus-visible,.site-header button:focus-visi
 .brand .pns-brand-name{overflow:hidden;text-overflow:ellipsis}
 .pns-badge{font-weight:600;font-size:.7rem;padding:2px 8px;border-radius:99px;background:var(--pns-acc-soft);color:var(--pns-acc);border:1px solid color-mix(in srgb,var(--pns-acc) 30%,transparent)}
 #site-nav{display:flex;gap:2px}
-#site-nav a{color:var(--pns-muted);text-decoration:none;font-weight:600;font-size:.9rem;padding:8px 10px;border-radius:8px;font-family:var(--pns-sans)}
+#site-nav a{color:var(--pns-muted);text-decoration:none;font-weight:600;font-size:.9rem;padding:8px;border-radius:8px;font-family:var(--pns-sans)}
 #site-nav a:hover{color:var(--pns-ink);background:var(--pns-acc-soft)}
 #site-nav a[aria-current]{color:var(--pns-ink);background:var(--pns-acc-soft);box-shadow:inset 0 -2px 0 var(--pns-acc)}
 .pns-actions{display:flex;align-items:center;gap:8px}
@@ -203,6 +203,21 @@ main a.pns-btn-main{color:var(--pns-acc-ink)}
 .pns-ann svg{width:20px;height:20px;color:var(--pns-acc);flex:0 0 auto;margin-top:2px}
 @media (max-width:1120px){.pns-stage{min-height:0}.pns-stage .pns-phone{margin:0 auto}.pns-float{position:static;width:auto;margin:14px auto 0;max-width:300px}}
 @media (max-width:860px){.pns-hero-grid{grid-template-columns:minmax(0,1fr)}.hero{padding:48px 0 64px}}
+
+/* Watch: promo and walkthrough. The poster is also a background, for embeds that don't rewrite the poster address. */
+.pns-watch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
+.pns-film{margin:0;min-width:0}
+.pns-film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0d1315 center/cover no-repeat border-box;border:1px solid var(--pns-line);border-radius:14px;box-shadow:var(--pns-shadow)}
+.pns-film-promo video{background-image:url(assets/video/promo-poster.webp)}
+.pns-film-tour video{background-image:url(assets/video/walkthrough-poster.webp)}
+.pns-film video:focus-visible{outline:3px solid var(--pns-acc);outline-offset:2px}
+.pns-film h3{margin:18px 0 4px}
+.pns-film p{margin:0;color:var(--pns-muted);font-size:.95rem}
+.pns-chaps{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.pns-chaps a{display:flex;gap:8px;align-items:center;min-height:40px;padding:6px 12px;border:1px solid var(--pns-line);border-radius:10px;background:var(--pns-card);color:var(--pns-ink);font-weight:700;font-size:.88rem;text-decoration:none}
+.pns-chaps a:hover,.pns-chaps a[aria-current]{border-color:var(--pns-acc);background:var(--pns-acc-soft)}
+.pns-chaps span{color:var(--pns-muted);font-weight:600;font-variant-numeric:tabular-nums}
+@media (max-width:980px){.pns-watch{grid-template-columns:minmax(0,1fr);gap:44px}}
 
 /* How it works: a timeline of four steps */
 .pns-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:s;border:1px solid var(--pns-line);border-radius:18px;overflow:hidden;background:var(--pns-card);box-shadow:var(--pns-shadow)}
@@ -346,6 +361,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
     <span class="pns-brand-name">Professional Notebook</span>
   </a>
   <nav id="site-nav" aria-label="Sections">
+    <a href="#watch">Watch</a>
     <a href="#preview">Preview</a>
     <a href="#features">Features</a>
     <a href="#roles">Roles</a>
@@ -381,6 +397,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
         <p class="pns-lede">A private notebook app with <i>your</i> business's name on it, hosted on your own WordPress site. Share checklists, key dates, documents and your contact card with each client, and keep them coming back to your site.</p>
         <div class="pns-btns">
           <a class="pns-btn pns-btn-main" href="https://github.com/qrussell/professional-notebook/releases/latest" target="_top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download the plugin</a>
+          <a class="pns-btn pns-btn-ghost" href="#watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Watch</a>
           <a class="pns-btn pns-btn-ghost" href="#preview">Try the preview</a>
         </div>
         <ul class="pns-facts">
@@ -426,9 +443,48 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
     </div>
   </section>
 
+  <section id="watch" class="pns-sec" aria-labelledby="h-watch">
+    <div class="pns-wrap">
+      <span class="pns-tab"><b>01</b> Watch</span>
+      <div class="pns-sec-head">
+        <h2 id="h-watch">See it before you install it</h2>
+        <p>The app in both videos is the real plugin. The businesses and the people in them are made up.</p>
+      </div>
+      <div class="pns-watch">
+        <div class="pns-film pns-film-promo">
+          <video controls playsinline preload="none" width="1920" height="1080" poster="assets/video/promo-poster.webp" aria-label="Professional Notebook in 46 seconds">
+            <source src="assets/video/promo.mp4" type="video/mp4">
+            <track kind="captions" src="assets/video/promo.vtt" srclang="en" label="English">
+            <a href="assets/video/promo.mp4" target="_top">Play the video</a>
+          </video>
+          <h3>In 46 seconds</h3>
+          <p>What it is, and why your clients would open it.</p>
+        </div>
+        <div class="pns-film pns-film-tour">
+          <video id="pns-tour" controls playsinline preload="none" width="1920" height="1080" poster="assets/video/walkthrough-poster.webp" aria-label="Three-minute walkthrough of Professional Notebook">
+            <source src="assets/video/walkthrough.mp4" type="video/mp4">
+            <track kind="captions" src="assets/video/walkthrough.vtt" srclang="en" label="English">
+            <a href="assets/video/walkthrough.mp4" target="_top">Play the video</a>
+          </video>
+          <h3>The three-minute walkthrough</h3>
+          <p>From installing the plugin to a client sending back a document. Pick a chapter to start there.</p>
+          <ol class="pns-chaps" aria-label="Walkthrough chapters">
+            <li><a href="assets/video/walkthrough.mp4#t=12.12" target="_top" data-t="12.12">Install <span>0:12</span></a></li>
+            <li><a href="assets/video/walkthrough.mp4#t=29.93" target="_top" data-t="29.93">Set up <span>0:29</span></a></li>
+            <li><a href="assets/video/walkthrough.mp4#t=61.45" target="_top" data-t="61.45">A client joins <span>1:01</span></a></li>
+            <li><a href="assets/video/walkthrough.mp4#t=76.69" target="_top" data-t="76.69">Work together <span>1:16</span></a></li>
+            <li><a href="assets/video/walkthrough.mp4#t=102.18" target="_top" data-t="102.18">From the phone <span>1:42</span></a></li>
+            <li><a href="assets/video/walkthrough.mp4#t=121.69" target="_top" data-t="121.69">Keep track <span>2:01</span></a></li>
+            <li><a href="assets/video/walkthrough.mp4#t=140.63" target="_top" data-t="140.63">The next client <span>2:20</span></a></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="how" class="pns-sec pns-band" aria-labelledby="h-how">
     <div class="pns-wrap">
-      <span class="pns-tab"><b>01</b> How it works</span>
+      <span class="pns-tab"><b>02</b> How it works</span>
       <div class="pns-sec-head">
         <h2 id="h-how">Set up once by the developer, then run by the business</h2>
         <p>The site's developer installs the plugin and hands it over. From then on the business owner runs the notebook from a portal inside the app, never from WordPress admin.</p>
@@ -444,7 +500,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
 
   <section id="preview" class="pns-sec" aria-labelledby="h-preview">
     <div class="pns-wrap">
-      <span class="pns-tab"><b>02</b> Live preview</span>
+      <span class="pns-tab"><b>03</b> Live preview</span>
       <div class="pns-sec-head">
         <h2 id="h-preview">See what a client sees</h2>
         <p>Pick a business and a client's role. The app takes on the business's name and colour, and the role decides what the client can do in a shared workspace.</p>
@@ -496,7 +552,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
 
   <section id="features" class="pns-sec pns-band" aria-labelledby="h-features">
     <div class="pns-wrap">
-      <span class="pns-tab"><b>03</b> Features</span>
+      <span class="pns-tab"><b>04</b> Features</span>
       <div class="pns-sec-head">
         <h2 id="h-features">Everything a client relationship needs, in one place</h2>
         <p>Built on Family Notebook's editor and blocks, with an owner portal, roles and invitations made for businesses.</p>
@@ -520,7 +576,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
 
   <section id="roles" class="pns-sec" aria-labelledby="h-roles">
     <div class="pns-wrap">
-      <span class="pns-tab"><b>04</b> Roles</span>
+      <span class="pns-tab"><b>05</b> Roles</span>
       <div class="pns-sec-head">
         <h2 id="h-roles">Clear lines between your business and your clients</h2>
         <p>One notebook owner per site, staff who work under the owner's brand, and clients. Inside each workspace, five roles decide who can do what.</p>
@@ -552,7 +608,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
 
   <section id="requirements" class="pns-sec pns-band" aria-labelledby="h-req">
     <div class="pns-wrap">
-      <span class="pns-tab"><b>05</b> Requirements</span>
+      <span class="pns-tab"><b>06</b> Requirements</span>
       <div class="pns-sec-head">
         <h2 id="h-req">Will it work on your site?</h2>
         <p>The app runs inside an ordinary WordPress page through a shortcode, so it works with any theme that shows page content.</p>
@@ -574,7 +630,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
 
   <section id="privacy" class="pns-sec" aria-labelledby="h-privacy">
     <div class="pns-wrap">
-      <span class="pns-tab"><b>06</b> Data and privacy</span>
+      <span class="pns-tab"><b>07</b> Data and privacy</span>
       <div class="pns-sec-head">
         <h2 id="h-privacy">Your clients' notes stay on your server</h2>
         <p>Workspaces, notes, photos and files are stored in your WordPress database and uploads folder. Every request needs a signed-in member of that workspace.</p>
@@ -589,7 +645,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
 
   <section id="developers" class="pns-sec pns-band" aria-labelledby="h-dev">
     <div class="pns-wrap">
-      <span class="pns-tab"><b>07</b> For developers</span>
+      <span class="pns-tab"><b>08</b> For developers</span>
       <div class="pns-sec-head">
         <h2 id="h-dev">Built to be extended</h2>
         <p>A React app over the WordPress REST API, namespace <code class="pns-inline">professional-notebook/v1</code>, with filters and actions where businesses usually ask for changes.</p>
@@ -633,7 +689,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
 
   <section id="install" class="pns-sec" aria-labelledby="h-install">
     <div class="pns-wrap">
-      <span class="pns-tab"><b>08</b> Install</span>
+      <span class="pns-tab"><b>09</b> Install</span>
       <div class="pns-sec-head">
         <h2 id="h-install">Up and running in four steps</h2>
         <p>Download the zip from GitHub and upload it under Plugins › Add New › Upload Plugin. Not on WordPress.org yet.</p>
@@ -659,7 +715,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
 
   <section id="license" class="pns-sec pns-band" aria-labelledby="h-license">
     <div class="pns-wrap">
-      <span class="pns-tab"><b>09</b> License key</span>
+      <span class="pns-tab"><b>10</b> License key</span>
       <div class="pns-sec-head">
         <h2 id="h-license">Free to use. A key keeps it up to date.</h2>
         <p>Professional Notebook works fully without a key. A license key from cielocloud.org turns on one-click updates from your WordPress dashboard.</p>
@@ -694,7 +750,7 @@ html.pns-reveal .pns-rv.pns-in{opacity:1;transform:none}
 
   <section id="faq" class="pns-sec" aria-labelledby="h-faq">
     <div class="pns-wrap">
-      <span class="pns-tab"><b>10</b> Questions</span>
+      <span class="pns-tab"><b>11</b> Questions</span>
       <div class="pns-sec-head"><h2 id="h-faq">Questions site owners ask</h2><p>Something missing? Open an issue on GitHub.</p></div>
       <div class="pns-faq">
         <details><summary>Is it only for real estate?</summary><p>No. Real estate is the first template pack, not built-in behaviour. An insurance agent, adviser, contractor, property manager, coach, school or church uses the same plugin with different templates.</p></details>
@@ -786,6 +842,29 @@ Object.keys(links).forEach(function(id){var s=document.getElementById(id);if(s)i
     function done() { btn.textContent = 'Copied'; btn.setAttribute('data-done', ''); setTimeout(function () { btn.textContent = 'Copy'; btn.removeAttribute('data-done'); }, 1600); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
   });
+
+  // Videos: a chapter starts the walkthrough there, and only one video plays at a time.
+  var tour = document.getElementById('pns-tour'), chaps = Array.prototype.slice.call(document.querySelectorAll('.pns-chaps a'));
+  if (tour) {
+    chaps.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        var t = parseFloat(a.getAttribute('data-t'));
+        function go() { tour.currentTime = t; }
+        if (tour.readyState) go(); else tour.addEventListener('loadedmetadata', go, { once: true });
+        var p = tour.play(); if (p && p.catch) p.catch(function () {});
+        if (tour.getBoundingClientRect().top < 0) tour.scrollIntoView({ block: 'center' });
+      });
+    });
+    tour.addEventListener('timeupdate', function () {
+      var on = null;
+      chaps.forEach(function (a) { if (tour.currentTime >= parseFloat(a.getAttribute('data-t')) - 0.05) on = a; });
+      chaps.forEach(function (a) { if (a === on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    });
+    var films = document.querySelectorAll('.pns-film video');
+    films.forEach(function (v) { v.addEventListener('play', function () { films.forEach(function (o) { if (o !== v) o.pause(); }); }); });
+  }
 
   // Live preview: brand and role, state in memory only.
   var phone = document.getElementById('pns-demo-phone');
