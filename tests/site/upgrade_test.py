@@ -64,7 +64,7 @@ def check():
     chk('the old site was on data version 1', st['version'] == '1', st['version'])
     # First request after the files change: WordPress runs no activation hook on an update.
     r = requests.get(U + '/'); chk('the site loads after the update', r.ok, r.status_code)
-    chk('data version is now the current one', php("echo get_option('pronb_data_version') . '/' . PRONB_DATA_VERSION;") in ('5/5',), php("echo get_option('pronb_data_version');"))
+    chk('data version is now the current one', php("echo get_option('pronb_data_version') . '/' . PRONB_DATA_VERSION;") in ('6/6',), php("echo get_option('pronb_data_version');"))
     dup = php("global $wpdb; echo json_encode($wpdb->get_col($wpdb->prepare(\"SELECT app_role FROM {$wpdb->prefix}pronb_workspace_members WHERE workspace_id=%d AND user_id=%d\", " + str(st['biz']) + ", " + str(C['client']['id']) + ")));")
     chk('the duplicate members row is gone and the stronger role kept', dup == '["user"]', dup)
     idx = php("global $wpdb; echo implode(',', $wpdb->get_col(\"SELECT name FROM pragma_index_list('{$wpdb->prefix}pronb_workspace_members')\"));")

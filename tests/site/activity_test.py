@@ -29,7 +29,7 @@ CLIENT, CLIENT2 = uid('client'), uid('client2')
 CLIENT_NAME = php("echo get_user_by('login', 'client')->display_name;")
 saved = php("echo get_option('pronb_activity_months', 'none');")
 try:
-    check('data version 5 and the activity table', php("global $wpdb; echo get_option('pronb_data_version') . '|' . (int) ($wpdb->get_var(\"SELECT COUNT(*) FROM {$wpdb->prefix}pronb_activity\") !== null);") == '5|1')
+    check('data version 6 and the activity table', php("global $wpdb; echo get_option('pronb_data_version') . '|' . (int) ($wpdb->get_var(\"SELECT COUNT(*) FROM {$wpdb->prefix}pronb_activity\") !== null);") == '6|1')
 
     S = O.post(B + '/portal/workspaces', json={'name': 'Activity shared', 'color': '#123456', 'pack': 'none', 'template': 'none'}).json()['id']
     T = ST.post(B + '/portal/workspaces', json={'name': 'Staff activity', 'color': '#123456'}).json()['id']

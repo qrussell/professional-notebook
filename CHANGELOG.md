@@ -4,6 +4,21 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
+## Unreleased
+
+### New
+
+- **The shared Cielo Cloud license code.** Licenses and updates now run on the same code as Cielo Cloud's other plugins (license SDK 1.2.6). An active license stays active, and there is nothing to do. The License box can now move a license to this site, use a site as a test copy for 14 days, and show plans once there are any. If a new version is held back, it says why.
+- **A system report with the update check.** To help reproduce problems, the update check now also sends the WordPress and PHP versions, server details, theme and list of active plugins to Cielo Cloud. Nothing about users, clients or notes is sent. Tick **Send only the minimum** in the License box to send only whether the plugin is active and licensed and the WordPress and PHP versions.
+
+### Security
+
+- **Every update must have a checksum.** A download without a published checksum is refused, and the license server can fix the exact file each version must match.
+
+### Under the hood
+
+- **Data version 6** removes one leftover setting.
+
 ## 1.1.0-beta.2 (2026-12-23)
 
 Clients can now hand things back: the documents you ask for and the to-dos you give them. For the business, running many clients gets easier, with a page for each shared workspace and a Clients page made for long lists.
