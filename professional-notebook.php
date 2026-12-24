@@ -3,7 +3,7 @@
  * Plugin Name:       Professional Notebook
  * Plugin URI:        https://pro-notebook.cielocloud.org/
  * Description:       A branded, private notebook a business hosts on its own website for its clients: shared workspaces, notes, checklists and an installable app.
- * Version:           1.1.0-beta.2
+ * Version:           1.1.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Cielo Cloud Plugins
@@ -1468,7 +1468,7 @@ function pronb_inject_pwa_meta_tags() {
 /**
  * License for updates (Cielo License SDK, cielo-license/). Only in the builds published on
  * GitHub and GitLab; the WordPress.org build leaves it out. The option name keeps licenses
- * activated before 1.1.0-beta.3; the License box is on the plugin's own settings page.
+ * activated before 1.1.0; the License box is on the plugin's own settings page.
  */
 if ( file_exists( __DIR__ . '/cielo-license/cielo-license.php' ) ) {
     require_once __DIR__ . '/cielo-license/cielo-license.php';
