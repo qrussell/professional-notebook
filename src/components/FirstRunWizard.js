@@ -122,10 +122,10 @@ const FirstRunWizard = ({ appName, onCreated, onFinish, onSkip, onJoined }) => {
                         <input id="pn-wiz-name" className="pn-input" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={__('e.g. The Smith Family', 'professional-notebook')} required autoFocus />
                     </div>
                     <div className="pn-field">
-                        <span className="pn-label">{__('Colour', 'professional-notebook')}</span>
-                        <div className="pn-wiz-swatches" role="group" aria-label={__('Colour', 'professional-notebook')}>
+                        <span className="pn-label">{__('Color', 'professional-notebook')}</span>
+                        <div className="pn-wiz-swatches" role="group" aria-label={__('Color', 'professional-notebook')}>
                             {COLORS.map(c => <button type="button" key={c} className={`pn-swatch ${c === color ? 'is-on' : ''}`} style={{ backgroundColor: c }} onClick={() => setColor(c)} aria-label={c} aria-pressed={c === color} />)}
-                            <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label={__('Other colour', 'professional-notebook')} className="pn-swatch-picker" />
+                            <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label={__('Other color', 'professional-notebook')} className="pn-swatch-picker" />
                         </div>
                     </div>
                     <div className="pn-field">

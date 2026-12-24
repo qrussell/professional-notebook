@@ -14,7 +14,7 @@ A branded, private notebook a business hosts on its own website, where it shares
 
 Professional Notebook turns a business's WordPress site into a private notebook app for its clients. The business shares view-only workspaces with clients, and each client can create workspaces of their own. It runs inside a normal WordPress page, works on phones, tablets and computers, and can be installed on a home screen like a native app.
 
-* **Owner portal inside the app.** The business owner runs the notebook without WordPress admin: a six-step setup wizard, branding (app name, icon, logo, colour, sign-in page), business profile and contact card, invitation email texts, shared workspaces and members.
+* **Owner portal inside the app.** The business owner runs the notebook without WordPress admin: a six-step setup wizard, branding (app name, icon, logo, color, sign-in page), business profile and contact card, invitation email texts, shared workspaces and members.
 * **Shared and personal workspaces.** The owner and staff share workspaces with clients as Viewers or Contributors. Every client can also create workspaces of their own and invite anyone they like.
 * **Roles for the business and its clients.** Notebook Owner, Notebook Staff and Notebook Member site roles, and Workspace owner, Manager, Editor, Contributor and Viewer inside each workspace.
 * **Invitations by email or link.** Invitations are single use and expire after 14 days. New people sign up from the link, even with site registration closed.

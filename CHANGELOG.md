@@ -11,6 +11,10 @@ Professional Notebook started as a fork of [Family Notebook](https://github.com/
 - **The shared Cielo Cloud license code.** Licenses and updates now run on the same code as Cielo Cloud's other plugins (license SDK 1.2.6). An active license stays active, and there is nothing to do. The License box can now move a license to this site, use a site as a test copy for 14 days, and show plans once there are any. If a new version is held back, it says why.
 - **A system report with the update check.** To help reproduce problems, the update check now also sends the WordPress and PHP versions, server details, theme and list of active plugins to Cielo Cloud. Nothing about users, clients or notes is sent. Tick **Send only the minimum** in the License box to send only whether the plugin is active and licensed and the WordPress and PHP versions.
 
+### Fixes
+
+- **American spelling throughout.** The app, the templates and the readme now say "color", "license" and "neighborhood". Nothing you have saved changes.
+
 ### Security
 
 - **Every update must have a checksum.** A download without a published checksum is refused, and the license server can fix the exact file each version must match.

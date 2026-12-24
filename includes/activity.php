@@ -43,7 +43,7 @@ function pronb_activity_labels() {
 		'commented'         => __( 'commented on', 'professional-notebook' ),
 		'uploaded'          => __( 'uploaded', 'professional-notebook' ),
 		'invited'           => __( 'invited', 'professional-notebook' ),
-		'invite_revoked'    => __( 'cancelled the invitation of', 'professional-notebook' ),
+		'invite_revoked'    => __( 'canceled the invitation of', 'professional-notebook' ),
 		'added_member'      => __( 'added', 'professional-notebook' ),
 		'role_changed'      => __( 'changed the access of', 'professional-notebook' ),
 		'removed_member'    => __( 'removed', 'professional-notebook' ),

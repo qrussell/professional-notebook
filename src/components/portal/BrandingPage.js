@@ -23,7 +23,7 @@ const BrandingPage = ({ me, reloadMe }) => {
                 <ImageField label={__('Logo', 'professional-notebook')} value={img('logo')} onChange={setImg('logo')} />
                 <ImageField label={__('App icon', 'professional-notebook')} value={img('icon')} onChange={setImg('icon')} help={__('Square, at least 512 by 512 pixels. People who installed the app may need to reinstall it to see a new icon.', 'professional-notebook')} />
                 <div className="pn-field">
-                    <label className="pn-label" htmlFor="pn-br-accent">{__('Accent colour', 'professional-notebook')}</label>
+                    <label className="pn-label" htmlFor="pn-br-accent">{__('Accent color', 'professional-notebook')}</label>
                     <input id="pn-br-accent" type="color" value={b.accent || '#0369a1'} onChange={e => setB({ ...b, accent: e.target.value })} style={{ width: '100%', height: '44px', padding: '2px', border: '1px solid #cbd5e1', borderRadius: '10px', background: '#fff' }} />
                 </div>
                 <TextField id="pn-br-welcome" type="textarea" label={__('Sign-in page welcome', 'professional-notebook')} value={b.login_welcome} onChange={v => setB({ ...b, login_welcome: v })} />

@@ -634,7 +634,7 @@
    "id": "market-updates",
    "title": "Market updates",
    "color": "#be123c",
-   "description": "Monthly market snapshots and neighbourhood notes for clients who are watching the market.",
+   "description": "Monthly market snapshots and neighborhood notes for clients who are watching the market.",
    "folders": [
     {
      "title": "Market updates",
@@ -653,10 +653,10 @@
        ]
       },
       {
-       "title": "Neighbourhood notes",
+       "title": "Neighborhood notes",
        "tabs": [
         {
-         "title": "Neighbourhood notes",
+         "title": "Neighborhood notes",
          "blocks": [
           {
            "text": "<p>New listings, recent sales, schools, roadworks and anything else worth knowing about the area.</p>"
