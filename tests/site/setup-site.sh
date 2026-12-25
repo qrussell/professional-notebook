@@ -20,6 +20,7 @@ sed -e "s#{SQLITE_IMPLEMENTATION_FOLDER_PATH}#$ROOT/site/wp-content/plugins/sqli
 mkdir -p site/wp-content/database site/wp-content/mu-plugins
 cp "$HERE/mail-log.php" site/wp-content/mu-plugins/pronb-test-mail-log.php
 cp "$HERE/license-mock.php" site/wp-content/mu-plugins/pronb-test-license-mock.php
+cp "$HERE/steady-login.php" site/wp-content/mu-plugins/pronb-test-steady-login.php
 sed "s#__ROOT__#$ROOT/site#" "$HERE/wp-config.php" > site/wp-config.php
 sed "s#__ROOT__#$ROOT/site#" "$HERE/router.php" > router.php
 if [ -z "${PN_ZIP:-}" ]; then (cd "$REPO" && bin/build-zip.sh --no-npm >/dev/null); PN_ZIP="$REPO/dist/professional-notebook.zip"; fi
