@@ -20,7 +20,8 @@
 // Get license answers (claim, claim/status) are not signed, like the real server's.
 // The pretend GitHub has v99.0.0, a newer prerelease v99.1.0-beta.1 and a draft v100.0.0.
 // Answers are signed like the real server's (ed25519, cls-sig-v1) with a key pair kept in the
-// JSON; the plugin is given its public key through the pronb_license_public_keys filter.
+// JSON; the plugin is given its public key as an extra setting when it registers with the
+// license SDK (cielo-license/), before the SDK starts it.
 const PRONB_MOCK_ZIP = 'pretend zip bytes';
 
 function pronb_mock_state() {
@@ -39,13 +40,18 @@ function pronb_mock_state() {
 	return $state;
 }
 
-add_filter( 'pronb_license_public_keys', function ( $keys ) {
+add_action( 'plugins_loaded', function () {
 	$state = pronb_mock_state();
-	if ( $state ) {
-		$keys[ $state['kid'] ] = $state['pk'];
+	if ( ! $state || empty( $GLOBALS['cielo_license_sdk']['queue'] ) ) {
+		return;
 	}
-	return $keys;
-} );
+	foreach ( $GLOBALS['cielo_license_sdk']['queue'] as $i => $plugin ) {
+		$spec = json_decode( (string) file_get_contents( dirname( $plugin[0] ) . '/cielo-license.json' ), true );
+		if ( 'professional-notebook' === $spec['slug'] ) {
+			$GLOBALS['cielo_license_sdk']['queue'][ $i ][1]['public_keys'] = array( $state['kid'] => $state['pk'] ) + $spec['client']['public_keys'];
+		}
+	}
+}, 0 );
 
 add_filter( 'pronb_license_servers', function ( $servers ) {
 	$state = pronb_mock_state();
@@ -146,6 +152,10 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 	if ( ! empty( $state['down_primary'] ) && $base === $bases[0] ) {
 		$save();
 		return $reply( 'Service Unavailable', 503 );
+	}
+	if ( 'event' === $action ) { // A note that the plugin was turned off or deleted; nothing is signed.
+		$save();
+		return $reply( array( 'status' => 'ok' ) );
 	}
 	if ( 'claim' === $action ) {
 		if ( ! empty( $state['free_closed'] ) ) {

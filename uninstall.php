@@ -91,13 +91,10 @@ function pronb_uninstall_site() {
 	delete_option( 'pronb_data_version' );
 
 	// License (GitHub builds): free it on the license server so it can be used on another
-	// site, then forget it (the client deletes the option, and so does the line below).
-	if ( file_exists( __DIR__ . '/includes/license.php' ) ) {
-		if ( ! defined( 'PRONB_PLUGIN_FILE' ) ) {
-			define( 'PRONB_PLUGIN_FILE', __DIR__ . '/professional-notebook.php' );
-		}
-		require_once __DIR__ . '/includes/license.php';
-		pronb_license_client()->deactivate();
+	// site, then forget it (the SDK deletes its options, and so do the lines below).
+	if ( file_exists( __DIR__ . '/cielo-license/cielo-license.php' ) ) {
+		require_once __DIR__ . '/cielo-license/cielo-license.php';
+		cielo_license_uninstall( 'professional-notebook' );
 	}
 	delete_option( 'pronb_license' );
 	delete_option( 'pronb_license_last' );

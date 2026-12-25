@@ -194,7 +194,7 @@ function pronb_note_template_packs() {
 					'title'       => __( 'Documents we need', 'professional-notebook' ),
 					'icon'        => '📥',
 					'description' => __( 'A list of what the client should send. They add each file privately and you get an email.', 'professional-notebook' ),
-					'content'     => array( 'tabs' => array( pronb_ntpl_page( 'documents', __( 'Documents', 'professional-notebook' ), array( pronb_ntpl_documents( 'client_docs', __( 'Please send us', 'professional-notebook' ), array( array( __( 'Photo ID', 'professional-notebook' ), __( 'Passport or driving licence, both sides', 'professional-notebook' ) ), array( __( 'Proof of address', 'professional-notebook' ), __( 'A bill or bank statement from the last 3 months', 'professional-notebook' ) ), array( __( 'Signed agreement', 'professional-notebook' ), '' ) ) ) ) ) ) ),
+					'content'     => array( 'tabs' => array( pronb_ntpl_page( 'documents', __( 'Documents', 'professional-notebook' ), array( pronb_ntpl_documents( 'client_docs', __( 'Please send us', 'professional-notebook' ), array( array( __( 'Photo ID', 'professional-notebook' ), __( 'Passport or driver\'s license, both sides', 'professional-notebook' ) ), array( __( 'Proof of address', 'professional-notebook' ), __( 'A bill or bank statement from the last 3 months', 'professional-notebook' ) ), array( __( 'Signed agreement', 'professional-notebook' ), '' ) ) ) ) ) ) ),
 				),
 				'key-dates' => array(
 					'kind'        => 'note',

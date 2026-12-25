@@ -4,7 +4,7 @@ Tags: client portal, notes, checklist, collaboration, workspace
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0-beta.2
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ A branded, private notebook a business hosts on its own website, where it shares
 
 Professional Notebook turns a business's WordPress site into a private notebook app for its clients. The business shares view-only workspaces with clients, and each client can create workspaces of their own. It runs inside a normal WordPress page, works on phones, tablets and computers, and can be installed on a home screen like a native app.
 
-* **Owner portal inside the app.** The business owner runs the notebook without WordPress admin: a six-step setup wizard, branding (app name, icon, logo, colour, sign-in page), business profile and contact card, invitation email texts, shared workspaces and members.
+* **Owner portal inside the app.** The business owner runs the notebook without WordPress admin: a six-step setup wizard, branding (app name, icon, logo, color, sign-in page), business profile and contact card, invitation email texts, shared workspaces and members.
 * **Shared and personal workspaces.** The owner and staff share workspaces with clients as Viewers or Contributors. Every client can also create workspaces of their own and invite anyone they like.
 * **Roles for the business and its clients.** Notebook Owner, Notebook Staff and Notebook Member site roles, and Workspace owner, Manager, Editor, Contributor and Viewer inside each workspace.
 * **Invitations by email or link.** Invitations are single use and expire after 14 days. New people sign up from the link, even with site registration closed.
@@ -26,7 +26,7 @@ Professional Notebook started as a fork of Family Notebook and can run on the sa
 
 = Privacy =
 
-Professional Notebook stores workspaces, notes and members in your WordPress database. It does not track visitors, show ads or send your data to the plugin author. Every request requires a signed-in user, and a workspace's data is only returned to its members.
+Professional Notebook stores workspaces, notes and members in your WordPress database. It does not track visitors, show ads or send your notes or your clients' details to the plugin author. Every request requires a signed-in user, and a workspace's data is only returned to its members.
 
 == External services ==
 
@@ -42,7 +42,7 @@ Contacts blocks have a **Map** button for a contact's address. It is an ordinary
 The plugin makes no other outside requests. Copies installed from the GitHub release zip, rather than from WordPress.org, also do the following:
 
 * **Version details:** they load the latest release notes from https://github.com/qrussell/professional-notebook and this readme, its screenshots, banner and icon from raw.githubusercontent.com when an administrator opens View details. GitHub Terms of Service: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. GitHub Privacy Statement: https://docs.github.com/en/site-policy/github-general-privacy-statement.
-* **License for updates:** Cielo Cloud's license server at https://cielocloud.org/ decides which new versions this site is offered and where they are downloaded from; downloading normally needs a license. When an administrator clicks Get license (which sends the email for the license and this site's domain, and then asks every few seconds whether the email link was confirmed), or activates, checks or deactivates a license on the settings page, when WordPress checks for updates (at most every 12 hours) and when the plugin is deleted, your server sends the license email, the license key, this site's domain, the plugin's slug (professional-notebook) and the installed version there. While no license is saved, the update check sends only this site's domain, the plugin's slug and the installed version, with no key or email. When the license server says the new version is on GitHub (or another host it names), your server also fetches the release list from https://api.github.com/ and the zip from https://github.com/ (or that host) with a plain request that carries nothing about your site. Answers are accepted only when signed with Cielo Cloud's key, and a download is installed only when its checksum matches. Nothing about your site's users or notes is sent. The plugin works the same without a license. Free licenses claimed now through the end of 2027 and paid licenses from 2028 include lifetime updates, meaning for as long as Cielo Cloud offers updates; Cielo Cloud may stop support or updates for Professional Notebook at its sole discretion, after giving license holders at least one year's notice. Cielo Cloud terms and privacy: https://cielocloud.org/. GitHub Terms of Service: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. GitHub Privacy Statement: https://docs.github.com/en/site-policy/github-general-privacy-statement.
+* **License for updates:** Cielo Cloud's license server at https://cielocloud.org/ decides which new versions this site is offered and where they are downloaded from; downloading normally needs a license. Your server contacts it when an administrator clicks Get license (which sends the email for the license and this site's domain, and then asks every few seconds whether the email link was confirmed), activates, checks or deactivates a license, clicks Check for updates, or installs a template or add-on from the store; about twice a day with WordPress's update check; when the plugin is turned off or deleted; and when it is deleted together with its data, to free the license. It sends the license key and email when a license is saved, this site's domain, the plugin's slug (professional-notebook) and the installed version. With the update check it also sends a system report, so that Cielo Cloud can reproduce problems: whether the plugin is active and licensed, the WordPress and PHP versions, and, unless an administrator ticks "Send only the minimum" in the License box, the web server, database, memory limits, language, multisite, theme and parent theme, the version of the license code, and the other active plugins with their versions. When the license server says the new version is on GitHub (or another host it names), your server also fetches the release list from https://api.github.com/ and the zip from https://github.com/ (or that host) with a plain request that carries nothing about your site. Answers are accepted only when signed with Cielo Cloud's key, and a download is installed only when its checksum matches. Nothing about your site's users, clients or notes is sent. The plugin works the same without a license. Free licenses claimed now through the end of 2027 and paid licenses from 2028 include lifetime updates, meaning for as long as Cielo Cloud offers updates; Cielo Cloud may stop support or updates for Professional Notebook at its sole discretion, after giving license holders at least one year's notice. Cielo Cloud terms and privacy: https://cielocloud.org/. GitHub Terms of Service: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. GitHub Privacy Statement: https://docs.github.com/en/site-policy/github-general-privacy-statement.
 
 == Source code ==
 
@@ -71,6 +71,15 @@ Yes. The translation template is languages/professional-notebook.pot. Put profes
 Turn on two-factor sign-in for the notebook owner, staff and administrators with a two-factor plugin such as Two Factor, WP 2FA or Wordfence; the notebook's sign-in card shows that plugin's steps, and Tools > Site Health reminds you while it is off. People who forget their password reset it from the notebook's own sign-in card, in your brand; afterwards they are signed out everywhere else. Anyone can end their sessions on other devices under Account > Signed in elsewhere.
 
 == Changelog ==
+
+= 1.1.0 =
+* Feature: requested documents, to-dos with a person and a due date, duplicate a workspace, invite from a list.
+* Feature: activity log for shared workspaces, a Clients page with search, a page per shared workspace, staff contact cards, workspace hand-over, archive clean-up.
+* Feature: clients can download their data or delete their account; password reset inside the notebook; sign out on other devices.
+* Feature: WordPress settings in tabs with a health check.
+* Change: licenses and updates use Cielo Cloud's shared license code. The update check now also sends a system report; tick "Send only the minimum" in the License box to limit it.
+* Fix: updates no longer stop when the license server does not answer; a lighter offline copy; accessibility fixes; American spelling.
+* Security: every update must have a checksum.
 
 = 1.1.0-beta.2 =
 * Beta: Requested documents block, to-dos with a person and a due date, duplicate a workspace, invite from a list, a page per shared workspace, a Clients page with search and paging, a lighter offline copy, WordPress settings in tabs with a health check.

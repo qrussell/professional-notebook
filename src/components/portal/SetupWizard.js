@@ -143,7 +143,7 @@ const SetupWizard = ({ me, onChanged }) => {
                 <ImageField label={__('Logo', 'professional-notebook')} value={brand.logo} onChange={logo => setBrand({ ...brand, logo })}
                     help={__('Also used, cropped square, as the app icon until you choose one in Branding.', 'professional-notebook')} />
                 <div className="pn-field">
-                    <label className="pn-label" htmlFor="pn-wiz-accent">{__('Accent colour', 'professional-notebook')}</label>
+                    <label className="pn-label" htmlFor="pn-wiz-accent">{__('Accent color', 'professional-notebook')}</label>
                     <input id="pn-wiz-accent" type="color" value={brand.accent} onChange={e => setBrand({ ...brand, accent: e.target.value })} style={{ width: '100%', height: '44px', padding: '2px', border: '1px solid #cbd5e1', borderRadius: '10px', background: '#fff' }} />
                 </div>
                 {actions('business', { canSkip: false })}

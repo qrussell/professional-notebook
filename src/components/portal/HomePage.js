@@ -5,7 +5,7 @@ import { navigate } from '../../nav';
 
 const stepLabel = (s) => ({
     password: __('Set your password', 'professional-notebook'),
-    business: __('Add your business name, logo and colour', 'professional-notebook'),
+    business: __('Add your business name, logo and color', 'professional-notebook'),
     contact: __('Fill in your contact card', 'professional-notebook'),
     workspace: __('Create your first shared workspace', 'professional-notebook'),
     invite: __('Invite your first clients', 'professional-notebook'),

@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Professional Notebook 1.1.0-beta.2\n"
+"Project-Id-Version: Professional Notebook 1.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/professional-notebook/issues\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T15:56:38+00:00\n"
+"POT-Creation-Date: 2026-12-24T21:19:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: professional-notebook\n"
@@ -68,7 +68,7 @@ msgstr ""
 
 #: includes/activity.php:36
 #: includes/activity.php:47
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "added"
 msgstr ""
 
@@ -105,12 +105,12 @@ msgid "uploaded"
 msgstr ""
 
 #: includes/activity.php:45
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "invited"
 msgstr ""
 
 #: includes/activity.php:46
-msgid "cancelled the invitation of"
+msgid "canceled the invitation of"
 msgstr ""
 
 #: includes/activity.php:48
@@ -178,14 +178,14 @@ msgstr ""
 #: includes/documents.php:278
 #: includes/portal.php:866
 #: includes/portal.php:890
-#: build/portal.2128c7d8.js:22
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:22
+#: build/portal.165be668.js:24
 msgid "Workspace"
 msgstr ""
 
 #: includes/announcements.php:20
 #: build/index.js:1
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Announcements"
 msgstr ""
 
@@ -286,7 +286,7 @@ msgstr ""
 #: includes/app-screen.php:36
 #: includes/app-screen.php:37
 #: build/index.js:9
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Website"
 msgstr ""
 
@@ -384,7 +384,7 @@ msgid "Deadline:"
 msgstr ""
 
 #: includes/blocks.php:849
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Checklist"
 msgstr ""
 
@@ -394,68 +394,68 @@ msgstr ""
 #: includes/blocks.php:852
 #: includes/blocks.php:853
 #: includes/blocks.php:854
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Lists"
 msgstr ""
 
 #: includes/blocks.php:850
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Chore Chart"
 msgstr ""
 
 #: includes/blocks.php:851
 #: build/block-meal-plan.294dc650.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Recipe"
 msgstr ""
 
 #: includes/blocks.php:852
 #: build/block-table.14895ce2.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Table"
 msgstr ""
 
 #: includes/blocks.php:853
 #: build/block-board.2ba14b9f.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Board"
 msgstr ""
 
 #: includes/blocks.php:854
 #: build/block-meal-plan.294dc650.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Meal Plan"
 msgstr ""
 
 #: includes/blocks.php:855
 #: includes/note-templates.php:363
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Links"
 msgstr ""
 
 #: includes/blocks.php:855
 #: includes/blocks.php:856
 #: includes/blocks.php:857
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Organize"
 msgstr ""
 
 #: includes/blocks.php:856
 #: includes/note-templates.php:183
 #: includes/note-templates.php:361
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Contacts"
 msgstr ""
 
 #: includes/blocks.php:857
 #: build/index.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Dates"
 msgstr ""
 
 #: includes/blocks.php:858
 #: includes/note-templates.php:151
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Photos"
 msgstr ""
 
@@ -463,296 +463,24 @@ msgstr ""
 #: includes/blocks.php:859
 #: includes/blocks.php:860
 #: includes/settings-page.php:317
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Photos and Files"
 msgstr ""
 
 #: includes/blocks.php:859
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Files"
 msgstr ""
 
 #: includes/blocks.php:860
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Requested Documents"
-msgstr ""
-
-#: includes/class-pronb-license-client.php:250
-#: includes/class-pronb-license-client.php:615
-#: includes/class-pronb-license-client.php:1032
-#: includes/class-pronb-license-client.php:1254
-msgid "The license server did not answer. Please try again later."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:283
-msgid "The license server is busy. Please try again in a few minutes."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:430
-msgid "Enter the email address and the key from your license email."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:471
-msgid "The key was removed from this site, but the license server could not be reached to free it. Free the site on the store's My licenses page before activating elsewhere."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:611
-msgid "Too many requests just now. Please try again later."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:631
-msgid "Enter the email address the license should go to."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:712
-msgid "The request ran out before it was confirmed. Click Get license again."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:914
-msgid "The downloaded update does not match the one the license server announced, so it was not installed."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:967
-msgid "No release notes."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1028
-msgid "Active on this site."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1030
-msgid "Your license's plan does not include updates. Upgrade it on the store to get new versions."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1034
-msgid "Not active on this site. Click Activate."
-msgstr ""
-
-#. translators: %s: the site that holds the license
-#: includes/class-pronb-license-client.php:1037
-#, php-format
-msgid "This license is already active on %s. Move it here, use this site as a staging copy for 14 days, or deactivate it there first."
-msgstr ""
-
-#. translators: %s: the site that holds the license
-#: includes/class-pronb-license-client.php:1037
-msgid "another site"
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1039
-msgid "This staging copy's 14 days have ended. Move the license here, or use a key of its own."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1041
-msgid "This license already has 3 staging copies running. Wait for one to end, or deactivate it there."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1044
-msgid "This license has ended. The plugin keeps working and still gets updates."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1046
-msgid "This license has ended. The plugin keeps working; updates need a renewed license."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1048
-msgid "This license has been turned off. Please contact the store."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1050
-msgid "This key belongs to a different email address. Use the email the key was sent to."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1053
-msgid "This key was not found for this plugin. Check the key in your license email."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1063
-msgid "No license yet. The plugin works and gets updates without one; a license is optional."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1065
-msgid "No license yet. The plugin works without one; a license brings updates."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1085
-#: includes/settings-page.php:26
-msgid "License"
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1092
-#: includes/class-pronb-license-client.php:1235
-#: includes/class-pronb-license-client.php:1244
-msgid "License activated. This site now gets updates."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1095
-msgid "The license server has not answered for more than 30 days. The plugin keeps working; updates resume once it answers again."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1100
-msgid "Status:"
-msgstr ""
-
-#. translators: 1: plan, 2: what it includes, such as "updates, templates"
-#: includes/class-pronb-license-client.php:1104
-#, php-format
-msgid "Plan: %1$s (%2$s)"
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1106
-msgid "Lifetime"
-msgstr ""
-
-#. translators: %s: date
-#: includes/class-pronb-license-client.php:1106
-#, php-format
-msgid "Through %s"
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1116
-msgid "Waiting for your order. Finish the purchase in the store's checkout; the license turns on here by itself once it is paid."
-msgstr ""
-
-#. translators: %s: email address
-#: includes/class-pronb-license-client.php:1119
-#, php-format
-msgid "We emailed a link to %s. Open it and click Confirm; the license turns on here by itself."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1124
-#: includes/class-pronb-license-client.php:1202
-msgid "Check now"
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1125
-#: build/block-board.2ba14b9f.js:1
-#: build/block-meal-plan.294dc650.js:1
-#: build/block-table.14895ce2.js:1
-#: build/bookmark-import.9831c295.js:1
-#: build/index.js:1
-#: build/index.js:9
-#: build/index.js:21
-#: build/index.js:22
-#: build/index.js:24
-#: build/index.js:27
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:4
-#: build/portal.2128c7d8.js:6
-#: build/portal.2128c7d8.js:8
-#: build/portal.2128c7d8.js:15
-#: build/portal.2128c7d8.js:24
-msgid "Cancel"
-msgstr ""
-
-#. translators: %s: date
-#: includes/class-pronb-license-client.php:1148
-#: includes/class-pronb-license-client.php:1200
-msgid "Move the license here"
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1149
-msgid "This is a staging copy (14 days)"
-msgstr ""
-
-#. translators: %s: this site's domain
-#: includes/class-pronb-license-client.php:1154
-#, php-format
-msgid "Move frees the other site and activates %s. A staging copy gets updates for 14 days without using a site. Both send the saved email and key with this site's address."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1160
-msgid "Email for the license"
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1164
-msgid "Get license"
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1167
-#: includes/class-pronb-license-client.php:1169
-#: includes/class-pronb-license-client.php:1180
-msgid "Buy a license"
-msgstr ""
-
-#. translators: %s: this site's domain
-#: includes/class-pronb-license-client.php:1175
-#, php-format
-msgid "Sends the email and this site's address (%s) to the license server. You get an email with a link to confirm; nothing else to copy or paste."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1178
-msgid "Already have a key?"
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1182
-msgid "License email"
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1183
-msgid "License key"
-msgstr ""
-
-#. translators: %s: this site's domain
-#: includes/class-pronb-license-client.php:1187
-#, php-format
-msgid "Activating sends the email, the key and this site's address (%s) to the license server."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1189
-msgid "Get a key"
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1193
-msgid "Activate"
-msgstr ""
-
-#. translators: %s: date
-#: includes/class-pronb-license-client.php:1199
-#, php-format
-msgid "Staging copy: updates through %s, without using a site. Move the license here to keep this site."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1203
-msgid "Deactivate on this site"
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1214
-msgid "Sorry, you are not allowed to do that."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1220
-msgid "The store does not offer this right now."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1232
-msgid "Check your email and click the link in it."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1235
-msgid "Not confirmed yet."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1238
-msgid "Request cancelled."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1248
-msgid "Staging copy: this site gets updates for 14 days without using a site."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1248
-msgid "License moved here. This site now gets updates."
-msgstr ""
-
-#: includes/class-pronb-license-client.php:1251
-msgid "License deactivated on this site. You can now activate it on another site."
 msgstr ""
 
 #: includes/comments.php:98
 #: includes/documents.php:98
 #: includes/privacy.php:403
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Former member"
 msgstr ""
 
@@ -766,7 +494,7 @@ msgid "Write something first."
 msgstr ""
 
 #: includes/comments.php:201
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Could not save the comment."
 msgstr ""
 
@@ -805,7 +533,7 @@ msgstr ""
 
 #: includes/documents.php:228
 #: includes/documents.php:276
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Document"
 msgstr ""
 
@@ -906,52 +634,18 @@ msgstr[1] ""
 msgid "Coming up this week"
 msgstr ""
 
-#: includes/github-updater.php:144
+#: includes/github-updater.php:154
 msgid "A branded, private notebook a business hosts on its own website for its clients: workspaces, folders, notes, checklists, chore charts and recipes in an app your family can install on their phones."
 msgstr ""
 
-#: includes/github-updater.php:145
+#: includes/github-updater.php:155
 msgid "User Guide"
 msgstr ""
 
 #. translators: %s: version number
-#: includes/github-updater.php:147
+#: includes/github-updater.php:157
 #, php-format
 msgid "Version %s"
-msgstr ""
-
-#: includes/github-updater.php:247
-msgid "Check for updates"
-msgstr ""
-
-#: includes/github-updater.php:257
-msgid "Sorry, you are not allowed to update plugins."
-msgstr ""
-
-#. translators: %s: new version number
-#: includes/github-updater.php:307
-#, php-format
-msgid "Professional Notebook %s is available. Use \"update now\" below."
-msgstr ""
-
-#: includes/github-updater.php:310
-msgid "Professional Notebook gets updates with a license. Add yours on the Professional Notebook settings page to check for new versions."
-msgstr ""
-
-#. translators: 1: new version number, 2: why it can't be installed
-#: includes/github-updater.php:319
-#, php-format
-msgid "Professional Notebook %1$s is available. %2$s"
-msgstr ""
-
-#: includes/github-updater.php:322
-msgid "Professional Notebook could not reach the license server to check for updates. Please try again later."
-msgstr ""
-
-#. translators: %s: installed version number
-#: includes/github-updater.php:327
-#, php-format
-msgid "Professional Notebook is up to date (version %s)."
 msgstr ""
 
 #: includes/invite-links.php:98
@@ -1081,7 +775,7 @@ msgid "This invitation was sent to %s. Sign in with that email, or ask for an in
 msgstr ""
 
 #: includes/invites.php:487
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Please enter at least one valid email address."
 msgstr ""
 
@@ -1151,13 +845,13 @@ msgid "You are invited to %s."
 msgstr ""
 
 #: includes/invites.php:700
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Please enter your name."
 msgstr ""
 
 #: includes/invites.php:701
 #: includes/owner-handoff.php:334
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Please choose a password of at least 8 characters."
 msgstr ""
 
@@ -1178,7 +872,7 @@ msgid "Email or Username"
 msgstr ""
 
 #: includes/invites.php:714
-#: professional-notebook.php:1568
+#: professional-notebook.php:1571
 msgid "Password"
 msgstr ""
 
@@ -1194,16 +888,16 @@ msgstr ""
 #: includes/owner-handoff.php:236
 #: includes/owner-handoff.php:342
 #: includes/sign-in.php:97
-#: professional-notebook.php:1564
+#: professional-notebook.php:1567
 #: build/index.js:9
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:6
-#: build/portal.2128c7d8.js:24
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:6
+#: build/portal.165be668.js:24
 msgid "Email"
 msgstr ""
 
 #: includes/invites.php:729
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Your name"
 msgstr ""
 
@@ -1231,21 +925,21 @@ msgstr ""
 msgid "Welcome to %s"
 msgstr ""
 
-#: includes/license.php:196
+#: includes/license.php:61
 msgid "A license brings new versions of Professional Notebook to this site. The plugin keeps working without one. One license works on one site at a time: moving to a new domain, deactivate here first, then activate on the new site."
 msgstr ""
 
-#: includes/license.php:197
+#: includes/license.php:62
 msgid "\"Lifetime updates\" means updates for as long as Cielo Cloud offers them. Cielo Cloud may stop support or updates for Professional Notebook at its sole discretion, after giving license holders at least one year's notice. The plugin keeps working on your site either way."
 msgstr ""
 
 #. translators: %s: link to the GitHub issues page
-#: includes/license.php:201
+#: includes/license.php:66
 #, php-format
 msgid "Found a problem or have an idea? <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Report it on GitHub</a>. Anyone can, with or without a license."
 msgstr ""
 
-#: includes/license.php:215
+#: includes/license.php:80
 msgid "Add license for updates"
 msgstr ""
 
@@ -1380,7 +1074,7 @@ msgstr ""
 
 #: includes/note-templates.php:154
 #: build/index.js:21
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Home"
 msgstr ""
 
@@ -1417,8 +1111,8 @@ msgstr ""
 
 #: includes/note-templates.php:160
 #: includes/portal.php:419
-#: build/portal.2128c7d8.js:19
-#: build/portal.2128c7d8.js:20
+#: build/portal.165be668.js:19
+#: build/portal.165be668.js:20
 msgid "Clients"
 msgstr ""
 
@@ -1440,7 +1134,7 @@ msgstr ""
 
 #: includes/note-templates.php:171
 #: build/index.js:29
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Portal"
 msgstr ""
 
@@ -1570,7 +1264,7 @@ msgid "Photo ID"
 msgstr ""
 
 #: includes/note-templates.php:197
-msgid "Passport or driving licence, both sides"
+msgid "Passport or driver's license, both sides"
 msgstr ""
 
 #: includes/note-templates.php:197
@@ -1765,9 +1459,9 @@ msgid "Internet"
 msgstr ""
 
 #: includes/note-templates.php:272
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:6
-#: build/portal.2128c7d8.js:24
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:6
+#: build/portal.165be668.js:24
 msgid "Phone"
 msgstr ""
 
@@ -2330,9 +2024,9 @@ msgstr ""
 
 #: includes/owner-handoff.php:234
 #: build/index.js:25
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:6
-#: build/portal.2128c7d8.js:15
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:6
+#: build/portal.165be668.js:15
 msgid "Name"
 msgstr ""
 
@@ -2394,8 +2088,8 @@ msgid "Unknown setup step."
 msgstr ""
 
 #: includes/portal.php:418
-#: build/portal.2128c7d8.js:8
-#: build/portal.2128c7d8.js:20
+#: build/portal.165be668.js:8
+#: build/portal.165be668.js:20
 msgid "Shared workspaces"
 msgstr ""
 
@@ -2637,6 +2331,10 @@ msgstr ""
 msgid "Notes and email"
 msgstr ""
 
+#: includes/settings-page.php:26
+msgid "License"
+msgstr ""
+
 #: includes/settings-page.php:27
 msgid "Backup"
 msgstr ""
@@ -2835,7 +2533,7 @@ msgstr ""
 
 #: includes/settings-page.php:298
 #: build/block-table.14895ce2.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Text"
 msgstr ""
 
@@ -3052,7 +2750,7 @@ msgid "For %s"
 msgstr ""
 
 #: includes/sign-in.php:72
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "New password"
 msgstr ""
 
@@ -3299,7 +2997,7 @@ msgstr ""
 
 #: includes/template-packs.php:127
 #: build/block-meal-plan.294dc650.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Page 1"
 msgstr ""
 
@@ -3425,7 +3123,7 @@ msgid "Contributors"
 msgstr ""
 
 #: professional-notebook.php:61
-#: build/portal.2128c7d8.js:22
+#: build/portal.165be668.js:22
 msgid "Show"
 msgstr ""
 
@@ -3446,7 +3144,7 @@ msgid "Note Page"
 msgstr ""
 
 #: professional-notebook.php:173
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Templates"
 msgstr ""
 
@@ -3454,8 +3152,8 @@ msgstr ""
 #: professional-notebook.php:656
 #: professional-notebook.php:1000
 #: professional-notebook.php:1433
-#: professional-notebook.php:1916
-#: professional-notebook.php:1982
+#: professional-notebook.php:1923
+#: professional-notebook.php:1989
 msgid "Unauthorized"
 msgstr ""
 
@@ -3501,7 +3199,7 @@ msgstr ""
 
 #: professional-notebook.php:781
 #: professional-notebook.php:794
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "(Copy)"
 msgstr ""
 
@@ -3584,123 +3282,123 @@ msgstr ""
 msgid "User not found with that email."
 msgstr ""
 
-#: professional-notebook.php:1549
+#: professional-notebook.php:1552
 msgid "or login with email"
 msgstr ""
 
-#: professional-notebook.php:1559
+#: professional-notebook.php:1562
 msgid "That email or password is not right. Please try again, or use Forgot password."
 msgstr ""
 
-#: professional-notebook.php:1576
+#: professional-notebook.php:1579
 msgid "Remember me"
 msgstr ""
 
-#: professional-notebook.php:1577
+#: professional-notebook.php:1580
 msgid "Forgot password?"
 msgstr ""
 
-#: professional-notebook.php:1580
+#: professional-notebook.php:1583
 msgid "Sign in"
 msgstr ""
 
 #. translators: %s: the business that runs this notebook
 #. translators: %s: the business's name, as a link to its website
-#: professional-notebook.php:1603
+#: professional-notebook.php:1606
 #: build/index.js:2
 #, php-format,js-format
 msgid "Provided by %s"
 msgstr ""
 
-#: professional-notebook.php:1620
+#: professional-notebook.php:1623
 #: build/index.js:9
 #: build/index.js:21
 #: build/index.js:25
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Loading..."
 msgstr ""
 
-#: professional-notebook.php:1676
+#: professional-notebook.php:1679
 msgid "Professional Notebook runs one notebook per site, with its own owner and brand. Activate it on each site that needs it (Sites > the site > Plugins), not for the whole network."
 msgstr ""
 
-#: professional-notebook.php:1677
+#: professional-notebook.php:1680
 msgid "Activate per site"
 msgstr ""
 
-#: professional-notebook.php:1923
+#: professional-notebook.php:1930
 msgid "Please select at least one workspace to export."
 msgstr ""
 
-#: professional-notebook.php:1987
+#: professional-notebook.php:1994
 msgid "No file uploaded."
 msgstr ""
 
-#: professional-notebook.php:1991
+#: professional-notebook.php:1998
 msgid "Invalid Backup File."
 msgstr ""
 
-#: professional-notebook.php:2074
+#: professional-notebook.php:2081
 msgid "Template Scope"
 msgstr ""
 
-#: professional-notebook.php:2084
+#: professional-notebook.php:2091
 msgid "Assign to Workspace:"
 msgstr ""
 
-#: professional-notebook.php:2086
+#: professional-notebook.php:2093
 msgid "Global (All Workspaces)"
 msgstr ""
 
-#: professional-notebook.php:2092
+#: professional-notebook.php:2099
 msgid "Global templates are available to everyone. Workspace templates are only visible inside the selected family/group."
 msgstr ""
 
-#: professional-notebook.php:2109
+#: professional-notebook.php:2116
 msgid "Workspace Scope"
 msgstr ""
 
-#: professional-notebook.php:2118
+#: professional-notebook.php:2125
 msgid "Global"
 msgstr ""
 
-#: professional-notebook.php:2122
+#: professional-notebook.php:2129
 msgid "Unknown Workspace"
 msgstr ""
 
-#: professional-notebook.php:2140
+#: professional-notebook.php:2147
 msgid "Please enter a valid http or https URL."
 msgstr ""
 
-#: professional-notebook.php:2151
+#: professional-notebook.php:2158
 msgid "Could not reach that page."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: professional-notebook.php:2156
+#: professional-notebook.php:2163
 #, php-format
 msgid "The page returned an error (HTTP %d)."
 msgstr ""
 
-#: professional-notebook.php:2173
+#: professional-notebook.php:2180
 msgid "Imported Recipe"
 msgstr ""
 
 #: build/block-board.2ba14b9f.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "To do"
 msgstr ""
 
 #: build/block-board.2ba14b9f.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Doing"
 msgstr ""
 
 #: build/block-board.2ba14b9f.js:1
 #: build/index.js:9
 #: build/index.js:27
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:2
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:2
 msgid "Done"
 msgstr ""
 
@@ -3722,7 +3420,7 @@ msgid "Who (optional)"
 msgstr ""
 
 #: build/block-board.2ba14b9f.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Anyone"
 msgstr ""
 
@@ -3732,16 +3430,35 @@ msgstr ""
 
 #: build/block-board.2ba14b9f.js:1
 #: build/index.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Note (optional)"
 msgstr ""
 
 #: build/block-board.2ba14b9f.js:1
 #: build/index.js:1
 #: build/index.js:9
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:24
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:24
 msgid "Delete"
+msgstr ""
+
+#: build/block-board.2ba14b9f.js:1
+#: build/block-meal-plan.294dc650.js:1
+#: build/block-table.14895ce2.js:1
+#: build/bookmark-import.9831c295.js:1
+#: build/index.js:1
+#: build/index.js:9
+#: build/index.js:21
+#: build/index.js:22
+#: build/index.js:24
+#: build/index.js:27
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:4
+#: build/portal.165be668.js:6
+#: build/portal.165be668.js:8
+#: build/portal.165be668.js:15
+#: build/portal.165be668.js:24
+msgid "Cancel"
 msgstr ""
 
 #: build/block-board.2ba14b9f.js:1
@@ -3749,9 +3466,9 @@ msgstr ""
 #: build/block-table.14895ce2.js:1
 #: build/index.js:1
 #: build/index.js:22
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:1
-#: build/portal.2128c7d8.js:24
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:1
+#: build/portal.165be668.js:24
 msgid "Save"
 msgstr ""
 
@@ -3768,7 +3485,7 @@ msgstr ""
 #: build/block-meal-plan.294dc650.js:1
 #: build/block-table.14895ce2.js:1
 #: build/index.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Block title"
 msgstr ""
 
@@ -3778,13 +3495,13 @@ msgstr ""
 
 #: build/block-board.2ba14b9f.js:1
 #: build/block-table.14895ce2.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Move Left"
 msgstr ""
 
 #: build/block-board.2ba14b9f.js:1
 #: build/block-table.14895ce2.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Move Right"
 msgstr ""
 
@@ -3812,8 +3529,8 @@ msgstr ""
 #: build/block-board.2ba14b9f.js:1
 #: build/index.js:1
 #: build/index.js:9
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:24
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:24
 msgid "Edit"
 msgstr ""
 
@@ -3823,12 +3540,12 @@ msgid "Move to %s"
 msgstr ""
 
 #: build/block-board.2ba14b9f.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Move Up"
 msgstr ""
 
 #: build/block-board.2ba14b9f.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Move Down"
 msgstr ""
 
@@ -4122,7 +3839,7 @@ msgstr ""
 #: build/bookmark-import.9831c295.js:1
 #: build/index.js:9
 #: build/index.js:25
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Back"
 msgstr ""
 
@@ -4154,7 +3871,7 @@ msgid "Give the date a name."
 msgstr ""
 
 #: build/index.js:1
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "What"
 msgstr ""
 
@@ -4198,7 +3915,7 @@ msgid "Add Date"
 msgstr ""
 
 #: build/index.js:1
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 #, js-format
 msgid "Delete \"%s\"?"
 msgstr ""
@@ -4244,7 +3961,7 @@ msgid "You are offline. Documents can be sent when you are back online."
 msgstr ""
 
 #: build/index.js:1
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Photos and files"
 msgstr ""
 
@@ -4259,17 +3976,17 @@ msgid "%s used"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Heading 1"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Heading 2"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Heading 3"
 msgstr ""
 
@@ -4286,7 +4003,7 @@ msgid "To-do list"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Quote"
 msgstr ""
 
@@ -4335,7 +4052,7 @@ msgid "yesterday"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "%d day ago"
 msgid_plural "%d days ago"
@@ -4359,12 +4076,12 @@ msgid "Insert date"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Insert"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Blank Note"
 msgstr ""
 
@@ -4521,12 +4238,12 @@ msgid "No icon on your home screen? Find the app in your phone's list of apps, t
 msgstr ""
 
 #: build/index.js:9
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Could not save. Please try again."
 msgstr ""
 
 #: build/index.js:9
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "News by email"
 msgstr ""
 
@@ -4540,14 +4257,14 @@ msgid "A small line naming %s at the bottom of your workspaces."
 msgstr ""
 
 #: build/index.js:9
-#: build/portal.2128c7d8.js:15
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:15
+#: build/portal.165be668.js:24
 msgid "Start from"
 msgstr ""
 
 #: build/index.js:9
-#: build/portal.2128c7d8.js:15
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:15
+#: build/portal.165be668.js:24
 msgid "Blank"
 msgstr ""
 
@@ -4565,7 +4282,7 @@ msgstr ""
 
 #: build/index.js:9
 #: build/index.js:21
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Could not save."
 msgstr ""
 
@@ -4578,12 +4295,12 @@ msgid "Anyone with an account on this site who opens this link can join the work
 msgstr ""
 
 #: build/index.js:9
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Copy this link:"
 msgstr ""
 
 #: build/index.js:9
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Copied"
 msgstr ""
 
@@ -4699,8 +4416,8 @@ msgstr ""
 
 #: build/index.js:9
 #: build/index.js:25
-#: build/portal.2128c7d8.js:6
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:6
+#: build/portal.165be668.js:24
 msgid "Logo"
 msgstr ""
 
@@ -4710,10 +4427,10 @@ msgstr ""
 
 #: build/index.js:9
 #: build/index.js:24
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:1
-#: build/portal.2128c7d8.js:10
-#: build/portal.2128c7d8.js:17
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:1
+#: build/portal.165be668.js:10
+#: build/portal.165be668.js:17
 msgid "Remove"
 msgstr ""
 
@@ -4753,9 +4470,9 @@ msgstr ""
 
 #: build/index.js:9
 #: build/index.js:21
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:1
-#: build/portal.2128c7d8.js:24
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:1
+#: build/portal.165be668.js:24
 msgid "Saving..."
 msgstr ""
 
@@ -4769,7 +4486,7 @@ msgid "Call %s"
 msgstr ""
 
 #: build/index.js:9
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Call"
 msgstr ""
 
@@ -4905,7 +4622,7 @@ msgid "someone"
 msgstr ""
 
 #: build/index.js:9
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Page %d"
 msgstr ""
@@ -4948,7 +4665,7 @@ msgstr ""
 #: build/index.js:11
 #: build/index.js:18
 #: build/index.js:21
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "Shared with you"
 msgstr ""
 
@@ -4959,7 +4676,7 @@ msgstr ""
 
 #. translators: %d: number of clients
 #: build/index.js:13
-#: build/portal.2128c7d8.js:14
+#: build/portal.165be668.js:14
 #, js-format
 msgid "%d client"
 msgid_plural "%d clients"
@@ -4969,7 +4686,7 @@ msgstr[1] ""
 #. translators: %d: invitations not accepted yet
 #. translators: %d: number of invitations waiting
 #: build/index.js:15
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 #, js-format
 msgid "%d invitation waiting"
 msgid_plural "%d invitations waiting"
@@ -5004,7 +4721,7 @@ msgid "Updated %s"
 msgstr ""
 
 #: build/index.js:21
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 msgid "New shared workspace"
 msgstr ""
 
@@ -5188,7 +4905,7 @@ msgid "Your workspaces"
 msgstr ""
 
 #: build/index.js:21
-#: build/portal.2128c7d8.js:22
+#: build/portal.165be668.js:22
 msgid "All workspaces"
 msgstr ""
 
@@ -5303,7 +5020,7 @@ msgid "Move the note \"%s\" to the trash? You can restore it from Trash in the w
 msgstr ""
 
 #: build/index.js:22
-#: build/portal.2128c7d8.js:17
+#: build/portal.165be668.js:17
 msgid "Workspaces"
 msgstr ""
 
@@ -5364,7 +5081,7 @@ msgid "Create Note"
 msgstr ""
 
 #: build/index.js:22
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "%d comment"
 msgid_plural "%d comments"
@@ -5486,19 +5203,19 @@ msgid "Email address"
 msgstr ""
 
 #: build/index.js:24
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Sending..."
 msgstr ""
 
 #: build/index.js:24
 #: build/index.js:25
-#: build/portal.2128c7d8.js:8
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:8
+#: build/portal.165be668.js:15
 msgid "Invite"
 msgstr ""
 
 #: build/index.js:24
-#: build/portal.2128c7d8.js:10
+#: build/portal.165be668.js:10
 msgid "Invitations"
 msgstr ""
 
@@ -5511,7 +5228,7 @@ msgid "Waiting for a reply"
 msgstr ""
 
 #: build/index.js:24
-#: build/portal.2128c7d8.js:6
+#: build/portal.165be668.js:6
 msgid "Cancel this invitation? The link in the email will stop working."
 msgstr ""
 
@@ -5561,7 +5278,7 @@ msgid "Failed to update workspace."
 msgstr ""
 
 #: build/index.js:24
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Save Changes"
 msgstr ""
 
@@ -5582,7 +5299,7 @@ msgid "Steps"
 msgstr ""
 
 #: build/index.js:25
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Notes"
 msgstr ""
 
@@ -5615,13 +5332,13 @@ msgid "The Smith Family"
 msgstr ""
 
 #: build/index.js:25
-#: build/portal.2128c7d8.js:6
-#: build/portal.2128c7d8.js:15
-msgid "Colour"
+#: build/portal.165be668.js:6
+#: build/portal.165be668.js:15
+msgid "Color"
 msgstr ""
 
 #: build/index.js:25
-msgid "Other colour"
+msgid "Other color"
 msgstr ""
 
 #: build/index.js:25
@@ -5633,7 +5350,7 @@ msgid "Creating..."
 msgstr ""
 
 #: build/index.js:25
-#: build/portal.2128c7d8.js:23
+#: build/portal.165be668.js:23
 msgid "Next"
 msgstr ""
 
@@ -5877,2302 +5594,2302 @@ msgstr ""
 msgid "Got it"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Category order"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Move up"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Move down"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Overdue, was due %s"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Due %s"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Enter a web address that starts with http:// or https://, like example.com."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Web address"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:6
-#: build/portal.2128c7d8.js:24
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:6
+#: build/portal.165be668.js:24
 msgid "Title"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Defaults to the site name"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "e.g. Login is on the fridge list"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Category (optional)"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add Link"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "That email address does not look right."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add at least a name, a phone number or an email address."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "e.g. Dr. Patel"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Who they are (optional)"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "e.g. Account manager, Support, Front desk"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Address (optional)"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "e.g. Call after 6 pm, gate code 1234"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add Contact"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Photo %1$d of %2$d"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Previous photo"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Next photo"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add a caption"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Caption"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Download"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Paste the album's web address, starting with https://"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Big collections can stay where they are: paste the share link of a Google Photos, iCloud or OneDrive album. Only the link is stored here."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Album link"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Name (optional)"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "e.g. Summer trip 2026"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add Album"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "e.g. Renews every March"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "e.g. Pre-approval letter"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Details (optional)"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "e.g. From your lender, less than 90 days old"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:17
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:17
 msgid "Add"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Empty item"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Task description..."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "+ Add Category (optional)"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "New category..."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Who"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Due"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add Item"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "+ Add Category"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Untitled Task"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add Task"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Recipe Prep"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Servings:"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add to List"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "No compatible recipe data found on this page."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Failed to fetch URL."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Paste a recipe URL to auto-fill..."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Scanning..."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Import Recipe"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Multiple recipes found! Select which one to import:"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Send to:"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "-- Select Shopping List --"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Please select a destination list."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "No pending ingredients to push."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Ingredients successfully added to your shopping list!"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Failed to push ingredients."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Send Ingredients 🚀"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Ingredients"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Ingredient"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add Ingredient"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Instructions"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Delete the link \"%s\"?"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "No links yet. Add sites you visit often, like a client portal, a booking page or a shared folder."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "No links yet."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Copy Link"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Unpin"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Pin to Top"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Pinned"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Link actions"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Import Bookmarks"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Edit Link"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Imported %d link."
 msgid_plural "Imported %d links."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Delete the contact \"%s\"?"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "No contacts yet. Add the people to reach, like an account manager, support or the front desk."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "No contacts yet."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Contact actions"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Map"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Edit Contact"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "No photos yet. Add site photos, receipts or project progress. Photos are shrunk on this device and only members can see them."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "No photos yet. Adding photos is turned off on this site; you can still link to an album."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "No photos yet."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Photo %d"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Remove this album link?"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Remove album link"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add Photos"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Album Link"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Adding photo %1$d of %2$d…"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "\"%s\" could not be read on this device. Try a JPEG or PNG."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Remove this photo from the note?"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add Album Link"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "No files yet. Add contracts, guides or forms. Only members of this workspace can open them."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "No files yet. Adding files is turned off on this site."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "No files yet."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Rename"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Remove \"%s\" from the note?"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "File actions"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add Files"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Uploading %1$d of %2$d: %3$s"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:1
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:1
 msgid "Upload failed."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Rename File"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Requested documents"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "List what you need, such as an ID or a signed form. Each person sends their files privately and you get an email."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Nothing is needed from you right now."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "%1$d of %2$d received. Clients see only their own files."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Clients see only their own files."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Only you and the people who run this workspace can open what you send."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Take off the list"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Take \"%1$s\" off the list? The %2$d file sent for it is deleted after 30 days."
 msgid_plural "Take \"%1$s\" off the list? The %2$d files sent for it are deleted after 30 days."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Take \"%s\" off the list?"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Received"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Waiting"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Document actions"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Delete File"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Delete \"%s\"? This can't be undone."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Could not delete the file."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Send a file for %s"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Send another file"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Send file"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Sent. Thank you!"
 msgid_plural "%d files sent. Thank you!"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Sending files is turned off on this site."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add Document"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Ask for a Document"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Edit Document"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Write"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "This block needs a newer version of Professional Notebook."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "It is kept as it is. Reload the page, or ask the site owner to update the plugin, to see it."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Press and hold for page options"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Untitled"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Options for %s"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:22
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:22
 msgid "Pages"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add Page"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "All pages"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Rename Page"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Reorder Pages"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Duplicate Page"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Save Page as Template"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add Page from Template"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Delete Page"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Move %s up"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Move %s down"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Reorder"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "From Template"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "just now"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "%d minute ago"
 msgid_plural "%d minutes ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "%d hour ago"
 msgid_plural "%d hours ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Mention someone"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Could not load comments."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Could not post the comment."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Comments"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Comments need an internet connection."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "edited"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Go to this page"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Delete this comment?"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Could not delete the comment."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add a comment"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add a comment. Type @ to mention someone."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Posting..."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Post"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "You have unsaved layout changes. Leave without saving them?"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Someone else changed this at the same time, so their version is shown. Check your last change."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "An error occurred while saving."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Loading note..."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "⚠️ Edit Conflict Detected!"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Someone else made complex changes to this note while you were editing, and the app could not automatically combine them safely. Please review the server version below."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Currently on Server (Other User)"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Your Version"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Discard My Changes & Reload"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Force Save (Overwrite Server)"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Cancel (Keep Editing)"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Editing layout"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Discard your layout changes?"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Save as Template"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Print"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Edit Layout"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Untitled Note"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "You must have at least one page."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Delete this entire page and all its blocks?"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Page"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Delete Block"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add Block"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Page from template"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Delete the text template \"%s\"?"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Could not delete the template."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Delete %s"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Text templates"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "This workspace"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Built-in"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Could not save the template."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Give the template a name."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Save the selected text as a template"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Template name, e.g. School pickup"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Save Template"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Tip: select some text before opening this to save it as a new template. Use {{date}}, {{time}}, {{me}}, {{note}} or {{workspace}} to fill them in when it is inserted."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Yellow"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Green"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Blue"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Pink"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Orange"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Red"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Purple"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Gray"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Normal text"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Text template…"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Text style"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Text formatting"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Undo"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Redo"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Bold"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Italic"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Underline"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Strikethrough"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Highlight"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
-msgid "Highlight colours"
+#: build/note-editor.91745f82.js:1
+msgid "Highlight colors"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "No highlight"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
-msgid "Text colour"
+#: build/note-editor.91745f82.js:1
+msgid "Text color"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Automatic"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Bullets"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Numbering"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "To-do checkbox"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Decrease indent"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Increase indent"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Link"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Paste or type a link"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Link address"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Apply link"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Alignment"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Align left"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Center"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Align right"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Clear formatting"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Click here and start typing…"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Nothing matches. Keep typing, or press Esc."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "%d page"
 msgid_plural "%d pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Could not load templates."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Saved in this workspace"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Add a page from a template"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Choose a template"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "All templates"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Saved in this workspace."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Built-in · %s"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Saved template"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Empty page"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Using a template makes a copy. Changing it later never changes the template."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 #, js-format
 msgid "Delete the template \"%s\"?"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Delete Template"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Use This Template"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Search templates"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Template categories"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "All"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
-#: build/portal.2128c7d8.js:1
+#: build/note-editor.91745f82.js:1
+#: build/portal.165be668.js:1
 msgid "Saved"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Start with an empty page."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "No templates match."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Save Note as Template"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Description (optional)"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "What is it for?"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "e.g. School"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Icon"
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Everyone who can edit this workspace can add this page to their notes. Ticked items are saved unticked."
 msgstr ""
 
-#: build/note-editor.1cf5be4a.js:1
+#: build/note-editor.91745f82.js:1
 msgid "Everyone who can edit this workspace can start a note from it. Ticked items are saved unticked."
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "Uploading..."
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "Change"
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "Upload"
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "Please choose an image (PNG or JPG)."
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "Preview"
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "Your notebook"
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "Smith home search"
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "+ Their own workspaces"
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "Set your password"
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
-msgid "Add your business name, logo and colour"
+#: build/portal.165be668.js:1
+msgid "Add your business name, logo and color"
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "Fill in your contact card"
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "Create your first shared workspace"
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "Invite your first clients"
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "email not sent; send them this link yourself:"
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 msgid "already a member"
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
+#: build/portal.165be668.js:1
 #, js-format
 msgid "Invitation link for %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:1
-#: build/portal.2128c7d8.js:2
+#: build/portal.165be668.js:1
+#: build/portal.165be668.js:2
 #, js-format
 msgid "Invite clients to %s"
 msgstr ""
 
 #. translators: 1: invitations sent, 2: emails in the list
-#: build/portal.2128c7d8.js:2
+#: build/portal.165be668.js:2
 #, js-format
 msgid "%1$d of %2$d invitations sent."
 msgstr ""
 
-#: build/portal.2128c7d8.js:2
+#: build/portal.165be668.js:2
 msgid "Emails"
 msgstr ""
 
-#: build/portal.2128c7d8.js:2
+#: build/portal.165be668.js:2
 msgid "Paste as many as you like: one per line, or a list copied from an email or a spreadsheet."
 msgstr ""
 
-#: build/portal.2128c7d8.js:2
+#: build/portal.165be668.js:2
 msgid "Read a file"
 msgstr ""
 
-#: build/portal.2128c7d8.js:2
+#: build/portal.165be668.js:2
 msgid "That file is too big for a list of emails."
 msgstr ""
 
 #. translators: 1: number of emails, 2: file name
-#: build/portal.2128c7d8.js:3
+#: build/portal.165be668.js:3
 #, js-format
 msgid "%1$d email found in %2$s."
 msgid_plural "%1$d emails found in %2$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/portal.2128c7d8.js:3
+#: build/portal.165be668.js:3
 msgid "That file could not be read."
 msgstr ""
 
-#: build/portal.2128c7d8.js:3
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:3
+#: build/portal.165be668.js:24
 msgid "They can"
 msgstr ""
 
-#: build/portal.2128c7d8.js:3
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:3
+#: build/portal.165be668.js:24
 msgid "View only (Viewer)"
 msgstr ""
 
-#: build/portal.2128c7d8.js:3
+#: build/portal.165be668.js:3
 msgid "View and tick checklists (Contributor)"
 msgstr ""
 
 #. translators: 1: emails handled so far, 2: emails in the list
-#: build/portal.2128c7d8.js:4
+#: build/portal.165be668.js:4
 #, js-format
 msgid "%1$d of %2$d…"
 msgstr ""
 
-#: build/portal.2128c7d8.js:4
+#: build/portal.165be668.js:4
 #, js-format
 msgid "Send %d invitation"
 msgid_plural "Send %d invitations"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/portal.2128c7d8.js:4
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:4
+#: build/portal.165be668.js:24
 msgid "Send invitations"
 msgstr ""
 
-#: build/portal.2128c7d8.js:4
+#: build/portal.165be668.js:4
 msgid "expired"
 msgstr ""
 
-#: build/portal.2128c7d8.js:4
+#: build/portal.165be668.js:4
 msgid "email not sent: Resend"
 msgstr ""
 
-#: build/portal.2128c7d8.js:4
+#: build/portal.165be668.js:4
 #, js-format
 msgid "sent %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:5
+#: build/portal.165be668.js:5
 #, js-format
 msgid "This site could not send the email to %1$s. Send them this link yourself: %2$s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:6
+#: build/portal.165be668.js:6
 #, js-format
 msgid "Invitation sent again to %s."
 msgstr ""
 
-#: build/portal.2128c7d8.js:6
+#: build/portal.165be668.js:6
 msgid "Resend"
 msgstr ""
 
-#: build/portal.2128c7d8.js:6
+#: build/portal.165be668.js:6
 msgid "Your password"
 msgstr ""
 
-#: build/portal.2128c7d8.js:6
+#: build/portal.165be668.js:6
 msgid "Your business"
 msgstr ""
 
-#: build/portal.2128c7d8.js:6
+#: build/portal.165be668.js:6
 msgid "Your contact card"
 msgstr ""
 
-#: build/portal.2128c7d8.js:6
+#: build/portal.165be668.js:6
 msgid "First shared workspace"
 msgstr ""
 
-#: build/portal.2128c7d8.js:6
+#: build/portal.165be668.js:6
 msgid "Invite clients"
 msgstr ""
 
-#: build/portal.2128c7d8.js:6
+#: build/portal.165be668.js:6
 msgid "All set"
 msgstr ""
 
-#: build/portal.2128c7d8.js:6
+#: build/portal.165be668.js:6
 msgid "Cover picture"
 msgstr ""
 
-#: build/portal.2128c7d8.js:6
+#: build/portal.165be668.js:6
 msgid "Show a different contact card in this workspace"
 msgstr ""
 
-#: build/portal.2128c7d8.js:6
+#: build/portal.165be668.js:6
 msgid "Clients see your business profile, or the card of the staff member who manages the workspace."
 msgstr ""
 
-#: build/portal.2128c7d8.js:6
+#: build/portal.165be668.js:6
 msgid "Contact name"
 msgstr ""
 
-#: build/portal.2128c7d8.js:6
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:6
+#: build/portal.165be668.js:24
 msgid "Business name"
 msgstr ""
 
-#: build/portal.2128c7d8.js:6
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:6
+#: build/portal.165be668.js:24
 msgid "Photo"
 msgstr ""
 
 #. translators: %s: workspace name
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 #, js-format
 msgid "%s (copy)"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 #, js-format
 msgid "Duplicate %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 msgid "Name of the new workspace"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 msgid "Start fresh"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 msgid "Unticks every box and clears the due dates of to-dos and cards."
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 msgid "Copy the people too"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 msgid "Everyone keeps the role they have here. Leave it off for a new client."
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 msgid "Folders, notes, photos, templates, the card and the look are copied. Comments, invitations and documents clients sent are not."
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 msgid "Copying…"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 msgid "Duplicate"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 #, js-format
 msgid "Hand over %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 msgid "The staff member you choose becomes its Manager and other staff Managers leave it. Clients keep their access and see the new Manager's contact card."
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 msgid "Hand over to"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 msgid "Choose a staff member"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 msgid "Hand over"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
-#: build/portal.2128c7d8.js:15
-#: build/portal.2128c7d8.js:22
+#: build/portal.165be668.js:8
+#: build/portal.165be668.js:15
+#: build/portal.165be668.js:22
 msgid "archived"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 msgid "Open workspace"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 msgid "People"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
-#: build/portal.2128c7d8.js:16
+#: build/portal.165be668.js:8
+#: build/portal.165be668.js:16
 #, js-format
 msgid "last seen %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:8
+#: build/portal.165be668.js:8
 #, js-format
 msgid "Role of %s"
 msgstr ""
 
 #. translators: 1: person's name, 2: workspace name
-#: build/portal.2128c7d8.js:10
+#: build/portal.165be668.js:10
 #, js-format
 msgid "Remove %1$s from %2$s? They stay in the notebook and in their other workspaces."
 msgstr ""
 
-#: build/portal.2128c7d8.js:10
+#: build/portal.165be668.js:10
 #, js-format
 msgid "Remove %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:10
+#: build/portal.165be668.js:10
 #, js-format
 msgid "Show all %d person"
 msgid_plural "Show all %d people"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/portal.2128c7d8.js:10
-#: build/portal.2128c7d8.js:22
+#: build/portal.165be668.js:10
+#: build/portal.165be668.js:22
 msgid "No invitations are waiting."
 msgstr ""
 
-#: build/portal.2128c7d8.js:10
+#: build/portal.165be668.js:10
 msgid "Profile"
 msgstr ""
 
-#: build/portal.2128c7d8.js:10
+#: build/portal.165be668.js:10
 msgid "Archive"
 msgstr ""
 
-#: build/portal.2128c7d8.js:10
+#: build/portal.165be668.js:10
 msgid "This workspace is archived: clients no longer see it in their list."
 msgstr ""
 
-#: build/portal.2128c7d8.js:10
+#: build/portal.165be668.js:10
 msgid "When the work is done, archive the workspace. Clients no longer see it, and you can bring it back."
 msgstr ""
 
-#: build/portal.2128c7d8.js:10
+#: build/portal.165be668.js:10
 msgid "Archive this workspace? Clients will no longer see it. You can unarchive it later."
 msgstr ""
 
-#: build/portal.2128c7d8.js:10
+#: build/portal.165be668.js:10
 msgid "Unarchive"
 msgstr ""
 
 #. translators: 1: workspace name, 2: staff member's name
-#: build/portal.2128c7d8.js:12
+#: build/portal.165be668.js:12
 #, js-format
 msgid "%1$s is now managed by %2$s."
 msgstr ""
 
 #. translators: %s: date
-#: build/portal.2128c7d8.js:13
+#: build/portal.165be668.js:13
 #, js-format
 msgid "moves to the trash on %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 msgid "Find a workspace"
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 msgid "Show archived"
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 msgid "Keep archived workspaces"
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
-#: build/portal.2128c7d8.js:19
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:15
+#: build/portal.165be668.js:19
+#: build/portal.165be668.js:24
 msgid "Saved."
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 msgid "Until I delete them"
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 #, js-format
 msgid "%d months"
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 msgid "No workspace has that name."
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 msgid "No shared workspaces yet."
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 #, js-format
 msgid "Invite to %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 msgid "To start from a workspace you already have, open it here and choose Duplicate."
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 msgid "Create"
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 msgid "Owner"
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
-#: build/portal.2128c7d8.js:21
+#: build/portal.165be668.js:15
+#: build/portal.165be668.js:21
 msgid "Staff"
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 msgid "Administrator"
 msgstr ""
 
-#: build/portal.2128c7d8.js:15
+#: build/portal.165be668.js:15
 msgid "Client"
 msgstr ""
 
-#: build/portal.2128c7d8.js:17
+#: build/portal.165be668.js:17
 #, js-format
 msgid "joined %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:17
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:17
+#: build/portal.165be668.js:24
 msgid "Person"
 msgstr ""
 
-#: build/portal.2128c7d8.js:17
+#: build/portal.165be668.js:17
 msgid "Not in any shared workspace."
 msgstr ""
 
-#: build/portal.2128c7d8.js:17
+#: build/portal.165be668.js:17
 #, js-format
 msgid "Role in %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:17
+#: build/portal.165be668.js:17
 #, js-format
 msgid "Remove from %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:17
+#: build/portal.165be668.js:17
 msgid "Add to workspace"
 msgstr ""
 
-#: build/portal.2128c7d8.js:17
+#: build/portal.165be668.js:17
 msgid "Add to a workspace…"
 msgstr ""
 
-#: build/portal.2128c7d8.js:17
+#: build/portal.165be668.js:17
 #, js-format
 msgid "Remove %s from the notebook? They leave every shared workspace. Their account and their own workspaces stay theirs."
 msgstr ""
 
-#: build/portal.2128c7d8.js:17
+#: build/portal.165be668.js:17
 msgid "Remove from notebook"
 msgstr ""
 
-#: build/portal.2128c7d8.js:17
+#: build/portal.165be668.js:17
 msgid "Who takes over their workspaces"
 msgstr ""
 
-#: build/portal.2128c7d8.js:17
+#: build/portal.165be668.js:17
 msgid "Their workspaces stay with you"
 msgstr ""
 
-#: build/portal.2128c7d8.js:17
+#: build/portal.165be668.js:17
 #, js-format
 msgid "Hand them to %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:18
+#: build/portal.165be668.js:18
 #, js-format
 msgid "Remove %1$s from the staff? They leave every shared workspace, and %2$s manages the ones they managed. Their account and their own workspaces stay theirs."
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 #, js-format
 msgid "Remove %s from the staff? They leave every shared workspace; you keep owning them all. Their account and their own workspaces stay theirs."
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Remove staff member"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Who can comment in shared workspaces"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Contributors and up (Viewers only read)"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Everyone, Viewers too"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "In people's own workspaces, every member can comment."
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Inviting someone who already has an account"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Email them a link to accept (recommended)"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Add them at once"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "With a link, people agree before they join, and whoever invites can't tell if an email has an account here. Applies to every workspace on the site."
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Clients' own workspaces"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Clients can run workspaces of their own and invite family or colleagues. These limits keep that from filling your server or sending mail in your name. Use 0 for no limit. You and your staff are never limited."
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Clients may invite people to their own workspaces"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Own workspaces per client:"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Invitations per client a day:"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Storage per client (MB, all own workspaces):"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Storage for the whole site (MB):"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Your brand"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Settings"
 msgstr ""
 
-#: build/portal.2128c7d8.js:19
+#: build/portal.165be668.js:19
 msgid "Finish setting up"
 msgstr ""
 
 #. translators: 1: steps done, 2: all steps
-#: build/portal.2128c7d8.js:20
+#: build/portal.165be668.js:20
 #, js-format
 msgid "%1$d of %2$d done"
 msgstr ""
 
-#: build/portal.2128c7d8.js:20
+#: build/portal.165be668.js:20
 msgid "Done:"
 msgstr ""
 
-#: build/portal.2128c7d8.js:20
+#: build/portal.165be668.js:20
 msgid "skipped"
 msgstr ""
 
-#: build/portal.2128c7d8.js:20
+#: build/portal.165be668.js:20
 msgid "Continue setup"
 msgstr ""
 
-#: build/portal.2128c7d8.js:20
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:20
+#: build/portal.165be668.js:24
 msgid "Everyone"
 msgstr ""
 
 #. translators: %d: number of invitations waiting
-#: build/portal.2128c7d8.js:21
+#: build/portal.165be668.js:21
 #, js-format
 msgid "Invited (%d)"
 msgstr ""
 
-#: build/portal.2128c7d8.js:21
+#: build/portal.165be668.js:21
 msgid "Invited"
 msgstr ""
 
-#: build/portal.2128c7d8.js:21
+#: build/portal.165be668.js:21
 msgid "Active"
 msgstr ""
 
-#: build/portal.2128c7d8.js:21
+#: build/portal.165be668.js:21
 msgid "Not seen in 30 days"
 msgstr ""
 
-#: build/portal.2128c7d8.js:22
+#: build/portal.165be668.js:22
 #, js-format
 msgid "%d workspace"
 msgid_plural "%d workspaces"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/portal.2128c7d8.js:22
+#: build/portal.165be668.js:22
 msgid "Search by name or email"
 msgstr ""
 
-#: build/portal.2128c7d8.js:22
+#: build/portal.165be668.js:22
 #, js-format
 msgid "Show all %d"
 msgstr ""
 
-#: build/portal.2128c7d8.js:22
+#: build/portal.165be668.js:22
 #, js-format
 msgid "%d person"
 msgid_plural "%d people"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/portal.2128c7d8.js:22
+#: build/portal.165be668.js:22
 msgid "Nobody matches."
 msgstr ""
 
-#: build/portal.2128c7d8.js:22
+#: build/portal.165be668.js:22
 msgid "Nobody yet. Invite clients from Shared workspaces."
 msgstr ""
 
-#: build/portal.2128c7d8.js:22
+#: build/portal.165be668.js:22
 msgid "Previous"
 msgstr ""
 
 #. translators: 1: page number, 2: number of pages
-#: build/portal.2128c7d8.js:23
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:23
+#: build/portal.165be668.js:24
 #, js-format
 msgid "Page %1$d of %2$d"
 msgstr ""
 
-#: build/portal.2128c7d8.js:23
+#: build/portal.165be668.js:23
 msgid "Activity"
 msgstr ""
 
-#: build/portal.2128c7d8.js:23
+#: build/portal.165be668.js:23
 msgid "Could not load the activity log."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 #, js-format
 msgid "Who opened, added, changed, deleted or invited what in your shared workspaces. People's own workspaces are never logged. Entries are kept %d months."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "The activity log is off: nothing is recorded."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "All shared workspaces"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Everything"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Opened"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Added and changed"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Deleted and restored"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Invitations and access"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Workspace changes"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "When"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Any time"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Last 24 hours"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Last 7 days"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Last 30 days"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Nothing to show yet."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Newer"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Older"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Could not download the log."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Download CSV"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Keep the log for"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Older entries are deleted every day."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "1 month"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "3 months"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "6 months"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "12 months"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "2 years"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "3 years"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Don't keep a log"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "My contact card"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Clients of the shared workspaces you manage see this card. Leave your name empty to show the business profile instead."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Job title"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Empty: the business phone is shown."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Empty: the business email is shown."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "What clients see"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Short news cards on your members' home screen. Each member can dismiss them."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "New announcement"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "No announcements yet."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Showing"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Scheduled"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Ended"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Draft"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 #, js-format
 msgid "from %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 #, js-format
 msgid "until %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Edit announcement"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Message"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Link (optional)"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Who sees it"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 #, js-format
 msgid "Members of %s"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Show from"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Stop showing on"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Save as draft (not shown to anyone)"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Branding"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "App name"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Short name (under the icon on phones)"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "App icon"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Square, at least 512 by 512 pixels. People who installed the app may need to reinstall it to see a new icon."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
-msgid "Accent colour"
+#: build/portal.165be668.js:24
+msgid "Accent color"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Sign-in page welcome"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Sign-in page background"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Business profile"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Address"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
-msgid "Licence number"
+#: build/portal.165be668.js:24
+msgid "License number"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 #, js-format
 msgid "Test invitation sent to %s."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "The site could not send the email. Ask the person who set up your site to check its email settings."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Sender name"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "e.g. Sam at Smith Realty"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Replies go to"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Invitation subject"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Leave empty for the standard subject"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Invitation message"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Leave empty for the standard message. The Accept button is added below your text."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Welcome email after someone creates their account"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Leave empty to send none."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Email alerts"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Mentions, comments, date reminders and an optional weekly summary. Each person picks which ones they get in the app (workspace menu, Email Alerts)."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 #, js-format
 msgid "You can use %s."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Save and send me a test"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Client settings"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Blocks and storage"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Could not load the settings."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Blocks people can add"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Unticked blocks leave the Add Block sheet and the template gallery. Blocks already in notes stay and keep working. Text is always on."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "(set by your developer)"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 #, js-format
 msgid "Files are private to each workspace's members. Each workspace can store %1$d MB, and each file can be up to %2$d MB (your developer sets these limits)."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "People can upload photos and files"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "When this is off, photos and files already added can still be opened."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Stay in touch"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Members choose this themselves: an unticked box when they sign up and in their account settings. Only people who opted in are listed and exported."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Wording next to the box"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Each person's record keeps the wording they agreed to. Leave empty for the default."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Save wording"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 #, js-format
 msgid "Opted in (%d)"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Could not download the list."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Nobody has opted in yet."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "\"Provided by\" line"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 #, js-format
 msgid "Members see \"Provided by %s\" at the bottom of their workspace list and their own workspaces."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Let members hide it in their account settings"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Setup"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 #, js-format
 msgid "%s Notebook"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Save and continue"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Skip for now"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Your password is set. You can change it here any time later."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Continue"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Choose a password you will use to sign in to your notebook."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Please enter your business name."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "e.g. Smith Realty"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Shown on your clients' phones under the app icon and at the top of the notebook."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Also used, cropped square, as the app icon until you choose one in Branding."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Clients see this card at the top of every workspace you share with them."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "e.g. Real estate agent"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Please name the workspace."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "A shared workspace holds what you share with a client: lists, key dates, documents and recommendations. Clients can view it; only you and your staff change it."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "An empty workspace you fill in yourself."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Workspace name"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "e.g. Smith home search"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Create workspace"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Invitations sent:"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Create a shared workspace first, or skip this step."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "You have no shared workspace yet. Go back to create one, or skip this step."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Client emails, one per line"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Tick checklists and comment (Contributor)"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Each person gets an email with a link that works once and expires in 14 days."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Your notebook is ready."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "You skipped these steps. They stay on your portal home until you finish them:"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Go to portal home"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Setup steps"
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "The portal is for the notebook owner and staff."
 msgstr ""
 
-#: build/portal.2128c7d8.js:24
+#: build/portal.165be668.js:24
 msgid "Back to the notebook"
 msgstr ""

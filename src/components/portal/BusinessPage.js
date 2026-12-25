@@ -27,7 +27,7 @@ const BusinessPage = ({ me, reloadMe }) => {
                 <TextField id="pn-bz-email" type="email" label={__('Email', 'professional-notebook')} value={b.email} onChange={set('email')} />
                 <TextField id="pn-bz-web" label={__('Website', 'professional-notebook')} value={b.website} onChange={set('website')} placeholder="https://" />
                 <TextField id="pn-bz-addr" type="textarea" label={__('Address', 'professional-notebook')} value={b.address} onChange={set('address')} />
-                <TextField id="pn-bz-lic" label={__('Licence number', 'professional-notebook')} value={b.licence} onChange={set('licence')} />
+                <TextField id="pn-bz-lic" label={__('License number', 'professional-notebook')} value={b.licence} onChange={set('licence')} />
                 {Object.entries(NETWORKS).map(([k, label]) => (
                     <TextField key={k} id={'pn-bz-' + k} label={label} value={(b.social || {})[k]} onChange={v => setB({ ...b, social: { ...(b.social || {}), [k]: v } })} placeholder="https://" />
                 ))}
