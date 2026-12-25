@@ -4,7 +4,7 @@ Read this first, then [docs/ROADMAP.md](docs/ROADMAP.md) (what to build, in what
 
 ## What this is
 
-A WordPress plugin: a branded, private notebook a business hosts on its own site for its clients. React single-page app inside a WordPress page (shortcode `[professional_notebook_app]`), WordPress REST API backend, one main PHP file. Forked from Family Notebook 1.2.6; current version 0.1.0 (on `main`, not released).
+A WordPress plugin: a branded, private notebook a business hosts on its own site for its clients. React single-page app inside a WordPress page (shortcode `[professional_notebook_app]`), WordPress REST API backend, one main PHP file. Forked from Family Notebook 1.2.6; current version 1.1.0.
 
 Owner and decision-maker: Quentin (GitHub `qrussell`, WordPress.org `qrussell`). He is the developer who installs it for businesses. Talk to him in plain language, lead with the outcome, keep replies short.
 

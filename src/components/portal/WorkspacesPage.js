@@ -81,7 +81,7 @@ const WorkspaceRows = ({ me, reloadMe }) => {
                 <Sheet title={__('New shared workspace', 'professional-notebook')} onClose={() => setCreating(null)}>
                     <form onSubmit={create} className="pn-form">
                         <TextField id="pn-pw-name" label={__('Name', 'professional-notebook')} required value={creating.name} onChange={v => setCreating({ ...creating, name: v })} autoFocus />
-                        <div className="pn-field"><label className="pn-label" htmlFor="pn-pw-color">{__('Colour', 'professional-notebook')}</label>
+                        <div className="pn-field"><label className="pn-label" htmlFor="pn-pw-color">{__('Color', 'professional-notebook')}</label>
                             <input id="pn-pw-color" type="color" value={creating.color} onChange={e => setCreating({ ...creating, color: e.target.value })} style={{ width: '100%', height: '44px' }} /></div>
                         {templates.length > 0 && (
                             <div className="pn-field"><label className="pn-label" htmlFor="pn-pw-tpl">{__('Start from', 'professional-notebook')}</label>

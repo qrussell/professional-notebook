@@ -4,20 +4,50 @@ All notable changes to Professional Notebook are listed here, newest first. Vers
 
 Professional Notebook started as a fork of [Family Notebook](https://github.com/qrussell/family-notebook) 1.2.6. Changes before 0.1.0 are in Family Notebook's changelog.
 
-## Unreleased
+## 1.1.0 (2026-12-24)
+
+Clients can now hand things back: the documents you ask for and the to-dos you give them. The owner can see what happens in shared workspaces, and clients can take their data with them. This version has everything from 1.1.0-beta.1 and beta.2, plus the shared Cielo Cloud license code.
 
 ### New
 
-- **The shared Cielo Cloud license code.** Licenses and updates now run on the same code as Cielo Cloud's other plugins (license SDK 1.2.6). An active license stays active, and there is nothing to do. The License box can now move a license to this site, use a site as a test copy for 14 days, and show plans once there are any. If a new version is held back, it says why.
-- **A system report with the update check.** To help reproduce problems, the update check now also sends the WordPress and PHP versions, server details, theme and list of active plugins to Cielo Cloud. Nothing about users, clients or notes is sent. Tick **Send only the minimum** in the License box to send only whether the plugin is active and licensed and the WordPress and PHP versions.
+- **Requested documents.** A new block lists the documents you need from clients. They upload each one right there, from a phone too, and you see what is still missing. In a workspace with several clients, each client sees only their own files.
+- **To-dos with a person and a due date.** Checklist items can be given to someone and get a due date. They show in Upcoming and in reminder emails.
+- **Activity log.** The portal's Activity page shows who changed what in shared workspaces, and when. Filter it, download it as a CSV file, and choose how long it is kept.
+- **Clients page.** The portal's Members page is now called Clients. It has search, filters and a panel with everything about one person. Its settings moved to the new Client settings page.
+- **A page for each shared workspace.** One tap on a workspace in the portal opens its people, invitations, profile and contact card in one place.
+- **Duplicate a workspace** for the next client, with its folders, notes, templates, photos and look.
+- **Invite from a list.** Paste a list of emails or choose a CSV file, and see what happened to each address.
+- **Staff contact cards.** Clients in a staff member's shared workspaces see that person's name, photo, phone and email instead of the business card.
+- **Hand over a workspace** from one staff member to another, for example when someone leaves.
+- **Clean up archived workspaces.** Optionally, archived shared workspaces move to the trash after 6, 12, 24 or 36 months. The owner gets an email 30 days before.
+- **Clients look after their own data.** From the Account sheet, clients can download everything they put in the notebook, or delete their account after confirming from an email link.
+- **Forgot your password? Reset it in the notebook.** The reset form and its email carry your brand, and a new password signs you in. The Account sheet can also sign you out on other devices.
+- **WordPress settings in tabs, with a health check.** The Overview tab checks the notebook page, the owner, email, scheduled jobs, two-factor sign-in and whether the app can be installed and used offline.
+- **The shared Cielo Cloud license code.** Licenses and updates now run on the same code as Cielo Cloud's other plugins. An active license stays active, and there is nothing to do. The License box can now move a license to this site or use a site as a test copy for 14 days.
+
+### Privacy
+
+- **A system report with the update check.** To help reproduce problems, the update check now also sends the WordPress and PHP versions, server details, theme and list of active plugins to Cielo Cloud. Nothing about users, clients or notes is sent. Tick **Send only the minimum** in the License box to send only whether the plugin is active and licensed and the WordPress and PHP versions. Cielo Cloud is also told when the plugin is turned off or deleted.
+
+### Fixes
+
+- **Updates no longer stop with "The license server did not answer".** When the license server can't be reached, the plugin uses the last update the server allowed for this site and downloads it from GitHub, still checking the file's checksum.
+- **A lighter offline copy.** Each workspace downloads in one request instead of one per note. Devices of the owner and staff keep the 10 workspaces opened last. Clients keep all of theirs.
+- **Easier to read and use with assistive technology.** Text contrast meets WCAG AA, checkboxes have labels, and page tabs are announced correctly. Every main screen is checked automatically against WCAG 2.1 AA.
+- **American spelling throughout.** The app, the templates and the readme now say "color", "license" and "neighborhood". Nothing you have saved changes.
 
 ### Security
 
-- **Every update must have a checksum.** A download without a published checksum is refused, and the license server can fix the exact file each version must match.
+- **Every update must have a checksum.** A download without a published checksum is refused.
 
 ### Under the hood
 
-- **Data version 6** removes one leftover setting.
+- **Data version 6** adds a table for the activity log and removes one leftover setting. The database updates by itself on the first page load.
+
+### Upgrading
+
+- Install over 1.0.0, any 1.1.0 beta or any earlier version.
+- If a one-click update from 1.0.0 stops with "The license server did not answer", download the zip from the [Releases page](https://github.com/qrussell/professional-notebook/releases) and upload it once (Plugins > Add New > Upload Plugin). One-click updates work from this version on.
 
 ## 1.1.0-beta.2 (2026-12-23)
 

@@ -1072,7 +1072,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true, 
                 <Btn icon={I.strike} label={__('Strikethrough', 'professional-notebook')} keys={`${MOD}-`} active={state.strike} onClick={run(() => exec('strikeThrough'))} />
                 <div className="pn-rte-group pn-rte-split">
                     <Btn icon={<span className="pn-rte-swatch-icon">{I.highlight}<i style={{ background: HIGHLIGHTS[0].color }} /></span>} label={__('Highlight', 'professional-notebook')} keys={`${MOD}${ALT}H`} onClick={run(() => highlight(HIGHLIGHTS[0].color))} />
-                    <Btn icon={I.chevron} label={__('Highlight colours', 'professional-notebook')} className="pn-rte-caret" active={menu === 'highlight'} onClick={() => setMenu(menu === 'highlight' ? null : 'highlight')} />
+                    <Btn icon={I.chevron} label={__('Highlight colors', 'professional-notebook')} className="pn-rte-caret" active={menu === 'highlight'} onClick={() => setMenu(menu === 'highlight' ? null : 'highlight')} />
                     {menu === 'highlight' && (
                         <div className="pn-rte-pop pn-rte-swatches" role="menu">
                             {HIGHLIGHTS.map((h) => (
@@ -1083,7 +1083,7 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode, canEdit = true, 
                     )}
                 </div>
                 <div className="pn-rte-group">
-                    <Btn icon={I.color} label={__('Text colour', 'professional-notebook')} active={menu === 'color'} onClick={() => setMenu(menu === 'color' ? null : 'color')} />
+                    <Btn icon={I.color} label={__('Text color', 'professional-notebook')} active={menu === 'color'} onClick={() => setMenu(menu === 'color' ? null : 'color')} />
                     {menu === 'color' && (
                         <div className="pn-rte-pop pn-rte-swatches" role="menu">
                             {TEXT_COLORS.map((c) => (

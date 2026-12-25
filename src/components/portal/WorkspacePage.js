@@ -25,7 +25,7 @@ const Profile = ({ ws, onSaved }) => {
     return (
         <form onSubmit={submit} className="pn-form pn-ws-profile">
             <TextField id="pn-wp-name" label={__('Name', 'professional-notebook')} required value={v.name} onChange={x => setV({ ...v, name: x })} />
-            <div className="pn-field"><label className="pn-label" htmlFor="pn-wp-color">{__('Colour', 'professional-notebook')}</label>
+            <div className="pn-field"><label className="pn-label" htmlFor="pn-wp-color">{__('Color', 'professional-notebook')}</label>
                 <input id="pn-wp-color" type="color" value={v.color} onChange={e => setV({ ...v, color: e.target.value })} style={{ width: '100%', height: '44px' }} /></div>
             <ImageField label={__('Logo', 'professional-notebook')} value={v.logo} onChange={x => setV({ ...v, logo: x })} />
             <ImageField label={__('Cover picture', 'professional-notebook')} value={v.cover} onChange={x => setV({ ...v, cover: x })} />
